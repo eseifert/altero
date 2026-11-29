@@ -2197,6 +2197,7 @@ See <a href="../administration/#limit-automated-applications">registration abuse
 <li><code>smtps://</code> defaults to port <strong>465</strong> and uses TLS from the start.</li>
 </ul>
 <p>With <code>smtp://</code>, if the relay does not offer <code>STARTTLS</code>, altero logs a warning and can continue in clear text. That can be acceptable for a relay on the same trusted host or container network. Over a network you do not control, prefer <code>smtps://</code>.</p>
+<p>Whenever TLS is used, altero verifies the relay's certificate against the system trust store and checks that it matches the host in the URL. If verification fails, the message is not sent and the log reports <code>certificate verify failed</code>. For a relay with a certificate from a private CA, <a href="../administration/#trust-a-private-certificate-authority">trust that CA</a> with <code>SSL_CERT_FILE</code> or <code>SSL_CERT_DIR</code>. A local relay whose self-signed certificate names another host fails verification: name a host in the URL that the certificate covers, or turn off <code>STARTTLS</code> for that relay.</p>
 <h3 id="encode-credentials-in-the-url">Encode credentials in the URL<a class="headerlink" href="#encode-credentials-in-the-url" title="Permanent link">&para;</a></h3>
 <p>Usernames and passwords are URL components. Characters such as <code>@</code>, <code>:</code>, <code>/</code>, <code>#</code>, <code>?</code> and <code>%</code> must be percent-encoded.</p>
 <p>For example:</p>

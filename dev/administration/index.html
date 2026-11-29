@@ -2880,7 +2880,8 @@ altero process or container environment before starting it.
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>Either variable replaces the system trust store for all outgoing HTTPS,
-including library migration from zotero.org. Use the system bundle with your CA
+including library migration from zotero.org, and for TLS to the
+<a href="../email/#smtp-url-format">SMTP relay</a>. Use the system bundle with your CA
 appended, not the CA alone.</p>
 </div>
 <div class="language-sh highlight"><pre><span></span><code><span id="__span-5-1"><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>cat<span class="w"> </span>/etc/ssl/certs/ca-certificates.crt<span class="w"> </span>private-ca.pem<span class="w"> </span>&gt;<span class="w"> </span>ca-bundle.pem
