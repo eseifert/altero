@@ -97,6 +97,8 @@ smtps://[username[:password]@]host[:port]
 
 With `smtp://`, if the relay does not offer `STARTTLS`, altero logs a warning and can continue in clear text. That can be acceptable for a relay on the same trusted host or container network. Over a network you do not control, prefer `smtps://`.
 
+Whenever TLS is used, altero verifies the relay's certificate against the system trust store and checks that it matches the host in the URL. If verification fails, the message is not sent and the log reports `certificate verify failed`. For a relay with a certificate from a private CA, [trust that CA](administration.md#trust-a-private-certificate-authority) with `SSL_CERT_FILE` or `SSL_CERT_DIR`. A local relay whose self-signed certificate names another host fails verification: name a host in the URL that the certificate covers, or turn off `STARTTLS` for that relay.
+
 ### Encode credentials in the URL
 
 Usernames and passwords are URL components. Characters such as `@`, `:`, `/`, `#`, `?` and `%` must be percent-encoded.

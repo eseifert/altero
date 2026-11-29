@@ -248,7 +248,8 @@ altero process or container environment before starting it.
 
 > [!WARNING]
 > Either variable replaces the system trust store for all outgoing HTTPS,
-> including library migration from zotero.org. Use the system bundle with your CA
+> including library migration from zotero.org, and for TLS to the
+> [SMTP relay](email.md#smtp-url-format). Use the system bundle with your CA
 > appended, not the CA alone.
 
 ```sh

@@ -7,6 +7,8 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Verify the SMTP relay's TLS certificate and host name for STARTTLS and `smtps://`; reported by [@arminbahl] ([Issue#78]).
+
 ## [1.0.0-rc.3] — 2026-11-26
 
 This release candidate fixes reported Zotero sync failures, protects library
@@ -606,3 +608,4 @@ The first release meant to be used by somebody other than its author.
 [Issue#76]: https://github.com/eseifert/altero/issues/76
 [@fullnamehere]: https://github.com/fullnamehere
 [Issue#77]: https://github.com/eseifert/altero/issues/77
+[Issue#78]: https://github.com/eseifert/altero/issues/78

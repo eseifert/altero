@@ -8,6 +8,9 @@ so the log is a delivery channel here rather than an error path.
 """
 
 import logging
+import smtplib
+import ssl
+from typing import Any
 
 import pytest
 
@@ -143,3 +146,50 @@ class TestTheSmtpSender:
 
         assert built["Bcc"] is None
         assert "\r\n" not in str(built["Subject"])
+
+
+class FakeRelay:
+    """Records what the sender asks of smtplib, without a network."""
+
+    def __init__(self, host: str, port: int, **kwargs: Any) -> None:
+        self.contexts: list[ssl.SSLContext | None] = [kwargs.get("context")]
+        RELAYS.append(self)
+
+    def __enter__(self) -> FakeRelay:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        pass
+
+    def starttls(self, context: ssl.SSLContext | None = None) -> None:
+        self.contexts.append(context)
+
+    def send_message(self, _: object) -> None:
+        pass
+
+
+RELAYS: list[FakeRelay] = []
+
+
+class TestTheRelayIsAuthenticated:
+    """Encryption to an unverified peer hands account links to whoever answers.
+
+    smtplib on its own verifies neither the certificate chain nor the host
+    name, for STARTTLS and implicit TLS alike.
+    """
+
+    @pytest.fixture(autouse=True)
+    def fake_relay(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        RELAYS.clear()
+        monkeypatch.setattr(smtplib, "SMTP", FakeRelay)
+        monkeypatch.setattr(smtplib, "SMTP_SSL", FakeRelay)
+
+    @pytest.mark.parametrize("url", ["smtp://mail.example.org", "smtps://mail.example.org"])
+    def test_the_tls_context_checks_certificate_and_host_name(self, url: str) -> None:
+        sender = mail.SmtpMailer(mail.SmtpConfig.from_url(url), sender="altero@example.org")
+
+        sender._deliver(message())
+
+        [context] = [context for context in RELAYS[0].contexts if context is not None]
+        assert context.verify_mode == ssl.CERT_REQUIRED
+        assert context.check_hostname is True

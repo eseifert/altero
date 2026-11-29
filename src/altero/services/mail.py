@@ -17,6 +17,7 @@ nothing and lose the change instead.
 import asyncio
 import logging
 import smtplib
+import ssl
 from dataclasses import dataclass
 from email.message import EmailMessage
 from typing import Protocol
@@ -141,14 +142,27 @@ class SmtpMailer:
     def _deliver(self, message: Message) -> None:
         """Send synchronously. Called off the event loop by :meth:`send`."""
         built = self.build(message)
-        client_class = smtplib.SMTP_SSL if self.config.implicit_tls else smtplib.SMTP
-        with client_class(self.config.host, self.config.port, timeout=TIMEOUT_SECONDS) as client:
+        # Without an explicit context smtplib verifies neither the chain nor
+        # the host name, so anyone on the path could receive account links.
+        # The default context honours SSL_CERT_FILE and SSL_CERT_DIR, as
+        # outgoing HTTPS does, which is how a private CA is trusted.
+        context = ssl.create_default_context()
+        if self.config.implicit_tls:
+            client = smtplib.SMTP_SSL(
+                self.config.host, self.config.port, timeout=TIMEOUT_SECONDS, context=context
+            )
+        else:
+            client = smtplib.SMTP(self.config.host, self.config.port, timeout=TIMEOUT_SECONDS)
+        with client:
             if not self.config.implicit_tls:
                 # Opportunistic: a relay on the local host commonly offers no
                 # TLS at all, and refusing to use it would leave that
-                # deployment unable to send anything.
+                # deployment unable to send anything. A relay that does offer
+                # it must present a certificate that verifies, though:
+                # falling back to clear text on failure would hand the
+                # connection to whoever presented the bad certificate.
                 try:
-                    client.starttls()
+                    client.starttls(context=context)
                 except smtplib.SMTPNotSupportedError:
                     logger.warning(
                         "%s does not offer STARTTLS; sending in the clear", self.config.host
