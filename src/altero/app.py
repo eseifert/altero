@@ -11,6 +11,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from altero import API_VERSION, __version__
 from altero.api.apiversion import ApiVersionMiddleware
+from altero.api.bodylimit import BodyLimitMiddleware
 from altero.api.compression import DecompressionMiddleware
 from altero.api.errors import register_error_handlers
 from altero.api.ratelimit import RateLimitMiddleware
@@ -207,6 +208,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Outermost, so the body is already decompressed by the time anything else
     # looks at it.
     app.add_middleware(DecompressionMiddleware)
+
+    # Outside decompression, so a body is counted as it arrives, and inside the
+    # rate limiter, which refuses without reading anything.
+    app.add_middleware(BodyLimitMiddleware, upload_bytes=settings.max_upload_bytes)
 
     # Refuse before doing any work, including before decompressing a body.
     limiter = RateLimiter(limit=settings.rate_limit, window=settings.rate_limit_window)

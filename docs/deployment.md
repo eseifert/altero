@@ -379,6 +379,7 @@ See [Email](email.md#group-notifications).
 Configure your proxy to:
 
 - Accept attachment uploads at least as large as `ALTERO_MAX_UPLOAD_MB` (1 GiB by default). A smaller proxy limit produces `413` errors.
+  altero holds every other request body to what its route needs (8 MiB for the browser interface, 64 KiB for OAuth, 128 MiB for the API) and answers `413` beyond it; a library archive being restored is not limited. Limit request header size at the proxy, which altero does not do.
 - Pass WebSocket upgrades for `/stream`, used by Zotero Desktop.
 - Stream `/web/libraries/<id>/events` without buffering, used for live browser updates. Allow idle connections for at least a minute.
 - Preserve altero's security headers and cache directives. Dynamic responses use `Cache-Control: no-store` by default because the same URL can return different accounts' data. Allow revalidation of `/app/sw.js` and `/app/manifest.webmanifest` on each visit.

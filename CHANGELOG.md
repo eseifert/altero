@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Refuse request bodies larger than their route needs as they arrive, before anything is read or authenticated.
 - Split `tag` and `itemType` alternatives in linear time, so a long run of spaces cannot block the server.
 - Treat a citation `locale` that is not a language tag as unknown, so it cannot stall rendering for every request.
 - Read gzip request bodies in linear time and refuse ones of more than 64 members, which could stall the server unauthenticated.
