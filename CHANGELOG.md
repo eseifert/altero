@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Withhold attachment `lastRead` from Zotero 7 and 8, which failed to sync it, and serve it as a number, as zotero.org does.
 - Read an uploaded library archive only after the signed-in owner is checked, not before.
 - Refuse request bodies larger than their route needs as they arrive, before anything is read or authenticated.
 - Split `tag` and `itemType` alternatives in linear time, so a long run of spaces cannot block the server.

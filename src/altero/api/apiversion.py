@@ -15,6 +15,7 @@ from starlette.responses import PlainTextResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from altero import API_VERSION
+from altero.serializers import LAST_READ_VISIBLE, last_read_visible
 
 
 class ApiVersionMiddleware:
@@ -54,4 +55,14 @@ class ApiVersionMiddleware:
                 MutableHeaders(scope=message)["Zotero-API-Version"] = str(API_VERSION)
             await send(message)
 
-        await self.app(scope, receive, labelled)
+        # What this client's items may carry, decided once for the request.
+        visible = LAST_READ_VISIBLE.set(
+            last_read_visible(
+                request.headers.get("User-Agent", ""),
+                request.headers.get("Zotero-Schema-Version"),
+            )
+        )
+        try:
+            await self.app(scope, receive, labelled)
+        finally:
+            LAST_READ_VISIBLE.reset(visible)

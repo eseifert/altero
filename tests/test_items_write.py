@@ -1185,7 +1185,7 @@ class TestPartialUploads:
 
         assert response.json()["failed"] == {}
         data = (await client.get("/users/1/items/IJ7GDYP9", headers=AUTH)).json()["data"]
-        assert data["lastRead"] == "1785524654"
+        assert data["lastRead"] == 1785524654
 
     async def test_a_new_item_still_needs_an_item_type(
         self, client: httpx2.AsyncClient, library: Library
@@ -1262,7 +1262,7 @@ class TestPartialUploads:
         ).json()
 
         assert body["failed"] == {}
-        assert body["successful"]["0"]["data"]["lastRead"] == "1785524654"
+        assert body["successful"]["0"]["data"]["lastRead"] == 1785524654
 
     async def test_a_patch_that_changes_the_type_keeps_the_rest(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library

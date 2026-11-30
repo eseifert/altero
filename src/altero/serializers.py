@@ -4,7 +4,9 @@ Like the service layer, this module is free of web-framework imports: callers
 supply the base URL and receive plain dictionaries.
 """
 
+import re
 from collections.abc import Mapping, Sequence
+from contextvars import ContextVar
 from datetime import datetime
 from typing import Any, Protocol
 from urllib.parse import quote_plus
@@ -269,6 +271,33 @@ def ordered_fields[V](item_type: str, fields: Mapping[str, V]) -> dict[str, V]:
     return ordered
 
 
+#: Whether the client being answered can take an attachment's ``lastRead``. Set
+#: for each request by :mod:`altero.api.apiversion`; anything else answers as
+#: for a current client.
+LAST_READ_VISIBLE: ContextVar[bool] = ContextVar("last_read_visible", default=True)
+
+#: Zotero 7 and 8 desktop, by the ``Gecko`` token beside the version, which keeps
+#: the mobile applications out of it whatever their version numbers reach.
+_OLD_DESKTOP = re.compile(r"Gecko/\d+ Zotero/[78]\.")
+
+
+def last_read_visible(user_agent: str, schema_version: str | None) -> bool:
+    """Return whether a client can be sent ``lastRead``, as upstream decides it.
+
+    It was added at schema version 42, and a client asking for an older one does
+    not expect it; Android read it only from 44. Zotero 7 and 8 fail on it -- an
+    unknown field, which ``fromJSON`` refuses -- even when their database says a
+    later schema, as it does after a downgrade from Zotero 9, so they are told
+    apart by their user agent.
+    """
+    version = int(schema_version) if schema_version and schema_version.isdigit() else 0
+    if version and version < 42:
+        return False
+    if "Android" in user_agent and version < 44:
+        return False
+    return not _OLD_DESKTOP.search(user_agent)
+
+
 def item(
     obj: Item,
     library: Library,
@@ -313,6 +342,20 @@ def item(
     # an attachment's fields is load-bearing (see `ordered_fields`).
     if str(data.get("mtime", "")).isdigit():
         data["mtime"] = int(data["mtime"])
+    # `lastRead` is upstream's integer column too, and it is sent only for a
+    # personal library -- where alone the desktop keeps it on the item, holding
+    # a group's in a synced setting -- and only to a client that can read it.
+    if "lastRead" in data:
+        last_read = str(data["lastRead"])
+        if (
+            library.type is LibraryType.USER
+            and last_read.isdigit()
+            and int(last_read)
+            and LAST_READ_VISIBLE.get()
+        ):
+            data["lastRead"] = int(last_read)
+        else:
+            del data["lastRead"]
 
     # Response JSON includes empty creators for regular items (upstream calls
     # toJSON with includeEmpty=true). Omission would leave a synced desktop's
