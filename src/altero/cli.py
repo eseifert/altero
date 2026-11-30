@@ -44,6 +44,11 @@ def _serve(settings: Settings) -> None:
         host=settings.host,
         port=settings.port,
         reload=settings.debug,
+        # One process: streaming subscriptions and migration jobs live in its
+        # memory, and a second worker would answer for jobs and announce
+        # changes it knows nothing about. Uvicorn would otherwise take
+        # WEB_CONCURRENCY from the environment, as platforms often set it.
+        workers=1,
         # Left to uvicorn rather than parsing the header here, so that one
         # notion of "the caller's address" serves the rate limiter and the
         # record of where a key was used. Nothing is believed unless a proxy

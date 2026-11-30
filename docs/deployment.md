@@ -492,7 +492,7 @@ Requests over the limit receive `429` with a whole-second `Retry-After`, which Z
 
 Unauthenticated requests are counted per client address. So are requests with a key that has not authenticated in the current window, as well as per key: made-up keys share their address's allowance. `/health` is never rate limited.
 
-The limiter is process-local. With several application workers, each process has its own allowance. Use the reverse proxy or another edge component if you need a deployment-wide defensive limit.
+The limiter is process-local. `altero serve` runs one process and ignores `WEB_CONCURRENCY`, because streaming subscriptions and migration jobs are held in its memory. Use the reverse proxy or another edge component if you need a deployment-wide defensive limit.
 
 ### Sign-in backoff
 
