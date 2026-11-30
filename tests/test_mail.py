@@ -153,6 +153,7 @@ class FakeRelay:
 
     def __init__(self, host: str, port: int, **kwargs: Any) -> None:
         self.contexts: list[ssl.SSLContext | None] = [kwargs.get("context")]
+        self.envelopes: list[Any] = []
         RELAYS.append(self)
 
     def __enter__(self) -> FakeRelay:
@@ -164,8 +165,8 @@ class FakeRelay:
     def starttls(self, context: ssl.SSLContext | None = None) -> None:
         self.contexts.append(context)
 
-    def send_message(self, _: object) -> None:
-        pass
+    def send_message(self, _: object, from_addr: Any = None, to_addrs: Any = None) -> None:
+        self.envelopes.append(to_addrs)
 
 
 RELAYS: list[FakeRelay] = []
@@ -194,6 +195,18 @@ class TestTheRelayIsAuthenticated:
         assert context.verify_mode == ssl.CERT_REQUIRED
         assert context.check_hostname is True
 
+    def test_the_envelope_names_only_the_one_recipient(self) -> None:
+        """The address check allows a comma, and smtplib read the recipients
+        from the To header, where a comma separates two of them."""
+        sender = mail.SmtpMailer(
+            mail.SmtpConfig.from_url("smtp://mail.example.org?tls=none"),
+            sender="altero@example.org",
+        )
+
+        sender._deliver(mail.Message(to="ada,mallory@evil.example", subject="Confirm", body="text"))
+
+        assert RELAYS[0].envelopes == [["ada,mallory@evil.example"]]
+
 
 class StrippedRelay(FakeRelay):
     """A relay whose STARTTLS offer is missing, as an attacker on the path
@@ -210,7 +223,7 @@ class StrippedRelay(FakeRelay):
     def login(self, user: str, password: str) -> None:
         self.logins.append(user)
 
-    def send_message(self, _: object) -> None:
+    def send_message(self, _: object, from_addr: Any = None, to_addrs: Any = None) -> None:
         self.sent += 1
 
 

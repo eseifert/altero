@@ -203,7 +203,10 @@ class SmtpMailer:
                     )
             if self.config.username is not None:
                 client.login(self.config.username, self.config.password or "")
-            client.send_message(built)
+            # The envelope names the one address, rather than whatever smtplib
+            # would read out of the To header, where a comma in an address
+            # that passed the check makes two recipients of it.
+            client.send_message(built, to_addrs=[message.to])
 
     async def send(self, message: Message) -> bool:
         # smtplib is blocking, and there is no async client in the standard
