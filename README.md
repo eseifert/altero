@@ -88,6 +88,7 @@ Read the full documentation at **<https://altero.run/>**, or start here:
 | Manage accounts and policies | [Administration](https://altero.run/latest/administration/) |
 | Find a setting | [Configuration](https://altero.run/latest/configuration/) |
 | Develop or help test | [Contributing](https://altero.run/latest/#for-contributors) |
+| Report a vulnerability | [Security policy](SECURITY.md) |
 
 ## Help improve altero
 

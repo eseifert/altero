@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/eseifert/altero/security/advisories/new
+    about: Report it privately; see SECURITY.md. Do not open a public issue.
   - name: Setup help and questions
     url: https://github.com/eseifert/altero/discussions
     about: Ask a usage or deployment question in Discussions.
