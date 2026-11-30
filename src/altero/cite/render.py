@@ -82,6 +82,18 @@ def _as_text(value: Any) -> Any:
     return "".join(parts)
 
 
+#: What a locale looks like: a language and subtags, as in ``en-US`` or
+#: ``zh-Hant-TW``. citeproc-py builds an XPath expression from the name it is
+#: given, so anything else could be a query of the caller's own -- one that took
+#: a minute on the single rendering thread was a request anybody could send.
+_LOCALE = re.compile(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*")
+
+
+def _locale(name: str) -> str:
+    """Return ``name`` if it can be a locale, or the default as an unknown one gets."""
+    return name if len(name) <= 35 and _LOCALE.fullmatch(name) else DEFAULT_LOCALE
+
+
 @lru_cache(maxsize=32)
 def _style(name: str, locale: str) -> Any:
     """Return the parsed style, kept for reuse across requests.
@@ -145,7 +157,7 @@ def _render(items: list[dict[str, Any]], style_name: str, locale: str) -> tuple[
     from citeproc import Citation, CitationItem, CitationStylesBibliography, formatter
     from citeproc.source.json import CiteProcJSON
 
-    style = _style(style_name, locale)
+    style = _style(style_name, _locale(locale))
     source = CiteProcJSON(
         [
             {

@@ -1,5 +1,6 @@
 """CSL JSON, bibliographies and citations."""
 
+import asyncio
 from typing import Any
 
 import httpx2
@@ -305,6 +306,40 @@ class TestFormats:
 
         assert response.status_code == 400
         assert response.text == "Invalid style"
+
+    @pytest.mark.parametrize(
+        "locale",
+        [
+            # citeproc-py puts the name into an XPath expression: this one made
+            # the single rendering thread count every element, nested.
+            'x" or count(//*[count(//*[count(//*)>0])>0])>0 or "a"="b',
+            'x"]|//*|//*[@xml:lang="',
+            "../../en-US",
+        ],
+    )
+    async def test_a_locale_that_could_not_be_one_falls_back_to_english(
+        self, client: httpx2.AsyncClient, library: Library, article: Item, locale: str
+    ) -> None:
+        """As an unknown locale does, and without asking citeproc about it."""
+        english = await client.get("/users/1/items?format=bib", headers=AUTH)
+
+        response = await asyncio.wait_for(
+            client.get("/users/1/items", params={"format": "bib", "locale": locale}, headers=AUTH),
+            timeout=10,
+        )
+
+        assert response.status_code == 200
+        assert response.text == english.text
+
+    async def test_a_real_locale_is_still_used(
+        self, client: httpx2.AsyncClient, library: Library, article: Item
+    ) -> None:
+        response = await client.get(
+            "/users/1/items?format=bib&style=apa&locale=de-DE", headers=AUTH
+        )
+
+        assert response.status_code == 200
+        assert "Doe" in response.text
 
     async def test_the_citation_formats_are_only_for_items(
         self, client: httpx2.AsyncClient, library: Library
