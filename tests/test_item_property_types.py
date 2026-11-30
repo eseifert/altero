@@ -254,6 +254,29 @@ async def test_an_access_date_that_is_not_a_date_is_refused(
     assert body["failed"]["0"]["message"].startswith("'accessDate' must be in ISO 8601")
 
 
+@pytest.mark.parametrize("last_read", ["1700000000", 1.5, True])
+async def test_last_read_must_be_an_integer(
+    client: httpx2.AsyncClient, library: Library, last_read: Any
+) -> None:
+    body = await post(
+        client,
+        {"itemType": "attachment", "linkMode": "imported_file", "lastRead": last_read},
+    )
+
+    assert body["failed"]["0"]["message"] == "'lastRead' must be a Unix timestamp integer"
+
+
+async def test_last_read_is_kept_as_the_desktop_sends_it(
+    client: httpx2.AsyncClient, library: Library
+) -> None:
+    body = await post(
+        client,
+        {"itemType": "attachment", "linkMode": "imported_file", "lastRead": 1700000000},
+    )
+
+    assert body["successful"]["0"]["data"]["lastRead"] == 1700000000
+
+
 @pytest.mark.parametrize("deleted", ["false", "0", 2, None])
 async def test_deleted_must_be_a_boolean(
     client: httpx2.AsyncClient, library: Library, deleted: Any
@@ -311,3 +334,16 @@ async def test_a_stored_mtime_that_is_not_a_number_does_not_break_the_download(
 
     assert response.status_code == 302
     assert response.headers["Zotero-File-Modification-Time"] == "0"
+
+
+def test_last_read_is_refused_in_a_group_library() -> None:
+    """It would tell every member when one of them last read something."""
+    from altero.errors import InvalidInputError
+    from altero.services.itemwrites import validate_item
+
+    with pytest.raises(InvalidInputError, match="valid only for user library items"):
+        validate_item(
+            {"itemType": "attachment", "linkMode": "imported_file", "lastRead": 1},
+            None,
+            LibraryType.GROUP,
+        )

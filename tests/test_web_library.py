@@ -364,7 +364,7 @@ class TestBrowsing:
                     "title": "The PDF",
                     "url": "http://example.org/a.pdf",
                     "parentItem": parent,
-                    "lastRead": str(int(time.time()) - 3600),
+                    "lastRead": int(time.time()) - 3600,
                 }
             ],
         )
@@ -395,7 +395,7 @@ class TestBrowsing:
                     "title": "The PDF",
                     "url": "http://example.org/a.pdf",
                     "parentItem": parent,
-                    "lastRead": str(int(time.time()) - 400 * 24 * 3600),
+                    "lastRead": int(time.time()) - 400 * 24 * 3600,
                 }
             ],
         )

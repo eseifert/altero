@@ -268,6 +268,22 @@ def _access_date(value: str) -> str:
     )
 
 
+def _last_read(value: Any, library_type: LibraryType) -> str:
+    """When an attachment was last opened, as upstream takes it.
+
+    Seconds since the epoch as an integer, and only in a personal library: in a
+    group it would tell every member when one of them last read something.
+    An empty string or ``false`` clears it.
+    """
+    if library_type != LibraryType.USER:
+        raise InvalidInputError("'lastRead' is valid only for user library items")
+    if value == "" or value is False:
+        return ""
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise InvalidInputError("'lastRead' must be a Unix timestamp integer")
+    return str(value)
+
+
 def _check_attachment_properties(payload: dict[str, Any], link_mode: str) -> None:
     """Refuse file properties a link mode has no use for, as upstream does.
 
@@ -553,6 +569,8 @@ def validate_item(
                     fields[name] = _checked_md5(value)
                 elif name == "mtime":
                     fields[name] = _mtime(value)
+                elif name == "lastRead":
+                    fields[name] = _last_read(value, library_type)
                 else:
                     fields[name] = str(value)
             continue
