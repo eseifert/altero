@@ -107,7 +107,9 @@ async def test_a_key_cannot_list_another_users_groups(
 async def test_groups_are_listed_for_their_member(
     client: httpx2.AsyncClient, session: AsyncSession
 ) -> None:
-    await _setup(session)
+    await make_user(session, user_id=1, username="octocat", display_name="Mona Lisa")
+    # A key that may read groups: one that may not is shown none of them.
+    await make_api_key(session, key=KEY, user_id=1, all_groups_read=True)
     await make_group(session, group_id=100, owner_id=1, name="Research")
 
     response = await client.get("/users/1/groups", headers={"Zotero-API-Key": KEY})

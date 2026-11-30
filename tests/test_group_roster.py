@@ -262,3 +262,33 @@ class TestTheVersionMoves:
         await invitations.accept(session, invitation, carol)
 
         assert await self.version(session, library) == before + 1
+
+
+class TestAKeyWithoutGroupAccess:
+    """A key that may not read a group learns nothing of it, as on zotero.org.
+
+    The group listing and the roster checked only membership, so a key made
+    without group access -- or an OAuth token asking only for ``openid`` --
+    was handed every private group's name, description and members.
+    """
+
+    NARROW = "NarrowKeyNoGroupsAtAll12"
+
+    @pytest.fixture
+    async def dave(self, session: AsyncSession, people: None) -> None:
+        await make_user(session, user_id=4, username="dave")
+        await make_api_key(session, key=self.NARROW, user_id=4)
+        await make_group(session, owner_id=1, members={4: "member"}, name="Private")
+
+    async def test_the_group_is_not_listed(self, client: httpx2.AsyncClient, dave: None) -> None:
+        response = await client.get("/users/4/groups", headers={"Zotero-API-Key": self.NARROW})
+
+        assert response.status_code == 200
+        assert response.json() == []
+        assert "Private" not in response.text
+
+    async def test_its_members_are_not_listed(self, client: httpx2.AsyncClient, dave: None) -> None:
+        response = await client.get("/groups/100/users", headers={"Zotero-API-Key": self.NARROW})
+
+        assert response.status_code == 404
+        assert "alice" not in response.text

@@ -636,6 +636,8 @@ A group's JSON lists `admins` and `members` as user ids, and the desktop needs t
 
 **Only members see the lists.** zotero.org shows them to anyone who can read the group, which for a public group is anybody. Nobody outside a group syncs it, so for a stranger the lists would only reveal who belongs.
 
+**A credential lists only the groups it may read**, as on zotero.org, and only those groups' members. A key made without group access, such as one from `altero key add` without `--groups`, lists no groups at all.
+
 The client fetches a group again only when its version changes, so every membership change advances it — from the API, the browser, the command line or an accepted invitation.
 
 ### Finer roles for one member

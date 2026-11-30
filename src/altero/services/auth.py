@@ -536,6 +536,25 @@ def member_permission(membership: GroupMember) -> str:
     return membership.permission
 
 
+async def get_group_overrides(
+    session: AsyncSession, api_key: Credential | None, library_ids: Sequence[int]
+) -> dict[int, ApiKeyGroupAccess]:
+    """Return the key's per-group access for each of ``library_ids`` that has one.
+
+    :func:`get_group_override` for many groups at once, in one query, for a
+    caller deciding about a whole list of them.
+    """
+    if api_key is None or api_key.key_id is None or not library_ids:
+        return {}
+    rows = await session.scalars(
+        select(ApiKeyGroupAccess).where(
+            ApiKeyGroupAccess.api_key_id == api_key.key_id,
+            ApiKeyGroupAccess.library_id.in_(list(library_ids)),
+        )
+    )
+    return {row.library_id: row for row in rows}
+
+
 async def get_group_override(
     session: AsyncSession,
     library: Library,

@@ -190,6 +190,20 @@ async def list_user_groups(
         # owner belongs to -- which is the leak the grant was made to close, and
         # it would happen on the first request of every sync.
         memberships = [entry for entry in memberships if entry[0].id in resources.libraries]
+    # Nor any group the credential may not read, as upstream's getAllAdvanced
+    # leaves out a group the key cannot view: its name, description and members
+    # are the group's, and a key withheld from it should not learn them.
+    # The groups that are left are named by the grant, if it names any, so no
+    # confinement narrows them further; the membership and group come with
+    # each, and the key's overrides are read for all of them at once.
+    overrides = await auth.get_group_overrides(
+        session, api_key, [library.id for library, _, _ in memberships]
+    )
+    memberships = [
+        (library, group, member)
+        for library, group, member in memberships
+        if auth.access_for(library, api_key, overrides.get(library.id), member, group).read
+    ]
 
     query = parse_list_query(
         list(request.query_params.multi_items()),
@@ -350,6 +364,8 @@ async def list_group_users(
     if api_key is None or library.type is not LibraryType.GROUP:
         raise NotFoundError("Group not found")
     if await groups.membership(session, library, api_key.user_id) is None:
+        raise NotFoundError("Group not found")
+    if not (await auth.get_access(session, library, api_key)).read:
         raise NotFoundError("Group not found")
 
     return JSONResponse(
