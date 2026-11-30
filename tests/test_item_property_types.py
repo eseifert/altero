@@ -161,6 +161,44 @@ async def test_an_author_is_allowed_on_every_item_type(
     )
 
 
+@pytest.mark.parametrize(
+    ("attachment", "message"),
+    [
+        (
+            {"linkMode": "linked_url", "url": "https://example.org", "filename": "a.pdf"},
+            "'filename' is valid only for imported and embedded-image attachments",
+        ),
+        (
+            {"linkMode": "linked_file", "path": "/a.pdf", "md5": "0" * 32},
+            "'md5' is valid only for imported and embedded-image attachments",
+        ),
+        ({"linkMode": "imported_file", "path": "/a.pdf"}, "'path' is valid only for linked file"),
+    ],
+)
+async def test_a_file_property_its_link_mode_has_no_use_for_is_refused(
+    client: httpx2.AsyncClient, library: Library, attachment: dict, message: str
+) -> None:
+    """Stored and served before, so a link claimed a file it could not have."""
+    body = await post(client, {"itemType": "attachment", **attachment})
+
+    assert body["failed"]["0"]["message"].startswith(message)
+
+
+async def test_what_the_desktop_sends_for_each_link_mode_is_kept(
+    client: httpx2.AsyncClient, library: Library
+) -> None:
+    body = await post(
+        client, {"itemType": "attachment", "linkMode": "linked_file", "path": "/a.pdf"}
+    )
+    imported = await post(
+        client,
+        {"itemType": "attachment", "linkMode": "imported_url", "filename": "a.html", "md5": None},
+    )
+
+    assert body["successful"]["0"]["data"]["path"] == "/a.pdf"
+    assert imported["successful"]["0"]["data"]["filename"] == "a.html"
+
+
 @pytest.mark.parametrize("deleted", ["false", "0", 2, None])
 async def test_deleted_must_be_a_boolean(
     client: httpx2.AsyncClient, library: Library, deleted: Any

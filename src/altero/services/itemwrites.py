@@ -230,6 +230,29 @@ def _check_field_lengths(fields: dict[str, str], label: str | None) -> None:
             )
 
 
+def _check_attachment_properties(payload: dict[str, Any], link_mode: str) -> None:
+    """Refuse file properties a link mode has no use for, as upstream does.
+
+    A link has no file, so no name or digest; only a linked file has a path;
+    an embedded image has no character set and no note. The desktop sends
+    exactly these, so only another client is refused.
+    """
+    for name in ("filename", "md5", "mtime"):
+        if name in payload and not (
+            link_mode.startswith("imported_") or link_mode == "embedded_image"
+        ):
+            raise InvalidInputError(
+                f"'{name}' is valid only for imported and embedded-image attachments"
+            )
+    if "path" in payload and link_mode != "linked_file":
+        raise InvalidInputError("'path' is valid only for linked file attachment items")
+    if link_mode == "embedded_image":
+        if payload.get("charset", "") != "":
+            raise InvalidInputError("'charset' is not valid for embedded images")
+        if payload.get("note", "") != "":
+            raise InvalidInputError("'note' property is not valid for embedded images")
+
+
 def _check_creator_name_lengths(creator: dict[str, str]) -> None:
     """Refuse a creator with a name too long to store, as upstream does.
 
@@ -521,6 +544,11 @@ def validate_item(
             fields["linkMode"] = link_mode
         elif existing is None:
             raise InvalidInputError("'linkMode' property not provided")
+        _check_attachment_properties(
+            payload,
+            fields.get("linkMode")
+            or (existing.field_values().get("linkMode", "") if existing else ""),
+        )
 
     if existing is not None and existing.item_type == item_type:
         _check_unchangeable(fields, existing)

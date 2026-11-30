@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Refuse attachment file properties that the link mode has no use for, such as a `filename` on a link, as zotero.org does.
 - Check creators as zotero.org does: both name halves or neither, no unknown properties, and `author` on any item type.
 - Refuse item field values that are arrays or objects instead of storing their Python spelling.
 - Trim item tag names and drop empty ones, and refuse malformed tag objects, as zotero.org does.
