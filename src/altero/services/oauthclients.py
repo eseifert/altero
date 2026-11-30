@@ -12,8 +12,9 @@ use of it. An instance with no clients registered has an authorization server
 that will not issue anything, which is the correct resting state.
 """
 
+import re
 import secrets
-from urllib.parse import urlparse, urlunparse
+from urllib.parse import urlparse
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -72,10 +73,28 @@ def validate_redirect_uri(uri: str) -> str:
     return uri
 
 
-def _without_port(uri: str) -> str:
-    parsed = urlparse(uri)
-    host = f"[{parsed.hostname}]" if parsed.hostname and ":" in parsed.hostname else parsed.hostname
-    return urlunparse(parsed._replace(netloc=host or ""))
+#: An ``http`` URI whose authority is a host and at most a numeric port. Nothing
+#: else may stand there: no user information, and no backslash, which a browser
+#: reads as the slash that ends the host while a URI parser does not.
+_LOOPBACK_URI = re.compile(
+    r"http://(?P<host>\[[0-9a-fA-F:.]+\]|[0-9A-Za-z.-]+)(?::(?P<port>[0-9]{1,5}))?(?P<rest>[/?][^\\]*)?",
+)
+
+
+def _without_port(uri: str) -> str | None:
+    """Return a loopback ``uri`` with its port removed, or ``None`` if it is not one.
+
+    Read with a pattern rather than :func:`urlparse`, which takes everything up
+    to an ``@`` as user information and a backslash as an ordinary character:
+    ``http://evil.example\\@127.0.0.1/callback`` is a loopback address to it,
+    and ``evil.example`` to the browser that follows it.
+    """
+    match = _LOOPBACK_URI.fullmatch(uri)
+    if match is None or match["host"].strip("[]").lower() not in LOOPBACK_HOSTS:
+        return None
+    if match["port"] is not None and not 0 < int(match["port"]) < 65536:
+        return None
+    return f"http://{match['host'].lower()}{match['rest'] or ''}"
 
 
 def _matches(registered: list[str], uri: str) -> bool:
@@ -91,17 +110,10 @@ def _matches(registered: list[str], uri: str) -> bool:
     if uri in registered:
         return True
 
-    presented = urlparse(uri)
-    if presented.scheme != "http" or presented.hostname not in LOOPBACK_HOSTS:
-        return False
-
     stripped = _without_port(uri)
-    return any(
-        urlparse(candidate).scheme == "http"
-        and urlparse(candidate).hostname in LOOPBACK_HOSTS
-        and _without_port(candidate) == stripped
-        for candidate in registered
-    )
+    if stripped is None:
+        return False
+    return any(_without_port(candidate) == stripped for candidate in registered)
 
 
 def post_logout_uri_permitted(client: OAuthClient, uri: str) -> bool:

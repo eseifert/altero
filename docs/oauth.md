@@ -47,7 +47,9 @@ Matching is exact, including path and query.
 
 For a native app's loopback callback, the port may vary: registering
 `http://127.0.0.1:1/callback` permits another port at that same host and path.
-`localhost` and `[::1]` have the same exception.
+`localhost` and `[::1]` have the same exception. Only the port may differ: a
+presented address with user information or a backslash before the host is
+refused.
 
 ## What an application gets
 

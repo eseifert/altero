@@ -371,6 +371,29 @@ class TestTheRedirectUriIsMatchedAgainstTheRegistration:
 
         assert response.status_code == 403
 
+    @pytest.mark.parametrize(
+        "redirect_uri",
+        [
+            # A browser reads the backslash as the slash ending the host, so
+            # this goes to attacker.example, while a URI parser saw loopback.
+            "http://attacker.example\\@127.0.0.1:54321/callback",
+            "http://attacker.example%5C@127.0.0.1:54321/callback",
+            "http://attacker.example@127.0.0.1:54321/callback",
+            "http://127.0.0.1:54321\\@attacker.example/callback",
+            "http://127.0.0.1:99999/callback",
+        ],
+    )
+    async def test_the_loopback_exception_takes_nothing_but_a_port(
+        self, client: httpx2.AsyncClient, session: AsyncSession, redirect_uri: str
+    ) -> None:
+        await make_client(session, redirect_uris=["http://127.0.0.1:1/callback"])
+        _, challenge = pkce()
+
+        response = await authorize(client, challenge=challenge, redirect_uri=redirect_uri)
+
+        assert response.status_code == 403
+        assert "location" not in response.headers
+
     async def test_plain_http_to_the_open_internet_cannot_be_registered(
         self, session: AsyncSession
     ) -> None:

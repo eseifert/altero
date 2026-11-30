@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Refuse loopback redirect URIs carrying user information or a backslash, which sent authorization codes elsewhere.
 - Serve attachments only under well-formed content types, so a crafted type cannot run an HTML file as a page.
 - Refuse changing an annotation's type other than between highlight and underline, as zotero.org does.
 - Refuse changing an existing attachment's link mode, as zotero.org does.
