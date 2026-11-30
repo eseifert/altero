@@ -385,7 +385,7 @@ Configure your proxy to:
 - Pass WebSocket upgrades for `/stream`, used by Zotero Desktop.
 - Stream `/web/libraries/<id>/events` without buffering, used for live browser updates. Allow idle connections for at least a minute.
 - Preserve altero's security headers and cache directives. Dynamic responses use `Cache-Control: no-store` by default because the same URL can return different accounts' data. Allow revalidation of `/app/sw.js` and `/app/manifest.webmanifest` on each visit.
-- Pass the external `Host`, and overwrite `X-Forwarded-For` with the actual client address.
+- Pass the external `Host`, and overwrite `X-Forwarded-For` with the actual client address. With an `https://` `ALTERO_PUBLIC_URL`, a request for that host gets `Secure` cookies even when the proxy's forwarded scheme is not trusted.
 
 Set `ALTERO_PUBLIC_URL` to the external HTTPS address. Set
 `ALTERO_FORWARDED_ALLOW_IPS` to the connecting proxy's address so client IPs

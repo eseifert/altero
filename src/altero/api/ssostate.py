@@ -14,6 +14,7 @@ import secrets
 from starlette.requests import Request
 from starlette.responses import Response
 
+from altero.api import cookies
 from altero.services import oidc
 
 _SECRET = re.compile(r"[A-Za-z0-9_-]{43}")
@@ -21,7 +22,7 @@ _SECRET = re.compile(r"[A-Za-z0-9_-]{43}")
 
 def _cookie_name(request: Request) -> str:
     # HTTPS forbids a sibling subdomain from planting this cookie via Domain.
-    return "__Host-altero_sso" if request.url.scheme == "https" else "altero_sso"
+    return "__Host-altero_sso" if cookies.secure(request) else "altero_sso"
 
 
 def _signature(secret: str, nonce: str) -> str:
@@ -57,7 +58,7 @@ def set_cookie(response: Response, request: Request, secret: str) -> Response:
         _cookie_name(request),
         secret,
         httponly=True,
-        secure=request.url.scheme == "https",
+        secure=cookies.secure(request),
         samesite="lax",
         path="/",
         max_age=int(oidc.REQUEST_LIFETIME.total_seconds()),

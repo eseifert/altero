@@ -7,11 +7,14 @@ every library and a CSRF target with the whole protocol behind it.
 """
 
 from datetime import UTC, datetime
+from pathlib import Path
 
 import httpx2
+import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.services import admin, totp, webauth
+from altero.settings import Settings
 
 PASSWORD = "correct horse battery staple"
 
@@ -324,3 +327,33 @@ class TestTheV3ApiIsUntouched:
 
 def _now() -> int:
     return int(datetime.now(UTC).timestamp())
+
+
+class TestCookiesBehindATlsProxy:
+    """Behind a TLS proxy whose forwarded headers altero was not told to trust,
+    every request looks like plain http, and the session cookie went out
+    without Secure. The public address says what browsers actually use."""
+
+    @pytest.fixture
+    def settings(self, tmp_path: Path) -> Settings:
+        return Settings(
+            database_url=f"sqlite+aiosqlite:///{tmp_path / 'test.sqlite'}",
+            storage_path=tmp_path / "storage",
+            public_url="https://altero.example.org",
+        )
+
+    async def test_the_session_cookie_is_secure(self, client: httpx2.AsyncClient) -> None:
+        """The proxy passes the external host on, over plain http."""
+        client.headers["Host"] = "altero.example.org"
+        response = await register(client)
+
+        cookies = [h.lower() for h in response.headers.get_list("set-cookie")]
+        assert all("secure" in cookie for cookie in cookies)
+        assert any("altero_session" in cookie for cookie in cookies)
+
+    async def test_another_host_is_left_alone(self, client: httpx2.AsyncClient) -> None:
+        """Somebody reaching the server directly, over plain http, can still sign in."""
+        response = await register(client)
+
+        cookies = [h.lower() for h in response.headers.get_list("set-cookie")]
+        assert not any("secure" in cookie for cookie in cookies)

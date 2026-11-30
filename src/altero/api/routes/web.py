@@ -26,6 +26,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from altero import API_VERSION, __version__
+from altero.api import cookies
 from altero.api.deps import SessionDep
 from altero.api.local_auth import SsoOnlyDep, require_local_auth
 from altero.errors import ForbiddenError, InvalidInputError
@@ -165,7 +166,7 @@ def _is_secure(request: Request) -> bool:
     cookie Secure over plain HTTP means the browser discards it and nobody can
     sign in at all -- which is the state a developer on localhost would hit.
     """
-    return request.url.scheme == "https"
+    return cookies.secure(request)
 
 
 def _set_session_cookies(response: Response, request: Request, token: str) -> None:

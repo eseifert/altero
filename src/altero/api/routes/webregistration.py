@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
+from altero.api import cookies
 from altero.api.deps import SessionDep
 from altero.api.local_auth import require_local_auth
 from altero.api.routes.web import _client_address
@@ -60,7 +61,7 @@ def _set_applicant(response: Response, request: Request, token: str) -> None:
         COOKIE,
         token,
         httponly=True,
-        secure=request.url.scheme == "https",
+        secure=cookies.secure(request),
         samesite="lax",
         path=COOKIE_PATH,
         max_age=int(registrationaccess.LIFETIME.total_seconds()),
@@ -152,7 +153,7 @@ async def status(request: Request, applicant: ApplicantDep) -> Response:
         CSRF_COOKIE,
         _csrf(request.cookies[COOKIE]),
         httponly=False,
-        secure=request.url.scheme == "https",
+        secure=cookies.secure(request),
         samesite="lax",
         path="/",
         max_age=int(registrationaccess.LIFETIME.total_seconds()),
