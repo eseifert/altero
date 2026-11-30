@@ -3,7 +3,8 @@
 SQLite refuses a bound integer past 64 bits, and PostgreSQL one past the 32 bits
 of its version columns, so ``since=9223372036854775808`` failed with a 500.
 Upstream accepts any number there and answers with nothing newer; ``start``
-past the end is an empty page.
+past the end is an empty page, and one past the deepest a listing takes is a
+400 rather than a failure.
 """
 
 import httpx2
@@ -11,6 +12,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.models import Library, LibraryType
+from altero.query import MAX_LIST_START
 from altero.services.auth import get_library
 from tests.factories import (
     index_fulltext,
@@ -74,11 +76,19 @@ async def test_a_since_beyond_any_version_finds_nothing_newer(
 async def test_a_start_beyond_the_end_is_an_empty_page(
     client: httpx2.AsyncClient, library: Library
 ) -> None:
-    response = await client.get(f"/users/1/items?start={HUGE}", headers=AUTH)
+    response = await client.get(f"/users/1/items?start={MAX_LIST_START}", headers=AUTH)
 
     assert response.status_code == 200, response.text
     assert response.json() == []
     assert response.headers["Total-Results"] == "1"
+
+
+async def test_a_start_beyond_any_listing_is_refused_not_failed(
+    client: httpx2.AsyncClient, library: Library
+) -> None:
+    response = await client.get(f"/users/1/items?start={HUGE}", headers=AUTH)
+
+    assert response.status_code == 400
 
 
 async def test_settings_refuse_a_since_that_is_not_a_number(

@@ -10,6 +10,7 @@ gained a capability worth naming.
 - Refuse changing an annotation's type other than between highlight and underline, as zotero.org does.
 - Refuse changing an existing attachment's link mode, as zotero.org does.
 - Require a known link mode on new attachments and store it in lower case, as zotero.org does.
+- Refuse API listings starting beyond 50,000 objects, as zotero.org does; sync by version instead.
 - Verify the SMTP relay's TLS certificate and host name for STARTTLS and `smtps://`; reported by [@arminbahl] ([Issue#78]).
 
 ## [1.0.0-rc.3] — 2026-11-26

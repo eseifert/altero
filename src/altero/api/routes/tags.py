@@ -106,13 +106,16 @@ def _render_tags(
     )
 
 
-def tag_query(request: Request, formats: frozenset[Format] = OBJECT_FORMATS) -> ListQuery:
+def tag_query(
+    request: Request, formats: frozenset[Format] = OBJECT_FORMATS, *, listing: bool = True
+) -> ListQuery:
     return parse_list_query(
         list(request.query_params.multi_items()),
         sort_fields=TAG_SORT_FIELDS,
         default_sort="title",
         tag_endpoint=True,
         formats=formats,
+        listing=listing,
     )
 
 
@@ -143,7 +146,7 @@ async def get_tag(
     access: AccessDep,
     base_url: BaseUrlDep,
 ) -> Response:
-    query = tag_query(request, SINGLE_NAMED_FORMATS)
+    query = tag_query(request, SINGLE_NAMED_FORMATS, listing=False)
     summary = await tags_service.get_tag(session, library, tag_name, permit=access)
     envelope = serializers.tag(summary.name, summary.type, summary.num_items, library, base_url)
 

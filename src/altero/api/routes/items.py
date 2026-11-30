@@ -90,11 +90,14 @@ async def feed_description(
     return template.format(name=name)
 
 
-def item_query(request: Request, formats: frozenset[Format] = ITEM_FORMATS) -> ListQuery:
+def item_query(
+    request: Request, formats: frozenset[Format] = ITEM_FORMATS, *, listing: bool = True
+) -> ListQuery:
     return parse_list_query(
         list(request.query_params.multi_items()),
         sort_fields=ITEM_SORT_FIELDS,
         formats=formats,
+        listing=listing,
     )
 
 
@@ -395,7 +398,7 @@ async def get_item(
     access: AccessDep,
     base_url: BaseUrlDep,
 ) -> Response:
-    query = item_query(request, SINGLE_OBJECT_FORMATS)
+    query = item_query(request, SINGLE_OBJECT_FORMATS, listing=False)
     if (response := not_modified(request, library.version)) is not None:
         return response
 

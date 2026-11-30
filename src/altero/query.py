@@ -231,6 +231,11 @@ MAX_VERSION = 2**31 - 1
 #: backends take as an ``OFFSET``.
 MAX_START = 2**31 - 1
 
+#: The deepest ``start`` a listing accepts. Upstream refuses more since
+#: dataserver 56b69d3: every page of a deep offset scans each row before it,
+#: and version-based syncing reaches a whole library without paging that far.
+MAX_LIST_START = 50000
+
 
 def clamp_version(value: int) -> int:
     """Return a requested ``since`` as a version the database can compare.
@@ -350,6 +355,7 @@ def parse_list_query(
     tag_endpoint: bool = False,
     formats: frozenset[Format] = OBJECT_FORMATS,
     content_values: frozenset[str] | None = None,
+    listing: bool = True,
 ) -> ListQuery:
     """Build a :class:`ListQuery` from a request's query parameters.
 
@@ -365,6 +371,12 @@ def parse_list_query(
         content_values: Atom ``content`` values this endpoint can render.
             Defaults to the item set when every format is on offer and to the
             reduced one otherwise.
+        listing: Whether the request lists objects rather than naming one.
+            Only a listing is held to :data:`MAX_LIST_START`.
+
+    Raises:
+        InvalidInputError: if a listing asks to start beyond
+            :data:`MAX_LIST_START`.
     """
     if content_values is None:
         # An endpoint that can render a bibliography is an item endpoint, and
@@ -422,6 +434,14 @@ def parse_list_query(
         if "content" in single:
             raise InvalidInputError("'content' is valid only for format=atom")
 
+    start = min(max(0, _parse_int(single.get("start"), 0, "start")), MAX_START)
+    if listing and start > MAX_LIST_START:
+        raise InvalidInputError(
+            f"'start' cannot be greater than {MAX_LIST_START}. To retrieve all data in a "
+            "library, use version-based syncing: "
+            "https://www.zotero.org/support/dev/web_api/v3/syncing"
+        )
+
     limit = clamp_limit(
         _parse_int(single.get("limit"), None, "limit"),
         maximum=limit_maximum(response_format),
@@ -454,7 +474,7 @@ def parse_list_query(
         sort=sort,
         direction=direction,
         limit=limit,
-        start=min(max(0, _parse_int(single.get("start"), 0, "start")), MAX_START),
+        start=start,
         include_trashed=single.get("includeTrashed") == "1",
         style=single.get("style") or DEFAULT_STYLE,
         locale=single.get("locale") or DEFAULT_LOCALE,

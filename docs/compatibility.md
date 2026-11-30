@@ -147,6 +147,7 @@ All three matter because this is how a sync downloads changed objects: by key, i
 | `numItems` is a valid sort only for tags                                                    |
 | A `since` above any version returns nothing newer; a `start` past the end, an empty page    |
 | `extra` and `serverDateModified` are valid item sorts                                       |
+| A `start` above 50,000 is refused with 400, pointing to version-based syncing               |
 
 ### Response shapes
 

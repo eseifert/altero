@@ -53,12 +53,15 @@ from altero.services.items import Scope
 router = APIRouter(tags=["collections"])
 
 
-def collection_query(request: Request, formats: frozenset[Format] = OBJECT_FORMATS) -> ListQuery:
+def collection_query(
+    request: Request, formats: frozenset[Format] = OBJECT_FORMATS, *, listing: bool = True
+) -> ListQuery:
     return parse_list_query(
         list(request.query_params.multi_items()),
         sort_fields=NAMED_SORT_FIELDS,
         default_sort="title",
         formats=formats,
+        listing=listing,
     )
 
 
@@ -185,7 +188,7 @@ async def get_collection(
     access: AccessDep,
     base_url: BaseUrlDep,
 ) -> Response:
-    query = collection_query(request, SINGLE_NAMED_FORMATS)
+    query = collection_query(request, SINGLE_NAMED_FORMATS, listing=False)
     if (response := not_modified(request, library.version)) is not None:
         return response
 
