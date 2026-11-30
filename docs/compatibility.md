@@ -313,7 +313,7 @@ read `/keys/current` and revoke itself.
 
 A credential says four things about a library: whether it may read it, write to it, read its notes, and download its files. An API key carries them as `library`, `write`, `notes` and `files`; an OAuth token as the scopes `library.read`, `library.write`, `notes.read` and `files.read`. Notes and files only ever narrow reading: without read access there are no notes or files either.
 
-**A hidden note is hidden completely.** Without note access, a note answers 404 by key and is missing from every listing, export, key list and version list. `numChildren` does not count it, and a tag carried only by hidden notes disappears from item-scoped tag lists. This is what zotero.org does. Serving the note with its text blanked would tell the caller it exists.
+**A hidden note is hidden completely.** Without note access, a note answers 404 by key and is missing from every listing, export, key list and version list. `numChildren` does not count it, and a tag carried only by hidden notes disappears from item-scoped tag lists. This is what zotero.org does. Serving the note with its text blanked would tell the caller it exists. A write naming a hidden note — in a batch, by key, or in a deletion — answers 404 the same way and changes nothing; zotero.org lets a batch through. New notes can still be created.
 
 **Without file access, only the bytes are refused.** The download endpoints answer 403, but the attachment itself — with its `md5`, `filename` and `contentType` — is still served.
 

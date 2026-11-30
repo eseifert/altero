@@ -939,6 +939,11 @@ async def save_item(
             select(Item).where(Item.library_id == library.id, Item.key == str(target_key))
         )
 
+    if item is not None and permit is not None and not permit.notes and item.item_type == "note":
+        # A note withheld from this credential is not there for it, on the way
+        # out or in: reading it is a 404, so writing it must be one too, and
+        # before validation, whose messages would say what the item is.
+        raise NotFoundError("Item does not exist")
     if item is None and target_key:
         check_object_version(0, payload.get("version"), required=False)
     parsed = validate_item(payload, item, library.type)
@@ -1393,13 +1398,17 @@ async def delete_items(
     """
     named = list(dict.fromkeys(keys))
     found: dict[str, tuple[int, int | None]] = {}
+    notes: set[str] = set()
     for chunk in chunked(named):
         rows = await session.execute(
-            select(Item.key, Item.id, Item.created_by_user_id).where(
+            select(Item.key, Item.id, Item.created_by_user_id, Item.item_type).where(
                 Item.library_id == library.id, Item.key.in_(chunk)
             )
         )
-        found.update((key, (item_id, author)) for key, item_id, author in rows.tuples())
+        for key, item_id, author, item_type in rows.tuples():
+            found[key] = (item_id, author)
+            if item_type == "note":
+                notes.add(key)
 
     if permit is not None:
         inside: set[str] | None = None
@@ -1419,7 +1428,7 @@ async def delete_items(
             # Deleting something already gone is not an error.
             if key not in found:
                 continue
-            if inside is not None and key not in inside:
+            if (inside is not None and key not in inside) or (key in notes and not permit.notes):
                 # Not found, not forbidden: a refusal here would say the key
                 # names something, which is what the grant was drawn to hide.
                 raise NotFoundError("Item does not exist")

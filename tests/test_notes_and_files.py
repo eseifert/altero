@@ -226,6 +226,78 @@ class TestANoteIsHiddenWithoutNotesAccess:
         assert single.json()["data"]["note"] == "<p>confidential</p>"
 
 
+class TestAHiddenNoteCannotBeWritten:
+    """A note withheld from a key is not there for it on the way in either.
+
+    Reading one by key was a 404, while writing it went through: a batch
+    naming its key changed it and answered with its whole text, and a single
+    PATCH, PUT or DELETE changed or removed it.
+    """
+
+    HIDDEN = "HDNN2345"
+
+    @pytest.fixture(autouse=True)
+    async def hidden(self, session: AsyncSession, library: Library) -> None:
+        await make_item(
+            session, library, key=self.HIDDEN, item_type="note", fields={"note": "<p>private</p>"}
+        )
+        await session.commit()
+
+    async def stored(self, client: httpx2.AsyncClient) -> str:
+        response = await client.get(f"/users/1/items/{self.HIDDEN}", headers=WITH)
+        return str(response.json()["data"]["note"])
+
+    async def test_a_batch_naming_it_does_not_reach_it(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        response = await client.post(
+            "/users/1/items",
+            headers=WITHOUT,
+            json=[{"key": self.HIDDEN, "version": 1, "tags": [{"tag": "found"}]}],
+        )
+
+        assert response.json()["failed"]["0"]["code"] == 404
+        assert "private" not in response.text
+        assert await self.stored(client) == "<p>private</p>"
+
+    @pytest.mark.parametrize("method", ["PATCH", "PUT"])
+    async def test_it_cannot_be_rewritten(
+        self, client: httpx2.AsyncClient, library: Library, method: str
+    ) -> None:
+        response = await client.request(
+            method,
+            f"/users/1/items/{self.HIDDEN}",
+            headers=WITHOUT | {"If-Unmodified-Since-Version": "1"},
+            json={"itemType": "note", "note": "<p>overwritten</p>"},
+        )
+
+        assert response.status_code == 404
+        assert await self.stored(client) == "<p>private</p>"
+
+    @pytest.mark.parametrize(
+        "path", [f"/users/1/items/{HIDDEN}", f"/users/1/items?itemKey={HIDDEN}"]
+    )
+    async def test_it_cannot_be_deleted(
+        self, client: httpx2.AsyncClient, library: Library, path: str
+    ) -> None:
+        response = await client.delete(
+            path, headers=WITHOUT | {"If-Unmodified-Since-Version": "10"}
+        )
+
+        assert response.status_code == 404
+        assert await self.stored(client) == "<p>private</p>"
+
+    async def test_a_new_note_can_still_be_written(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        """As upstream allows; it is the key's own text it is sent back."""
+        response = await client.post(
+            "/users/1/items", headers=WITHOUT, json=[{"itemType": "note", "note": "<p>mine</p>"}]
+        )
+
+        assert response.json()["failed"] == {}
+
+
 class TestFileBytesNeedFileAccess:
     async def test_the_redirect_is_refused(
         self, client: httpx2.AsyncClient, library: Library
