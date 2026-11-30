@@ -125,7 +125,7 @@ async def require(
         admission = await loginlimits.reserve(
             session, account=f"user:{user.id}", address=f"reauth:{user.id}", stage="reauth"
         )
-        if not passwords.verify_password(user.password_hash, password):
+        if not await passwords.verify_password_async(user.password_hash, password):
             raise ForbiddenError(WRONG_PASSWORD)
         await loginlimits.succeed(session, admission)
         await stamp(session, record)

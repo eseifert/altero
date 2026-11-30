@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Hash and check passwords off the event loop, a few at a time, and refuse over-long sign-in passwords unhashed.
 - Run `altero serve` as one process even when `WEB_CONCURRENCY` asks uvicorn for several.
 - Link item URLs in the web interface, profiles and shared collections only when they are web or mail addresses.
 - Refuse OAuth redirect URIs with schemes a browser handles itself, such as `javascript:` and `data:`.

@@ -134,7 +134,7 @@ async def enroll(
             return False
         await session.rollback()
         passwords.validate_password(password, policy=policy)
-        digest = passwords.hash_password(password)
+        digest = await passwords.hash_password_async(password)
         await registrationlimits.lock_capacity(session)
         moment = registrationaccess._moment(now)
         row = (

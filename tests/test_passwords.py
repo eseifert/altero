@@ -7,6 +7,9 @@ that the password is long enough to be worth hashing and short enough that
 hashing it cannot be turned into a denial of service.
 """
 
+import asyncio
+from unittest import mock
+
 import pytest
 
 from altero.errors import InvalidInputError
@@ -143,3 +146,40 @@ def test_the_dummy_secret_is_not_a_master_key() -> None:
 
 def test_a_corrupt_hash_is_not_reachable_by_the_dummy_secret_either() -> None:
     assert passwords.verify_password("not a hash at all", passwords._DUMMY_PASSWORD) is False
+
+
+def test_a_password_past_the_ceiling_is_refused_without_hashing_it() -> None:
+    """Sign-in took any length, and Argon2 hashed all of it first."""
+    stored = passwords.hash_password("x" * passwords.MAXIMUM_LENGTH)
+    longer = "x" * (passwords.MAXIMUM_LENGTH + 1)
+
+    real = passwords._hasher
+    hasher = mock.Mock(wraps=real)
+    with mock.patch.object(passwords, "_hasher", hasher):
+        assert not passwords.verify_password(stored, longer)
+
+    assert hasher.verify.call_args_list
+    assert all(
+        len(call.args[1]) <= passwords.MAXIMUM_LENGTH for call in hasher.verify.call_args_list
+    )
+
+
+async def test_verifying_leaves_the_event_loop_free() -> None:
+    """Each check holds a core for a noticeable time; run on the loop, it
+    stopped every other request for as long."""
+    stored = passwords.hash_password("correct horse battery staple")
+    ticks = 0
+
+    async def tick() -> None:
+        nonlocal ticks
+        while True:
+            ticks += 1
+            await asyncio.sleep(0)
+
+    ticker = asyncio.create_task(tick())
+    try:
+        assert await passwords.verify_password_async(stored, "correct horse battery staple")
+    finally:
+        ticker.cancel()
+
+    assert ticks > 10

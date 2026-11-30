@@ -1305,7 +1305,7 @@ async def _authenticated_client(
     client = await oauthclients.by_client_id(session, client_id)
     if client is None or client.disabled_at is not None:
         raise OAuthError("invalid_client", "No such client")
-    if not oauthclients.verify_secret(client, client_secret):
+    if not await oauthclients.verify_secret(client, client_secret):
         raise OAuthError("invalid_client", "The client secret is wrong")
     return client
 

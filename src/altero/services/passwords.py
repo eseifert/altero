@@ -11,7 +11,10 @@ blocklist. No composition rules or periodic resets are imposed, and accepted
 passwords are never truncated or stripped before hashing.
 """
 
+import asyncio
 import gzip
+import os
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 from dataclasses import dataclass
 from functools import lru_cache
@@ -48,6 +51,15 @@ _hasher = PasswordHasher.from_parameters(RFC_9106_LOW_MEMORY)
 #: whether a credential existed rather than on whether the comparison passed.
 _DUMMY_PASSWORD = "altero has no such user"
 _DUMMY_HASH = _hasher.hash(_DUMMY_PASSWORD)
+
+#: Where the async callers run Argon2. Each computation holds 64 MiB and a core
+#: for a noticeable fraction of a second: on the event loop it stopped every
+#: other request, sync included, for each sign-in attempt; on an unbounded pool
+#: a burst of them could take the memory a container has. A few at a time,
+#: queued beyond that.
+_POOL = ThreadPoolExecutor(
+    max_workers=min(4, os.cpu_count() or 1), thread_name_prefix="altero-argon2"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -118,6 +130,11 @@ def verify_password(stored: str | None, password: str) -> bool:
     into a 500.
     """
     candidate = stored or _DUMMY_HASH
+    if len(password) > MAXIMUM_LENGTH:
+        # No accepted password is this long. Refuse it after the usual work,
+        # without hashing however much text the request carried.
+        password, stored = _DUMMY_PASSWORD, None
+        candidate = _DUMMY_HASH
     try:
         _hasher.verify(candidate, password)
     except argon2_exceptions.VerificationError:
@@ -128,6 +145,18 @@ def verify_password(stored: str | None, password: str) -> bool:
             _hasher.verify(_DUMMY_HASH, password)
         return False
     return stored is not None
+
+
+async def hash_password_async(password: str) -> str:
+    """:func:`hash_password`, run off the event loop."""
+    return await asyncio.get_running_loop().run_in_executor(_POOL, hash_password, password)
+
+
+async def verify_password_async(stored: str | None, password: str) -> bool:
+    """:func:`verify_password`, run off the event loop."""
+    return await asyncio.get_running_loop().run_in_executor(
+        _POOL, verify_password, stored, password
+    )
 
 
 def needs_rehash(stored: str) -> bool:

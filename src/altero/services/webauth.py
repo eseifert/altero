@@ -189,7 +189,7 @@ async def set_password(
     is sent here rather than left to the caller to remember.
     """
     passwords.validate_password(password, policy=policy)
-    user.password_hash = passwords.hash_password(password)
+    user.password_hash = await passwords.hash_password_async(password)
     user.password_changed = datetime.now(UTC).replace(tzinfo=None)
     await session.commit()
     await websessions.revoke_all(session, user, keep=keep)
@@ -268,7 +268,7 @@ async def login(
 
     # Verified even when there is no such user, against a dummy hash, so that
     # an unknown name does not answer faster than a known one.
-    if not passwords.verify_password(user.password_hash if user else None, password):
+    if not await passwords.verify_password_async(user.password_hash if user else None, password):
         raise ForbiddenError(BAD_CREDENTIALS)
     assert user is not None  # implied by the check above; narrows the type
 
@@ -283,7 +283,7 @@ async def login(
     # The plain password is in hand exactly here, so this is the only moment a
     # hash made at older parameters can be brought up to the current ones.
     if user.password_hash and passwords.needs_rehash(user.password_hash):
-        user.password_hash = passwords.hash_password(password)
+        user.password_hash = await passwords.hash_password_async(password)
         await session.commit()
 
     pending = await _outstanding_factor(session, user)

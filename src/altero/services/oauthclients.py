@@ -195,7 +195,7 @@ async def create(
     secret_hash: str | None = None
     if confidential:
         raw_secret = secrets.token_urlsafe(32)
-        secret_hash = passwords.hash_password(raw_secret)
+        secret_hash = await passwords.hash_password_async(raw_secret)
 
     client = OAuthClient(
         client_id=client_id,
@@ -211,7 +211,7 @@ async def create(
     return client, raw_secret
 
 
-def verify_secret(client: OAuthClient, secret: str | None) -> bool:
+async def verify_secret(client: OAuthClient, secret: str | None) -> bool:
     """Return whether ``secret`` authenticates ``client``.
 
     A public client has no secret and authenticates by nothing at all, which is
@@ -221,7 +221,7 @@ def verify_secret(client: OAuthClient, secret: str | None) -> bool:
     """
     if client.secret_hash is None:
         return True
-    return passwords.verify_password(client.secret_hash, secret or "")
+    return await passwords.verify_password_async(client.secret_hash, secret or "")
 
 
 async def all_clients(session: AsyncSession) -> list[OAuthClient]:
