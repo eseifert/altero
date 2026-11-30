@@ -19,6 +19,8 @@ Plain ASGI, like the other middleware here, so a large download is not relayed
 through a memory stream.
 """
 
+import re
+
 from starlette.datastructures import MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -51,8 +53,11 @@ INTERFACE_POLICY = "; ".join(
 #: Every other answer: a document that runs nothing and has no origin.
 DATA_POLICY = "sandbox"
 
-#: Media types the sandbox would stop a browser from showing at all.
-UNSANDBOXED = frozenset({"application/pdf"})
+#: ``Content-Type`` values the sandbox would stop a browser from showing at all.
+#: Matched against the whole header, because a browser reads a comma in it as
+#: the start of another media type and takes the last: ``application/pdf;a=,
+#: text/html`` is a page.
+UNSANDBOXED = re.compile(r"application/pdf(?:\s*;\s*charset=[0-9a-z._-]+)?", re.IGNORECASE)
 
 
 def _interface(path: str) -> bool:
@@ -78,7 +83,6 @@ class SecurityHeadersMiddleware:
                 headers = MutableHeaders(scope=message)
                 # A browser guessing that a text file is HTML would undo the rest.
                 headers["X-Content-Type-Options"] = "nosniff"
-                media_type = headers.get("content-type", "").partition(";")[0].strip().lower()
                 if interface:
                     headers["Content-Security-Policy"] = INTERFACE_POLICY
                 else:
@@ -86,7 +90,7 @@ class SecurityHeadersMiddleware:
                     # depending on a cookie or Zotero-API-Key. Only routes serving
                     # public data (such as schema metadata) opt into caching.
                     headers.setdefault("Cache-Control", "no-store")
-                    if media_type not in UNSANDBOXED:
+                    if not UNSANDBOXED.fullmatch(headers.get("content-type", "").strip()):
                         headers["Content-Security-Policy"] = DATA_POLICY
             await send(message)
 

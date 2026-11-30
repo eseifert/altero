@@ -208,7 +208,7 @@ async def _file_response(item: Item, root: Path, *, expected_md5: str | None = N
 
     return FileResponse(
         path,
-        media_type=fields.get("contentType") or "application/octet-stream",
+        media_type=storage.served_content_type(fields, charset=False),
         filename=fields.get("filename") or item.key,
     )
 
@@ -320,8 +320,4 @@ async def view_file(
     item = await items_service.get_item(session, library, item_key, permit=access)
     path, fields = await storage.stored_file(item, _storage_root(request))
 
-    content_type = fields.get("contentType") or "application/octet-stream"
-    if charset := fields.get("charset"):
-        content_type = f"{content_type}; charset={charset}"
-
-    return FileResponse(path, media_type=content_type)
+    return FileResponse(path, media_type=storage.served_content_type(fields))

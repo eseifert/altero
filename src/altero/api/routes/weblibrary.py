@@ -468,13 +468,9 @@ async def download_item_file(
     item = await items.get_item(session, library, item_key)
     path, fields = await storage.stored_file(item, Path(request.app.state.settings.storage_path))
 
-    content_type = fields.get("contentType") or "application/octet-stream"
-    if not download and (charset := fields.get("charset")):
-        content_type = f"{content_type}; charset={charset}"
-
     return FileResponse(
         path,
-        media_type=content_type,
+        media_type=storage.served_content_type(fields, charset=not download),
         filename=(fields.get("filename") or item.key) if download else None,
     )
 

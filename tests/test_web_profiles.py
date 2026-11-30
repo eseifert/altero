@@ -276,6 +276,33 @@ class TestPublishedFiles:
 
         assert "paper.txt" in response.headers["content-disposition"]
 
+    async def test_a_crafted_type_cannot_make_it_a_page(
+        self,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        library: Library,
+        owner: User,
+        app: FastAPI,
+    ) -> None:
+        """A comma would start a media type the browser prefers to the PDF's."""
+        item = await _store(
+            session,
+            app,
+            library,
+            key="FILE0004",
+            content=b"<script></script>",
+            in_publications=True,
+        )
+        for field in item.fields:
+            if field.field == "contentType":
+                field.value = "application/pdf;a=,text/html"
+        await session.commit()
+
+        response = await client.get("/web/profiles/ada/items/FILE0004/file")
+
+        assert response.headers["content-type"] == "application/octet-stream"
+        assert response.headers["content-security-policy"] == "sandbox"
+
     async def test_an_unpublished_file_is_not(
         self,
         client: httpx2.AsyncClient,

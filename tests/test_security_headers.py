@@ -18,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from altero.api import security, spa
 from altero.app import create_app
 from altero.models import Library, LibraryType
+from altero.services import storage
 from altero.services.auth import get_library
 from altero.settings import Settings
 from tests.factories import make_api_key, make_item, make_user
@@ -146,6 +147,83 @@ class TestAFileIsNeverAPage:
         assert response.status_code == 200
         assert "content-security-policy" not in response.headers
         assert response.headers["x-content-type-options"] == "nosniff"
+
+
+#: What a client may write into an attachment, and what it must be served as.
+CRAFTED = [
+    # A comma starts another media type, and a browser takes the last.
+    ({"contentType": "application/pdf;a=,text/html"}, "application/octet-stream"),
+    (
+        {"contentType": "application/pdf", "charset": "x,text/html"},
+        "application/pdf",
+    ),
+    # A line break would end the header, and the server cannot send one.
+    ({"contentType": "text/plain\r\nX-Injected: 1"}, "application/octet-stream"),
+    ({"contentType": "text/html", "charset": '"utf-8"'}, "text/html"),
+    ({"contentType": "Text/HTML", "charset": "UTF-8"}, "text/html; charset=utf-8"),
+]
+
+
+class TestAStoredTypeIsServedOnlyWellFormed:
+    """`contentType` and `charset` are a client's, and become a header.
+
+    They are stored as written, so they sync back unchanged, but served only as
+    a well-formed media type and charset: anything else would let a browser
+    take an HTML file for a page, or keep the server from answering at all.
+    """
+
+    @pytest.mark.parametrize(("fields", "served"), CRAFTED)
+    def test_the_header_is_built_from_well_formed_parts(
+        self, fields: dict[str, str], served: str
+    ) -> None:
+        assert storage.served_content_type(fields) == served
+
+    @pytest.mark.parametrize(
+        "header",
+        [
+            "application/pdf;a=,text/html",
+            "application/pdf, text/html",
+            "application/pdf; charset=x,text/html",
+            "text/html; x=application/pdf",
+        ],
+    )
+    def test_only_a_header_that_is_a_pdf_leaves_the_sandbox(self, header: str) -> None:
+        assert not security.UNSANDBOXED.fullmatch(header)
+
+    @pytest.mark.parametrize("header", ["application/pdf", "Application/PDF; charset=binary"])
+    def test_a_pdf_still_does(self, header: str) -> None:
+        assert security.UNSANDBOXED.fullmatch(header)
+
+    @pytest.mark.parametrize("route", ["file/view", "file"])
+    @pytest.mark.parametrize(("fields", "served"), CRAFTED[:3])
+    async def test_an_html_file_under_a_crafted_type_runs_nothing(
+        self,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        library: Library,
+        fields: dict[str, str],
+        served: str,
+        route: str,
+    ) -> None:
+        await store(client, session, library, "HTML2345", PAGE, "text/html", "page.html")
+        version = (await client.get("/users/1/items/HTML2345", headers=AUTH)).json()["version"]
+        written = await client.patch(
+            "/users/1/items/HTML2345",
+            headers=AUTH | {"If-Unmodified-Since-Version": str(version)},
+            json=fields,
+        )
+        assert written.status_code == 204, written.text
+
+        response = await client.get(f"/users/1/items/HTML2345/{route}?key={KEY}")
+        if route == "file":
+            response = await client.get(response.headers["location"])
+
+        assert response.status_code == 200
+        assert response.headers["content-type"] == served
+        if served != "application/pdf":
+            assert "sandbox" in policy(response)
+        stored = (await client.get("/users/1/items/HTML2345", headers=AUTH)).json()["data"]
+        assert {name: stored[name] for name in fields} == fields
 
 
 class TestTheApiIsData:

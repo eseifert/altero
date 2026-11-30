@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Serve attachments only under well-formed content types, so a crafted type cannot run an HTML file as a page.
 - Refuse changing an annotation's type other than between highlight and underline, as zotero.org does.
 - Refuse changing an existing attachment's link mode, as zotero.org does.
 - Require a known link mode on new attachments and store it in lower case, as zotero.org does.

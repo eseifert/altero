@@ -502,13 +502,9 @@ async def download_shared_file(
     item = await _in_share(session, share, library, collection, item_key)
     path, fields = await storage.stored_file(item, Path(request.app.state.settings.storage_path))
 
-    content_type = fields.get("contentType") or "application/octet-stream"
-    if not download and (charset := fields.get("charset")):
-        content_type = f"{content_type}; charset={charset}"
-
     return FileResponse(
         path,
-        media_type=content_type,
+        media_type=storage.served_content_type(fields, charset=not download),
         filename=(fields.get("filename") or item.key) if download else None,
     )
 

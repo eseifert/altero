@@ -787,6 +787,36 @@ async def stored_file(item: Item, root: Path) -> tuple[Path, dict[str, str]]:
     return path, fields
 
 
+#: A media type as RFC 9110 spells one: a token, a slash and a token.
+_MEDIA_TYPE = re.compile(r"[!#$%&'*+.^_`|~0-9a-z-]+/[!#$%&'*+.^_`|~0-9a-z-]+")
+
+#: A charset name: a token, as every registered name is.
+_CHARSET = re.compile(r"[!#$%&'*+.^_`|~0-9a-z-]+")
+
+
+def served_content_type(fields: dict[str, str], *, charset: bool = True) -> str:
+    """Return the ``Content-Type`` to serve an attachment's file with.
+
+    ``contentType`` and ``charset`` are whatever a client wrote, and are stored
+    that way so they sync back unchanged. Served, they become a header a browser
+    decides by how to show the file, and it does not stop at the first
+    semicolon: a comma begins another media type, which it prefers, so
+    ``application/pdf;a=,text/html`` would show an HTML file as a page. Only a
+    well-formed type and charset are served; anything else is served as
+    ``application/octet-stream``, and a malformed charset not at all.
+
+    Args:
+        charset: Whether to name the charset, which only showing needs.
+    """
+    media = fields.get("contentType", "").strip().lower()
+    if not _MEDIA_TYPE.fullmatch(media):
+        media = "application/octet-stream"
+    name = fields.get("charset", "").strip().lower()
+    if charset and name and _CHARSET.fullmatch(name):
+        return f"{media}; charset={name}"
+    return media
+
+
 #: What every ZIP archive starts with.
 _ZIP_MAGIC = b"PK\x03\x04"
 
