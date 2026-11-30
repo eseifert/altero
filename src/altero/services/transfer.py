@@ -311,6 +311,13 @@ async def _export_snapshot(
         },
     }
 
+    # The snapshot is complete, so the lock is let go before the archive is
+    # written. Copying every attached file takes as long as the files are large,
+    # and on SQLite the lock is the whole database's: every other account's
+    # sync waited, and was refused with 503, until the export finished. The
+    # files need no lock, being stored by their content and never changed.
+    await session.rollback()
+
     # Written in a thread: an archive is megabytes of JSON and every attached
     # file, and on the event loop it would stall every other request for as
     # long as that takes.
@@ -345,7 +352,13 @@ def _write_archive(
         for name, document in documents.items():
             bundle.writestr(name, json.dumps(document, indent=2))
         for digest, path in present:
-            bundle.write(path, f"{FILE_PREFIX}{digest}", compress_type=zipfile.ZIP_STORED)
+            try:
+                bundle.write(path, f"{FILE_PREFIX}{digest}", compress_type=zipfile.ZIP_STORED)
+            except FileNotFoundError:
+                # Removed with its attachment since the snapshot was taken, now
+                # that the lock no longer holds writers back. The restore then
+                # gives that attachment no file, as for any it does not carry.
+                continue
 
 
 def read_manifest(archive: Path) -> dict[str, Any]:
@@ -509,29 +522,36 @@ async def import_library(
             if into is not None
             else await _resolve(session, LibraryType(described["type"]), described["id"])
         )
-        library = await writes.lock_library(session, library)
+        # Asked once before the files are stored, so a restore that will be
+        # refused does not leave them behind, and again under the lock.
+        if not replace and not await is_empty(session, library):
+            raise _not_empty(library)
 
-        if not await is_empty(session, library):
-            if not replace:
-                raise InvalidInputError(
-                    f"Library {library.type.value}/{library.owner_id} is not empty; "
-                    "restoring would merge two libraries rather than replace one"
-                )
-            await clear_library(session, library)
-
-        # A batch at a time rather than an object at a time: a library is tens
-        # of thousands of items, and a flush each was most of a restore's time.
-        # Items first and parents second: a child cannot name a row that does
-        # not exist yet, and the archive stores parents by key.
         item_records = documents["items.json"]
-        # First, so that each file carried is known by the name its content
-        # earns before any attachment is given one.
+        # Before the lock, which on SQLite is the whole database's: storing
+        # every carried file takes as long as they are large, and every other
+        # account's sync would wait for it. They are stored by their content,
+        # so storing them changes nothing any library sees until a row names
+        # them. First, so that each file carried is known by the name its
+        # content earns before any attachment is given one.
         carried = await _unpack_files(
             bundle,
             storage_root,
             wanted={name for record in item_records if (name := _file_name(record))},
             limit=file_limit,
         )
+
+        library = await writes.lock_library(session, library)
+
+        if not await is_empty(session, library):
+            if not replace:
+                raise _not_empty(library)
+            await clear_library(session, library)
+
+        # A batch at a time rather than an object at a time: a library is tens
+        # of thousands of items, and a flush each was most of a restore's time.
+        # Items first and parents second: a child cannot name a row that does
+        # not exist yet, and the archive stores parents by key.
         item_ids = await _insert_returning_ids(
             session,
             Item,
@@ -774,6 +794,13 @@ async def import_library(
 
     await session.commit()
     return library
+
+
+def _not_empty(library: Library) -> InvalidInputError:
+    return InvalidInputError(
+        f"Library {library.type.value}/{library.owner_id} is not empty; "
+        "restoring would merge two libraries rather than replace one"
+    )
 
 
 def _file_name(record: dict[str, Any]) -> str | None:

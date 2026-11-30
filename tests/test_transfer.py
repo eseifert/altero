@@ -13,6 +13,7 @@ difference rather than as silence.
 
 import errno
 import hashlib
+import sqlite3
 import zipfile
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -319,6 +320,84 @@ class TestAnUploadedArchiveIsBounded:
         await transfer.import_library(target_session, archive=archive, storage_root=target_storage)
 
         assert not storage.file_path(target_storage, digest).exists()
+
+
+def _writable(database: Path) -> bool:
+    """Whether another writer could take SQLite's write lock right now."""
+    connection = sqlite3.connect(database, timeout=0)
+    try:
+        connection.execute("BEGIN IMMEDIATE")
+        connection.rollback()
+        return True
+    except sqlite3.OperationalError:
+        return False
+    finally:
+        connection.close()
+
+
+class TestTheFilesAreCopiedWithoutTheLock:
+    """On SQLite the library lock is the database's write lock.
+
+    Holding it while every attached file was copied made each other account's
+    sync wait, and then fail with 503, for as long as an export or a restore
+    took.
+    """
+
+    async def test_an_export_writes_its_archive_with_writers_free(
+        self, session: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        await make_user(session, user_id=1, username="octocat")
+        library = await get_library(session, LibraryType.USER, 1)
+        await populate(session, library, tmp_path / "storage")
+        seen: list[bool] = []
+        write = transfer._write_archive
+
+        def watched(*args: Any) -> None:
+            seen.append(_writable(tmp_path / "test.sqlite"))
+            write(*args)
+
+        monkeypatch.setattr(transfer, "_write_archive", watched)
+        await transfer.export_library(
+            session,
+            library_type=LibraryType.USER,
+            owner_id=1,
+            storage_root=tmp_path / "storage",
+            destination=tmp_path / "library.zip",
+        )
+
+        assert seen == [True]
+
+    async def test_a_restore_stores_its_files_with_writers_free(
+        self,
+        session: AsyncSession,
+        tmp_path: Path,
+        target: tuple[AsyncSession, Path],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        await make_user(session, user_id=1, username="octocat")
+        library = await get_library(session, LibraryType.USER, 1)
+        await populate(session, library, tmp_path / "storage")
+        archive = await transfer.export_library(
+            session,
+            library_type=LibraryType.USER,
+            owner_id=1,
+            storage_root=tmp_path / "storage",
+            destination=tmp_path / "library.zip",
+        )
+        target_session, target_storage = target
+        await make_user(target_session, user_id=1, username="octocat")
+        seen: list[bool] = []
+        store = storage.store_by_content
+
+        async def watched(root: Path, source: Any) -> str:
+            seen.append(_writable(tmp_path / "target.sqlite"))
+            return await store(root, source)
+
+        monkeypatch.setattr(storage, "store_by_content", watched)
+        await transfer.import_library(target_session, archive=archive, storage_root=target_storage)
+
+        assert seen
+        assert all(seen)
 
 
 class TestValuesTooWideForTheTarget:

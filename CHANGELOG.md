@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Copy attachment files for archive export and restore outside the library lock, so other syncs are not held up on SQLite.
 - Compare a single-object delete's `If-Unmodified-Since-Version` with the object's own version, as zotero.org does.
 - Refuse full-text counts and upload sizes or times too large for their columns with 400 instead of 500.
 - Refuse non-numeric tag types and non-boolean `deleted` on items, and store attachment `mtime` as an integer, as zotero.org does.
