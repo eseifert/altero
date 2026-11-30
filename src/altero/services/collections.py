@@ -53,8 +53,14 @@ async def get_collection(
     return collection
 
 
-async def subtree(session: AsyncSession, collection: Collection) -> list[Collection]:
+async def subtree(
+    session: AsyncSession, collection: Collection, *, include_trashed: bool = True
+) -> list[Collection]:
     """Return ``collection`` and every collection nested inside it, at any depth.
+
+    ``include_trashed=False`` stops at a collection in the trash, as what a
+    reader sees does: a subcollection put in the trash, and everything in it,
+    is gone from its parent's view though still stored.
 
     Walked a level at a time rather than with a recursive CTE, which SQLite and
     PostgreSQL spell differently enough to be worth avoiding for a tree that is
@@ -67,9 +73,10 @@ async def subtree(session: AsyncSession, collection: Collection) -> list[Collect
     frontier = [collection.id]
 
     while frontier:
-        children = list(
-            await session.scalars(select(Collection).where(Collection.parent_id.in_(frontier)))
-        )
+        statement = select(Collection).where(Collection.parent_id.in_(frontier))
+        if not include_trashed:
+            statement = statement.where(Collection.deleted.is_(False))
+        children = list(await session.scalars(statement))
         frontier = [child.id for child in children if child.id not in found]
         found.update({child.id: child for child in children})
 

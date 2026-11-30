@@ -495,7 +495,7 @@ async def _scope_filters(
         if recursive:
             from altero.services.collections import subtree
 
-            ids = [entry.id for entry in await subtree(session, collection)]
+            ids = [entry.id for entry in await subtree(session, collection, include_trashed=False)]
         else:
             ids = [collection.id]
 

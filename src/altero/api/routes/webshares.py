@@ -424,7 +424,10 @@ async def list_shared_items(
     if collection:
         if not share.subcollections:
             raise NotFoundError("Collection not found")
-        inside = {entry.key for entry in await collections_service.subtree(session, root)}
+        inside = {
+            entry.key
+            for entry in await collections_service.subtree(session, root, include_trashed=False)
+        }
         if collection not in inside:
             raise NotFoundError("Collection not found")
         key = collection

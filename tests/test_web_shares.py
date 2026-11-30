@@ -332,6 +332,31 @@ class TestHowMuchOfTheTree:
 
         assert response.status_code == 404
 
+    async def test_a_subcollection_in_the_trash_is_not_shared(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """The page already left it out of the tree; its items, and the
+        collection asked for by key, were still served."""
+        library_id = await personal_library(ada)
+        parent = await make_collection(ada, library_id, "Papers")
+        library = await session.get(Library, library_id)
+        assert library is not None
+        above = await factories.get_collection_by_key(session, library, parent)
+        below = await factories.make_collection(session, library, name="Drafts", parent=above)
+        below.deleted = True
+        item = await factories.make_item(session, library, key="TRSH2345", fields={"title": "Gone"})
+        await factories.file_item(session, below, item)
+        await session.commit()
+
+        token = token_of(await share(ada, library_id, parent))
+        listing = (await ada.get(f"/web/shared/{token}/items")).json()
+        single = await ada.get(f"/web/shared/{token}/items/TRSH2345")
+        narrowed = await ada.get(f"/web/shared/{token}/items?collection={below.key}")
+
+        assert listing["items"] == []
+        assert single.status_code == 404
+        assert narrowed.status_code == 404
+
 
 class TestFiles:
     """Whether the bytes go is a separate answer from whether the metadata does.
