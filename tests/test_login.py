@@ -244,6 +244,32 @@ class TestLoginSession:
 
         assert (await client.get(f"/keys/sessions/{token}")).status_code == 410
 
+    async def test_a_completed_session_stops_handing_out_its_key(
+        self, client: httpx2.AsyncClient, session: AsyncSession, user: None
+    ) -> None:
+        """The token travels in URLs, so a session that kept answering with a
+        full-access key after it was done would give it to anybody who read one
+        later: a browser's history, a proxy's log."""
+        from datetime import UTC, datetime, timedelta
+
+        from altero.models import LoginSession
+
+        token = (await client.post("/keys/sessions")).json()["sessionToken"]
+        api_key = await admin.create_api_key(session, username="octocat", name="Zotero")
+        await login.approve_session(session, token, api_key)
+        assert (await client.get(f"/keys/sessions/{token}")).json()["apiKey"] == api_key.key
+
+        stored = await session.get(LoginSession, token)
+        assert stored is not None
+        stored.created = datetime.now(UTC).replace(tzinfo=None) - timedelta(
+            minutes=login.SESSION_LIFETIME_MINUTES + 1
+        )
+        await session.commit()
+        response = await client.get(f"/keys/sessions/{token}")
+
+        assert response.status_code == 410
+        assert api_key.key not in response.text
+
     async def test_pending_sessions_can_be_listed(
         self, client: httpx2.AsyncClient, session: AsyncSession, user: None
     ) -> None:

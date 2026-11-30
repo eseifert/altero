@@ -69,7 +69,11 @@ async def get_session(session: AsyncSession, token: str) -> LoginSession:
     login = await session.get(LoginSession, token)
     if login is None:
         raise NotFoundError("Login session not found")
-    if login.status == PENDING and login.created < _cutoff():
+    # Whatever its status, as upstream has it: a completed session hands its key
+    # to whoever holds the token, and the token sits in URLs -- the login page's,
+    # the browser's history, a proxy's access log. The client has its key within
+    # seconds of approval, so the session need not outlive its lifetime.
+    if login.created < _cutoff():
         raise SessionExpiredError("Login session expired")
     return login
 

@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Expire completed desktop login sessions after 30 minutes, so their token no longer reveals the issued API key.
 - Serve published items without their private tags, collections, relations and dates, and count only published children.
 - Keep unpublished parents and trashed items out of My Publications, including searches that match a published child.
 - Move a collection's descendant to the top level when the collection is moved into it, as zotero.org does, instead of storing a loop.
