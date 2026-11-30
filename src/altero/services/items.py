@@ -877,7 +877,11 @@ async def in_collections(session: AsyncSession, item: Item, collection_ids: froz
 
 
 async def count_children(
-    session: AsyncSession, items: Sequence[Item], *, permit: Access | None = None
+    session: AsyncSession,
+    items: Sequence[Item],
+    *,
+    permit: Access | None = None,
+    published: bool = False,
 ) -> dict[int, int]:
     """Return how many non-trashed children each of ``items`` has, by item id.
 
@@ -900,6 +904,9 @@ async def count_children(
     if not _may_read_notes(permit):
         filters.append(Item.item_type != "note")
     filters += _confinement_filters(permit)
+    if published:
+        # Upstream's numPublicationsChildren: what a reader can open.
+        filters.append(Item.in_publications.is_(True))
 
     result = await session.execute(
         select(Item.parent_id, func.count()).where(and_(*filters)).group_by(Item.parent_id)

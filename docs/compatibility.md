@@ -428,6 +428,8 @@ On SQLite, a write that waits more than five seconds for another write to finish
 
 `/users/<id>/publications/items` can be read **without a key**, as on zotero.org. Only items marked `inPublications` appear, in `items`, `items/top` and by key; any other key answers 404, so an item hidden from the list cannot be fetched directly either.
 
+As on zotero.org, a published item is served without what concerns only its owner: its tags, collections, relations, the `deleted` and `inPublications` flags, and `dateAdded` and `dateModified`. `numChildren` counts its published children, and a trashed item is not shown, even with `includeTrashed`. The profile page serves items the same way.
+
 `publications/collections` and `publications/searches` answer 404, as on zotero.org. Nothing can be written here: an item joins the list by being saved in the library with `inPublications` set.
 
 There is no group version. My Publications belongs to a person, which is also why `inPublications` is refused on a group item.

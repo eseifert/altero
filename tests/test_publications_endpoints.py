@@ -14,9 +14,9 @@ import httpx2
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import Library, LibraryType, ProfileVisibility, User
+from altero.models import CollectionItem, Library, LibraryType, ProfileVisibility, User
 from altero.services.auth import get_library
-from tests.factories import make_api_key, make_item, make_user
+from tests.factories import make_api_key, make_collection, make_item, make_user, tag_item
 
 KEY = "P9NiFoyLeZu2bZNvvuQPDWsd"
 AUTH = {"Zotero-API-Key": KEY}
@@ -156,6 +156,29 @@ class TestWhatStaysPrivate:
         assert response.status_code == 200
         assert "SECR2345" not in response.text
         assert "Unpublished secret parent" not in response.text
+
+    async def test_what_concerns_only_the_owner_is_left_out(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """Upstream's publications JSON has no tags, collections, relations,
+        trash or publication flags, or dates -- all the owner's own business."""
+        collection = await make_collection(session, library, key="PRIV2345", name="Private")
+        item = await make_item(
+            session, library, key="SHWN2345", fields={"title": "Shown"}, in_publications=True
+        )
+        await tag_item(session, library, item, "private tag")
+        session.add(CollectionItem(collection_id=collection.id, item_id=item.id))
+        await make_item(session, library, key="KIDP2345", item_type="note", parent=item)
+        await session.commit()
+
+        envelope = (await client.get("/users/1/publications/items/SHWN2345")).json()
+        listed = (await client.get("/users/1/publications/items")).json()
+
+        for entry in (envelope, next(e for e in listed if e["key"] == "SHWN2345")):
+            for name in ("tags", "collections", "relations", "inPublications", "dateAdded"):
+                assert name not in entry["data"], name
+            # The unpublished note under it is not counted either.
+            assert entry["meta"]["numChildren"] == 0
 
     async def test_a_trashed_item_is_not_found(
         self, client: httpx2.AsyncClient, library: Library, secret: None

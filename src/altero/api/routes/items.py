@@ -167,6 +167,7 @@ async def render_items(
     query: ListQuery | None = None,
     *,
     permit: auth.Access | None = None,
+    published: bool = False,
 ) -> list[dict[str, Any]]:
     """Serialize items, gathering the related data their envelopes need.
 
@@ -180,7 +181,9 @@ async def render_items(
     """
     tags = await items_service.tags_for(session, items)
     collections = await items_service.collection_keys_for(session, items)
-    children = await items_service.count_children(session, items, permit=permit)
+    children = await items_service.count_children(
+        session, items, permit=permit, published=published
+    )
     parent_keys = await items_service.parent_keys_for(session, items)
     authors = await items_service.authors_for(session, items)
 
@@ -194,6 +197,7 @@ async def render_items(
             num_children=children.get(item.id, 0),
             parent_key=parent_keys.get(item.parent_id) if item.parent_id else None,
             authors=authors,
+            published=published,
         )
         for item in items
     ]
@@ -210,9 +214,12 @@ async def render_item(
     query: ListQuery | None = None,
     *,
     permit: auth.Access | None = None,
+    published: bool = False,
 ) -> dict[str, Any]:
     """Serialize one item."""
-    (rendered,) = await render_items(session, [item], library, base_url, query, permit=permit)
+    (rendered,) = await render_items(
+        session, [item], library, base_url, query, permit=permit, published=published
+    )
     return rendered
 
 
@@ -226,6 +233,7 @@ async def render_page(
     describes: str = "Items",
     *,
     permit: auth.Access | None = None,
+    published: bool = False,
 ) -> Response:
     """Render a page of items in the requested format."""
     objects: list[Any] = []
@@ -235,12 +243,14 @@ async def render_page(
     feed: AtomFeed | None = None
 
     if query.response_format is Format.JSON:
-        objects = await render_items(session, page.objects, library, base_url, query, permit=permit)
+        objects = await render_items(
+            session, page.objects, library, base_url, query, permit=permit, published=published
+        )
     elif query.response_format is Format.ATOM:
         # The same envelopes JSON is built from, so an item has one definition
         # whichever format asked for it.
         envelopes = await render_items(
-            session, page.objects, library, base_url, query, permit=permit
+            session, page.objects, library, base_url, query, permit=permit, published=published
         )
         feed = AtomFeed(
             describes=describes,
@@ -349,7 +359,15 @@ async def render_listing(
     )
     page = await items_service.list_items(session, library, query, scope, key, permit=permit)
     return await render_page(
-        request, session, page, library, base_url, query, describes, permit=permit
+        request,
+        session,
+        page,
+        library,
+        base_url,
+        query,
+        describes,
+        permit=permit,
+        published=scope in (Scope.PUBLICATIONS, Scope.PUBLICATIONS_TOP),
     )
 
 

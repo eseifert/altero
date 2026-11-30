@@ -308,10 +308,15 @@ def item(
     num_children: int,
     parent_key: str | None = None,
     authors: Mapping[int, User] | None = None,
+    published: bool = False,
 ) -> dict[str, Any]:
     """Render an item in the API's envelope.
 
     Args:
+        published: Whether this is My Publications, read by anybody. Upstream
+            leaves out what is the owner's own business there -- tags,
+            collections, relations, the trash and publication flags and the
+            two dates -- and so does this.
         authors: The accounts this item's authorship points at, keyed by id.
             Passed in rather than looked up here, so a page of a hundred items
             costs one query instead of two hundred. Missing ids are simply not
@@ -372,20 +377,21 @@ def item(
             for creator in obj.creators
         ]
 
-    # A tag of the default (manual) type is written without its `type` key.
-    data["tags"] = [
-        {"tag": name} if type_ == 0 else {"tag": name, "type": type_} for name, type_ in tags
-    ]
-    data["collections"] = collections
-    data["relations"] = render_relations(obj.relations)
-    if obj.deleted:
-        data["deleted"] = 1
-    # Emitted only when true, as `deleted` is: otherwise every item in every
-    # library would carry a property that concerns almost none of them.
-    if obj.in_publications:
-        data["inPublications"] = True
-    data["dateAdded"] = timestamp(obj.date_added)
-    data["dateModified"] = timestamp(obj.date_modified)
+    if not published:
+        # A tag of the default (manual) type is written without its `type` key.
+        data["tags"] = [
+            {"tag": name} if type_ == 0 else {"tag": name, "type": type_} for name, type_ in tags
+        ]
+        data["collections"] = collections
+        data["relations"] = render_relations(obj.relations)
+        if obj.deleted:
+            data["deleted"] = 1
+        # Emitted only when true, as `deleted` is: otherwise every item in every
+        # library would carry a property that concerns almost none of them.
+        if obj.in_publications:
+            data["inPublications"] = True
+        data["dateAdded"] = timestamp(obj.date_added)
+        data["dateModified"] = timestamp(obj.date_modified)
 
     meta: dict[str, Any] = {}
     if summary := creator_summary(obj.creators):

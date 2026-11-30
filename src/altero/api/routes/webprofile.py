@@ -120,7 +120,7 @@ async def list_published_items(
         {
             "total": page.total,
             "libraryVersion": page.library_version,
-            "items": await render_items(session, page.objects, library, base_url),
+            "items": await render_items(session, page.objects, library, base_url, published=True),
         }
     )
 
@@ -133,7 +133,7 @@ async def read_published_item(
     _, library = await _profile(session, viewer, username)
     item = await profiles.published_item(session, library, item_key)
 
-    (rendered,) = await render_items(session, [item], library, base_url)
+    (rendered,) = await render_items(session, [item], library, base_url, published=True)
     return JSONResponse(rendered)
 
 
@@ -157,7 +157,7 @@ async def list_published_children(
     return JSONResponse(
         {
             "total": len(published),
-            "items": await render_items(session, published, library, base_url),
+            "items": await render_items(session, published, library, base_url, published=True),
         }
     )
 

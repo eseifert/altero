@@ -163,6 +163,8 @@ async def render_items(
     objects: Sequence[Item],
     library: Library,
     base_url: str,
+    *,
+    published: bool = False,
 ) -> list[dict[str, Any]]:
     """Serialize items with the related data their envelopes carry.
 
@@ -173,7 +175,7 @@ async def render_items(
     Gathered once for the whole page, as the v3 item route does, so a page of a
     hundred items is a handful of queries rather than hundreds.
     """
-    children = await items.count_children(session, objects)
+    children = await items.count_children(session, objects, published=published)
     collections = await items.collection_keys_for(session, objects)
     tags = await items.tags_for(session, objects)
     parents = await items.parent_keys_for(session, objects)
@@ -187,6 +189,7 @@ async def render_items(
             collections=collections.get(obj.id, []),
             num_children=children.get(obj.id, 0),
             parent_key=parents.get(obj.parent_id) if obj.parent_id else None,
+            published=published,
         )
         for obj in objects
     ]
