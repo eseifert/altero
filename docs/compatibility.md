@@ -872,6 +872,11 @@ PKCE, and to receive the token from the provider rather than the browser.
 Issuer, audience, authorized party, nonce, expiry, issue time and subject are
 still validated. Supporting public clients would require revisiting this choice.
 
+TLS is therefore required: the issuer and the authorization, token and
+UserInfo endpoints its discovery document names must be `https://`. Plain
+`http://` is accepted only on this machine's loopback interface, for a
+provider running beside altero.
+
 ### Reading a SAML assertion out of what was signed
 
 Only claims inside the verified signed portion of a SAML document are read.

@@ -41,6 +41,7 @@ import httpx2
 
 from altero.errors import ForbiddenError, InvalidInputError
 from altero.models import IdentityProvider
+from altero.services import identityproviders
 
 logger = logging.getLogger("altero.oidc")
 
@@ -309,6 +310,17 @@ class Client:
         if document["issuer"] != issuer:
             raise InvalidInputError(
                 f"The configuration at {issuer} claims to be for {document['issuer']}"
+            )
+        # The code and the client secret travel to the token endpoint, and the
+        # identity comes back from it: neither may cross a network in the clear.
+        insecure = [
+            name
+            for name in ("authorization_endpoint", "token_endpoint", "userinfo_endpoint")
+            if document.get(name) and not identityproviders.secure_url(str(document[name]))
+        ]
+        if insecure:
+            raise InvalidInputError(
+                f"The configuration at {issuer} names plain http for {', '.join(insecure)}"
             )
 
         return Discovery(

@@ -126,3 +126,42 @@ async def test_the_browser_routes_can_sign_in_with_a_slash_issuer(
         assert (
             await client.post("/web/auth/logout", headers=csrf_headers(client))
         ).status_code == 204
+
+
+class TestTheIssuerIsReachedOverTls:
+    """The ID token's signature is not verified, so TLS to the provider is
+    what vouches for it; plain http to another host let anybody on the path
+    hand altero an identity."""
+
+    @pytest.mark.parametrize("issuer", ["http://sso.example.org", "ftp://sso.example.org", "sso"])
+    async def test_an_issuer_without_tls_is_refused(
+        self, session: AsyncSession, issuer: str
+    ) -> None:
+        with pytest.raises(InvalidInputError, match="https"):
+            await identityproviders.create(session, slug="campus", kind="oidc", issuer=issuer)
+
+    @pytest.mark.parametrize("issuer", ["http://127.0.0.1:18080/realms/x", "http://localhost/x"])
+    async def test_plain_http_on_this_machine_is_accepted(
+        self, session: AsyncSession, issuer: str
+    ) -> None:
+        provider = await identityproviders.create(
+            session, slug="campus", kind="oidc", issuer=issuer
+        )
+
+        assert provider.issuer == issuer
+
+    @pytest.mark.parametrize("endpoint", ["token_endpoint", "userinfo_endpoint"])
+    async def test_a_discovered_endpoint_without_tls_is_refused(self, endpoint: str) -> None:
+        document = {
+            "issuer": ISSUER,
+            "authorization_endpoint": f"{ISSUER}/authorize",
+            "token_endpoint": f"{ISSUER}/token",
+            endpoint: "http://elsewhere.example.org/" + endpoint,
+        }
+
+        def directory(request: httpx2.Request) -> httpx2.Response:
+            return httpx2.Response(200, json=document)
+
+        async with httpx2.AsyncClient(transport=httpx2.MockTransport(directory)) as client:
+            with pytest.raises(InvalidInputError, match="plain http"):
+                await oidc.Client(client).discover(ISSUER)

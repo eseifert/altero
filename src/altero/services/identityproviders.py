@@ -14,6 +14,7 @@ reading back a credential the instance holds for somebody else's directory.
 import re
 from datetime import UTC, datetime
 from typing import Any
+from urllib.parse import urlsplit
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -178,6 +179,24 @@ async def update(
     return provider
 
 
+#: Hosts plain http may reach: this machine, where no one sits on the path.
+_LOOPBACK = frozenset({"localhost", "127.0.0.1", "::1"})
+
+
+def secure_url(url: str) -> bool:
+    """Whether ``url`` is https, or plain http to this machine's loopback interface.
+
+    The ID token's signature is not checked (see docs/compatibility.md): what
+    vouches for it is that it came over TLS, from the issuer, in exchange for
+    the client secret. Over plain http to another host anybody on the path
+    could hand altero an identity of their choosing.
+    """
+    parts = urlsplit(url)
+    if parts.scheme == "https" and parts.hostname:
+        return True
+    return parts.scheme == "http" and (parts.hostname or "") in _LOOPBACK
+
+
 def _apply(provider: IdentityProvider, values: dict[str, Any]) -> None:
     for name in WRITABLE:
         if name not in values:
@@ -187,8 +206,11 @@ def _apply(provider: IdentityProvider, values: dict[str, Any]) -> None:
             # The issuer is an identity string: a trailing slash must match
             # discovery and ID tokens exactly, including for authentik.
             value = str(value).strip()
-            if not value.startswith(("http://", "https://")):
-                raise InvalidInputError("An issuer is an absolute https URL")
+            if not secure_url(value):
+                raise InvalidInputError(
+                    "An issuer is an absolute https URL; plain http is accepted only "
+                    "on this machine's loopback interface"
+                )
             # Discovery has to run again: the endpoints cached below belong to
             # whatever issuer they were fetched from.
             if value != provider.issuer:
