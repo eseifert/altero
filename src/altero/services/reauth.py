@@ -32,7 +32,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import ForbiddenError
 from altero.models import User, WebSession
-from altero.services import passwords
+from altero.services import loginlimits, passwords
 
 #: How long a proof stands before it has to be given again. Five minutes is
 #: enough to change a password and then make a key without being asked twice,
@@ -117,8 +117,17 @@ async def require(
         raise ReauthenticationRequired("This needs you to confirm it is you through single sign-on")
 
     if password:
+        # Held to a budget as signing in is, or anybody at a signed-in browser
+        # could try passwords here without limit. Both budgets are the
+        # account's: whoever asks already holds a session for it, so where
+        # they ask from adds nothing, and a shared bucket for "unknown" would
+        # let one person exhaust everybody's.
+        admission = await loginlimits.reserve(
+            session, account=f"user:{user.id}", address=f"reauth:{user.id}", stage="reauth"
+        )
         if not passwords.verify_password(user.password_hash, password):
             raise ForbiddenError(WRONG_PASSWORD)
+        await loginlimits.succeed(session, admission)
         await stamp(session, record)
         return
 

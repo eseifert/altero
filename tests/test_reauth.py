@@ -11,9 +11,9 @@ from datetime import timedelta
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.errors import ForbiddenError
+from altero.errors import ForbiddenError, LoginBackoffError
 from altero.models import User
-from altero.services import admin, reauth, webauth, websessions
+from altero.services import admin, loginlimits, reauth, webauth, websessions
 
 PASSWORD = "correct horse battery staple"
 
@@ -64,6 +64,31 @@ class TestAPasswordIsStillProof:
             await reauth.require(session, user, record, password="not it")
 
         assert not reauth.is_fresh(record)
+
+
+class TestGuessingIsLimited:
+    """A signed-in browser is not a licence to guess the password.
+
+    Every operation that asks for proof checked the password with no budget,
+    so whoever sat at a borrowed browser could try as many as they liked
+    through any of them. Signing in was held to five per account.
+    """
+
+    async def test_repeated_wrong_passwords_are_paused(self, session: AsyncSession) -> None:
+        user = await make_user(session)
+        for _ in range(loginlimits.ACCOUNT_ALLOWANCE):
+            with pytest.raises(ForbiddenError, match="not correct"):
+                await reauth.require(session, user, None, password="wrong")
+
+        with pytest.raises(LoginBackoffError):
+            await reauth.require(session, user, None, password=PASSWORD)
+
+    async def test_the_right_password_does_not_use_up_the_budget(
+        self, session: AsyncSession
+    ) -> None:
+        user = await make_user(session)
+        for _ in range(loginlimits.ACCOUNT_ALLOWANCE * 2):
+            await reauth.require(session, user, None, password=PASSWORD)
 
 
 class TestFreshness:

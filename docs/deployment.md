@@ -504,6 +504,9 @@ Username and email share the same account budget; changing aliases or requesting
 another code does not bypass it. Passkey and institutional sign-in do not use
 these password/code budgets.
 
+Confirming the password again before a sensitive change, such as a new API key
+or password, has a budget of its own per account, with the same pauses.
+
 Configure [forwarded headers](#behind-a-reverse-proxy) correctly so users behind
 a proxy are not all counted as one client address.
 

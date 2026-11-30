@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Limit password guesses when confirming identity for sensitive changes, as at sign-in.
 - Expire completed desktop login sessions after 30 minutes, so their token no longer reveals the issued API key.
 - Serve published items without their private tags, collections, relations and dates, and count only published children.
 - Keep unpublished parents and trashed items out of My Publications, including searches that match a published child.
