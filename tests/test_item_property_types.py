@@ -216,6 +216,44 @@ async def test_a_malformed_key_is_the_request_s_fault(
     assert body["failed"]["0"]["message"].startswith(message)
 
 
+@pytest.mark.parametrize(
+    ("given", "served"),
+    [
+        ("2020-01-02", "2020-01-02"),
+        ("2020-01-02 10:00:00", "2020-01-02T10:00:00Z"),
+        ("2020-01-02T10:00:00Z", "2020-01-02T10:00:00Z"),
+        ("2020-01-02T10:00:00+02:00", "2020-01-02T08:00:00Z"),
+        ("", ""),
+    ],
+)
+async def test_an_access_date_is_kept_in_utc(
+    client: httpx2.AsyncClient, library: Library, given: str, served: str
+) -> None:
+    """As upstream stores a SQL time in UTC and serves it in ISO 8601."""
+    body = await post(client, {"itemType": "book", "accessDate": given})
+
+    assert body["successful"]["0"]["data"]["accessDate"] == served
+
+
+async def test_current_timestamp_is_the_time_of_the_write(
+    client: httpx2.AsyncClient, library: Library
+) -> None:
+    body = await post(client, {"itemType": "book", "accessDate": "CURRENT_TIMESTAMP"})
+
+    served = body["successful"]["0"]["data"]["accessDate"]
+    assert served.endswith("Z")
+    assert served[:4].isdigit()
+
+
+@pytest.mark.parametrize("given", ["yesterday", "2020-13-01", "2020-01-02T10:00"])
+async def test_an_access_date_that_is_not_a_date_is_refused(
+    client: httpx2.AsyncClient, library: Library, given: str
+) -> None:
+    body = await post(client, {"itemType": "book", "accessDate": given})
+
+    assert body["failed"]["0"]["message"].startswith("'accessDate' must be in ISO 8601")
+
+
 @pytest.mark.parametrize("deleted", ["false", "0", 2, None])
 async def test_deleted_must_be_a_boolean(
     client: httpx2.AsyncClient, library: Library, deleted: Any

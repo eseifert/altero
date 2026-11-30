@@ -230,6 +230,44 @@ def _check_field_lengths(fields: dict[str, str], label: str | None) -> None:
             )
 
 
+_SQL_DATE = re.compile(r"-?[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])")
+_SQL_TIME = re.compile(r"([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]")
+_ISO_8601 = re.compile(
+    r"(-?[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2})(Z|[+-][0-9]{2}:?[0-9]{2})"
+)
+
+
+def _access_date(value: str) -> str:
+    """An ``accessDate`` as upstream stores it and serves it in API v3.
+
+    A SQL date stays as it is; a SQL date and time is UTC and is served with a
+    ``T`` and ``Z``; an ISO 8601 time with an offset is moved to UTC; and
+    ``CURRENT_TIMESTAMP`` is the moment of the write. Anything else upstream
+    refuses, where altero stored it as written.
+    """
+    if value == "":
+        return ""
+    if value == "CURRENT_TIMESTAMP":
+        return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    if _SQL_DATE.fullmatch(value):
+        return value
+    day, _, time = value.partition(" ")
+    if _SQL_DATE.fullmatch(day) and _SQL_TIME.fullmatch(time):
+        return f"{day}T{time}Z"
+    if match := _ISO_8601.fullmatch(value):
+        moment, offset = match.groups()
+        try:
+            parsed = datetime.fromisoformat(moment + ("+00:00" if offset == "Z" else offset))
+        except ValueError:
+            parsed = None
+        if parsed is not None:
+            return parsed.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+    raise InvalidInputError(
+        "'accessDate' must be in ISO 8601 or UTC 'YYYY-MM-DD[ hh:mm:ss]' format or "
+        f"'CURRENT_TIMESTAMP' ({value})"
+    )
+
+
 def _check_attachment_properties(payload: dict[str, Any], link_mode: str) -> None:
     """Refuse file properties a link mode has no use for, as upstream does.
 
@@ -533,6 +571,8 @@ def validate_item(
             # the same thing to the client that sent it.
             raise InvalidInputError(f"Unexpected object for property '{name}'")
         fields[name] = "" if value is None else _php_text(value)
+        if name == "accessDate":
+            fields[name] = _access_date(fields[name])
 
     if item_type == "attachment":
         # Upstream stores a link mode as a number and names it back in lower
