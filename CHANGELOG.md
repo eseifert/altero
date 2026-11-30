@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Raise a library's version from the command line under the library's write lock, so a concurrent write is never lowered back.
 - Keep the retention sweep going past a library whose trash cannot be emptied, and stop logging its results as digests.
 - Hash and check passwords off the event loop, a few at a time, and refuse over-long sign-in passwords unhashed.
 - Run `altero serve` as one process even when `WEB_CONCURRENCY` asks uvicorn for several.

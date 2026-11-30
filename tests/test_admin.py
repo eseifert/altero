@@ -1,12 +1,14 @@
 """Provisioning users, libraries and API keys."""
 
 import pytest
+from fastapi import FastAPI
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import InvalidInputError, NotFoundError
 from altero.keys import API_KEY_ALPHABET, API_KEY_LENGTH, generate_api_key
-from altero.models import LibraryType
-from altero.services import admin, login
+from altero.models import Library, LibraryType
+from altero.services import admin, login, writes
 from altero.services.auth import get_library
 
 
@@ -160,6 +162,29 @@ class TestLibraryVersion:
             )
 
         assert (await get_library(session, LibraryType.USER, user.id)).version == 100
+
+    async def test_a_write_committed_meanwhile_is_not_lowered_back(
+        self, session: AsyncSession, app: FastAPI, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Checked against the version read before the lock, a write that
+        committed in between was lowered back under its clients."""
+        user = await admin.create_user(session, username="octocat")
+        lock = writes.lock_library
+
+        async def written_meanwhile(session: AsyncSession, library: Library) -> Library:
+            async with app.state.database.session_factory() as other:
+                await other.execute(
+                    update(Library).where(Library.id == library.id).values(version=50)
+                )
+                await other.commit()
+            return await lock(session, library)
+
+        monkeypatch.setattr(writes, "lock_library", written_meanwhile)
+
+        with pytest.raises(InvalidInputError, match="cannot be lowered"):
+            await admin.set_library_version(
+                session, library_type=LibraryType.USER, owner_id=user.id, version=10
+            )
 
     async def test_the_current_version_is_accepted(self, session: AsyncSession) -> None:
         user = await admin.create_user(session, username="octocat")

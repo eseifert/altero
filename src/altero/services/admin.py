@@ -448,6 +448,10 @@ async def set_library_version(
     if library is None:
         raise NotFoundError(f"No {library_type.value} library with id {owner_id}")
 
+    # Under the lock every write takes, and compared with the version read
+    # under it: a write committed after the read above would otherwise be
+    # lowered back, and clients that saw its version would stop syncing.
+    library = await writes.lock_library(session, library)
     if version < library.version:
         raise InvalidInputError(
             f"A library version cannot be lowered (it is {library.version}); "
