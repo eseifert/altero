@@ -10,11 +10,13 @@ is touched at most once per interval -- and immediately when the address
 changes, because that is the part somebody would want to see straight away.
 """
 
+import asyncio
 from collections.abc import Generator
 from contextlib import contextmanager
 from typing import Any
 
 import httpx2
+import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.models import ApiKey
@@ -22,6 +24,31 @@ from altero.services import admin, keyusage
 
 
 class TestTheService:
+    async def test_a_burst_writes_once(
+        self, app: Any, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The requests arriving while the first write is under way must not
+        each decide that it is time to write as well."""
+        await admin.create_user(session, username="ada")
+        key = await admin.create_api_key(session, username="ada", name="laptop")
+        writes: list[object] = []
+        execute = AsyncSession.execute
+
+        async def counted(self: AsyncSession, statement: Any, *args: Any, **kwargs: Any) -> Any:
+            writes.append(statement)
+            await asyncio.sleep(0)
+            return await execute(self, statement, *args, **kwargs)
+
+        monkeypatch.setattr(AsyncSession, "execute", counted)
+        factory = app.state.database.session_factory
+        async with factory() as first, factory() as second:
+            await asyncio.gather(
+                keyusage.record(first, key.id, address="192.0.2.10", user_agent=None),
+                keyusage.record(second, key.id, address="192.0.2.10", user_agent=None),
+            )
+
+        assert len(writes) == 1
+
     async def test_it_records_the_time_address_and_client(self, session: AsyncSession) -> None:
         await admin.create_user(session, username="ada")
         key = await admin.create_api_key(session, username="ada", name="laptop")

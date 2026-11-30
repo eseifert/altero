@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Stop bursts of API requests after a quiet minute from exhausting database connections and failing for 30 seconds.
 - Require a fresh password or other proof to connect a sign-in provider, and stop counting the connection as proof.
 - Refuse loopback redirect URIs carrying user information or a backslash, which sent authorization codes elsewhere.
 - Serve attachments only under well-formed content types, so a crafted type cannot run an HTML file as a page.

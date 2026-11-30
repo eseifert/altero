@@ -83,6 +83,9 @@ async def record(
 
     if not _should_write(key_id, trimmed_address, moment):
         return
+    # Claimed before the write rather than after it lands, so the requests of
+    # a burst that arrive while it is under way do not each write as well.
+    _claim(key_id, trimmed_address, moment)
 
     try:
         await session.execute(
@@ -101,9 +104,11 @@ async def record(
         # work of the request.
         logger.debug("Could not record use of key %s", key_id, exc_info=True)
         await session.rollback()
-        return
 
-    _, addresses = _seen.get(key_id, (moment, {}))
-    recent = {written: at for written, at in addresses.items() if moment - at < INTERVAL_SECONDS}
-    recent[trimmed_address] = moment
-    _seen[key_id] = (moment, recent)
+
+def _claim(key_id: int, address: str | None, now: float) -> None:
+    """Mark ``key_id`` as written from ``address`` at ``now``."""
+    _, addresses = _seen.get(key_id, (now, {}))
+    recent = {written: at for written, at in addresses.items() if now - at < INTERVAL_SECONDS}
+    recent[address] = now
+    _seen[key_id] = (now, recent)

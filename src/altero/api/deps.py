@@ -60,6 +60,13 @@ async def get_api_key(request: Request, session: SessionDep) -> auth.Credential 
     presented = get_credential(request)
     credential = await auth.authenticate(session, presented)
     if credential is not None:
+        # Hand the request's connection back before the bookkeeping write asks
+        # the pool for one of its own. Holding one while waiting for another
+        # is a deadlock once every pooled connection is held that way, which a
+        # burst of requests after a quiet minute arranged. Nothing has been
+        # written yet -- this runs before any route takes a lock -- and loaded
+        # objects stay usable, as the factory does not expire them on commit.
+        await session.commit()
         await _record_use(request, credential)
         if presented:
             # From now on it is counted on its own rather than with every
