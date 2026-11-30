@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Require a fresh password or other proof to connect a sign-in provider, and stop counting the connection as proof.
 - Refuse loopback redirect URIs carrying user information or a backslash, which sent authorization codes elsewhere.
 - Serve attachments only under well-formed content types, so a crafted type cannot run an HTML file as a page.
 - Refuse changing an annotation's type other than between highlight and underline, as zotero.org does.

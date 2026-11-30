@@ -67,6 +67,7 @@ EXPECTED = [
     ("/web/account", "PATCH"),
     ("/web/account/locale", "PUT"),
     ("/web/account/locales", "GET"),
+    ("/web/account/proof", "POST"),
     ("/web/account/password", "POST"),
     ("/web/account/email", "POST"),
     ("/web/account/email-codes", "POST"),

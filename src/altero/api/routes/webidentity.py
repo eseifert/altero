@@ -214,9 +214,14 @@ async def start_sign_in(
         ):
             return RedirectResponse(_app_url(request, "/sign-in", error="not-signed-in"), 303)
         user = await session.get(User, record.user_id)
-        if purpose == "link" and request.app.state.settings.sso_only:
+        if purpose == "link":
+            # Connecting a directory account is a lasting way in, one that a
+            # password change does not end: it is asked for as any new
+            # credential is, by a browser that has just proved itself.
             assert user is not None
-            await account.require_proof(session, user, record, sso_only=True)
+            await account.require_proof(
+                session, user, record, sso_only=request.app.state.settings.sso_only
+            )
 
     if provider.kind == "saml":
         if not provider.sso_url or not provider.certificates:
@@ -538,9 +543,11 @@ async def _finish_for_signed_in(
         if identity is None or identity.user_id != user.id:
             return RedirectResponse(_app_url(request, "/settings/security", error="not-yours"), 303)
 
-    # Linking retains the existing behavior for local proof. Only an explicit
-    # forced reauthentication can establish or extend SSO proof.
-    await account.stamp_proof(session, record, sso=pending.purpose == "reauth")
+    # Only a forced re-authentication is proof. A link proves that the browser
+    # can sign in at the directory as somebody, not that it is this account's
+    # holder -- the proof that allowed it was asked for when it began.
+    if pending.purpose == "reauth":
+        await account.stamp_proof(session, record, sso=True)
     return RedirectResponse(_app_url(request, pending.next_path), status_code=303)
 
 

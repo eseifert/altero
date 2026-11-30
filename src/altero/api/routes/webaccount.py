@@ -260,6 +260,25 @@ async def list_locales() -> Response:
     )
 
 
+@router.post("/account/proof", status_code=204, dependencies=[Depends(require_local_auth)])
+async def give_proof(
+    session: SessionDep,
+    user: CurrentUserDep,
+    record: AuthenticatedDep,
+    body: PasswordOnly,
+    _csrf: CsrfDep,
+) -> Response:
+    """Prove this browser with the account's password, for what comes next.
+
+    For the one proof-gated step that is a navigation rather than a request
+    able to carry the password itself: connecting an account at a directory,
+    which starts by sending the browser there. The check is the one every
+    other proof-gated operation makes.
+    """
+    await account.require_proof(session, user, record, password=body.current_password)
+    return Response(status_code=204)
+
+
 @router.post("/account/password", status_code=204, dependencies=[Depends(require_local_auth)])
 async def change_password(
     request: Request,

@@ -29,7 +29,8 @@ clear the pause.
 
 1. Sign in to your existing altero account using your usual method.
 2. Open **Settings → Sign-in and security**. Under **Connected accounts**,
-   choose **Connect** followed by your provider's name.
+   confirm it is you, for example with your password, then choose **Connect**
+   followed by your provider's name.
 3. Complete the provider's sign-in in the same browser. When you return to
    altero, check that the provider appears under **Connected accounts**.
 

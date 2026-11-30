@@ -92,6 +92,27 @@ onMounted(async () => {
 const connectHref = (slug: string) =>
   `/web/auth/sso/${encodeURIComponent(slug)}/start?purpose=link&next=/settings/security`
 
+/* Only the ones not already connected: a second link to the same directory
+   would be refused, and offering it invites the refusal. */
+const connectable = computed(() =>
+  auth.providers.filter((candidate) => !connections.value.some((entry) => entry.provider === candidate.slug)),
+)
+
+/* A connected account is a new way in, so the server asks for a fresh proof
+   before it sends the browser on. The navigation cannot carry a password, so
+   one typed here is given first. */
+const connect = (slug: string) =>
+  attempt(async () => {
+    if (identityPassword.value) {
+      await request('/web/account/proof', {
+        method: 'POST',
+        body: { currentPassword: identityPassword.value },
+      })
+      identityPassword.value = ''
+    }
+    window.location.assign(connectHref(slug))
+  }, '')
+
 const disconnect = (id: number) =>
   attempt(async () => {
     await request(`/web/account/identities/${id}`, { method: 'DELETE' })
@@ -329,7 +350,11 @@ function when(iso: string | null): string {
       {{ t('Sign in here with an account you already have somewhere else.') }}
     </p>
 
-    <ConfirmIdentity v-if="auth.ssoOnly" v-model="identityPassword" v-model:ready="confirmed" />
+    <ConfirmIdentity
+      v-if="auth.ssoOnly || connectable.length"
+      v-model="identityPassword"
+      v-model:ready="confirmed"
+    />
 
     <ul v-if="connections.length" class="settings__list">
       <li v-for="entry in connections" :key="entry.id">
@@ -346,18 +371,17 @@ function when(iso: string | null): string {
       </li>
     </ul>
 
-    <!-- Only the ones not already connected: a second link to the same
-         directory would be refused, and offering it invites the refusal. -->
-    <a
-      v-for="provider in auth.providers.filter(
-        (candidate) => (!auth.ssoOnly || confirmed) && !connections.some((entry) => entry.provider === candidate.slug),
-      )"
-      :key="provider.slug"
-      class="settings__connect"
-      :href="connectHref(provider.slug)"
-    >
-      {{ t('Connect {provider}', { provider: provider.displayName }) }}
-    </a>
+    <template v-if="confirmed">
+      <a
+        v-for="provider in connectable"
+        :key="provider.slug"
+        class="settings__connect"
+        :href="connectHref(provider.slug)"
+        @click.prevent="connect(provider.slug)"
+      >
+        {{ t('Connect {provider}', { provider: provider.displayName }) }}
+      </a>
+    </template>
   </section>
 
   <section class="card">

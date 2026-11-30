@@ -18,10 +18,10 @@ from urllib.parse import parse_qs, urlparse
 import httpx2
 import pytest
 from fastapi import FastAPI
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import ApiKey, AuthRequest, IdentityProvider, User
+from altero.models import ApiKey, AuthRequest, IdentityProvider, User, WebSession
 from altero.settings import Settings
 from tests.test_web_link import start_session
 from tests.test_web_routes import PASSWORD, csrf_headers, register
@@ -535,6 +535,57 @@ class TestAnAccountsOwnConnections:
         body = (await client.get("/web/account/identities")).json()
         assert len(body["identities"]) == 1
         assert body["identities"][0]["provider"] == "campus"
+
+    async def test_attaching_one_needs_a_fresh_proof(
+        self, client: httpx2.AsyncClient, session: AsyncSession, directory: Directory
+    ) -> None:
+        """A connected directory account is a way in that outlives a password
+        change, so a borrowed signed-in browser must not be able to add one."""
+        await register(client)
+        await add_provider(client, createAccounts=False)
+        await session.execute(update(WebSession).values(reauthenticated=None))
+        await session.commit()
+
+        refused = await client.get("/web/auth/sso/campus/start?purpose=link")
+        assert refused.status_code == 403
+        assert refused.json()["message"] == "This needs your password"
+
+        wrong = await client.post(
+            "/web/account/proof", json={"currentPassword": "wrong"}, headers=csrf_headers(client)
+        )
+        assert wrong.status_code == 403
+        proved = await client.post(
+            "/web/account/proof", json={"currentPassword": PASSWORD}, headers=csrf_headers(client)
+        )
+        assert proved.status_code == 204
+        started = await client.get("/web/auth/sso/campus/start?purpose=link")
+        assert started.status_code == 303
+        assert started.headers["location"].startswith("https://")
+
+    async def test_attaching_one_is_not_itself_a_proof(
+        self, client: httpx2.AsyncClient, session: AsyncSession, directory: Directory
+    ) -> None:
+        """Signing in somewhere as somebody says nothing about who holds this
+        account, so it must not open the operations that ask for proof."""
+        await register(client)
+        await add_provider(client, createAccounts=False)
+        started = await client.get("/web/auth/sso/campus/start?purpose=link")
+        stale = datetime.now(UTC).replace(tzinfo=None) - timedelta(hours=1)
+        await session.execute(update(WebSession).values(reauthenticated=stale))
+        await session.commit()
+        parameters = parse_qs(urlparse(started.headers["location"]).query)
+        directory.nonce = parameters["nonce"][0]
+        await client.get(f"/web/auth/sso/campus/callback?code=a&state={parameters['state'][0]}")
+        assert len((await client.get("/web/account/identities")).json()["identities"]) == 1
+
+        response = await client.post(
+            "/web/account/password",
+            json={"newPassword": "another long passphrase"},
+            headers=csrf_headers(client),
+        )
+
+        assert response.status_code == 403
+        assert response.json()["message"] == "This needs your password"
 
     async def test_linking_asks_the_directory_to_authenticate_again(
         self, client: httpx2.AsyncClient, directory: Directory

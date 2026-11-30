@@ -549,6 +549,64 @@ describe('confirmation after changing language', () => {
   })
 })
 
+describe('Connecting an account at a directory', () => {
+  async function security(fresh: boolean) {
+    const answer = requestMock.getMockImplementation()!
+    requestMock.mockImplementation((path: string, options: unknown) => {
+      if (path === '/web/config') return Promise.resolve({ ssoOnly: false, providers: [{ slug: 'campus', displayName: 'Campus' }] })
+      if (path === '/web/account/proof' && !options) return Promise.resolve({ password: true, fresh, providers: [] })
+      if (path === '/web/account/identities') return Promise.resolve({ identities: [] })
+      return answer(path, options)
+    })
+    return open('security')
+  }
+
+  it('asks for the password before it offers a connection', async () => {
+    const { wrapper } = await security(false)
+    expect(wrapper.find('a.settings__connect').exists()).toBe(false)
+    expect(wrapper.find('input[type="password"]').exists()).toBe(true)
+  })
+
+  it('proves the browser with the typed password before going to the directory', async () => {
+    const original = window.location
+    const assign = vi.fn()
+    Object.defineProperty(window, 'location', { value: { assign }, writable: true })
+    try {
+      const { wrapper } = await security(false)
+      const password = wrapper.findAll('input[type="password"]').at(-1)!
+      await password.setValue('correct horse')
+      await settle(wrapper)
+
+      await wrapper.get('a.settings__connect').trigger('click')
+      await settle(wrapper)
+
+      expect(requestMock).toHaveBeenCalledWith('/web/account/proof', {
+        method: 'POST', body: { currentPassword: 'correct horse' },
+      })
+      expect(assign).toHaveBeenCalledWith('/web/auth/sso/campus/start?purpose=link&next=/settings/security')
+    } finally {
+      Object.defineProperty(window, 'location', { value: original, writable: true })
+    }
+  })
+
+  it('goes straight to the directory after a fresh proof', async () => {
+    const original = window.location
+    const assign = vi.fn()
+    Object.defineProperty(window, 'location', { value: { assign }, writable: true })
+    try {
+      const { wrapper } = await security(true)
+
+      await wrapper.get('a.settings__connect').trigger('click')
+      await settle(wrapper)
+
+      expect(requestMock).not.toHaveBeenCalledWith('/web/account/proof', expect.objectContaining({ method: 'POST' }))
+      expect(assign).toHaveBeenCalledWith('/web/auth/sso/campus/start?purpose=link&next=/settings/security')
+    } finally {
+      Object.defineProperty(window, 'location', { value: original, writable: true })
+    }
+  })
+})
+
 describe('SSO-only settings', () => {
   async function sso(section: string, fresh = false) {
     const { useAuthStore } = await import('@/stores/auth')
