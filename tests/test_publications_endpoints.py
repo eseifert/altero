@@ -116,6 +116,60 @@ class TestReadingWithoutAKey:
         assert set(versions.json()) == {published["public"], published["child"]}
 
 
+class TestWhatStaysPrivate:
+    """Nothing unpublished is reached through what is published."""
+
+    @pytest.fixture
+    async def secret(self, session: AsyncSession, library: Library) -> None:
+        """An unpublished item whose note was published, and a trashed one."""
+        parent = await make_item(
+            session, library, key="SECR2345", fields={"title": "Unpublished secret parent"}
+        )
+        await make_item(
+            session,
+            library,
+            key="NQTE2345",
+            item_type="note",
+            parent=parent,
+            fields={"note": "<p>needle</p>"},
+            in_publications=True,
+        )
+        await make_item(
+            session,
+            library,
+            key="BINN2345",
+            fields={"title": "Thrown away"},
+            in_publications=True,
+            deleted=True,
+        )
+        await session.commit()
+
+    @pytest.mark.parametrize(
+        "query",
+        ["itemKey=NQTE2345", "q=needle&qmode=everything", "format=keys", "format=json"],
+    )
+    async def test_an_unpublished_parent_is_not_answered_for_its_child(
+        self, client: httpx2.AsyncClient, library: Library, secret: None, query: str
+    ) -> None:
+        response = await client.get(f"/users/1/publications/items/top?{query}")
+
+        assert response.status_code == 200
+        assert "SECR2345" not in response.text
+        assert "Unpublished secret parent" not in response.text
+
+    async def test_a_trashed_item_is_not_found(
+        self, client: httpx2.AsyncClient, library: Library, secret: None
+    ) -> None:
+        assert (await client.get("/users/1/publications/items/BINN2345")).status_code == 404
+
+    async def test_the_trash_cannot_be_asked_for(
+        self, client: httpx2.AsyncClient, library: Library, secret: None
+    ) -> None:
+        response = await client.get("/users/1/publications/items?includeTrashed=1&format=keys")
+
+        assert "BINN2345" not in response.text
+
+
 class TestTheRestOfTheSyncCycle:
     """The client polls these alongside the items, and stops on anything but a 200."""
 

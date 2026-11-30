@@ -129,7 +129,8 @@ async def get_published_item(
         return response
 
     item = await items_service.get_item(session, library, item_key, permit=published_permit(access))
-    if not item.in_publications:
+    # A published item in the trash is not shown either, as upstream has it.
+    if not item.in_publications or item.deleted:
         raise NotFoundError("Item does not exist")
 
     return object_response(await render_item(session, item, library, base_url), library.version)

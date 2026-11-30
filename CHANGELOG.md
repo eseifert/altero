@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Keep unpublished parents and trashed items out of My Publications, including searches that match a published child.
 - Move a collection's descendant to the top level when the collection is moved into it, as zotero.org does, instead of storing a loop.
 - Hold an item's own tag listing to the credential's note access and collection grant, as every other item read is.
 - Treat notes hidden from a credential as missing when it writes or deletes them, not only when it reads them.

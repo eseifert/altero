@@ -612,6 +612,10 @@ async def build_item_query(
             total and page boundary is computed over what the caller may see.
     """
     to_parents = scope in _TOP_SCOPES and _matches_child_items(query)
+    # My Publications never shows the trash, whatever was asked for: upstream
+    # turns `includeTrashed` off for every publications request.
+    published = scope in (Scope.PUBLICATIONS, Scope.PUBLICATIONS_TOP)
+    include_trashed = query.include_trashed and not published
 
     filters: list[ColumnElement[bool]] = [Item.library_id == library.id]
     filters += await _scope_filters(session, library, scope, key, to_parents, permit)
@@ -621,7 +625,7 @@ async def build_item_query(
         filters.append(Item.item_type != "note")
 
     # The trash is excluded everywhere except in the trash itself.
-    if scope is not Scope.TRASH and not query.include_trashed:
+    if scope is not Scope.TRASH and not include_trashed:
         filters.append(Item.deleted.is_(False))
 
     if query.item_keys:
@@ -667,9 +671,13 @@ async def build_item_query(
     outer += _confinement_filters(permit)
     if not _may_read_notes(permit):
         outer.append(Item.item_type != "note")
+    if published:
+        # So is the scope itself: a published note under an unpublished item
+        # would otherwise answer a search with that item, metadata and all.
+        outer.append(Item.in_publications.is_(True))
 
     statement = select(Item).where(and_(*outer))
-    if not query.include_trashed:
+    if not include_trashed:
         # The match itself was untrashed, but its parent may not be, and a
         # listing that is not the trash should not surface it.
         statement = statement.where(Item.deleted.is_(False))
