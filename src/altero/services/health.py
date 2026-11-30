@@ -29,6 +29,10 @@ async def migration_revision(session: AsyncSession) -> str | None:
             select(text("version_num")).select_from(text("alembic_version"))
         )
     except SQLAlchemyError:
+        # On PostgreSQL the failed statement aborts the transaction, and the
+        # session is shared: at startup the store-layout check runs next, and
+        # every statement of it failed until this was rolled back.
+        await session.rollback()
         return None
 
 

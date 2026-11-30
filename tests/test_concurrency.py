@@ -12,6 +12,7 @@ show the race they are about. They are skipped when no server is reachable; set
 import asyncio
 import os
 from collections.abc import AsyncIterator
+from pathlib import Path
 
 import httpx2
 import pytest
@@ -283,3 +284,21 @@ async def test_two_sweeps_at_once_send_one_digest(database: Database) -> None:
     async with database.session_factory() as session:
         notices = list(await session.scalars(select(Notification)))
     assert len(notices) == 1
+
+
+async def test_the_server_starts_on_a_database_nothing_stamped(
+    database: Database, tmp_path: Path
+) -> None:
+    """A database built by ``create_all`` has no ``alembic_version`` table.
+
+    Asking it for the revision fails, which on PostgreSQL aborts the
+    transaction; startup shares the session with the store-layout check, which
+    then failed, and the server never started.
+    """
+    assert POSTGRES_URL
+    app = create_app(Settings(database_url=POSTGRES_URL, storage_path=tmp_path))
+
+    async with app.router.lifespan_context(app):
+        pass
+
+    await app.state.database.dispose()
