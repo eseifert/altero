@@ -34,6 +34,7 @@ from altero.services import (
     logincodes,
     passwords,
     reauth,
+    streaming,
     totp,
     webauth,
     websessions,
@@ -473,4 +474,6 @@ async def revoke_key(session: AsyncSession, user: User, key_id: int) -> None:
         raise ForbiddenError("That key is not yours")
 
     await session.delete(record)
+    # Streaming connections drop what this key reached.
+    streaming.note_access_change(session.sync_session, user.id)
     await session.commit()

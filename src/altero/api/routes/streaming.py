@@ -79,6 +79,11 @@ INVALID_MESSAGE = 4400
 #: socket can ask for.
 MAX_SUBSCRIPTIONS = 50
 
+#: How long a subscription's credential is believed before it is looked up
+#: again. A key revoked or an account suspended stops reaching the socket
+#: within this, whether or not anything announced it.
+RECHECK_SECONDS = 60.0
+
 
 @dataclass(slots=True)
 class Subscription:
@@ -96,6 +101,8 @@ class Subscription:
     #: a subscription with no key. Read to pass over a change to somebody
     #: else's access without authenticating anything.
     user_id: int | None = None
+    #: When the credential was last found good, on the event loop's clock.
+    checked: float = field(default_factory=lambda: asyncio.get_running_loop().time())
 
     def rendered(self) -> dict[str, Any]:
         payload: dict[str, Any] = {"topics": sorted(self.topics)}
@@ -327,6 +334,7 @@ class Connection:
             return
 
         if isinstance(message, TopicUpdated):
+            await self._recheck(message.topic)
             if self.watching(message.topic):
                 await self.send(
                     {
@@ -338,6 +346,44 @@ class Connection:
             return
 
         await self._resync(message)
+
+    async def _recheck(self, topic: str) -> None:
+        """Drop the subscriptions to ``topic`` whose credential has stopped working.
+
+        A key deleted, a token revoked or an account suspended used to go on
+        hearing of every change to the libraries it had subscribed to, for as
+        long as the socket stayed open. Asked of a subscription at most once a
+        minute, so a busy library does not cost a lookup per event.
+        """
+        now = asyncio.get_running_loop().time()
+        due = [
+            entry
+            for entry in self.subscriptions.values()
+            if entry.api_key is not None
+            and topic in entry.topics
+            and now - entry.checked >= RECHECK_SECONDS
+        ]
+        if not due:
+            return
+        async with self._session() as session:
+            for entry in due:
+                if await self._still_valid(session, entry):
+                    entry.checked = now
+                else:
+                    await self._withdraw(entry)
+
+    async def _still_valid(self, session: AsyncSession, entry: Subscription) -> bool:
+        try:
+            credential = await auth.authenticate(session, entry.api_key)
+        except ForbiddenError:
+            return False
+        return credential is not None
+
+    async def _withdraw(self, entry: Subscription) -> None:
+        """Remove a subscription whose credential is gone, saying so per topic."""
+        for topic in sorted(entry.topics):
+            await self._announce("topicRemoved", entry, topic)
+        self.subscriptions.pop(entry.api_key, None)
 
     async def _resync(self, message: AccessChanged) -> None:
         """Re-resolve the automatic subscriptions and report what moved.
@@ -359,6 +405,11 @@ class Connection:
 
         async with self._session() as session:
             for entry in concerned:
+                if entry.api_key is not None and not await self._still_valid(session, entry):
+                    # Revoked or suspended, which is what most often announces
+                    # a change: what it could see is no longer its to see.
+                    await self._withdraw(entry)
+                    continue
                 api_key = (
                     await auth.authenticate(session, entry.api_key)
                     if entry.api_key is not None

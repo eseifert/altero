@@ -14,10 +14,12 @@ from typing import Any, cast
 
 import pytest
 from fastapi import FastAPI
+from sqlalchemy import delete
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
+from altero.api.routes import streaming as streaming_route
 from altero.api.routes.streaming import (
     INVALID_KEY,
     INVALID_MESSAGE,
@@ -25,7 +27,8 @@ from altero.api.routes.streaming import (
     STREAM_PATH,
     TOO_MANY_SUBSCRIPTIONS,
 )
-from altero.services import auth
+from altero.models import ApiKey, User
+from altero.services import admin, auth
 from altero.services import login as login_service
 from altero.services.streaming import RETRY_MILLISECONDS, broker
 from tests import factories
@@ -555,6 +558,58 @@ class TestEvents:
             (event,) = receive(socket)
 
         assert event["topic"] == "/users/1"
+
+
+class TestACredentialThatStopsWorking:
+    """A socket kept hearing of a library after its key was revoked or its
+    account suspended, for as long as it stayed open."""
+
+    async def test_deleting_the_key_withdraws_its_topics(self, account, http: TestClient) -> None:
+        with http.websocket_connect(STREAM_PATH, headers={"Zotero-API-Key": KEY}) as socket:
+            receive(socket)
+            assert http.delete("/keys/current", headers={"Zotero-API-Key": KEY}).status_code == 204
+            (event,) = receive(socket)
+
+        assert event == {"event": "topicRemoved", "apiKey": KEY, "topic": "/users/1"}
+
+    async def test_suspending_the_account_withdraws_its_topics(
+        self, account, session: AsyncSession, http: TestClient
+    ) -> None:
+        user = await session.get(User, 1)
+        assert user is not None
+        with http.websocket_connect(STREAM_PATH, headers={"Zotero-API-Key": KEY}) as socket:
+            receive(socket)
+            await admin.set_disabled(session, user, disabled=True)
+            (event,) = receive(socket)
+
+        assert event["event"] == "topicRemoved"
+
+    async def test_a_revocation_nobody_announced_is_noticed_in_time(
+        self, account, session: AsyncSession, http: TestClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """`altero user revoke` runs in a process of its own and announces to
+        nobody; the credential is looked up again before the next event."""
+        monkeypatch.setattr(streaming_route, "RECHECK_SECONDS", 0.0)
+        await factories.make_api_key(session, key="SecondKeySecondKeySecond", user_id=1)
+        with http.websocket_connect(STREAM_PATH) as socket:
+            receive(socket)
+            socket.send_text(
+                json.dumps(
+                    {
+                        "action": "createSubscriptions",
+                        "subscriptions": [{"apiKey": KEY, "topics": ["/users/1"]}],
+                    }
+                )
+            )
+            receive(socket)
+            await session.execute(delete(ApiKey).where(ApiKey.key == KEY))
+            await session.commit()
+            http.post(
+                "/users/1/items", json=ITEM, headers={"Zotero-API-Key": "SecondKeySecondKeySecond"}
+            )
+            (event,) = receive(socket)
+
+        assert event == {"event": "topicRemoved", "apiKey": KEY, "topic": "/users/1"}
 
 
 class TestTheBroker:

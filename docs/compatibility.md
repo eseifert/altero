@@ -377,6 +377,7 @@ Served at `/stream`, not on a separate host, and the client is pointed at it wit
 - Close code **4400** for a message that is not JSON or asks for something unknown, continuing the documented 4403, 4409 and 4413.
 - At most **50 subscriptions per connection**. The documentation says a limit exists but not what it is; the desktop holds one.
 - **`topicAdded` and `topicRemoved`** go only to subscriptions that named no topics. A client that chose its topics is not given new ones.
+- **A credential that stops working loses its subscriptions.** When a key is deleted, a token revoked or an account suspended, each of its topics is sent `topicRemoved` and the subscription ends: at once when this server made the change, otherwise within a minute, as the credential is looked up again before the next event.
 
 **An event is sent only once its write is committed.** A client told about a version that was then rolled back would ask for it and find the library older — indistinguishable from a server that went backwards.
 

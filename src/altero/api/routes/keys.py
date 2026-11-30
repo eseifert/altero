@@ -18,7 +18,7 @@ from altero.api.jsonbody import read_json
 from altero.api.spa import MOUNT_PATH, is_built
 from altero.errors import ForbiddenError
 from altero.models import ApiKey, Library
-from altero.services import auth
+from altero.services import auth, streaming
 from altero.services import login as login_service
 
 router = APIRouter(tags=["keys"])
@@ -70,7 +70,10 @@ async def get_current_key(session: SessionDep, api_key: ApiKeyDep) -> dict[str, 
 @router.delete("/keys/current", status_code=204)
 async def delete_current_key(session: SessionDep, api_key: ApiKeyDep) -> Response:
     """Revoke the key the request was made with, unlinking the client."""
-    await session.delete(await _own_key(session, api_key))
+    own = await _own_key(session, api_key)
+    await session.delete(own)
+    # The client's own streaming connection, too, stops hearing of its libraries.
+    streaming.note_access_change(session.sync_session, own.user_id)
     await session.commit()
     return Response(status_code=204)
 

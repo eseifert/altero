@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- End streaming subscriptions whose key was deleted or account suspended, instead of announcing changes to them.
 - Add a security policy describing private vulnerability reporting and supported versions.
 - Copy attachment files for archive export and restore outside the library lock, so other syncs are not held up on SQLite.
 - Compare a single-object delete's `If-Unmodified-Since-Version` with the object's own version, as zotero.org does.

@@ -101,6 +101,8 @@ async def set_disabled(session: AsyncSession, user: User, *, disabled: bool) -> 
         )
 
     user.disabled_at = datetime.now(UTC).replace(tzinfo=None) if disabled else None
+    # Streaming connections drop what this credential no longer reaches.
+    streaming.note_access_change(session.sync_session, user.id)
     await session.commit()
 
     if disabled:
@@ -118,6 +120,7 @@ async def revoke_credentials(session: AsyncSession, user: User) -> tuple[int, in
     keys = list(await session.scalars(select(ApiKey).where(ApiKey.user_id == user.id)))
     for key in keys:
         await session.delete(key)
+    streaming.note_access_change(session.sync_session, user.id)
 
     sessions = list(await session.scalars(select(WebSession).where(WebSession.user_id == user.id)))
     for record in sessions:
@@ -309,6 +312,7 @@ async def revoke_api_key(session: AsyncSession, key: str) -> None:
     if api_key is None:
         raise NotFoundError("No such key")
     await session.delete(api_key)
+    streaming.note_access_change(session.sync_session, api_key.user_id)
     await session.commit()
 
 
