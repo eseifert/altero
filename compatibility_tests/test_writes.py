@@ -88,7 +88,9 @@ async def test_trash_restore_delete_and_settings_deletion_reach_the_log(desktop)
     assert await desktop.value("uploadDeletions", 3, "item", ["ABCD2345"]) == "4"
     assert (await desktop.value("getDeleted", 3))["deleted"]["items"] == ["ABCD2345"]
     assert (await desktop.value("getVersions", "item", {}))["versions"] == {}
-    await desktop.value("uploadSettings", 4, {"tagColors": {"value": []}})
+    await desktop.value(
+        "uploadSettings", 4, {"tagColors": {"value": [{"name": "red", "color": "#FF0000"}]}}
+    )
     assert await desktop.value("deleteSettings", 5, ["tagColors"]) == "6"
     assert (await desktop.value("getDeleted", 4))["deleted"]["settings"] == ["tagColors"]
     assert (await desktop.value("getSettings", 0))["settings"] == {}
