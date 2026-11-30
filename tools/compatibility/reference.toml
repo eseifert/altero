@@ -1,15 +1,15 @@
 # Reviewed source evidence; statuses are source comparisons, not live API tests.
 [dataserver]
-revision = "6e091852b8a3e369056f390ba69e5de90cda1134"
+revision = "f1df956a7abf48fd6447ad3814a5249b8376afe7"
 
 [files]
-"controllers/KeysController.php" = "009092436e662242060e35f97886e7d96a18fc52ff30c4855f63a4cfc979ed73"
+"controllers/KeysController.php" = "60c381c592c290776efe84c95083d43f2ce655e3c75b5ad94fc9024deddf3660"
 "model/Collection.inc.php" = "a5a0112d7484993d59b2494d264fc226f2ea65ae534cb5c8b04b24cad0256247"
 "model/Search.inc.php" = "ddcb263b4a5a0b196e275fe4cec0aa7594e3469eadcf38c6d54b114c07f2f914"
-"model/Item.inc.php" = "aeac10223e2408b2123ac8280297c5d988797255257c80082741ada407bca9d1"
+"model/Item.inc.php" = "69956e3cb392d72b2723fda4672e1038d17a3b464c65386b49b3b067be1b77ec"
 "controllers/DeletedController.php" = "a97dec96d00cc76a20211425edb9621235af3badc4246fe494af5299929f558d"
 "controllers/GroupsController.php" = "fbb9fb4da3b79b5b058d9a4ad4010c44c0682385512d5f92a41a224ce63443de"
-"controllers/ItemsController.php" = "bea01bbb7e729b960f0496313fb9445f0302416369ae9d3b58edb2b97fab9ea1"
+"controllers/ItemsController.php" = "31cfcd121ebfb6f2a9dd45c1ca877799c37683b7185687e94f10e821c41ed871"
 "controllers/SettingsController.php" = "0b5f083de594065ccc6801779ed61365f60dc9d93de05cb0d51a5edb8a5b9a50"
 "model/API.inc.php" = "58261aba801227074432e6da127e7cc235d43c977cc3dba110dbf66532b28b91"
 "model/DataObjects.inc.php" = "ff5602b0e0eb7cf3863128d84e64e652ec6a31173e64c8d7f579ec82ad56e3dc"
@@ -17,6 +17,8 @@ revision = "6e091852b8a3e369056f390ba69e5de90cda1134"
 "model/Group.inc.php" = "22951a88934ef9c90c75db44e038adc6339244ec62ec919a3f17175dd302ea5f"
 "model/Results.inc.php" = "68d3cbca0d2375768aec09f11e8521bcc5ac3255225f71c97a0fa1971bf18b9e"
 "model/Storage.inc.php" = "ced5599e6be66f65768658bc54439432bea40176c2f96e941976706bf3b1abfb"
+"model/Items.inc.php" = "75098477e76a9d84df70be0097eb685217154a5afdd0155aa2dd2a4d993e2bbe"
+"controllers/ApiController.php" = "2554a9982b59e5360643a607004fbacc661412c884d108819a6442f133c9f043"
 
 [[checks]]
 name = "group-listing"
@@ -94,8 +96,8 @@ claim = "Content and indexing statistics are stored with a version; upstream bum
 name = "download-metadata"
 status = "consistent"
 file = "controllers/ItemsController.php"
-line = 802
-end_line = 877
+line = 803
+end_line = 878
 claim = "File downloads redirect to a storage URL and supply mtime, MD5 and compression metadata."
 
 [[checks]]
@@ -110,8 +112,8 @@ claim = "getDownloadURL builds an absolute S3 URL; the desktop passes it directl
 name = "upload-preconditions"
 status = "consistent"
 file = "controllers/ItemsController.php"
-line = 880
-end_line = 981
+line = 881
+end_line = 982
 claim = "A new upload requires If-None-Match *, an existing one If-Match; matching MD5 can skip transfer. ZIP digest describes the original file."
 
 [[checks]]
@@ -134,8 +136,8 @@ claim = "Owners/admins may edit; members follow libraryEditing. fileEditing none
 name = "upload-conflict-version"
 status = "consistent"
 file = "controllers/ItemsController.php"
-line = 904
-end_line = 925
+line = 905
+end_line = 926
 claim = "A stale If-Match or If-None-Match against an existing digest returns 412 with the item's version; a missing digest omits the version. ZFS requires this distinction to resolve competing files."
 
 [[checks]]
@@ -177,3 +179,43 @@ file = "model/API.inc.php"
 line = 1250
 end_line = 1285
 claim = "A positive supplied version requires an existing object and returns 404 when it is missing; this precondition is checked before item-field validation."
+
+[[checks]]
+name = "annotation-type-change"
+status = "consistent"
+file = "model/Item.inc.php"
+line = 3672
+end_line = 3682
+claim = "An existing annotation's type may change only between highlight and underline; any other change is refused with 400 naming the item."
+
+[[checks]]
+name = "attachment-link-mode"
+status = "consistent"
+file = "model/Items.inc.php"
+line = 2382
+end_line = 2395
+claim = "A link mode is matched case-insensitively against the five names; an unknown one, or a different one on an existing attachment, is refused with 400."
+
+[[checks]]
+name = "attachment-link-mode-required"
+status = "consistent"
+file = "model/Items.inc.php"
+line = 2038
+end_line = 2061
+claim = "A full attachment write must carry linkMode; a partial update need not."
+
+[[checks]]
+name = "object-key-paths"
+status = "consistent"
+file = "controllers/ApiController.php"
+line = 491
+end_line = 499
+claim = "An invalid item, collection or search key, or any subpath after one except an item's children, is 404 rather than a library listing."
+
+[[checks]]
+name = "deep-start"
+status = "consistent"
+file = "controllers/ApiController.php"
+line = 960
+end_line = 982
+claim = "A listing GET with start above 50,000 is refused with 400 pointing to version-based syncing; one object is not a listing. The web-library Origin exemption has no counterpart because altero's browser interface does not list through v3."
