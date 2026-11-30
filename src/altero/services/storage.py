@@ -30,7 +30,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import IO, Any, BinaryIO
 
-from sqlalchemy import delete
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import (
@@ -407,9 +407,16 @@ def _discard(path: Path) -> None:
         logger.warning("Could not remove %s", path)
 
 
-def _require_attachment(item: Item) -> None:
+async def _require_attachment(session: AsyncSession, item: Item) -> None:
     if item.item_type != "attachment":
         raise InvalidInputError("File uploads are only valid for attachments")
+    mode = await session.scalar(
+        select(ItemField.value).where(ItemField.item_id == item.id, ItemField.field == "linkMode")
+    )
+    if mode in ("linked_file", "linked_url"):
+        # A link names a file elsewhere: bytes uploaded for one were stored,
+        # registered, and served to clients that never asked for them.
+        raise InvalidInputError("Cannot upload file for linked file/URL attachment item")
 
 
 def current_md5(item: Item) -> str | None:
@@ -542,7 +549,7 @@ async def authorize(
     ``params=1`` on the request -- the fields of a multipart form, which is what
     the iOS and Android applications ask for and send.
     """
-    _require_attachment(item)
+    await _require_attachment(session, item)
 
     if _already_held(root, declared):
         # Someone has already uploaded these exact bytes, so only the metadata

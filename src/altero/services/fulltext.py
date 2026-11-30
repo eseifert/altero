@@ -6,7 +6,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import InvalidInputError, NotFoundError
-from altero.models import FullText, Item, Library
+from altero.models import FullText, Item, ItemField, Library
 from altero.services.auth import Access
 from altero.services.items import confined_to_collections, get_item
 
@@ -43,6 +43,23 @@ def render(stored: FullText) -> dict[str, Any]:
     return payload
 
 
+async def link_mode(session: AsyncSession, item: Item) -> str | None:
+    """An attachment's link mode, read without loading the item's fields."""
+    return await session.scalar(
+        select(ItemField.value).where(ItemField.item_id == item.id, ItemField.field == "linkMode")
+    )
+
+
+async def require_indexable(session: AsyncSession, item: Item) -> None:
+    """Answer 404 for an item a single-item full-text request cannot name.
+
+    Upstream's controller treats anything but a file attachment as absent:
+    neither a regular item nor a link has text to index.
+    """
+    if item.item_type != "attachment" or await link_mode(session, item) == "linked_url":
+        raise NotFoundError("Not found")
+
+
 async def save_content(
     session: AsyncSession,
     library: Library,
@@ -59,6 +76,10 @@ async def save_content(
     """
     if permit is not None:
         permit.require_change(item.created_by_user_id)
+
+    if item.item_type != "attachment":
+        # Stored before, for a book or a note, and served back to any client.
+        raise InvalidInputError("Full-text content can only be added for attachments")
 
     if not isinstance(payload, dict) or "content" not in payload:
         raise InvalidInputError("'content' property not provided")

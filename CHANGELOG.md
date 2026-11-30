@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Keep full text to file attachments and refuse file uploads for linked attachments, as zotero.org does.
 - Check annotation type, colour, sort index, text and lengths as zotero.org does, and default a missing colour to yellow.
 - Accept an attachment's `lastRead` only as an integer and only in a personal library, as zotero.org does.
 - Store `accessDate` in UTC as zotero.org does, accept `CURRENT_TIMESTAMP`, and refuse values that are not dates.

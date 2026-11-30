@@ -95,6 +95,7 @@ async def put_fulltext(
 
     library = await writes.lock_library(session, library)
     item = await items_service.get_item(session, library, item_key, permit=access, related=False)
+    await fulltext_service.require_indexable(session, item)
 
     version = await writes.bump_library_version(session, library)
     await fulltext_service.save_content(session, library, item, payload, version, permit=access)
