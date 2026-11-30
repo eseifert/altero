@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Refuse full-text counts and upload sizes or times too large for their columns with 400 instead of 500.
 - Refuse non-numeric tag types and non-boolean `deleted` on items, and store attachment `mtime` as an integer, as zotero.org does.
 - Answer a library ID that is not a number, or is out of range, with 404 instead of 500.
 - Answer malformed, too deeply nested or unstorable JSON request bodies with 400 `JSON Error`, as zotero.org does, not 500.

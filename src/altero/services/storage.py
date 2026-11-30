@@ -492,6 +492,9 @@ def parse_authorization(form: dict[str, str]) -> dict[str, Any]:
         raise InvalidInputError("Invalid filesize or mtime") from None
     if filesize < 0:
         raise InvalidInputError("Invalid filesize")
+    # Both columns are 64 bits; past that the database refused the statement.
+    if filesize >= 2**63 or not -(2**63) <= mtime < 2**63:
+        raise InvalidInputError("Invalid filesize or mtime")
 
     # A snapshot is uploaded as a ZIP. `md5` then describes the original file
     # while the bytes on the wire are the archive, so the transfer has to be

@@ -136,6 +136,20 @@ async def test_file_urls_prefer_public_url_behind_a_proxy(
 
 
 class TestAuthorization:
+    @pytest.mark.parametrize("field", ["mtime", "filesize"])
+    async def test_a_number_past_64_bits_is_refused(
+        self, client: httpx2.AsyncClient, attachment: str, field: str
+    ) -> None:
+        """Both columns are 64 bits, and binding more failed with a 500."""
+        response = await client.post(
+            f"/users/1/items/{attachment}/file",
+            headers=AUTH | {"If-None-Match": "*"},
+            data=authorization(**{field: 10**23}),
+        )
+
+        assert response.status_code == 400
+        assert response.text == "Invalid filesize or mtime"
+
     @pytest.mark.parametrize("precondition", [{"If-Match": "0" * 32}, {"If-None-Match": "*"}])
     async def test_conflicting_file_names_its_item_version(
         self, client: httpx2.AsyncClient, attachment: str, precondition: dict[str, str]

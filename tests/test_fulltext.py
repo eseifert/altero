@@ -94,6 +94,21 @@ class TestStoringContent:
 
         assert response.status_code == 400
 
+    @pytest.mark.parametrize("count", [2**31, -1, 10**23])
+    async def test_a_count_no_column_holds_is_refused(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library, count: int
+    ) -> None:
+        """PostgreSQL's 32-bit columns refused it with a 500 for the request."""
+        await make_item(session, library, key="AAAA2345", item_type="attachment")
+
+        response = await client.put(
+            "/users/1/items/AAAA2345/fulltext",
+            headers=JSON,
+            json={"content": "text", "indexedPages": count, "totalPages": 1},
+        )
+
+        assert response.status_code == 400
+
     async def test_an_unknown_item_is_a_404(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:

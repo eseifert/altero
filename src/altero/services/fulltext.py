@@ -14,6 +14,9 @@ from altero.services.items import confined_to_collections, get_item
 #: stored, and only those stored are returned.
 STATISTICS = ("indexedChars", "totalChars", "indexedPages", "totalPages")
 
+#: The largest count a full-text column holds.
+MAX_COUNT = 2**31 - 1
+
 _COLUMNS = {
     "indexedChars": "indexed_chars",
     "totalChars": "total_chars",
@@ -71,9 +74,14 @@ async def save_content(
         value = payload.get(name)
         if value is not None:
             try:
-                setattr(stored, column, int(value))
+                number = int(value)
             except TypeError, ValueError:
                 raise InvalidInputError(f"Invalid '{name}' value '{value}'") from None
+            # The columns are 32 bits on PostgreSQL, which refused a larger
+            # count with a 500 for the whole request.
+            if not 0 <= number <= MAX_COUNT:
+                raise InvalidInputError(f"Invalid '{name}' value '{value}'")
+            setattr(stored, column, number)
 
     await session.flush()
     return stored
