@@ -204,6 +204,66 @@ class TestWhoMayShare:
 
         assert response.status_code == 403
 
+    async def member_of_graces_group(
+        self, client: httpx2.AsyncClient, session: AsyncSession, permission: str
+    ) -> tuple[Library, str]:
+        """Ada, signed in, in Grace's group at ``permission``, which holds one link."""
+        assert (await register(client, "ada")).status_code == 201
+        grace = await sign_in_as(client, session, "grace")
+        library = await factories.make_group(session, group_id=100, owner_id=grace.id, members={})
+        collection = await factories.make_collection(session, library, key="CQLL2345")
+        made = await share(client, library.id, collection.key)
+        ada = await session.get(User, 1)
+        assert ada is not None
+        await groups.add_member(session, library, ada, "member", permission)
+        await session.commit()
+        await client.post("/web/auth/logout", headers=csrf_headers(client))
+        signed_in = await client.post(
+            "/web/auth/login", json={"username": "ada", "password": PASSWORD}
+        )
+        assert signed_in.status_code == 200
+        return library, str(made["id"])
+
+    async def test_a_member_held_to_their_own_items_cannot_share(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """As they may not change the group's collections, which record no
+        author, they may not give one away either. A member held to adding
+        may, as they may add a collection."""
+        library, _ = await self.member_of_graces_group(client, session, MemberPermission.OWN.value)
+
+        response = await client.post(
+            f"/web/libraries/{library.id}/collections/CQLL2345/shares",
+            json={},
+            headers=csrf_headers(client),
+        )
+
+        assert response.status_code == 403
+
+    async def test_a_member_held_to_adding_cannot_revoke_another_s_link(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        _, share_id = await self.member_of_graces_group(client, session, MemberPermission.ADD.value)
+
+        response = await client.delete(f"/web/shares/{share_id}", headers=csrf_headers(client))
+
+        assert response.status_code == 403
+
+    async def test_an_ordinary_member_still_shares(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        library, _ = await self.member_of_graces_group(
+            client, session, MemberPermission.INHERIT.value
+        )
+
+        response = await client.post(
+            f"/web/libraries/{library.id}/collections/CQLL2345/shares",
+            json={},
+            headers=csrf_headers(client),
+        )
+
+        assert response.status_code == 201
+
 
 class TestReadingOne:
     async def test_the_page_describes_the_collection(self, ada: httpx2.AsyncClient) -> None:

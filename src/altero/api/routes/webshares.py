@@ -200,7 +200,10 @@ async def create_share(
     library, and a version that moved would tell every syncing client to come
     and fetch a change that does not exist.
     """
-    library, _ = await _writable(session, user, library_id)
+    library, access = await _writable(session, user, library_id)
+    # A link is part of how the library is shared, like its collections: a
+    # member held to adding or to their own items may not give them away.
+    access.require_change_structure()
     collection = await collections_service.get_collection(session, library, collection_key)
     if collection.deleted:
         raise InvalidInputError("That collection is in the trash")
@@ -233,7 +236,9 @@ async def update_share(
 ) -> Response:
     """Change what a link shows, or when it stops working."""
     share = await shares.get_share(session, share_id)
-    await _writable(session, user, share.library_id)
+    _, access = await _writable(session, user, share.library_id)
+    # A link is part of how the library is shared, like its collections.
+    access.require_change_structure()
 
     collection = await session.get(Collection, share.collection_id)
     if collection is None:  # pragma: no cover - deleted with its collection
@@ -262,7 +267,9 @@ async def revoke_share(
     """Stop the link working. A delete rather than a flag, so there is nothing
     left to turn back on."""
     share = await shares.get_share(session, share_id)
-    await _writable(session, user, share.library_id)
+    _, access = await _writable(session, user, share.library_id)
+    # Revoking a link takes something away, as deleting a collection does.
+    access.require_remove_structure()
 
     await shares.revoke(session, share)
     await session.commit()

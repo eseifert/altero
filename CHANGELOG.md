@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Hold creating and revoking shared collection links to a group member's permission, as for its collections.
 - Leave subcollections in the trash, and their items, out of shared collection links.
 - Keep collection-confined OAuth tokens from seeing, adding or removing an item's collections outside the grant.
 - End streaming subscriptions whose key was deleted or account suspended, instead of announcing changes to them.

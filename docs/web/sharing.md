@@ -45,8 +45,11 @@ Zotero client can still synchronize them.
 
 ## Sharing one collection
 
-Open the collection's settings and choose **Share a link…**. Creating a link
-requires write access to the library.
+Open the collection's settings and choose **Share a link…**. Creating or
+changing a link requires write access to the library and, in a group, the same
+permission as changing its collections: a member limited to their own items
+cannot share, and a member limited to adding items can create links but not
+revoke them.
 
 Choose:
 
