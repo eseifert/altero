@@ -91,6 +91,7 @@ def response_xml(
     assertion_id: str = "_assertion0000000000000000000000000000001",
     attributes: dict[str, list[str]] | None = None,
     name_id: str = "grace-subject-id",
+    authenticated: timedelta | None = timedelta(0),
 ) -> str:
     """Build a SAML Response with one assertion in it."""
     if attributes is None:
@@ -148,7 +149,12 @@ def response_xml(
         "</saml:SubjectConfirmation>"
         "</saml:Subject>"
         f"<saml:Conditions {' '.join(conditions_attributes)}>{audience_element}</saml:Conditions>"
-        f"<saml:AttributeStatement>{statements}</saml:AttributeStatement>"
+        + (
+            f'<saml:AuthnStatement AuthnInstant="{_stamp(authenticated)}"/>'
+            if authenticated is not None
+            else ""
+        )
+        + f"<saml:AttributeStatement>{statements}</saml:AttributeStatement>"
         "</saml:Assertion>"
         "</samlp:Response>"
     )

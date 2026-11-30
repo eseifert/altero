@@ -50,6 +50,7 @@ def claims(**overrides: object) -> dict:
         "nonce": NONCE,
         "exp": int((now + timedelta(minutes=5)).timestamp()),
         "iat": int(now.timestamp()),
+        "auth_time": int(now.timestamp()),
         "preferred_username": "ada",
         "name": "Ada Lovelace",
         "email": "Ada@Example.org",

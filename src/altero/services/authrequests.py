@@ -119,6 +119,9 @@ async def defer_saml(
             "username": assertion.username,
             "email": assertion.email,
             "claims": assertion.claims,
+            "authenticated_at": (
+                assertion.authenticated_at.isoformat() if assertion.authenticated_at else None
+            ),
             "request_state": pending.state,
         },
         expires=min(pending.expires, _now() + timedelta(minutes=2)),

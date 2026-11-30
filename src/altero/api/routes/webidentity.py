@@ -21,6 +21,7 @@ navigations rather than fetches:
     state to the initiating browser; the matching database row is spent on use.
 """
 
+from datetime import datetime
 from typing import Annotated
 from urllib.parse import quote, urlencode
 
@@ -433,6 +434,11 @@ async def complete_saml_handoff(
         username=pending.verified_saml["username"],
         email=pending.verified_saml["email"],
         claims=pending.verified_saml["claims"],
+        authenticated_at=(
+            datetime.fromisoformat(stamp)
+            if (stamp := pending.verified_saml.get("authenticated_at"))
+            else None
+        ),
     )
     if pending.purpose in ("link", "reauth"):
         response = await _finish_for_signed_in(request, session, provider, pending, assertion)
@@ -547,6 +553,12 @@ async def _finish_for_signed_in(
     # can sign in at the directory as somebody, not that it is this account's
     # holder -- the proof that allowed it was asked for when it began.
     if pending.purpose == "reauth":
+        if not oidc.is_fresh_authentication(assertion):
+            # Asked to sign in again, the directory answered from the session
+            # it already had: that proves nothing about who holds this browser.
+            return RedirectResponse(
+                _app_url(request, "/settings/security", error="not-reauthenticated"), 303
+            )
         await account.stamp_proof(session, record, sso=True)
     return RedirectResponse(_app_url(request, pending.next_path), status_code=303)
 

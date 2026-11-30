@@ -351,6 +351,12 @@ An expired handoff requires starting again. See the
 [browser binding](compatibility.md#binding-sign-in-to-the-initiating-browser)
 for protocol details.
 
+Confirming identity through a provider asks it to authenticate the person
+again (`prompt=login` and `max_age=0`, or `ForceAuthn`). If the provider reports
+when that happened (`auth_time`, `AuthnInstant`) and the time is more than five
+minutes old, the confirmation is refused. A provider that reports no time is
+trusted to have asked again.
+
 The SAML implementation is deliberately limited to:
 
 - SP-initiated sign-in;

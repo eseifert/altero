@@ -90,6 +90,9 @@ class Assertion:
     email: str
     claims: dict[str, Any] = field(default_factory=dict)
     email_verified: bool = False
+    #: When the directory says the person last authenticated to it: OIDC's
+    #: ``auth_time``, SAML's ``AuthnInstant``. ``None`` when it does not say.
+    authenticated_at: datetime | None = None
 
 
 def _now() -> datetime:
@@ -245,7 +248,41 @@ def assertion_from(claims: dict[str, Any], provider: IdentityProvider) -> Assert
         email=_text(claims, provider.email_claim).lower(),
         claims=claims,
         email_verified=claims.get("email_verified") is True,
+        authenticated_at=_instant(claims.get("auth_time")),
     )
+
+
+def _instant(value: Any) -> datetime | None:
+    """A claim holding seconds since the epoch, as a naive UTC datetime."""
+    if not isinstance(value, int | float) or isinstance(value, bool):
+        return None
+    try:
+        return datetime.fromtimestamp(value, UTC).replace(tzinfo=None)
+    except OverflowError, OSError, ValueError:
+        return None
+
+
+#: How long before the answer a re-authentication may have happened. The
+#: directory was told to ask again; this is how altero finds out it did, rather
+#: than waving through a session it already had.
+REAUTHENTICATION_WINDOW = timedelta(minutes=5)
+
+
+def is_fresh_authentication(assertion: Assertion, *, now: datetime | None = None) -> bool:
+    """Whether ``assertion`` is consistent with the person authenticating just now.
+
+    A directory that reports when the person authenticated must report a recent
+    time: an older one means it answered from the session it already had,
+    ignoring the request to ask again. One that reports nothing is taken at its
+    word, as before. Keycloak without its ``basic`` scope, and many SAML
+    directories, omit the time, and refusing them would leave an account with
+    no password here no way to prove itself at all.
+    """
+    moment = now or datetime.now(UTC).replace(tzinfo=None)
+    when = assertion.authenticated_at
+    if when is None:
+        return True
+    return moment - REAUTHENTICATION_WINDOW <= when <= moment + CLOCK_SKEW
 
 
 def satisfies_requirement(claims: dict[str, Any], provider: IdentityProvider) -> bool:
@@ -433,4 +470,8 @@ def authorization_url(
     }
     if prompt:
         parameters["prompt"] = prompt
+    if prompt == "login":
+        # With max_age the provider must report auth_time (OpenID Connect Core
+        # 3.1.2.1), which is how a re-authentication is checked to have happened.
+        parameters["max_age"] = "0"
     return f"{provider.authorization_endpoint}?{urlencode(parameters)}"

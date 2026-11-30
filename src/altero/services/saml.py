@@ -490,4 +490,10 @@ def _read_out(assertion: Any, provider: IdentityProvider) -> Assertion:
         display_name=text(provider.name_claim) or username,
         email=text(provider.email_claim).lower(),
         claims={**attributes, "sub": subject},
+        # A forced authentication is checked to have happened by this.
+        authenticated_at=_instant(
+            assertion.find("./saml:AuthnStatement", NS).get("AuthnInstant")
+            if assertion.find("./saml:AuthnStatement", NS) is not None
+            else None
+        ),
     )

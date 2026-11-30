@@ -19,7 +19,11 @@ BASE = "http://testserver"
 
 
 async def prepare(
-    client: httpx2.AsyncClient, session: AsyncSession, *, purpose: str = "link"
+    client: httpx2.AsyncClient,
+    session: AsyncSession,
+    *,
+    purpose: str = "link",
+    authenticated: timedelta | None = timedelta(0),
 ) -> str:
     assert (await register(client)).status_code == 201
     provider = await add_provider(
@@ -56,6 +60,7 @@ async def prepare(
         audience=BASE,
         recipient=f"{BASE}/web/auth/saml/campus/acs",
         in_response_to=request_id,
+        authenticated=authenticated,
     )
     # An actual cross-site POST has no existing session cookie. The browser
     # retains its jar and can send it on the subsequent top-level GET.
@@ -104,6 +109,22 @@ async def test_the_original_session_completes_a_verified_handoff(
     assert record is not None
     assert record.reauthenticated is not None
     assert (await client.get(location)).headers["location"].endswith("error=expired")
+
+
+async def test_a_forced_authentication_that_did_not_happen_is_no_proof(
+    client: httpx2.AsyncClient, session: AsyncSession
+) -> None:
+    """ForceAuthn asks the directory to authenticate again; an AuthnInstant
+    from an hour ago says it answered from the session it had."""
+    location = await prepare(client, session, purpose="reauth", authenticated=timedelta(hours=-1))
+
+    completed = await client.get(location)
+
+    assert completed.headers["location"].endswith("error=not-reauthenticated")
+    record = await websessions.lookup(session, client.cookies.get("altero_session"))
+    assert record is not None
+    await session.refresh(record)
+    assert record.reauthenticated is None
 
 
 @pytest.mark.parametrize(

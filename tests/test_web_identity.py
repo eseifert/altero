@@ -135,6 +135,9 @@ class Directory:
             "nonce": nonce,
             "exp": int((now + timedelta(minutes=5)).timestamp()),
             "iat": int(now.timestamp()),
+            # Signed in just now, as a directory asked to authenticate again
+            # reports; a test about one that did not overrides it.
+            "auth_time": int(now.timestamp()),
             **self.claims,
         }
 
@@ -685,6 +688,37 @@ class TestWhatABrowserCanProveItselfWith:
         await reauthenticate(client, directory)
 
         assert (await client.get("/web/account/proof")).json()["fresh"] is True
+
+    @pytest.mark.parametrize(("auth_time", "fresh"), [("an hour ago", False), ("missing", True)])
+    async def test_a_directory_answering_from_an_old_session_is_no_proof(
+        self,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        directory: Directory,
+        auth_time: str,
+        fresh: bool,
+    ) -> None:
+        """Asked to authenticate again, a directory that answered from the
+        session it already had proves nothing about who holds this browser.
+        One that does not say when is taken at its word, as many do not."""
+        await signed_in_through_the_directory(client, directory, session)
+        hour_ago = int((datetime.now(UTC) - timedelta(hours=1)).timestamp())
+        directory.claims["auth_time"] = hour_ago if auth_time == "an hour ago" else None
+
+        await reauthenticate(client, directory)
+
+        assert (await client.get("/web/account/proof")).json()["fresh"] is fresh
+
+    async def test_re_authentication_asks_for_the_time_of_it(
+        self, client: httpx2.AsyncClient, directory: Directory
+    ) -> None:
+        """With max_age the provider must report auth_time."""
+        await register(client)
+        await add_provider(client)
+
+        started = await client.get("/web/auth/sso/campus/start?purpose=reauth")
+
+        assert parse_qs(urlparse(started.headers["location"]).query)["max_age"] == ["0"]
 
     async def test_a_directory_the_account_is_not_connected_to_is_not_offered(
         self, client: httpx2.AsyncClient, directory: Directory

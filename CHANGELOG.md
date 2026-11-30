@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Refuse an SSO identity confirmation when the provider reports an authentication older than five minutes.
 - Read plain-text attachments of at most 50 MB into the server when merging duplicates, rather than 500 MB.
 - Identify a SAML account by its NameID alone; an attribute named `subject` no longer overrides it.
 - Refuse an upload whose `zipMD5` is not hexadecimal, as upstream does, instead of authorizing it.
