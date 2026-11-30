@@ -52,6 +52,33 @@ compatibility, downgrade safety or a full desktop acceptance run.
 
 ## Recorded release checks
 
+### Release candidate 4 validation
+
+Local checks on 2026-11-30 targeted `1.0.0-rc.4` on Linux with SQLite and
+PostgreSQL 18.7, except where noted.
+
+- All 4,429 backend tests passed with PostgreSQL, Keycloak and SimpleSAMLphp
+  enabled, with no skips.
+- All 1,476 frontend unit tests, template types, Ruff, Ty and the strict
+  documentation build passed. The catalog validator checked 59 catalogs with
+  zero errors or warnings.
+- All 294 Chromium desktop and phone cases passed. Ten separate registration
+  cases also passed with a local SMTP sink.
+- All 333 pinned desktop source-replay checks passed. Verification covered 31
+  original client functions and the pinned dataserver source. The network
+  consumer review check also passed.
+- Two real profiles of the official Zotero 10.0.8 Linux build passed all 40
+  acceptance scenarios, 465 phases, on each database; PostgreSQL used the
+  existing 18.4 container. Zotero 10.0.9 had no published Linux build. The
+  pinned client and source checks still use 10.0.7.
+- All sixteen populated beta upgrade cells passed. The direct upgrade from
+  the previous release candidate also passed on both databases, preserving
+  the library and attachment bytes through subsequent writes and a restart.
+- Empty-database Alembic upgrades and schema checks passed on both databases.
+  The source archive and wheel passed inventory checks. The isolated wheel
+  served `/health`, the app shell, JavaScript and a font over HTTP, and
+  accepted an authenticated library write that could be read back.
+
 ### Release candidate 3 validation
 
 Local checks on 2026-11-25–26 targeted `1.0.0-rc.3` on Linux with

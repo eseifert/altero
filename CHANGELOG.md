@@ -7,6 +7,22 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+## [1.0.0-rc.4] — 2026-11-30
+
+This release candidate fixes security issues found in a review before 1.0.0,
+among them stored cross-site scripting through attachments, redirected OAuth
+authorization codes and unauthenticated denial of service. It also checks
+writes as zotero.org does, so clients sending values zotero.org refuses now
+receive the same `400` or `413`.
+
+Upgrades from the previous candidate need no new database migration. Back up
+the database and attachment storage together before following the
+[upgrade instructions][upgrade]. The server now refuses to start on a database
+not migrated to its release, so source installations must run
+`alembic upgrade head` first. An `smtp://` relay on another host must offer
+STARTTLS; see the [SMTP URL format](docs/email.md#smtp-url-format) to send in
+clear text on purpose. Keys without group access no longer list any groups.
+
 - Check the values of settings zotero.org knows, such as tag colours and page positions, while accepting newer settings.
 - Refuse unknown collection and saved-search properties and malformed search conditions, as zotero.org does.
 - Keep full text to file attachments and refuse file uploads for linked attachments, as zotero.org does.
@@ -603,6 +619,7 @@ The first release meant to be used by somebody other than its author.
 [config]: docs/configuration.md
 [@orshih6]: https://github.com/orshih6
 [GHSA-75xw-v7vm-5v6r]: https://github.com/eseifert/altero/security/advisories/GHSA-75xw-v7vm-5v6r
+[1.0.0-rc.4]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.4
 [1.0.0-rc.3]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.3
 [1.0.0-rc.2]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.2
 [1.0.0-rc.1]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.1
