@@ -59,8 +59,9 @@ async def subtree(session: AsyncSession, collection: Collection) -> list[Collect
     Walked a level at a time rather than with a recursive CTE, which SQLite and
     PostgreSQL spell differently enough to be worth avoiding for a tree that is
     a handful of levels deep in every real library. The walk cannot loop:
-    ``webcollections`` refuses a move that would close one, and a collection
-    already seen is not descended into a second time.
+    ``webcollections`` refuses a move that would close one, the API lifts the
+    descendant out first, and a collection already seen is not descended into
+    a second time.
     """
     found = {collection.id: collection}
     frontier = [collection.id]

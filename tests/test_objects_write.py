@@ -450,6 +450,33 @@ class TestSearchWrites:
         body = (await client.get("/users/1/collections/AAAA2345", headers=AUTH)).json()
         assert body["data"]["parentCollection"] is False
 
+    async def test_moving_a_collection_into_its_descendant_lifts_the_descendant(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """Two desktops moving collections across each other close a loop
+        between them; upstream moves the descendant to the top level first,
+        so the move lands and no loop forms."""
+        outer = await make_collection(session, library, key="DDDD2345", name="Outer", version=10)
+        await make_collection(
+            session, library, key="EEEE2345", name="Inner", version=10, parent=outer
+        )
+
+        response = await client.post(
+            "/users/1/collections",
+            headers=JSON,
+            json=[{"key": "DDDD2345", "version": 10, "parentCollection": "EEEE2345"}],
+        )
+
+        assert response.json()["failed"] == {}
+        version = int(response.headers["Last-Modified-Version"])
+        moved = (await client.get("/users/1/collections/DDDD2345", headers=AUTH)).json()
+        lifted = (await client.get("/users/1/collections/EEEE2345", headers=AUTH)).json()
+        assert moved["data"]["parentCollection"] == "EEEE2345"
+        assert lifted["data"]["parentCollection"] is False
+        assert moved["version"] == lifted["version"] == version
+        top = await client.get("/users/1/collections/top?format=keys", headers=AUTH)
+        assert top.text.split() == ["EEEE2345"]
+
     async def test_a_search_is_deleted(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:

@@ -36,7 +36,7 @@ from altero.models import (
 )
 from altero.services import shares
 from altero.services.auth import Access
-from altero.services.collections import get_collection
+from altero.services.collections import get_collection, subtree
 from altero.services.deletions import forget_deletion, record_deletion
 from altero.services.writes import check_object_version
 
@@ -248,6 +248,16 @@ async def save_collection(
                     raise MissingObjectError(
                         f"Parent collection {parent} not found", collection=str(parent)
                     ) from None
+                # A collection moved into one of its own descendants would close
+                # a loop, which two desktops moving collections across each
+                # other arrange between them, and then neither could sync it.
+                # Upstream moves that descendant to the top level first, in the
+                # same version, and so does this.
+                if collection.id is not None and parent_collection.id in {
+                    entry.id for entry in await subtree(session, collection)
+                }:
+                    parent_collection.parent_id = None
+                    parent_collection.version = version
             collection.parent_id = parent_collection.id
         else:
             collection.parent_id = None

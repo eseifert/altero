@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Move a collection's descendant to the top level when the collection is moved into it, as zotero.org does, instead of storing a loop.
 - Hold an item's own tag listing to the credential's note access and collection grant, as every other item read is.
 - Treat notes hidden from a credential as missing when it writes or deletes them, not only when it reads them.
 - Withhold attachment `lastRead` from Zotero 7 and 8, which failed to sync it, and serve it as a number, as zotero.org does.
