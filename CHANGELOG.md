@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Stop a disabled OAuth application's access tokens at once, as `altero oauth disable` says, not when they expire.
 - Require STARTTLS for `smtp://` relays not on the local host; add `?tls=none` to the URL to send in clear text on purpose.
 - Require an invitation's emailed token to register its address on a closed instance, so nobody else can claim it first.
 - Limit password guesses when confirming identity for sensitive changes, as at sign-in.

@@ -1558,6 +1558,28 @@ class TestRevocation:
         assert response.status_code == 200
 
 
+class TestDisablingAnApplicationStopsItsTokens:
+    async def test_an_access_token_stops_working_at_once(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """`altero oauth disable` says its tokens stop working immediately; an
+        access token went on for the rest of its hour."""
+        tokens = await full_flow(client, session)
+        user_id = (await only_user(session)).id
+        registered = await session.scalar(
+            select(OAuthClient).where(OAuthClient.client_id == "notebook")
+        )
+        assert registered is not None
+        registered.disabled_at = datetime.now(UTC).replace(tzinfo=None)
+        await session.commit()
+
+        items = await client.get(f"/users/{user_id}/items", headers=bearer(tokens["access_token"]))
+        userinfo = await client.get("/oauth/userinfo", headers=bearer(tokens["access_token"]))
+
+        assert items.status_code in (401, 403)
+        assert userinfo.status_code == 403
+
+
 class TestSuspensionReachesATokenToo:
     async def test_a_suspended_account_stops_the_token(
         self, client: httpx2.AsyncClient, session: AsyncSession

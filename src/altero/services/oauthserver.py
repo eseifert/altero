@@ -1367,11 +1367,15 @@ async def resolve_access_token(session: AsyncSession, raw: str) -> TokenIdentity
             select(OAuthToken.scopes, OAuthGrant.id, OAuthGrant.restricted, User)
             .join(OAuthGrant, OAuthGrant.id == OAuthToken.grant_id)
             .join(User, User.id == OAuthGrant.user_id)
+            # A disabled application's tokens stop with it, as `altero oauth
+            # disable` says they do, rather than running out over the hour.
+            .join(OAuthClient, OAuthClient.id == OAuthGrant.client_id)
             .where(
                 OAuthToken.token_hash == _hash(raw),
                 OAuthToken.kind == "access",
                 OAuthToken.revoked_at.is_(None),
                 OAuthToken.expires > _now(),
+                OAuthClient.disabled_at.is_(None),
             )
         )
     ).first()
