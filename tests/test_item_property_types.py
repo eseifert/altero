@@ -120,6 +120,47 @@ async def test_a_scalar_field_value_is_text_as_php_writes_it(
     assert body["successful"]["0"]["data"]["title"] == stored
 
 
+@pytest.mark.parametrize(
+    ("creator", "message"),
+    [
+        ({"creatorType": "author", "firstName": "Ada"}, "'lastName' creator field must be set"),
+        (
+            {"creatorType": "author", "name": "Ada", "firstName": "A", "lastName": "L"},
+            "'firstName' and 'name' creator fields are mutually exclusive",
+        ),
+        ({"creatorType": "author", "name": "Ada", "role": "x"}, "Invalid creator property 'role'"),
+        ({"name": "Ada"}, "creator object must contain 'creatorType'"),
+        ({"creatorType": "nobody", "name": "Ada"}, "'nobody' is not a valid creator type"),
+    ],
+)
+async def test_a_creator_upstream_would_not_read_is_refused(
+    client: httpx2.AsyncClient, library: Library, creator: dict, message: str
+) -> None:
+    """A creator mixing the two name forms kept whichever was looked at first,
+    and unknown properties were dropped."""
+    body = await post(client, {"itemType": "book", "creators": [creator]})
+
+    assert body["failed"]["0"]["message"].startswith(message)
+
+
+async def test_an_author_is_allowed_on_every_item_type(
+    client: httpx2.AsyncClient, library: Library
+) -> None:
+    """Upstream allows `author` in all item types, and refuses other creator
+    types an item type does not have."""
+    allowed = await post(
+        client, {"itemType": "artwork", "creators": [{"creatorType": "author", "name": "Ada"}]}
+    )
+    refused = await post(
+        client, {"itemType": "artwork", "creators": [{"creatorType": "editor", "name": "Ada"}]}
+    )
+
+    assert allowed["successful"]["0"]["data"]["creators"][0]["creatorType"] == "author"
+    assert refused["failed"]["0"]["message"] == (
+        "'editor' is not a valid creator type for item type 'artwork'"
+    )
+
+
 @pytest.mark.parametrize("deleted", ["false", "0", 2, None])
 async def test_deleted_must_be_a_boolean(
     client: httpx2.AsyncClient, library: Library, deleted: Any

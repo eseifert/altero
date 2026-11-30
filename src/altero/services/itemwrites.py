@@ -260,20 +260,16 @@ def _validate_creators(item_type: str, creators: Any, *, creating: bool) -> list
             refused rather than stored as an empty row on every client.
     """
     if not isinstance(creators, list):
-        raise InvalidInputError("'creators' must be an array")
+        raise InvalidInputError("'creators' property must be an array")
 
-    valid = get_schema().get_item_type(item_type).creator_type_names
+    schema = get_schema()
+    valid = schema.get_item_type(item_type).creator_type_names
+    known = {name for type_ in schema.item_types.values() for name in type_.creator_type_names}
     normalised: list[dict[str, str]] = []
 
     for creator in creators:
-        if not isinstance(creator, dict):
-            raise InvalidInputError("Invalid creator")
-
-        creator_type = creator.get("creatorType")
-        if creator_type not in valid:
-            raise InvalidInputError(
-                f"'{creator_type}' is not a valid creator type for type '{item_type}'"
-            )
+        if not isinstance(creator, dict) or "creatorType" not in creator:
+            raise InvalidInputError("creator object must contain 'creatorType'")
 
         if not any(
             str(creator.get(part) or "").strip(_PHP_WHITESPACE)
@@ -282,6 +278,33 @@ def _validate_creators(item_type: str, creators: Any, *, creating: bool) -> list
             if creating and len(creators) == 1:
                 continue
             raise InvalidInputError("creator object must contain 'firstName'/'lastName' or 'name'")
+
+        # As validateJSONItem walks a creator's properties. A two-field name
+        # needs both halves and a single-field one neither; before this, a
+        # creator mixing them kept whichever was looked at first.
+        for part in creator:
+            if part == "creatorType":
+                creator_type = creator[part]
+                if creator_type not in known:
+                    raise InvalidInputError(f"'{creator_type}' is not a valid creator type")
+                # Upstream allows `author` in every item type, and so altero.
+                if creator_type not in valid and creator_type != "author":
+                    raise InvalidInputError(
+                        f"'{creator_type}' is not a valid creator type for item type '{item_type}'"
+                    )
+            elif part in ("firstName", "lastName"):
+                other = "lastName" if part == "firstName" else "firstName"
+                if other not in creator:
+                    raise InvalidInputError(
+                        f"'{other}' creator field must be set if '{part}' is set"
+                    )
+                if "name" in creator:
+                    raise InvalidInputError(
+                        f"'{part}' and 'name' creator fields are mutually exclusive"
+                    )
+            elif part != "name":
+                raise InvalidInputError(f"Invalid creator property '{part}'")
+        creator_type = creator["creatorType"]
 
         if "name" in creator:
             entry = {"creatorType": creator_type, "name": str(creator["name"])}

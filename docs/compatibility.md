@@ -24,6 +24,13 @@ Regular items include `creators: []` when empty. Omitting it from a sync
 response makes an existing desktop retain its previous creators. Notes,
 attachments and annotations have no creator list.
 
+### Authors on every item type
+
+As on zotero.org, an `author` creator is accepted on any item type, including
+those whose schema has no author role, such as artwork. Other creator types must
+belong to the item type. The desktop reads synced items strictly and may refuse
+such an item until it is corrected.
+
 ### Long names
 
 As on zotero.org, a name longer than 255 characters fails only its object, with
