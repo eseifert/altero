@@ -198,6 +198,10 @@ uv run alembic check
 Review generated migrations. Check both SQLite and PostgreSQL, including
 populated upgrades when existing data is affected.
 
+Set `SCHEMA_REVISION` in `src/altero/services/health.py` to the new head; the
+server refuses to start on a database stamped with any other revision, and
+`tests/test_health.py` checks that the two agree.
+
 ### Beta upgrade validation
 
 The upgrade runner replays the historical beta tags available locally:

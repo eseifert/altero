@@ -32,6 +32,31 @@ async def migration_revision(session: AsyncSession) -> str | None:
         return None
 
 
+#: The Alembic revision this release's models are written against. Kept here,
+#: and checked against the migrations by the test suite, because an installed
+#: wheel carries no migrations to read it from.
+SCHEMA_REVISION = "9f3a72c8d641"
+
+
+async def schema_problem(session: AsyncSession) -> str | None:
+    """Return why this database cannot be served from, or ``None`` if it can.
+
+    A database stamped with another revision is either an upgrade that was not
+    migrated -- every request touching a new column would fail with a 500 --
+    or one migrated past this release by a newer altero. Neither can be served
+    from correctly, so the server is better not started at all. One that nothing
+    stamped, as ``create_all`` makes, is left to its maker.
+    """
+    revision = await migration_revision(session)
+    if revision is None or revision == SCHEMA_REVISION:
+        return None
+    return (
+        f"The database is at migration {revision}, but this altero needs "
+        f"{SCHEMA_REVISION}. Back up the database, then run `alembic upgrade head` "
+        "from this release (the container image does so when it starts)."
+    )
+
+
 async def check(session: AsyncSession) -> dict[str, Any]:
     """Return the readiness report, or raise if the database cannot answer."""
     # Cheapest statement that still proves a connection was opened and used.

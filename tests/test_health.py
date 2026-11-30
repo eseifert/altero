@@ -1,6 +1,7 @@
 """The readiness check an orchestrator polls."""
 
 from collections.abc import AsyncIterator
+from pathlib import Path
 
 import httpx2
 import pytest
@@ -73,3 +74,43 @@ class TestMigrationRevision:
         await session.execute(text("INSERT INTO alembic_version VALUES ('c1b573deea88')"))
 
         assert await health.migration_revision(session) == "c1b573deea88"
+
+
+class TestTheSchemaMustBeThisRelease:
+    """A server on another release's schema answered 500 to whatever touched a
+    changed table, while ``/health`` said ok."""
+
+    def test_the_expected_revision_is_the_migrations_head(self) -> None:
+        """Kept in code because a wheel carries no migrations; this keeps it true."""
+        from alembic.config import Config
+        from alembic.script import ScriptDirectory
+
+        config = Config(str(Path(__file__).resolve().parents[1] / "alembic.ini"))
+        assert ScriptDirectory.from_config(config).get_heads() == [health.SCHEMA_REVISION]
+
+    async def stamp(self, session: AsyncSession, revision: str) -> None:
+        from sqlalchemy import text
+
+        await session.execute(text("CREATE TABLE alembic_version (version_num VARCHAR(32))"))
+        await session.execute(
+            text("INSERT INTO alembic_version VALUES (:revision)"), {"revision": revision}
+        )
+        await session.commit()
+
+    async def test_an_unstamped_database_is_left_alone(self, session: AsyncSession) -> None:
+        assert await health.schema_problem(session) is None
+
+    async def test_the_current_revision_is_fine(self, session: AsyncSession) -> None:
+        await self.stamp(session, health.SCHEMA_REVISION)
+
+        assert await health.schema_problem(session) is None
+
+    async def test_the_server_will_not_start_on_another(
+        self, session: AsyncSession, settings: Settings
+    ) -> None:
+        await self.stamp(session, "fd194cb25c69")
+        app = create_app(settings)
+
+        with pytest.raises(RuntimeError, match="alembic upgrade head"):
+            async with app.router.lifespan_context(app):
+                pass

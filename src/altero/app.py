@@ -65,6 +65,7 @@ from altero.services import (
     retention,
     storelayout,
 )
+from altero.services import health as health_service
 from altero.services.groupsweeper import Sweeper
 from altero.services.mail import build_mailer
 from altero.services.ratelimit import RateLimiter
@@ -117,6 +118,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # Before anything is served: a store written by an earlier altero names
         # files a download no longer looks under. See services/storelayout.
         async with database.session_factory() as session:
+            # First of all: on a schema of another release, every request
+            # touching a changed table fails, and `/health` would still say ok.
+            if problem := await health_service.schema_problem(session):
+                logger.error("%s", problem)
+                raise RuntimeError(problem)
             await storelayout.ensure_current(session, Path(settings.storage_path))
         try:
             # Inside the dispose, so that leaving this block stops the sweepers

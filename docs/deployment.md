@@ -107,6 +107,8 @@ Migrations run automatically when the container starts. On failure, the
 application exits instead of serving an incompatible database. Source
 installations must update dependencies, rebuild the browser interface and run
 `uv run alembic upgrade head` before restarting.
+A server started on a database that was not migrated to its release, or one
+migrated by a newer release, exits and says which migration it needs.
 
 SMTP requires `ALTERO_PUBLIC_URL`; configure it before starting with email
 enabled. Single sign-on and passkeys also depend on a stable public address.
