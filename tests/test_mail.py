@@ -193,3 +193,55 @@ class TestTheRelayIsAuthenticated:
         [context] = [context for context in RELAYS[0].contexts if context is not None]
         assert context.verify_mode == ssl.CERT_REQUIRED
         assert context.check_hostname is True
+
+
+class StrippedRelay(FakeRelay):
+    """A relay whose STARTTLS offer is missing, as an attacker on the path
+    would arrange by removing it from the greeting."""
+
+    def __init__(self, host: str, port: int, **kwargs: Any) -> None:
+        super().__init__(host, port, **kwargs)
+        self.logins: list[str] = []
+        self.sent = 0
+
+    def starttls(self, context: ssl.SSLContext | None = None) -> None:
+        raise smtplib.SMTPNotSupportedError("STARTTLS extension not supported by server.")
+
+    def login(self, user: str, password: str) -> None:
+        self.logins.append(user)
+
+    def send_message(self, _: object) -> None:
+        self.sent += 1
+
+
+class TestStarttlsCannotBeStripped:
+    """Without STARTTLS, the relay password and every link went in the clear."""
+
+    @pytest.fixture(autouse=True)
+    def stripped(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        RELAYS.clear()
+        monkeypatch.setattr(smtplib, "SMTP", StrippedRelay)
+
+    def sender(self, url: str) -> mail.SmtpMailer:
+        return mail.SmtpMailer(mail.SmtpConfig.from_url(url), sender="altero@example.org")
+
+    async def test_a_remote_relay_without_it_is_refused(self) -> None:
+        sent = await self.sender("smtp://user:s3cret@mail.example.org").send(message())
+
+        relay = RELAYS[0]
+        assert isinstance(relay, StrippedRelay)
+        assert sent is False
+        assert relay.logins == []
+        assert relay.sent == 0
+
+    @pytest.mark.parametrize("host", ["localhost", "127.0.0.1", "[::1]"])
+    async def test_a_relay_on_this_host_may_go_without(self, host: str) -> None:
+        assert await self.sender(f"smtp://{host}:25").send(message()) is True
+
+    async def test_the_url_can_say_clear_text_on_purpose(self) -> None:
+        assert await self.sender("smtp://relay:25?tls=none").send(message()) is True
+        assert RELAYS[0].contexts == [None]
+
+    def test_any_other_tls_value_is_refused_at_construction(self) -> None:
+        with pytest.raises(ValueError, match="tls=none"):
+            mail.SmtpConfig.from_url("smtp://relay:25?tls=maybe")

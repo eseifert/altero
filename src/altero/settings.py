@@ -114,7 +114,8 @@ class Settings(BaseSettings):
         default="",
         description=(
             "Relay for outgoing mail, as smtp://[user:password@]host[:port] or "
-            "smtps://... Empty, the default, writes messages to the log "
+            "smtps://... smtp:// requires STARTTLS unless the relay is on this "
+            "host or the URL ends in ?tls=none. Empty, the default, writes messages to the log "
             "instead, which keeps a fresh instance self-serviceable."
         ),
     )

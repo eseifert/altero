@@ -15,13 +15,14 @@ nothing and lose the change instead.
 """
 
 import asyncio
+import ipaddress
 import logging
 import smtplib
 import ssl
 from dataclasses import dataclass
 from email.message import EmailMessage
 from typing import Protocol
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 from altero.settings import Settings
 
@@ -63,10 +64,20 @@ class SmtpConfig:
     password: str | None = None
     #: True for smtps:// -- TLS from the first byte, rather than STARTTLS.
     implicit_tls: bool = False
+    #: For smtp://, whether STARTTLS must be offered (``required``), is used
+    #: when it is (``opportunistic``), or is not attempted (``off``).
+    starttls: str = "required"
 
     @classmethod
     def from_url(cls, url: str) -> SmtpConfig:
-        """Parse ``smtp://`` or ``smtps://[user:password@]host[:port]``.
+        """Parse ``smtp://`` or ``smtps://[user:password@]host[:port][?tls=none]``.
+
+        ``smtp://`` insists on STARTTLS. A relay that does not offer it could be
+        one whose offer was removed on the way, by somebody who would then read
+        the relay password and every account link sent through it. So the
+        connection is refused, unless the relay is on this host, where nobody
+        is on the way, or the URL says ``?tls=none`` to send in the clear on
+        purpose -- to a relay on a container network of its own, say.
 
         Validated here, when the configuration is read, rather than on the
         first attempt to send: a typo in a URL should be visible at start-up
@@ -79,13 +90,33 @@ class SmtpConfig:
             raise ValueError(f"An smtp URL must name a host: {url!r}")
 
         implicit_tls = parts.scheme == "smtps"
+        tls = dict(parse_qsl(parts.query)).get("tls", "")
+        if tls not in ("", "none"):
+            raise ValueError(f"An smtp URL takes tls=none or nothing, not tls={tls!r}")
+        if tls == "none":
+            starttls = "off"
+        elif _loopback(parts.hostname):
+            starttls = "opportunistic"
+        else:
+            starttls = "required"
         return cls(
             host=parts.hostname,
             port=parts.port or (IMPLICIT_TLS_PORT if implicit_tls else SUBMISSION_PORT),
             username=unquote(parts.username) if parts.username else None,
             password=unquote(parts.password) if parts.password else None,
             implicit_tls=implicit_tls,
+            starttls=starttls,
         )
+
+
+def _loopback(host: str) -> bool:
+    """Whether ``host`` is this machine, where no one can sit on the path."""
+    if host.lower() == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
 
 
 def _one_line(value: str) -> str:
@@ -154,16 +185,19 @@ class SmtpMailer:
         else:
             client = smtplib.SMTP(self.config.host, self.config.port, timeout=TIMEOUT_SECONDS)
         with client:
-            if not self.config.implicit_tls:
-                # Opportunistic: a relay on the local host commonly offers no
-                # TLS at all, and refusing to use it would leave that
-                # deployment unable to send anything. A relay that does offer
-                # it must present a certificate that verifies, though:
-                # falling back to clear text on failure would hand the
-                # connection to whoever presented the bad certificate.
+            if not self.config.implicit_tls and self.config.starttls != "off":
+                # A relay that offers TLS must present a certificate that
+                # verifies: falling back to clear text on failure would hand
+                # the connection to whoever presented the bad certificate.
                 try:
                     client.starttls(context=context)
                 except smtplib.SMTPNotSupportedError:
+                    if self.config.starttls == "required":
+                        raise smtplib.SMTPNotSupportedError(
+                            f"{self.config.host} does not offer STARTTLS, so nothing was "
+                            "sent; add ?tls=none to the SMTP URL to send in the clear"
+                        ) from None
+                    # On this host a relay commonly offers no TLS at all.
                     logger.warning(
                         "%s does not offer STARTTLS; sending in the clear", self.config.host
                     )

@@ -35,8 +35,10 @@ RATE_LIMIT = 0
 RATE_LIMIT_WINDOW = 60
 
 # Relay for outgoing mail — confirmations, group invitations and security
-# notices — as smtp://[user:password@]host[:port] or smtps://... Credentials
-# are percent-encoded, so an address as the username is `ada%40example.org`.
+# notices — as smtp://[user:password@]host[:port] or smtps://... smtp://
+# requires STARTTLS unless the relay is on this host or the URL ends in
+# ?tls=none. Credentials are percent-encoded, so an address as the username is
+# `ada%40example.org`.
 # Empty writes the messages to the log instead, which is how a fresh instance
 # with no relay stays self-serviceable. A relay requires PUBLIC_URL below.
 # See docs/email.md.

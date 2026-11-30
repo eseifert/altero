@@ -88,16 +88,16 @@ Invalid SMTP URLs are rejected when configuration is loaded, so configuration er
 ## SMTP URL format
 
 ```text
-smtp://[username[:password]@]host[:port]
+smtp://[username[:password]@]host[:port][?tls=none]
 smtps://[username[:password]@]host[:port]
 ```
 
-- `smtp://` defaults to port **587** and attempts `STARTTLS`.
+- `smtp://` defaults to port **587** and requires `STARTTLS`.
 - `smtps://` defaults to port **465** and uses TLS from the start.
 
-With `smtp://`, if the relay does not offer `STARTTLS`, altero logs a warning and can continue in clear text. That can be acceptable for a relay on the same trusted host or container network. Over a network you do not control, prefer `smtps://`.
+With `smtp://`, a relay that does not offer `STARTTLS` is refused and the message is not sent: anybody on the network path could remove the offer and read the relay password and every link. A relay on the same host (`localhost`, `127.0.0.1` or `::1`) may go without; altero then logs a warning and sends in clear text. To send in clear text to another relay on a network you trust, such as a container network of its own, add `?tls=none` to the URL.
 
-Whenever TLS is used, altero verifies the relay's certificate against the system trust store and checks that it matches the host in the URL. If verification fails, the message is not sent and the log reports `certificate verify failed`. For a relay with a certificate from a private CA, [trust that CA](administration.md#trust-a-private-certificate-authority) with `SSL_CERT_FILE` or `SSL_CERT_DIR`. A local relay whose self-signed certificate names another host fails verification: name a host in the URL that the certificate covers, or turn off `STARTTLS` for that relay.
+Whenever TLS is used, altero verifies the relay's certificate against the system trust store and checks that it matches the host in the URL. If verification fails, the message is not sent and the log reports `certificate verify failed`. For a relay with a certificate from a private CA, [trust that CA](administration.md#trust-a-private-certificate-authority) with `SSL_CERT_FILE` or `SSL_CERT_DIR`. A local relay whose self-signed certificate names another host fails verification: name a host in the URL that the certificate covers, or add `?tls=none` for that relay.
 
 ### Encode credentials in the URL
 
