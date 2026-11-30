@@ -575,6 +575,14 @@ The rules are checked when an item is created or moved to another parent. An ite
 
 **Child items cannot belong to collections.** Making a standalone note or attachment a child removes its former collection memberships, even when the upload omits `collections`. Explicitly assigning a child to a collection fails with 400, as on zotero.org.
 
+### What an existing item cannot change
+
+As on zotero.org, a write fails with 400 if it changes these properties of an existing item:
+
+- **`annotationType`**, except between `highlight` and `underline`, which Read Aloud switches.
+
+The desktop refuses the same changes before it uploads. A write that omits the property or restates the stored value is accepted.
+
 ### Groups
 
 zotero.org has endpoints for creating, editing and deleting groups and adding members, but only for its own administrators, in XML, and never used by the Zotero client. An ordinary key gets 403.

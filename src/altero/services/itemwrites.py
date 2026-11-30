@@ -294,6 +294,33 @@ def _validate_publications(
     return True
 
 
+#: The annotation types an existing annotation may switch between. Read Aloud
+#: turns a highlight into an underline and back; every other change of type is
+#: refused, upstream and in the desktop client alike.
+INTERCHANGEABLE_ANNOTATION_TYPES = frozenset({"highlight", "underline"})
+
+
+def _check_unchangeable(fields: dict[str, str], existing: Item) -> None:
+    """Refuse a write that changes what an existing item cannot change.
+
+    Only what the payload names is asked about, so a partial update that leaves
+    a property out changes nothing and is not refused.
+    """
+    stored = existing.field_values()
+
+    current = stored.get("annotationType")
+    wanted = fields.get("annotationType")
+    if (
+        current
+        and wanted is not None
+        and wanted != current
+        and not {current, wanted} <= INTERCHANGEABLE_ANNOTATION_TYPES
+    ):
+        raise InvalidInputError(
+            f"Cannot change existing annotationType for item {existing.library_id}/{existing.key}"
+        )
+
+
 def validate_item(
     payload: dict[str, Any],
     existing: Item | None = None,
@@ -350,6 +377,9 @@ def validate_item(
                 continue
             raise InvalidInputError(f"'{name}' is not a valid field for type '{item_type}'")
         fields[name] = "" if value is None else str(value)
+
+    if existing is not None and existing.item_type == item_type:
+        _check_unchangeable(fields, existing)
 
     # Notes carry their content outside the schema's field list.
     if item_type in NOTE_BEARING_TYPES:
