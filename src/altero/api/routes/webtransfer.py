@@ -20,17 +20,17 @@ who could upload it.
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Annotated
 
-from fastapi import APIRouter, File, Form, UploadFile
+from fastapi import APIRouter
 from starlette.background import BackgroundTask
+from starlette.datastructures import UploadFile
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 
 from altero.api.deps import SessionDep
 from altero.api.local_auth import SsoOnlyDep
 from altero.api.routes.web import AuthenticatedDep, CsrfDep, CurrentUserDep
-from altero.errors import ForbiddenError, NotFoundError
+from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
 from altero.models import Library, LibraryType, User
 from altero.services import account, groups, transfer
 
@@ -40,6 +40,9 @@ router = APIRouter(prefix="/web", tags=["web"])
 #: archive carries every attachment in the library, so its size is the size of
 #: somebody's PDFs and not something to hold in memory.
 CHUNK = 1 << 20
+
+#: The most a form field beside the archive may hold: a password and a flag.
+FIELD_BYTES = 64 * 1024
 
 
 async def _library_or_404(session: SessionDep, library_id: int) -> Library:
@@ -122,9 +125,6 @@ async def restore_archive(
     record: AuthenticatedDep,
     library_id: int,
     _csrf: CsrfDep,
-    archive: Annotated[UploadFile, File()],
-    current_password: Annotated[str | None, Form(alias="currentPassword")] = None,
-    replace: Annotated[bool, Form()] = False,
 ) -> Response:
     """Restore an uploaded archive into this library.
 
@@ -132,17 +132,31 @@ async def restore_archive(
     away what is in one. Without it a library with anything in it is refused,
     rather than merged: two libraries in one set of keys is not something a
     client could be asked to make sense of.
+
+    The form is read here rather than declared as parameters, which FastAPI
+    reads -- spooling the archive to disk -- before it checks the session. An
+    archive holds a whole library and has no limit of its own, so only a
+    signed-in account that may restore into this library gets that far.
     """
     library = await _library_or_404(session, library_id)
     await _may_import(session, library, user)
-    await account.require_proof(session, user, record, password=current_password, sso_only=sso_only)
 
     workspace = Path(tempfile.mkdtemp(prefix="altero-import-"))
     try:
         uploaded = workspace / "archive.zip"
-        with uploaded.open("wb") as sink:
-            while chunk := await archive.read(CHUNK):
-                sink.write(chunk)
+        async with request.form(max_files=1, max_fields=4, max_part_size=FIELD_BYTES) as form:
+            archive = form.get("archive")
+            if not isinstance(archive, UploadFile):
+                raise InvalidInputError("No archive provided")
+            password = form.get("currentPassword")
+            current_password = password if isinstance(password, str) else None
+            replace = str(form.get("replace", "")).lower() in ("true", "1", "on", "yes")
+            await account.require_proof(
+                session, user, record, password=current_password, sso_only=sso_only
+            )
+            with uploaded.open("wb") as sink:
+                while chunk := await archive.read(CHUNK):
+                    sink.write(chunk)
 
         manifest = transfer.read_manifest(uploaded)
         restored = await transfer.import_library(

@@ -15,6 +15,7 @@ it opens for and what it refuses:
 import io
 import json
 import zipfile
+from collections.abc import AsyncIterator
 
 import httpx2
 import pytest
@@ -348,6 +349,40 @@ class TestRestore:
         )
 
         assert response.status_code == 403
+
+
+class TestAnArchiveIsReadOnlyForItsOwner:
+    """An archive has no size limit, so it must not be read for just anybody.
+
+    Declared as form parameters, it was spooled to disk before the session was
+    looked at: a stranger could fill the disk through a route that was going
+    to refuse them.
+    """
+
+    async def test_a_stranger_is_refused_before_the_archive_is_read(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        await sign_up(client)
+        library = await personal(session, 1)
+        client.cookies.clear()
+        sent = 0
+
+        async def body() -> AsyncIterator[bytes]:
+            nonlocal sent
+            yield b"--frontier\r\nContent-Disposition: form-data; "
+            yield b'name="archive"; filename="a.zip"\r\n\r\n'
+            for _ in range(1000):
+                sent += 1
+                yield b"\0" * 65536
+
+        response = await client.post(
+            f"/web/libraries/{library.id}/archive",
+            content=body(),
+            headers={"Content-Type": "multipart/form-data; boundary=frontier"},
+        )
+
+        assert response.status_code in (401, 403)
+        assert sent < 10
 
 
 class TestTheSyncApiCannotReachIt:
