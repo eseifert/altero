@@ -95,6 +95,11 @@ NOTE_BEARING_TYPES = frozenset({"note", "attachment"})
 #: on the link modes that store a file (:data:`STORED_FILE_LINK_MODES`).
 FILE_STATE_FIELDS = ("md5", "mtime")
 
+#: Every link mode, as upstream's `Zotero_Attachments::$linkModes` names them.
+LINK_MODES = frozenset(
+    {"imported_file", "imported_url", "linked_file", "linked_url", "embedded_image"}
+)
+
 #: The link modes whose attachment has a file on the server.
 STORED_FILE_LINK_MODES = frozenset({"imported_file", "imported_url", "embedded_image"})
 
@@ -383,6 +388,17 @@ def validate_item(
                 continue
             raise InvalidInputError(f"'{name}' is not a valid field for type '{item_type}'")
         fields[name] = "" if value is None else str(value)
+
+    if item_type == "attachment":
+        # Upstream stores a link mode as a number and names it back in lower
+        # case, so any spelling of a known mode is accepted and served alike.
+        if "linkMode" in fields:
+            link_mode = fields["linkMode"].lower()
+            if link_mode not in LINK_MODES:
+                raise InvalidInputError(f"'{fields['linkMode']}' is not a valid linkMode")
+            fields["linkMode"] = link_mode
+        elif existing is None:
+            raise InvalidInputError("'linkMode' property not provided")
 
     if existing is not None and existing.item_type == item_type:
         _check_unchangeable(fields, existing)
