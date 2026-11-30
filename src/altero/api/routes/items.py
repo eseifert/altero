@@ -30,7 +30,12 @@ from altero.api.responses import (
 )
 from altero.cite import exportitem
 from altero.cite import formats as exportformats
-from altero.errors import InvalidInputError, NotFoundError, RequestTooLargeError
+from altero.errors import (
+    InvalidInputError,
+    NotFoundError,
+    PreconditionRequiredError,
+    RequestTooLargeError,
+)
 from altero.keys import is_valid_key
 from altero.models import ActivityKind, Item, Library
 from altero.query import (
@@ -597,9 +602,17 @@ async def delete_item(
     """Remove one item. Requires the version the client last saw."""
     library = await writes.lock_library(session, library)
     expected = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
-    writes.check_library_version(library, expected, required=True)
+    if expected is None:
+        raise PreconditionRequiredError(
+            "If-Unmodified-Since-Version must be provided for delete requests"
+        )
 
-    await items_service.get_item(session, library, item_key, related=False, permit=access)
+    item_row = await items_service.get_item(
+        session, library, item_key, related=False, permit=access
+    )
+    # The object's own version, as upstream compares for a single object:
+    # the library having moved on since says nothing about this one.
+    writes.check_object_version(item_row.version, expected)
     version = await writes.bump_library_version(session, library)
     # Named first: after the delete there is nothing left to read a name from,
     # and an entry saying only that something was deleted is the one the log

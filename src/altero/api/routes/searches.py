@@ -26,7 +26,12 @@ from altero.api.responses import (
     not_modified,
     object_response,
 )
-from altero.errors import InvalidInputError, NotFoundError, RequestTooLargeError
+from altero.errors import (
+    InvalidInputError,
+    NotFoundError,
+    PreconditionRequiredError,
+    RequestTooLargeError,
+)
 from altero.keys import is_valid_key
 from altero.models import Library, SavedSearch
 from altero.query import (
@@ -248,12 +253,18 @@ async def delete_search(
     """Remove one saved search."""
     library = await writes.lock_library(session, library)
     expected = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
-    writes.check_library_version(library, expected, required=True)
+    if expected is None:
+        raise PreconditionRequiredError(
+            "If-Unmodified-Since-Version must be provided for delete requests"
+        )
 
     # ``permit``, for the reason the settings delete takes one: a confined
     # credential sees no saved searches, so a key it may not have answers the
     # same 404 whether or not a search is stored under it.
-    await searches_service.get_search(session, library, search_key, permit=access)
+    search = await searches_service.get_search(session, library, search_key, permit=access)
+    # The object's own version, as upstream compares for a single object:
+    # the library having moved on since says nothing about this one.
+    writes.check_object_version(search.version, expected)
     version = await writes.bump_library_version(session, library)
     await object_writes.delete_searches(session, library, [search_key], version, permit=access)
     await session.commit()

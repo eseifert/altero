@@ -34,7 +34,7 @@ from altero.api.routes.items import (
     render_key_listing,
     render_page,
 )
-from altero.errors import InvalidInputError, RequestTooLargeError
+from altero.errors import InvalidInputError, PreconditionRequiredError, RequestTooLargeError
 from altero.models import ActivityKind, Collection, Library
 from altero.query import (
     NAMED_SORT_FIELDS,
@@ -440,9 +440,17 @@ async def delete_collection(
     """Remove one collection. Nested collections move up to its parent."""
     library = await writes.lock_library(session, library)
     expected = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
-    writes.check_library_version(library, expected, required=True)
+    if expected is None:
+        raise PreconditionRequiredError(
+            "If-Unmodified-Since-Version must be provided for delete requests"
+        )
 
-    await collections_service.get_collection(session, library, collection_key, permit=access)
+    collection = await collections_service.get_collection(
+        session, library, collection_key, permit=access
+    )
+    # The object's own version, as upstream compares for a single object:
+    # the library having moved on since says nothing about this one.
+    writes.check_object_version(collection.version, expected)
     version = await writes.bump_library_version(session, library)
     await object_writes.delete_collections(
         session, library, [collection_key], version, permit=access

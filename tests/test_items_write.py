@@ -678,12 +678,12 @@ class TestDelete:
         response = await client.delete("/users/1/items/AAAA2345", headers=AUTH)
 
         assert response.status_code == 428
-        assert response.text == "If-Unmodified-Since-Version not provided"
+        assert response.text == "If-Unmodified-Since-Version must be provided for delete requests"
 
     async def test_deleting_with_a_stale_version_is_rejected(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:
-        await make_item(session, library, key="AAAA2345")
+        await make_item(session, library, key="AAAA2345", version=5)
 
         response = await client.delete(
             "/users/1/items/AAAA2345",
@@ -691,6 +691,24 @@ class TestDelete:
         )
 
         assert response.status_code == 412
+        assert response.text == (
+            "Item has been modified since specified version (expected 3, found 5)"
+        )
+
+    async def test_the_item_s_own_version_is_what_is_compared(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """As upstream compares for one object: other changes to the library
+        since the client read this item do not make its copy stale."""
+        await make_item(session, library, key="AAAA2345", version=3)
+        assert library.version > 3
+
+        response = await client.delete(
+            "/users/1/items/AAAA2345",
+            headers=AUTH | {"If-Unmodified-Since-Version": "3"},
+        )
+
+        assert response.status_code == 204
 
     async def test_a_non_numeric_version_is_rejected(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library

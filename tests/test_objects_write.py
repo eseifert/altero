@@ -477,6 +477,29 @@ class TestSearchWrites:
         top = await client.get("/users/1/collections/top?format=keys", headers=AUTH)
         assert top.text.split() == ["EEEE2345"]
 
+    @pytest.mark.parametrize("kind", ["collections", "searches"])
+    async def test_one_object_s_own_version_is_what_a_delete_compares(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library, kind: str
+    ) -> None:
+        """As upstream compares for one object: the library moving on since the
+        client read this one does not make its copy stale; the object moving does."""
+        current = await (make_collection if kind == "collections" else make_search)(
+            session, library, key="AAAA2345", version=3
+        )
+        await make_collection(session, library, key="BBBB2345", version=7)
+        assert library.version > 3
+
+        stale = await client.delete(
+            f"/users/1/{kind}/BBBB2345" if kind == "collections" else f"/users/1/{kind}/AAAA2345",
+            headers=AUTH | {"If-Unmodified-Since-Version": "2"},
+        )
+        fresh = await client.delete(
+            f"/users/1/{kind}/{current.key}", headers=AUTH | {"If-Unmodified-Since-Version": "3"}
+        )
+
+        assert stale.status_code == 412
+        assert fresh.status_code == 204
+
     async def test_a_search_is_deleted(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:
