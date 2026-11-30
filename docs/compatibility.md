@@ -678,6 +678,10 @@ The desktop shows this as a sync error, and the sentence is the only explanation
 
 In the browser on the group's member list; in an invitation, so that "come and read this" and "come and help" are different invitations; with `altero group permission <group> <username> <permission>`; or through the API with `PUT /groups/<id>/users/<userID>`, which takes `permission` alongside `role`. When both are sent, the role is applied first, so a demotion followed by a restriction ends with the restriction.
 
+#### Settings only administrators change
+
+As on zotero.org, only a group's administrators may change its attachment-renaming settings (`attachmentRenameTemplate`, `autoRenameFiles` and `autoRenameFilesFileTypes`). A member's `PUT` or `DELETE` of one answers 403; in a batch, that setting fails with 403 in a write report and the others are saved.
+
 ### Renaming a tag
 
 `PATCH <prefix>/tags/<name>` with `{"tag": "<new name>"}` renames a tag and answers 204 with the new `Last-Modified-Version`.

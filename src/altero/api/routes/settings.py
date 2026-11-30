@@ -13,10 +13,12 @@ from starlette.responses import JSONResponse, Response
 
 from altero.api.deps import AccessDep, ReadableLibraryDep, SessionDep, WritableLibraryDep
 from altero.api.responses import library_headers, not_modified
-from altero.errors import InvalidInputError, RequestTooLargeError
+from altero.errors import ForbiddenError, InvalidInputError, RequestTooLargeError
+from altero.models import Library
 from altero.query import clamp_version
 from altero.services import settings as settings_service
 from altero.services import writes
+from altero.services.auth import Access
 
 router = APIRouter(tags=["settings"])
 
@@ -66,15 +68,43 @@ async def replace_settings(
     expected = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
     writes.check_library_version(library, expected, required=False)
 
+    # As upstream answers a batch naming one of them: those fail, in a write
+    # report, and the rest are saved as if they had been sent alone.
+    refused = await settings_service.withheld(session, library, access.user_id, payload)
+
     previous = library.version
     version = await writes.bump_library_version(session, library)
     changed = False
     for name, value in payload.items():
+        if name in refused:
+            continue
         saved = await settings_service.save_setting(
             session, library, name, value, version, permit=access
         )
         changed = changed or saved is not None
-    return await _finish(session, changed, previous, version)
+    finished = await _finish(session, changed, previous, version)
+    if not refused:
+        return finished
+    failed = {
+        str(index): {"key": name, "code": 403, "message": _admin_only(name)}
+        for index, name in enumerate(payload)
+        if name in refused
+    }
+    return JSONResponse(
+        {"successful": {}, "success": {}, "unchanged": {}, "failed": failed},
+        headers=library_headers(version if changed else previous),
+    )
+
+
+def _admin_only(name: str) -> str:
+    return f"Only group admins can change setting '{name}'"
+
+
+async def _refuse_admin_only(
+    session: AsyncSession, library: Library, access: Access, names: list[str]
+) -> None:
+    if refused := await settings_service.withheld(session, library, access.user_id, names):
+        raise ForbiddenError(_admin_only(refused[0]))
 
 
 @router.put("/users/{user_id}/settings/{name}")
@@ -86,6 +116,7 @@ async def replace_setting(
     payload: Any = await request.json()
 
     library = await writes.lock_library(session, library)
+    await _refuse_admin_only(session, library, access, [name])
     header_version = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
     if isinstance(payload, dict) and header_version is not None:
         payload = {"version": header_version, **payload}
@@ -126,6 +157,7 @@ async def delete_setting(
     # a confined credential sees no settings at all, so every name must answer
     # 404 rather than 404 for an absent one and 403 for a stored one.
     await settings_service.get_setting(session, library, name, permit=access)
+    await _refuse_admin_only(session, library, access, [name])
     version = await writes.bump_library_version(session, library)
     await settings_service.delete_settings(session, library, [name], version, permit=access)
     await session.commit()
@@ -150,6 +182,7 @@ async def delete_settings(
         raise RequestTooLargeError(
             f"Cannot delete more than {writes.MAX_OBJECTS} settings at a time"
         )
+    await _refuse_admin_only(session, library, access, names)
 
     version = await writes.bump_library_version(session, library)
     await settings_service.delete_settings(session, library, names, version, permit=access)

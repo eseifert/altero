@@ -1,19 +1,43 @@
 """Reading and writing library settings."""
 
 import json
+from collections.abc import Iterable
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import InvalidInputError, NotFoundError
-from altero.models import DeletedObjectType, Library, Setting
+from altero.models import DeletedObjectType, Library, LibraryType, Setting
+from altero.services import groups
 from altero.services.auth import Access
 from altero.services.deletions import forget_deletion, record_deletion
 from altero.services.writes import check_object_version
 
 #: Longest a setting name may be, matching the column the dataserver uses.
 MAX_NAME_LENGTH = 60
+
+
+#: Settings only a group's administrators may change, as upstream lists them
+#: (``Zotero_Settings::$adminOnlySettings``): how attachment files are renamed
+#: is the group's policy, and the desktop hides the control from members.
+ADMIN_ONLY = frozenset({"attachmentRenameTemplate", "autoRenameFiles", "autoRenameFilesFileTypes"})
+
+
+async def withheld(
+    session: AsyncSession, library: Library, user_id: int | None, names: Iterable[str]
+) -> list[str]:
+    """Return those of ``names`` that ``user_id`` may not change in ``library``.
+
+    Nothing outside a group library, and nothing for one of its administrators.
+    """
+    wanted = [name for name in names if name in ADMIN_ONLY]
+    if not wanted or library.type is not LibraryType.GROUP:
+        return []
+    member = await groups.membership(session, library, user_id) if user_id is not None else None
+    if member is not None and member.role == "admin":
+        return []
+    return wanted
 
 
 async def get_setting(
