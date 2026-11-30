@@ -400,6 +400,16 @@ class TestTheRedirectUriIsMatchedAgainstTheRegistration:
         with pytest.raises(Exception, match="plain http"):
             await make_client(session, redirect_uris=["http://app.example.com/callback"])
 
+    @pytest.mark.parametrize(
+        "uri", ["javascript:alert(document.domain)", "data:text/html,x", "JavaScript:x", "file:/x"]
+    )
+    async def test_a_scheme_the_browser_runs_itself_cannot_be_registered(
+        self, session: AsyncSession, uri: str
+    ) -> None:
+        """The consent screen sends the browser on with `location.assign`."""
+        with pytest.raises(Exception, match="is not a redirect URI"):
+            await make_client(session, redirect_uris=[uri])
+
     async def test_a_redirect_uri_with_a_fragment_cannot_be_registered(
         self, session: AsyncSession
     ) -> None:

@@ -43,7 +43,8 @@ used to sign new ID tokens while retaining verification keys for older tokens.
 
 Use absolute URIs without fragments. HTTPS is required except for loopback
 addresses and native-app private schemes such as `com.example.app:/callback`.
-Matching is exact, including path and query.
+Schemes a browser handles itself, such as `javascript:`, `data:` and `file:`,
+are refused. Matching is exact, including path and query.
 
 For a native app's loopback callback, the port may vary: registering
 `http://127.0.0.1:1/callback` permits another port at that same host and path.

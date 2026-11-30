@@ -31,6 +31,9 @@ from altero.services import oauthscopes, passwords
 #: rather than a secure one -- it resolves to the loopback interface either way.
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "::1", "localhost"})
 
+#: Schemes a browser handles itself, which no application can be reached by.
+BROWSER_SCHEMES = frozenset({"javascript", "data", "vbscript", "file", "blob", "about"})
+
 
 def _split(uris: str) -> list[str]:
     return [line.strip() for line in uris.splitlines() if line.strip()]
@@ -63,6 +66,11 @@ def validate_redirect_uri(uri: str) -> str:
         # application is reached, and RFC 8252 §7.1 endorses it. It has no
         # authority component by design.
         if ":" not in uri:
+            raise InvalidInputError(f"{uri} is not a redirect URI")
+        # A scheme a browser runs or reads itself is not an application: the
+        # consent screen hands the code to `location.assign`, which would run
+        # `javascript:` on this origin.
+        if parsed.scheme.lower() in BROWSER_SCHEMES:
             raise InvalidInputError(f"{uri} is not a redirect URI")
         return uri
     if parsed.scheme == "http" and parsed.hostname not in LOOPBACK_HOSTS:
