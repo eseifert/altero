@@ -346,7 +346,7 @@ class TestOwnItemsOnly:
         An item written before altero recorded authorship, or by a path that had
         no account to name, belongs to nobody -- and nobody is not this member.
         """
-        item = await make_item(session, group, key="NOAUTHOR")
+        item = await make_item(session, group, key="NAUTHR22")
         await restrict(session, group, MemberPermission.OWN)
 
         assert (await patch_item(client, AS_BOB, item.key, title="Two")).status_code == 403

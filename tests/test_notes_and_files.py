@@ -36,10 +36,10 @@ WITH = {"Zotero-API-Key": FULL}
 CONTENT = b"Call me Ishmael."
 MD5 = hashlib.md5(CONTENT, usedforsecurity=False).hexdigest()
 
-BOOK = "BOOK1234"
-NOTE = "NOTE1234"
-LOOSE = "LOOSE123"
-ATTACHMENT = "ATTA1234"
+BOOK = "BQQK2345"
+NOTE = "NQTE2345"
+LOOSE = "LQSE2345"
+ATTACHMENT = "ATTA2345"
 
 
 @pytest.fixture

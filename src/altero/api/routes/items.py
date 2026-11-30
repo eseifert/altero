@@ -29,7 +29,8 @@ from altero.api.responses import (
 )
 from altero.cite import exportitem
 from altero.cite import formats as exportformats
-from altero.errors import InvalidInputError, RequestTooLargeError
+from altero.errors import InvalidInputError, NotFoundError, RequestTooLargeError
+from altero.keys import is_valid_key
 from altero.models import ActivityKind, Item, Library
 from altero.query import (
     EXPORT_FORMATS,
@@ -534,6 +535,11 @@ async def _write_single(
     *,
     replace: bool,
 ) -> Response:
+    # Upstream answers an invalid key with 404 before reading anything else;
+    # creating an object under one would otherwise fail on the key itself.
+    if not is_valid_key(item_key):
+        raise NotFoundError("Item does not exist")
+
     payload = await request.json()
     if not isinstance(payload, dict):
         raise InvalidInputError("Uploaded data must be a JSON object")

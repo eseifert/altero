@@ -25,7 +25,8 @@ from altero.api.responses import (
     not_modified,
     object_response,
 )
-from altero.errors import InvalidInputError, RequestTooLargeError
+from altero.errors import InvalidInputError, NotFoundError, RequestTooLargeError
+from altero.keys import is_valid_key
 from altero.models import Library, SavedSearch
 from altero.query import (
     NAMED_SORT_FIELDS,
@@ -205,6 +206,11 @@ async def _write_single(
     *,
     replace: bool,
 ) -> Response:
+    # Upstream answers an invalid key with 404 before reading anything else;
+    # creating an object under one would otherwise fail on the key itself.
+    if not is_valid_key(search_key):
+        raise NotFoundError("Search not found")
+
     payload = await request.json()
     if not isinstance(payload, dict):
         raise InvalidInputError("Uploaded data must be a JSON object")

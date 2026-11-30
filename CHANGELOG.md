@@ -11,6 +11,7 @@ gained a capability worth naming.
 - Refuse changing an existing attachment's link mode, as zotero.org does.
 - Require a known link mode on new attachments and store it in lower case, as zotero.org does.
 - Refuse API listings starting beyond 50,000 objects, as zotero.org does; sync by version instead.
+- Answer 404 instead of 500 when an item or saved search is written to an invalid key.
 - Document that posting item keys to a collection is unsupported and which zotero.org rate limits altero omits.
 - Verify the SMTP relay's TLS certificate and host name for STARTTLS and `smtps://`; reported by [@arminbahl] ([Issue#78]).
 
