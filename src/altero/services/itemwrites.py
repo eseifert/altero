@@ -567,6 +567,14 @@ def validate_item(
     collections = payload.get("collections", [])
     if not isinstance(collections, list):
         raise InvalidInputError("'collections' must be an array")
+    # Malformed keys are the request's fault, as upstream says with a 400,
+    # rather than a 409 for a collection that could never have existed.
+    for collection_key in collections:
+        if not is_valid_key(str(collection_key)):
+            raise InvalidInputError(f"'{collection_key}' is not a valid collection key")
+    parent = payload.get("parentItem")
+    if parent not in (None, False, "") and not is_valid_key(str(parent)):
+        raise InvalidInputError("'parentItem' must be a valid item key or false")
 
     # Shared with collections, so both accept the empty array upstream allows
     # and both expand a predicate naming several objects.

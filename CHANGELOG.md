@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Answer `400` rather than `409` for an item naming a malformed collection or parent key, as zotero.org does.
 - Refuse attachment file properties that the link mode has no use for, such as a `filename` on a link, as zotero.org does.
 - Check creators as zotero.org does: both name halves or neither, no unknown properties, and `author` on any item type.
 - Refuse item field values that are arrays or objects instead of storing their Python spelling.

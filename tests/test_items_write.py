@@ -131,7 +131,7 @@ class TestCreate:
     async def test_creators_tags_and_collections_are_stored(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:
-        await make_collection(session, library, key="COLL2345")
+        await make_collection(session, library, key="CQLL2345")
 
         body = (
             await client.post(
@@ -149,7 +149,7 @@ class TestCreate:
                             }
                         ],
                         "tags": [{"tag": "fiction"}, {"tag": "auto", "type": 1}],
-                        "collections": ["COLL2345"],
+                        "collections": ["CQLL2345"],
                     }
                 ],
             )
@@ -158,7 +158,7 @@ class TestCreate:
         data = body["successful"]["0"]["data"]
         assert data["creators"][0]["lastName"] == "Melville"
         assert {t["tag"] for t in data["tags"]} == {"fiction", "auto"}
-        assert data["collections"] == ["COLL2345"]
+        assert data["collections"] == ["CQLL2345"]
 
     async def test_a_tag_named_twice_is_carried_once(
         self, client: httpx2.AsyncClient, library: Library

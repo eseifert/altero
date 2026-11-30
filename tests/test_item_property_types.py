@@ -199,6 +199,23 @@ async def test_what_the_desktop_sends_for_each_link_mode_is_kept(
     assert imported["successful"]["0"]["data"]["filename"] == "a.html"
 
 
+@pytest.mark.parametrize(
+    ("item", "message"),
+    [
+        ({"itemType": "book", "collections": ["bad"]}, "'bad' is not a valid collection key"),
+        ({"itemType": "note", "parentItem": "bad"}, "'parentItem' must be a valid item key"),
+    ],
+)
+async def test_a_malformed_key_is_the_request_s_fault(
+    client: httpx2.AsyncClient, library: Library, item: dict, message: str
+) -> None:
+    """A 409 said the object was missing, inviting a retry once it arrives."""
+    body = await post(client, item)
+
+    assert body["failed"]["0"]["code"] == 400
+    assert body["failed"]["0"]["message"].startswith(message)
+
+
 @pytest.mark.parametrize("deleted", ["false", "0", 2, None])
 async def test_deleted_must_be_a_boolean(
     client: httpx2.AsyncClient, library: Library, deleted: Any

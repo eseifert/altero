@@ -368,7 +368,7 @@ class TestOwnItemsOnly:
         self, client: httpx2.AsyncClient, session: AsyncSession, group: Library
     ) -> None:
         """Filing is a write to the *item*, which is theirs."""
-        collection = await make_collection(session, group, key="COLLONE1", name="Papers")
+        collection = await make_collection(session, group, key="CXLLXNE2", name="Papers")
         await restrict(session, group, MemberPermission.OWN)
         key = await add_item(client, AS_BOB)
 
