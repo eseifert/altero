@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Refuse unknown collection and saved-search properties and malformed search conditions, as zotero.org does.
 - Keep full text to file attachments and refuse file uploads for linked attachments, as zotero.org does.
 - Check annotation type, colour, sort index, text and lengths as zotero.org does, and default a missing colour to yellow.
 - Accept an attachment's `lastRead` only as an integer and only in a personal library, as zotero.org does.

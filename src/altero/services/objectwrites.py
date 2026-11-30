@@ -68,6 +68,56 @@ def _check_condition_lengths(condition: str, operator: str) -> None:
         )
 
 
+MAX_CONDITION_VALUE_LENGTH = 255
+
+#: The properties upstream's validateJSONCollection and validateJSONSearch
+#: accept; anything else is "Invalid property", where it was dropped here.
+COLLECTION_PROPERTIES = frozenset(
+    {
+        "key",
+        "version",
+        "collectionKey",
+        "collectionVersion",
+        "name",
+        "parentCollection",
+        "relations",
+        "deleted",
+    }
+)
+SEARCH_PROPERTIES = frozenset(
+    {"key", "version", "searchKey", "searchVersion", "name", "conditions", "deleted"}
+)
+
+
+def check_properties(payload: dict[str, Any], allowed: frozenset[str]) -> None:
+    """Refuse a property upstream does not know for this kind of object."""
+    for name in payload:
+        if name not in allowed:
+            raise InvalidInputError(f"Invalid property '{name}'")
+
+
+def _search_condition(condition: Any) -> tuple[str, str, str]:
+    """One search condition, checked as upstream's validateJSONSearch does."""
+    for name in ("condition", "operator", "value"):
+        if not isinstance(condition, dict) or condition.get(name) is None:
+            raise InvalidInputError(f"'{name}' property not provided for search condition")
+    for name, value in condition.items():
+        if not isinstance(value, str):
+            raise InvalidInputError(f"'{name}' must be a string")
+        if name not in ("condition", "operator", "value"):
+            raise InvalidInputError(f"Invalid property '{name}' for search condition")
+    if condition["condition"] == "":
+        raise InvalidInputError("Search condition cannot be empty")
+    if condition["operator"] == "":
+        raise InvalidInputError("Search operator cannot be empty")
+    _check_condition_lengths(condition["condition"], condition["operator"])
+    if len(condition["value"].encode()) > MAX_CONDITION_VALUE_LENGTH:
+        raise InvalidInputError(
+            f"Search value cannot be longer than {MAX_CONDITION_VALUE_LENGTH} characters"
+        )
+    return condition["condition"], condition["operator"], condition["value"]
+
+
 #: The widths of the relation columns. Upstream accepts only its own predicates
 #: and Zotero URIs, which fit; this server accepts any, so it has to refuse what
 #: would not fit rather than let the database fail the batch.
@@ -185,6 +235,7 @@ async def save_collection(
     """
     if permit is not None:
         permit.require_change_structure()
+    check_properties(payload, COLLECTION_PROPERTIES)
 
     target_key = key or _check_key(payload, "collection")
 
@@ -333,6 +384,7 @@ async def save_search(
     """
     if permit is not None:
         permit.require_change_structure()
+    check_properties(payload, SEARCH_PROPERTIES)
 
     target_key = key or _check_key(payload, "search")
 
@@ -377,17 +429,7 @@ async def save_search(
         if not isinstance(raw_conditions, list) or not raw_conditions:
             raise InvalidInputError("'conditions' property not provided")
 
-        conditions: list[tuple[str, str, str]] = []
-        for condition in raw_conditions:
-            if not isinstance(condition, dict) or not condition.get("condition"):
-                raise InvalidInputError("Invalid search condition")
-            entry = (
-                str(condition["condition"]),
-                str(condition.get("operator", "")),
-                str(condition.get("value", "")),
-            )
-            _check_condition_lengths(*entry[:2])
-            conditions.append(entry)
+        conditions = [_search_condition(condition) for condition in raw_conditions]
         desired = tuple(
             (index, condition, operator, value)
             for index, (condition, operator, value) in enumerate(conditions)
