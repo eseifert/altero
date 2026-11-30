@@ -306,6 +306,29 @@ class TestZippedUploads:
         """The archive's own digest, which it is stored under."""
         return hashlib.md5(self.ZIPPED, usedforsecurity=False).hexdigest()
 
+    async def test_a_zip_digest_that_is_not_hexadecimal_is_refused(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """Thirty-two characters of anything were authorized, for an archive
+        that could then never be stored under that name."""
+        await make_item(session, library, key="AAAA2345", item_type="attachment")
+
+        response = await client.post(
+            "/users/1/items/AAAA2345/file",
+            headers=AUTH | {"If-None-Match": "*"},
+            data={
+                "md5": self.original_md5(),
+                "filename": "page.html",
+                "filesize": str(len(self.ZIPPED)),
+                "mtime": "1700000000000",
+                "zipMD5": "z" * 32,
+                "zipFilename": "AAAA2345.zip",
+            },
+        )
+
+        assert response.status_code == 400
+        assert "zipMD5" in response.text
+
     async def test_a_zipped_upload_is_validated_against_the_zip_digest(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:

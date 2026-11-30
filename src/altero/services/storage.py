@@ -500,7 +500,10 @@ def parse_authorization(form: dict[str, str]) -> dict[str, Any]:
     # while the bytes on the wire are the archive, so the transfer has to be
     # checked against `zipMD5`; `filesize` already refers to the archive.
     zip_md5 = (form.get("zipMD5") or "").lower() or None
-    if zip_md5 and len(zip_md5) != 32:
+    if zip_md5 and not is_file_digest(zip_md5):
+        # Hexadecimal, as `md5` above and as upstream checks it. Thirty-two
+        # characters of anything were authorized, and the archive could then
+        # never be stored or served under the name it was registered by.
         raise InvalidInputError(f"Invalid zipMD5 '{zip_md5}'")
 
     # Wider than the columns an upload waits in, PostgreSQL failed the request
