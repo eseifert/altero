@@ -343,8 +343,15 @@ class TestAnnotations:
         self, client: httpx2.AsyncClient, library: Library, annotation_type: str, content_type: str
     ) -> None:
         parent = await file(client, await book(client), content_type=content_type)
+        # Each reader writes a sort index of its own shape, and upstream holds
+        # an annotation to its parent's.
+        sort_index = {EPUB: "00001|00000000", HTML: "0000001"}.get(
+            content_type, "00001|000000|00000"
+        )
 
-        await made(client, annotation(parent, annotation_type))
+        await made(
+            client, annotation(parent, annotation_type) | {"annotationSortIndex": sort_index}
+        )
 
     @pytest.mark.parametrize("annotation_type", ["image", "ink", "text"])
     async def test_a_drawn_annotation_goes_on_a_pdf(

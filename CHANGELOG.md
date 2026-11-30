@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Check annotation type, colour, sort index, text and lengths as zotero.org does, and default a missing colour to yellow.
 - Accept an attachment's `lastRead` only as an integer and only in a personal library, as zotero.org does.
 - Store `accessDate` in UTC as zotero.org does, accept `CURRENT_TIMESTAMP`, and refuse values that are not dates.
 - Answer `400` rather than `409` for an item naming a malformed collection or parent key, as zotero.org does.

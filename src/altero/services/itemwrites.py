@@ -215,6 +215,9 @@ def _check_field_lengths(fields: dict[str, str], label: str | None) -> None:
     shape, ``Note '…' too long for item``, and puts its own in its place.
     """
     for name, value in fields.items():
+        if name.startswith("annotation"):
+            # Held to limits of their own, by `_check_annotation`.
+            continue
         if name == "note":
             if len(value) > MAX_NOTE_LENGTH:
                 text = " ".join(re.sub(r"<[^>]+>", "", value).split())
@@ -282,6 +285,80 @@ def _last_read(value: Any, library_type: LibraryType) -> str:
     if not isinstance(value, int) or isinstance(value, bool):
         raise InvalidInputError("'lastRead' must be a Unix timestamp integer")
     return str(value)
+
+
+#: Upstream's annotation types, and the limits of its ``itemAnnotations`` table.
+ANNOTATION_TYPES = frozenset({"highlight", "underline", "note", "image", "ink", "text"})
+MAX_ANNOTATION_TEXT_LENGTH = 7500
+MAX_ANNOTATION_PAGE_LABEL_LENGTH = 50
+MAX_ANNOTATION_POSITION_LENGTH = 65535
+DEFAULT_ANNOTATION_COLOR = "#ffd400"
+_ANNOTATION_COLOR = re.compile(r"#[0-9a-z]{6}")
+_ANNOTATION_TEXT_PROPERTIES = (
+    "annotationAuthorName",
+    "annotationText",
+    "annotationComment",
+    "annotationPageLabel",
+    "annotationPosition",
+)
+#: The sort index each reader writes, by the content type of the file it reads.
+_SORT_INDEX = {
+    "application/pdf": (re.compile(r"\d{5}\|\d{6}\|\d{5}"), ""),
+    "application/epub+zip": (re.compile(r"\d{5}\|\d{8}"), " for EPUB annotation"),
+    "text/html": (re.compile(r"\d{7,8}"), " for HTML annotation"),
+}
+
+
+def _check_annotation(
+    payload: dict[str, Any], fields: dict[str, str], existing: Item | None
+) -> None:
+    """Check an annotation's properties as upstream's ``setAnnotationField`` does.
+
+    Its text is cut to 7,500 characters rather than refused, as upstream cuts
+    it; an empty colour on a new annotation becomes the readers' yellow.
+    """
+    # Upstream names the parent attachment; a patch that does not restate it
+    # leaves the message without one rather than naming the wrong item.
+    parent_key = str(payload.get("parentItem") or "")
+    annotation_type = fields.get("annotationType") or (
+        existing.field_values().get("annotationType", "") if existing else ""
+    )
+    if "annotationType" in payload and annotation_type not in ANNOTATION_TYPES:
+        raise InvalidInputError(
+            "annotationType must be 'highlight', 'note', 'image', 'text', or 'ink'"
+        )
+    if "annotationText" in payload and annotation_type not in ("highlight", "underline"):
+        raise InvalidInputError(
+            "'annotationText' can only be set for highlight and underline annotations"
+        )
+    for name in _ANNOTATION_TEXT_PROPERTIES:
+        if name in payload and not isinstance(payload[name], str):
+            raise InvalidInputError(f"{name} must be a string")
+    if "annotationText" in fields:
+        fields["annotationText"] = fields["annotationText"][:MAX_ANNOTATION_TEXT_LENGTH]
+    label = fields.get("annotationPageLabel", "")
+    if len(label.encode()) > MAX_ANNOTATION_PAGE_LABEL_LENGTH:
+        raise InvalidInputError(f"Annotation page label is too long for attachment {parent_key}")
+    position = fields.get("annotationPosition", "")
+    if len(position.encode()) > MAX_ANNOTATION_POSITION_LENGTH:
+        raise InvalidInputError(f"Annotation position is too long for attachment {parent_key}")
+    color = fields.get("annotationColor")
+    if color and not _ANNOTATION_COLOR.fullmatch(color):
+        raise InvalidInputError("annotationColor must be a hex color (e.g., '#FF0000')")
+    if existing is None and not color:
+        fields["annotationColor"] = DEFAULT_ANNOTATION_COLOR
+
+
+async def _check_sort_index(session: AsyncSession, parent_id: int, sort_index: str) -> None:
+    """Refuse a sort index the parent's reader could not have written."""
+    content_type = await session.scalar(
+        select(ItemField.value).where(
+            ItemField.item_id == parent_id, ItemField.field == "contentType"
+        )
+    )
+    pattern, kind = _SORT_INDEX.get(content_type or "", (None, ""))
+    if pattern is not None and not pattern.fullmatch(sort_index):
+        raise InvalidInputError(f"Invalid sortIndex '{sort_index}'{kind}")
 
 
 def _check_attachment_properties(payload: dict[str, Any], link_mode: str) -> None:
@@ -620,6 +697,8 @@ def validate_item(
     elif "note" in payload:
         raise InvalidInputError(f"'note' is not a valid field for type '{item_type}'")
 
+    if item_type == "annotation":
+        _check_annotation(payload, fields, existing)
     _check_field_lengths(fields, label)
 
     collections = payload.get("collections", [])
@@ -1275,6 +1354,14 @@ async def save_item(
     if creating or (not keeps_parent and parent_id != item.parent_id):
         fields = {} if creating else item.field_values()
         await _check_parent(session, parsed["item_type"], fields | parsed["fields"], parent)
+    if (
+        parsed["item_type"] == "annotation"
+        and "annotationSortIndex" in parsed["fields"]
+        and effective_parent_id is not None
+    ):
+        await _check_sort_index(
+            session, effective_parent_id, parsed["fields"]["annotationSortIndex"]
+        )
 
     if detect_unchanged and not creating:
         # Decided by what writing would produce rather than by writing it and
