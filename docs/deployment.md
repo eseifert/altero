@@ -524,6 +524,11 @@ and other writers while taking it; for Compose, stop the application with
 Use `pg_dump` for PostgreSQL, or copy the SQLite database while altero is stopped,
 and copy the attachment storage before restarting the application.
 
+Protect the database and its backups as credentials. Zotero API keys are stored
+as issued, as the desktop client presents them unchanged on every request;
+passwords, browser sessions and OAuth tokens are stored only as hashes. Anyone
+who reads the database can use its API keys until they are revoked.
+
 Keep configuration and the secrets needed to operate the instance with the
 backup. Test a restore in a separate instance before relying on it. A
 [library archive](administration.md#library-transfer-and-recovery) preserves
