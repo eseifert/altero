@@ -124,6 +124,8 @@ async def plan_attachments(
             if _is_pdf(item):
                 return (await inspect(item, text=True)).text_hash
             if item.field_values().get("contentType") == "text/plain":
+                if path.stat().st_size > pdfmerge.MAX_PLAIN_TEXT_SIZE:
+                    return None
                 text = await asyncio.to_thread(path.read_text, encoding="utf-8", errors="replace")
                 return await asyncio.to_thread(pdfmerge.hash_text, text, locale)
         except OSError:

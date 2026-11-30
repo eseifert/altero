@@ -27,6 +27,11 @@ from pypdf import PdfReader
 logger = logging.getLogger(__name__)
 WORKER_TIMEOUT = 30
 MAX_TEXT_FILE_SIZE = 500_000_000
+#: Largest plain-text attachment whose text is compared when merging. Unlike a
+#: PDF, which is parsed in a worker held to 768 MiB, its text is read whole in
+#: the server process, where it takes several times its size as a string and
+#: again as the word count: 500 MB of it was gigabytes beside every request.
+MAX_PLAIN_TEXT_SIZE = 50_000_000
 
 # ECMAScript \s, which differs from Python's str.isspace() (notably U+0085).
 _WHITESPACE = frozenset(

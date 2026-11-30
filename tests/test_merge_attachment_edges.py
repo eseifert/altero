@@ -1,12 +1,13 @@
 """State transitions and unavailable-file cases in duplicate attachment merging."""
 
 from pathlib import Path
+from typing import Any
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.models import FullText, Library
-from altero.services import storage
+from altero.services import pdfmerge, storage
 from altero.services.auth import Access
 from tests import factories
 from tests.test_merge import library as library
@@ -37,6 +38,41 @@ async def test_insufficient_text_does_not_merge_different_byte_streams(
     await merged(session, library, master, [other], tmp_path)
     assert not second.deleted
     assert second.parent_id == master.id
+
+
+@pytest.mark.parametrize(("limit", "read"), [(10_000, True), (50, False)])
+async def test_plain_text_past_its_limit_is_not_read(
+    session: AsyncSession,
+    library: Library,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    limit: int,
+    read: bool,
+) -> None:
+    """Its text is read whole in the server process, so it is held to a limit
+    of its own, far below a PDF's, which a bounded worker parses."""
+    monkeypatch.setattr(pdfmerge, "MAX_PLAIN_TEXT_SIZE", limit, raising=False)
+    reads: list[Path] = []
+    original = Path.read_text
+
+    def recorded(path: Path, *args: Any, **kwargs: Any) -> str:
+        reads.append(path)
+        return original(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", recorded)
+    text = TEXT.encode()
+    assert 50 < len(text) < 10_000
+    master, other = [await factories.make_item(session, library) for _ in range(2)]
+    # A PDF of the other item that matches nothing byte for byte has its text
+    # compared with that of every master attachment, a plain-text one too.
+    await attachment(
+        session, library, master, tmp_path, body=text, title="Text", content_type="text/plain"
+    )
+    await attachment(session, library, other, tmp_path)
+
+    await merged(session, library, master, [other], tmp_path)
+
+    assert bool(reads) is read
 
 
 async def test_pdf_imported_file_and_imported_url_can_merge(

@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Read plain-text attachments of at most 50 MB into the server when merging duplicates, rather than 500 MB.
 - Identify a SAML account by its NameID alone; an attribute named `subject` no longer overrides it.
 - Refuse an upload whose `zipMD5` is not hexadecimal, as upstream does, instead of authorizing it.
 - Address outgoing mail to exactly the one recipient, rather than whatever the `To` header splits into.
