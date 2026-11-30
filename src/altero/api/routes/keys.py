@@ -80,9 +80,9 @@ async def start_login_session(
 ) -> JSONResponse:
     """Begin a login, returning a token to poll and a page to send the user to.
 
-    Upstream authenticates the user in a browser against zotero.org. altero has
-    no web interface and stores no passwords, so the page it returns explains
-    how to approve the login from the command line instead.
+    Upstream authenticates the user in a browser against zotero.org. altero's
+    page is the web interface's confirmation screen when that is built, and
+    otherwise explains how to approve the login from the command line.
     """
     body: dict[str, Any] = {}
     if await request.body():

@@ -86,6 +86,7 @@ Basic OP. altero is not OpenID-certified; see [results and limits](oidc-conforma
 - Zotero's **Note HTML** and **Note Markdown** translators. These create a note rather than an ordinary bibliography/export response.
 - Zotero-hosted read-aloud speech synthesis and credit services (`/tts/...`).
 - Legacy password-to-key creation (`POST /keys`); use desktop browser linking or an API key.
+- Adding items to a collection by posting their keys to `/collections/{key}/items` (answered with 405); set each item's `collections` instead.
 - Legacy `removestoragefiles`; synced attachment removal follows item deletion.
 
 ## Client requests without a reference server implementation

@@ -895,7 +895,7 @@ Eight places where altero does not copy zotero.org:
 - **An unknown `locale` falls back to `en-US`.** zotero.org answers 500.
 - **A regular item given a parent fails with 400.** zotero.org answers 500 for the same refusal.
 - **Upload details or a group URL too long to store fail with 400.** zotero.org answers 500; see [the file protocol](#the-file-protocol).
-- **Rate limiting is off unless configured.** A self-hosted server with a handful of clients rarely needs it; set `ALTERO_RATE_LIMIT` to turn it on.
+- **Rate limiting is off unless configured.** A self-hosted server with a handful of clients rarely needs it; set `ALTERO_RATE_LIMIT` to turn it on. It counts requests only: zotero.org also charges error responses and database query time to separate budgets, which altero does not keep.
 - **Fields with the same translated name may be ordered differently.** Three fields are called "Format"; zotero.org orders them by an internal number the published schema lacks.
 - **Tags can be renamed through the API** — see [Renaming a tag](#renaming-a-tag). An addition rather than a change: nothing that reads tags behaves differently.
 - **Library migration reads zotero.org** without writing back — see [import and continuous-sync limits](#continuous-sync-with-zoteroorg).
