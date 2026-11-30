@@ -876,7 +876,14 @@ async def _apply(
         await _retag(session, library, item, parsed["tags"], version, links.tags)
 
     if replace or "collections" in parsed["mentioned"]:
-        await _refile(session, library, item, parsed["collections"], links.collections)
+        await _refile(
+            session,
+            library,
+            item,
+            parsed["collections"],
+            links.collections,
+            inside=permit.collections if permit is not None else None,
+        )
 
 
 async def _retag(
@@ -906,9 +913,22 @@ async def _retag(
 
 
 async def _refile(
-    session: AsyncSession, library: Library, item: Item, keys: list[str], stored: dict[str, int]
+    session: AsyncSession,
+    library: Library,
+    item: Item,
+    keys: list[str],
+    stored: dict[str, int],
+    *,
+    inside: frozenset[int] | None = None,
 ) -> None:
-    """Put ``item`` in exactly the collections ``keys``, touching only the links that differ."""
+    """Put ``item`` in exactly the collections ``keys``, touching only the links that differ.
+
+    ``inside`` is a collection-confined grant's collections. What lies outside
+    them the credential can neither see nor change: naming one is not found, as
+    a collection that does not exist, and the item's links to them are kept,
+    since a list that leaves out what the caller was never shown does not ask
+    for them to go.
+    """
     wanted = list(dict.fromkeys(keys))
     ids: dict[str, int] = {}
     if wanted:
@@ -919,12 +939,14 @@ async def _refile(
         )
         ids = dict(rows.tuples().all())
     for key in wanted:
-        if key not in ids:
+        if key not in ids or (inside is not None and ids[key] not in inside):
             raise MissingObjectError(f"Collection {key} not found", collection=key)
 
     current = set(stored.values())
     filed = [ids[key] for key in wanted]
     gone = current - set(filed)
+    if inside is not None:
+        gone &= inside
     if gone:
         await session.execute(
             delete(CollectionItem).where(

@@ -186,7 +186,7 @@ async def render_items(
     items already chosen, and choosing them is the query's business.
     """
     tags = await items_service.tags_for(session, items)
-    collections = await items_service.collection_keys_for(session, items)
+    collections = await items_service.collection_keys_for(session, items, permit=permit)
     children = await items_service.count_children(
         session, items, permit=permit, published=published
     )
@@ -509,7 +509,7 @@ async def create_items(
         if item is None:
             return None
         await session.flush()
-        return await render_item(session, item, library, base_url)
+        return await render_item(session, item, library, base_url, permit=access)
 
     return await batch_write(
         request,

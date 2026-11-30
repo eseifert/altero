@@ -815,6 +815,8 @@ zotero.org has nothing like this, so there is nothing to copy, and API keys are 
 
 **What a collection grant reaches**: items filed in the granted collections, plus their notes, attachments and annotations — child items are never filed in collections themselves, and a paper without its PDF would be useless. Nothing else: an unfiled item is outside, and so is an item filed only elsewhere, with its children.
 
+**Collections outside the grant are invisible on an item too.** An item's `collections` lists only those inside the grant. Naming one outside answers as a collection that does not exist, and a write that leaves them out keeps the item's place in them.
+
 **Refusals reveal nothing.** A collection outside the grant is absent from every listing and answers 404 by key, and so does an item inside one — directly, through its children, its tags, its file, its full text, or a write naming it. 404, not 403, so an application cannot map the parts it was kept out of by guessing keys. A whole library that was not granted answers 403, since the caller already named it. Renaming tags, deleting saved searches and deleting settings answer the same way, so they cannot be used to probe for names either.
 
 **My Publications keeps its notes.** Published items can be read with no credential at all, so a confined token still sees their notes — but only the published items inside its grant, which is less than an anonymous visitor sees and the right way round.

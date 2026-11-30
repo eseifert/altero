@@ -21,7 +21,15 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.app import create_app
-from altero.models import Collection, Item, Library, LibraryType, OAuthGrant, OAuthGrantResource
+from altero.models import (
+    Collection,
+    CollectionItem,
+    Item,
+    Library,
+    LibraryType,
+    OAuthGrant,
+    OAuthGrantResource,
+)
 from altero.services import auth, oauthserver
 from altero.services import items as items_service
 from altero.settings import Settings
@@ -607,7 +615,9 @@ class TestReadingAndWriting:
         """Refiling into a collection outside the grant is refused.
 
         Allowing it would let an application empty the collection it was given
-        one item at a time, and lose sight of each item as it went.
+        one item at a time, and lose sight of each item as it went. The
+        collection is not found, as one that does not exist: a refusal would
+        say that it does.
         """
         tokens = await token_for(
             client,
@@ -624,7 +634,7 @@ class TestReadingAndWriting:
             },
         )
 
-        assert response.status_code == 403
+        assert response.status_code == 409
 
     async def test_a_new_item_must_land_inside_the_grant(
         self, client: httpx2.AsyncClient, library: Fixture
@@ -1691,3 +1701,70 @@ class TestResolvingTheConfinement:
             "groups/42",
             "groups/99",
         }
+
+
+class TestFilingStaysInsideTheGrant:
+    """A confined token could file an item into collections outside its grant,
+    take it out of them, and read their keys off the item."""
+
+    @pytest.fixture
+    async def token(
+        self, session: AsyncSession, client: httpx2.AsyncClient, library: Fixture
+    ) -> str:
+        # Filed inside the grant and, unknown to the application, outside it.
+        session.add(
+            CollectionItem(collection_id=library.sibling.id, item_id=library.granted_item.id)
+        )
+        await session.commit()
+        tokens = await token_for(
+            client,
+            resources=[f"users/{library.user_id}/collections/{library.granted.key}"],
+            scope="openid library.read library.write",
+        )
+        return str(tokens["access_token"])
+
+    async def item(self, client: httpx2.AsyncClient, library: Fixture, token: str) -> dict:
+        response = await client.get(
+            f"/users/{library.user_id}/items/{library.granted_item.key}", headers=bearer(token)
+        )
+        return dict(response.json())
+
+    async def test_the_outside_collection_is_not_shown(
+        self, client: httpx2.AsyncClient, library: Fixture, token: str
+    ) -> None:
+        assert (await self.item(client, library, token))["data"]["collections"] == [
+            library.granted.key
+        ]
+
+    async def test_an_outside_collection_cannot_be_named(
+        self, client: httpx2.AsyncClient, library: Fixture, token: str
+    ) -> None:
+        current = await self.item(client, library, token)
+
+        response = await client.patch(
+            f"/users/{library.user_id}/items/{library.granted_item.key}",
+            headers=bearer(token) | {"If-Unmodified-Since-Version": str(current["version"])},
+            json={"collections": [library.granted.key, library.nested.key, library.sibling.key]},
+        )
+
+        assert response.status_code == 409
+
+    async def test_leaving_it_out_does_not_take_the_item_out_of_it(
+        self, session: AsyncSession, client: httpx2.AsyncClient, library: Fixture, token: str
+    ) -> None:
+        current = await self.item(client, library, token)
+
+        response = await client.patch(
+            f"/users/{library.user_id}/items/{library.granted_item.key}",
+            headers=bearer(token) | {"If-Unmodified-Since-Version": str(current["version"])},
+            json={"collections": [library.granted.key], "title": "Renamed"},
+        )
+
+        assert response.status_code == 204, response.text
+        kept = await session.scalar(
+            select(CollectionItem).where(
+                CollectionItem.collection_id == library.sibling.id,
+                CollectionItem.item_id == library.granted_item.id,
+            )
+        )
+        assert kept is not None

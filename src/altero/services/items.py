@@ -914,17 +914,26 @@ async def count_children(
     return {parent_id: count for parent_id, count in result.all()}
 
 
-async def collection_keys_for(session: AsyncSession, items: Sequence[Item]) -> dict[int, list[str]]:
-    """Return the keys of the collections each of ``items`` belongs to, by item id."""
+async def collection_keys_for(
+    session: AsyncSession, items: Sequence[Item], *, permit: Access | None = None
+) -> dict[int, list[str]]:
+    """Return the keys of the collections each of ``items`` belongs to, by item id.
+
+    Only those inside a collection-confined grant, for one: the others are
+    collections it was kept out of, and their keys are theirs.
+    """
     if not items:
         return {}
 
-    result = await session.execute(
+    statement = (
         select(CollectionItem.item_id, Collection.key)
         .join(Collection, Collection.id == CollectionItem.collection_id)
         .where(CollectionItem.item_id.in_([item.id for item in items]))
         .order_by(Collection.key)
     )
+    if permit is not None and permit.collections is not None:
+        statement = statement.where(Collection.id.in_(permit.collections))
+    result = await session.execute(statement)
 
     keys: dict[int, list[str]] = {}
     for item_id, key in result.all():
