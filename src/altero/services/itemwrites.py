@@ -320,6 +320,12 @@ def _check_unchangeable(fields: dict[str, str], existing: Item) -> None:
             f"Cannot change existing annotationType for item {existing.library_id}/{existing.key}"
         )
 
+    # Upstream lowers the case of a link mode before comparing it.
+    current = stored.get("linkMode")
+    wanted = fields.get("linkMode")
+    if current and wanted is not None and wanted.lower() != current.lower():
+        raise InvalidInputError("Cannot change attachment linkMode")
+
 
 def validate_item(
     payload: dict[str, Any],

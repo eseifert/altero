@@ -1,9 +1,9 @@
 """What an existing item cannot change.
 
 Upstream refuses, with a 400, a write that changes an annotation's type -- other
-than between a highlight and an underline, which Read Aloud switches. The
-desktop client refuses the same changes before it uploads, so only another
-client meets this answer.
+than between a highlight and an underline, which Read Aloud switches -- and one
+that changes an attachment's link mode. The desktop client refuses the same
+changes before it uploads, so only another client meets these answers.
 
 Only what a write names is asked about: a partial update that leaves the
 property out goes through.
@@ -144,3 +144,33 @@ class TestAnnotationType:
 
         omitted = await patch(client, key, version, {"annotationComment": "two"})
         assert omitted.status_code == 204, omitted.text
+
+
+class TestLinkMode:
+    async def test_a_change_is_refused(self, client: httpx2.AsyncClient, library: Library) -> None:
+        key, version = await pdf(client)
+
+        response = await patch(client, key, version, {"linkMode": "linked_file", "path": "/a.pdf"})
+
+        assert response.status_code == 400
+        assert response.text == "Cannot change attachment linkMode"
+        assert (await stored(client, key))["linkMode"] == "imported_file"
+
+    async def test_restating_it_in_another_case_is_not_a_change(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        """Upstream compares link modes after lowering their case."""
+        key, version = await pdf(client)
+
+        response = await patch(client, key, version, {"linkMode": "IMPORTED_FILE"})
+
+        assert response.status_code == 204, response.text
+
+    async def test_leaving_it_out_is_not_a_change(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        key, version = await pdf(client)
+
+        response = await patch(client, key, version, {"title": "Renamed"})
+
+        assert response.status_code == 204, response.text

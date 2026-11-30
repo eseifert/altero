@@ -580,6 +580,7 @@ The rules are checked when an item is created or moved to another parent. An ite
 As on zotero.org, a write fails with 400 if it changes these properties of an existing item:
 
 - **`annotationType`**, except between `highlight` and `underline`, which Read Aloud switches.
+- **`linkMode`** of an attachment. Converting a linked file to a stored one creates a new attachment.
 
 The desktop refuses the same changes before it uploads. A write that omits the property or restates the stored value is accepted.
 
