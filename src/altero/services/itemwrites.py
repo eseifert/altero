@@ -479,7 +479,14 @@ def validate_item(
                 cleared.add(name)
                 continue
             raise InvalidInputError(f"'{name}' is not a valid field for type '{item_type}'")
-        fields[name] = "" if value is None else str(value)
+        if isinstance(value, list):
+            # Stored as its Python spelling, "['a']", before this.
+            raise InvalidInputError(f"Unexpected array for property '{name}'")
+        if isinstance(value, dict):
+            # Upstream's string conversion of an object is a 500; a 400 says
+            # the same thing to the client that sent it.
+            raise InvalidInputError(f"Unexpected object for property '{name}'")
+        fields[name] = "" if value is None else _php_text(value)
 
     if item_type == "attachment":
         # Upstream stores a link mode as a number and names it back in lower

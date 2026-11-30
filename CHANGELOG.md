@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Refuse item field values that are arrays or objects instead of storing their Python spelling.
 - Trim item tag names and drop empty ones, and refuse malformed tag objects, as zotero.org does.
 - Refuse item field values over 65,535 bytes and notes over 500,000 characters with `413`, as zotero.org does.
 - Refuse an SSO identity confirmation when the provider reports an authentication older than five minutes.

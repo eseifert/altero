@@ -95,6 +95,31 @@ async def test_tag_names_are_trimmed_and_empty_ones_dropped(
     assert sorted(tag["tag"] for tag in tags) == ["5", "padded"]
 
 
+@pytest.mark.parametrize(
+    ("title", "message"),
+    [
+        (["a"], "Unexpected array for property 'title'"),
+        ({"a": 1}, "Unexpected object for property 'title'"),
+    ],
+)
+async def test_a_field_value_that_is_not_text_is_refused(
+    client: httpx2.AsyncClient, library: Library, title: Any, message: str
+) -> None:
+    """It was stored as its Python spelling, "['a']"."""
+    body = await post(client, {"itemType": "book", "title": title})
+
+    assert body["failed"]["0"]["message"] == message
+
+
+@pytest.mark.parametrize(("value", "stored"), [(5, "5"), (True, "1"), (False, "")])
+async def test_a_scalar_field_value_is_text_as_php_writes_it(
+    client: httpx2.AsyncClient, library: Library, value: Any, stored: str
+) -> None:
+    body = await post(client, {"itemType": "book", "title": value})
+
+    assert body["successful"]["0"]["data"]["title"] == stored
+
+
 @pytest.mark.parametrize("deleted", ["false", "0", 2, None])
 async def test_deleted_must_be_a_boolean(
     client: httpx2.AsyncClient, library: Library, deleted: Any
