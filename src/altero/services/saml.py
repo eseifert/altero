@@ -393,15 +393,16 @@ def _check_conditions(assertion: Any, *, entity_id: str, moment: datetime) -> No
     # An assertion minted for another service provider must not be usable here,
     # which is the whole point of the restriction and is not checked by
     # verifying the signature -- the directory signed it perfectly well.
-    restrictions = conditions.findall("./saml:AudienceRestriction", NS)
-    if restrictions:
-        audiences = {
-            (text or "").strip()
-            for restriction in restrictions
-            for text in (element.text for element in restriction.findall("./saml:Audience", NS))
-        }
-        if entity_id not in audiences:
-            raise ForbiddenError("That sign-in was not issued for this server")
+    # Required, as the Web Browser SSO profile requires it (saml-profiles
+    # 4.1.4.2): an assertion naming no audience is one any other service
+    # provider trusting this directory could replay here.
+    audiences = {
+        (element.text or "").strip()
+        for restriction in conditions.findall("./saml:AudienceRestriction", NS)
+        for element in restriction.findall("./saml:Audience", NS)
+    }
+    if entity_id not in audiences:
+        raise ForbiddenError("That sign-in was not issued for this server")
 
 
 def _check_subject(
@@ -424,8 +425,10 @@ def _check_subject(
         if data is None:
             continue
 
+        # Required of a bearer confirmation by the same profile: without it
+        # the assertion says nothing about where it was meant to be posted.
         recipient = (data.get("Recipient") or "").strip()
-        if recipient and recipient.rstrip("/") != acs_url.rstrip("/"):
+        if recipient.rstrip("/") != acs_url.rstrip("/"):
             continue
 
         if data.get("InResponseTo") != in_response_to:

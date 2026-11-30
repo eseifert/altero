@@ -320,6 +320,16 @@ class TestTheChecksSignxmlDoesNotMake:
         with pytest.raises(ForbiddenError):
             verify(signed(audience="https://someone-else.example.org"))
 
+    async def test_an_assertion_naming_no_audience_is_refused(self) -> None:
+        """The profile requires one: without it, any service provider trusting
+        this directory could replay the assertion here."""
+        with pytest.raises(ForbiddenError, match="not issued for this server"):
+            verify(signed(audience=None))
+
+    async def test_a_confirmation_naming_no_recipient_is_refused(self) -> None:
+        with pytest.raises(ForbiddenError, match="does not answer this request"):
+            verify(signed(recipient=None))
+
     async def test_an_expired_assertion_is_refused(self) -> None:
         with pytest.raises(ForbiddenError):
             verify(signed(not_before=timedelta(hours=-2), not_on_or_after=timedelta(hours=-1)))

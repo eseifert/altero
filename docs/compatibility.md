@@ -882,7 +882,9 @@ provider running beside altero.
 Only claims inside the verified signed portion of a SAML document are read.
 Signature verification is delegated to the XML-signature library. Altero also
 checks success status, validity, audience, recipient, request correlation and
-single use; a signature alone does not establish these.
+single use; a signature alone does not establish these. The audience and the
+bearer confirmation's recipient must be present, as the Web Browser SSO profile
+requires, and must name this server.
 
 Supported sign-in starts at altero and uses signed, unencrypted assertions.
 Unsolicited assertions, encryption and SAML Single Logout are unsupported.

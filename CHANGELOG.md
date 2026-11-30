@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Refuse SAML assertions that name no audience or no recipient, as the SAML Web Browser SSO profile requires both.
 - Require https for an OpenID Connect issuer and its discovered endpoints, except on the loopback interface.
 - Hold creating and revoking shared collection links to a group member's permission, as for its collections.
 - Leave subcollections in the trash, and their items, out of shared collection links.
