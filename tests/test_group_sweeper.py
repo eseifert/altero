@@ -116,6 +116,26 @@ class TestSurvivingFailure:
 
         assert "the database went away" in caplog.text
 
+    async def test_another_sweep_s_result_is_not_called_digests(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """The retention sweep runs on this too, and its deleted items were
+        logged as group digests sent."""
+        runs = 0
+
+        async def retention() -> int:
+            nonlocal runs
+            runs += 1
+            return 7
+
+        sweeper = Sweeper(retention, interval=timedelta(seconds=0.01), name="Retention sweep")
+
+        with caplog.at_level("INFO", logger="altero.groupsweeper"):
+            async with sweeper:
+                await until(lambda: runs >= 2)
+
+        assert "digest" not in caplog.text
+
 
 class TestBeingTurnedOff:
     async def test_a_zero_interval_never_runs(self) -> None:

@@ -93,11 +93,14 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def sweep_digests() -> int:
         """Deliver whatever group activity has settled since the last look."""
         async with database.session_factory() as session:
-            return await groupdigest.sweep(
+            sent = await groupdigest.sweep(
                 session,
                 app.state.mailer.send,
                 quiet_period=timedelta(seconds=settings.group_digest_quiet_period),
             )
+        if sent:
+            logger.info("Sent %d group digest(s)", sent)
+        return sent
 
     async def sweep_retention() -> int:
         """Apply the operator's retention periods.
@@ -130,7 +133,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             # working against is still there.
             async with (
                 Sweeper(sweep_digests, interval=timedelta(seconds=settings.group_digest_interval)),
-                Sweeper(sweep_retention, interval=timedelta(seconds=settings.retention_interval)),
+                Sweeper(
+                    sweep_retention,
+                    interval=timedelta(seconds=settings.retention_interval),
+                    name="Retention sweep",
+                ),
                 Sweeper(
                     database.optimize,
                     interval=STATISTICS_INTERVAL,

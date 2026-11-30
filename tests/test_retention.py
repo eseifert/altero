@@ -169,6 +169,36 @@ class TestTheTrash:
         assert activity.kind == ActivityKind.ITEMS_DELETED
         assert activity.actor_id is None
 
+    async def test_one_library_failing_does_not_stop_the_others(
+        self, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Failing at the same library every time, the sweep never reached the
+        rest of the trash, nor the expired sessions after it."""
+        await make_user(session, user_id=1)
+        await make_user(session, user_id=2, username="grace")
+        first = await get_library(session, LibraryType.USER, 1)
+        second = await get_library(session, LibraryType.USER, 2)
+        await trashed_long_ago(session, first, days=40)
+        kept_id = (await trashed_long_ago(session, second, days=40)).id
+        expired = WebSession(token_hash="b" * 64, user_id=1, expires=now() - timedelta(days=1))
+        session.add(expired)
+        await session.commit()
+        lock = writes.lock_library
+        broken = first.id
+
+        async def broken_for_the_first(session: AsyncSession, library: Library) -> Library:
+            if library.id == broken:
+                raise RuntimeError("this library cannot be locked")
+            return await lock(session, library)
+
+        monkeypatch.setattr(writes, "lock_library", broken_for_the_first)
+
+        report = await retention.sweep(session, {**NOTHING, "trashRetentionDays": 30})
+
+        assert report.items_deleted == 1
+        assert await session.scalar(select(Item).where(Item.id == kept_id)) is None
+        assert report.sessions == 1
+
 
 class TestWhatAClientIsTold:
     async def test_a_syncing_client_learns_the_item_is_gone(

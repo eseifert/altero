@@ -21,8 +21,9 @@ from types import TracebackType
 
 logger = logging.getLogger("altero.groupsweeper")
 
-#: Runs one sweep and returns how many digests it sent.
-Sweep = Callable[[], Awaitable[int]]
+#: Runs one sweep. What it returns is its own business: each sweep reports
+#: what it did in its own words, as this runner serves several.
+Sweep = Callable[[], Awaitable[object]]
 
 
 class Sweeper:
@@ -105,11 +106,8 @@ class Sweeper:
         eventually asking why they stopped hearing about their group.
         """
         try:
-            sent = await self._sweep()
+            await self._sweep()
         except asyncio.CancelledError:
             raise
         except Exception:
             logger.exception("%s failed; will try again", self._name)
-        else:
-            if sent:
-                logger.info("Sent %d group digest(s)", sent)

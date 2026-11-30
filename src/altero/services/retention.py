@@ -142,46 +142,62 @@ async def _sweep_trash(
     deleted = 0
     libraries = 0
     for library_id in by_library:
-        library = await session.get(Library, library_id)
-        if library is None:  # pragma: no cover - defensive
+        try:
+            count = await _empty_trash(session, library_id, cutoff)
+        except Exception:
+            # One library whose trash cannot be emptied, for whatever reason,
+            # must not stop the rest -- nor, failing at the same place every
+            # time, every sweep after it, the expired sessions and codes
+            # cleared below included.
+            await session.rollback()
+            logger.exception("Could not empty the trash of library %s", library_id)
             continue
-
-        library = await writes.lock_library(session, library)
-        # Candidates were read before the lock. Another request may have
-        # restored, changed or deleted one while the sweep was waiting.
-        # Re-read the eligibility predicate under the same lock all writers
-        # take, before permanently removing anything.
-        keys = list(
-            await session.scalars(
-                select(Item.key).where(
-                    Item.library_id == library.id,
-                    Item.deleted.is_(True),
-                    Item.server_date_modified < cutoff,
-                )
-            )
-        )
-        if not keys:
-            await session.commit()
-            continue
-        # Named before they go: there is nothing left to read afterwards.
-        named = await groupactivity.name_items(session, library, keys)
-        version = await writes.bump_library_version(session, library)
-        await itemwrites.delete_items(session, library, keys, version)
-        await groupactivity.record(
-            session,
-            library,
-            # Nobody did this. A digest naming a member who had not touched
-            # the library in months would be a lie about who deleted what.
-            actor_id=None,
-            kind=ActivityKind.ITEMS_DELETED,
-            count=len(keys),
-            objects=named,
-        )
-        await session.commit()
-        deleted += len(keys)
-        libraries += 1
+        if count:
+            deleted += count
+            libraries += 1
 
     return deleted, libraries
+
+
+async def _empty_trash(session: AsyncSession, library_id: int, cutoff: datetime) -> int:
+    """Delete one library's trashed items older than ``cutoff``; return how many."""
+    library = await session.get(Library, library_id)
+    if library is None:  # pragma: no cover - defensive
+        return 0
+
+    library = await writes.lock_library(session, library)
+    # Candidates were read before the lock. Another request may have
+    # restored, changed or deleted one while the sweep was waiting.
+    # Re-read the eligibility predicate under the same lock all writers
+    # take, before permanently removing anything.
+    keys = list(
+        await session.scalars(
+            select(Item.key).where(
+                Item.library_id == library.id,
+                Item.deleted.is_(True),
+                Item.server_date_modified < cutoff,
+            )
+        )
+    )
+    if not keys:
+        await session.commit()
+        return 0
+    # Named before they go: there is nothing left to read afterwards.
+    named = await groupactivity.name_items(session, library, keys)
+    version = await writes.bump_library_version(session, library)
+    await itemwrites.delete_items(session, library, keys, version)
+    await groupactivity.record(
+        session,
+        library,
+        # Nobody did this. A digest naming a member who had not touched
+        # the library in months would be a lie about who deleted what.
+        actor_id=None,
+        kind=ActivityKind.ITEMS_DELETED,
+        count=len(keys),
+        objects=named,
+    )
+    await session.commit()
+    return len(keys)
 
 
 async def _remove(
