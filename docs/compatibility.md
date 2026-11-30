@@ -31,6 +31,14 @@ those whose schema has no author role, such as artwork. Other creator types must
 belong to the item type. The desktop reads synced items strictly and may refuse
 such an item until it is corrected.
 
+### Settings from newer clients
+
+zotero.org refuses a setting name it does not list. altero accepts any name, so
+that a desktop release introducing a setting keeps syncing with a server that
+has not been updated yet. Values of the settings zotero.org knows, such as tag
+colours, page positions and the file-renaming options, are checked as it checks
+them.
+
 ### Long names
 
 As on zotero.org, a name longer than 255 characters fails only its object, with

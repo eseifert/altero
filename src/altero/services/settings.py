@@ -87,6 +87,65 @@ def render_all(settings: list[Setting]) -> dict[str, Any]:
     return {setting.name: render(setting) for setting in settings}
 
 
+#: Longest a value may be, in characters of its JSON: ``$MAX_VALUE_LENGTH``.
+MAX_VALUE_LENGTH = 30000
+
+#: What each setting upstream knows holds, by the part of its name before any
+#: library and item key. A name upstream does not know is accepted with any
+#: value: a desktop release can add one before this server learns it, and
+#: refusing it would stop that client's sync.
+_KINDS = {
+    "feeds": "object",
+    "lastReadAloudPosition": "object",
+    "readerCustomThemes": "array",
+    "tagColors": "array",
+    "lastRead": "integer",
+    "autoRenameFiles": "boolean",
+    "lastPageIndex": "page",
+    "attachmentRenameTemplate": "string",
+    "autoRenameFilesFileTypes": "string",
+}
+
+
+def check_value(name: str, value: Any, library_type: LibraryType) -> None:
+    """Refuse a value upstream's ``checkSettingValue`` would refuse."""
+    text = value if isinstance(value, str) else json.dumps(value)
+    if len(text) > MAX_VALUE_LENGTH:
+        raise InvalidInputError(f"'value' cannot be longer than {MAX_VALUE_LENGTH} characters")
+    base = name.split("_", 1)[0]
+    if base in ("lastPageIndex", "lastRead") and "_" in name and library_type != LibraryType.USER:
+        raise InvalidInputError(f"{base} can only be set in user library")
+    kind = _KINDS.get(base)
+    integer = isinstance(value, int) and not isinstance(value, bool)
+    if kind == "object" and not isinstance(value, dict):
+        raise InvalidInputError("'value' must be an object")
+    if kind == "array":
+        if not isinstance(value, list):
+            raise InvalidInputError("'value' must be an array")
+        if not value:
+            raise InvalidInputError("'value' array cannot be empty")
+    if kind == "integer" and not integer:
+        raise InvalidInputError("'value' must be an integer")
+    if kind == "boolean" and not isinstance(value, bool):
+        raise InvalidInputError("'value' must be a boolean")
+    if kind == "page":
+        if not (integer or isinstance(value, str | float)) or isinstance(value, bool):
+            raise InvalidInputError("'value' must be an integer, string, or decimal")
+        if isinstance(value, float):
+            # A snapshot's scroll position, as a percentage to one place.
+            if not 0 <= value <= 100:
+                raise InvalidInputError("Decimal value must be between 0 and 100")
+            if value != round(value, 1):
+                raise InvalidInputError("Decimal value must be to one decimal place")
+        if value == "":
+            raise InvalidInputError("'value' cannot be empty")
+    if kind == "string":
+        if not isinstance(value, str):
+            raise InvalidInputError("'value' must be a string")
+        if value == "":
+            raise InvalidInputError("'value' cannot be empty")
+
+
 async def save_setting(
     session: AsyncSession,
     library: Library,
@@ -115,6 +174,12 @@ async def save_setting(
         raise InvalidInputError(f"Invalid setting name '{name}'")
     if not isinstance(payload, dict) or "value" not in payload:
         raise InvalidInputError(f"Invalid setting '{name}'")
+    if payload["value"] is None:
+        raise InvalidInputError("'value' property not provided")
+    for property_name in payload:
+        if property_name not in ("value", "version"):
+            raise InvalidInputError(f"Invalid property '{property_name}'")
+    check_value(name, payload["value"], library.type)
 
     setting = await session.scalar(
         select(Setting).where(Setting.library_id == library.id, Setting.name == name)

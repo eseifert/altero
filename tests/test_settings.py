@@ -94,8 +94,9 @@ class TestWriting:
     async def test_any_json_value_is_accepted(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:
-        # The server never interprets what a setting means.
-        for value in (1, "text", True, None, [1, 2], {"nested": {"deep": True}}):
+        # The server never interprets a setting it does not know. A null
+        # value is refused, as upstream reads it as no value at all.
+        for value in (1, "text", True, [1, 2], {"nested": {"deep": True}}):
             response = await client.put(
                 "/users/1/settings/thing", headers=JSON, json={"value": value}
             )

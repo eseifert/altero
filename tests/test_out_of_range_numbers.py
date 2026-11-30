@@ -40,7 +40,11 @@ async def library(session: AsyncSession, client: httpx2.AsyncClient) -> Library:
     await make_collection(session, library, key="GONE2345", version=5)
     await tag_item(session, library, item, "whales")
     await index_fulltext(session, library, item, "Call me Ishmael.")
-    await client.put("/users/1/settings/tagColors", headers=AUTH, json={"value": []})
+    await client.put(
+        "/users/1/settings/tagColors",
+        headers=AUTH,
+        json={"value": [{"name": "a", "color": "#ff0000"}]},
+    )
     await client.delete(
         "/users/1/collections/GONE2345", headers=AUTH | {"If-Unmodified-Since-Version": "11"}
     )
