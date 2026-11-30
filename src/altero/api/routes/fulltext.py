@@ -13,6 +13,7 @@ from starlette.responses import JSONResponse, Response
 
 from altero.api.batch import batch_write
 from altero.api.deps import AccessDep, ReadableLibraryDep, SessionDep, WritableLibraryDep
+from altero.api.jsonbody import read_json
 from altero.api.responses import library_headers
 from altero.errors import InvalidInputError
 from altero.models import Library
@@ -90,7 +91,7 @@ async def put_fulltext(
     access: AccessDep,
 ) -> Response:
     """Store the text of one attachment."""
-    payload = await request.json()
+    payload = await read_json(request)
 
     library = await writes.lock_library(session, library)
     item = await items_service.get_item(session, library, item_key, permit=access, related=False)

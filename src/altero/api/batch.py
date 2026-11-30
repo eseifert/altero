@@ -8,6 +8,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from altero.api.errors import status_for
+from altero.api.jsonbody import read_json
 from altero.api.responses import library_headers
 from altero.errors import AlteroError
 from altero.models import ActivityKind, Library
@@ -61,7 +62,7 @@ async def batch_write(
             nobody would want a notification about.
         actor_id: Who is writing, for the digest to name.
     """
-    payloads = writes.parse_object_list(await request.json())
+    payloads = writes.parse_object_list(await read_json(request))
 
     # Lock first, so the version this request checks is the one it goes on to
     # change.

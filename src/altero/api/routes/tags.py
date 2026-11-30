@@ -16,6 +16,7 @@ from altero.api.deps import (
     SessionDep,
     WritableLibraryDep,
 )
+from altero.api.jsonbody import read_json
 from altero.api.responses import (
     AtomFeed,
     entry_response,
@@ -188,7 +189,7 @@ async def rename_tag(
     <prefix>/tags``: this rewrites every item carrying the tag, and a client
     that has not seen the library's current state cannot know what that is.
     """
-    payload = await request.json()
+    payload = await read_json(request)
     if not isinstance(payload, dict) or "tag" not in payload:
         raise InvalidInputError("'tag' property not provided")
     new_name = object_writes.clean_tag_name(str(payload["tag"]))

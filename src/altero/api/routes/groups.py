@@ -29,6 +29,7 @@ from starlette.responses import JSONResponse, Response
 
 from altero import serializers
 from altero.api.deps import ApiKeyDep, BaseUrlDep, LibraryDep, SessionDep
+from altero.api.jsonbody import read_json
 from altero.api.responses import library_headers, object_response
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
 from altero.models import (
@@ -130,7 +131,7 @@ async def _rendered(
 
 async def _body(request: Request) -> dict[str, Any]:
     try:
-        payload = await request.json()
+        payload = await read_json(request)
     except ValueError:
         raise InvalidInputError("Uploaded data must be a JSON object") from None
     return groups.group_payload(payload)
@@ -416,7 +417,7 @@ async def add_group_user(
     reach it.
     """
     await _admin(session, library, api_key)
-    payload = await request.json()
+    payload = await read_json(request)
     if not isinstance(payload, dict):
         raise InvalidInputError("Uploaded data must be a JSON object")
 
@@ -447,7 +448,7 @@ async def set_group_user_role(
 ) -> Response:
     """Change what one member may do. Administrators only."""
     await _admin(session, library, api_key)
-    payload = await request.json()
+    payload = await read_json(request)
     if not isinstance(payload, dict) or not {"role", "permission"} & set(payload):
         raise InvalidInputError("'role' or 'permission' is required")
 

@@ -19,6 +19,7 @@ from altero.api.deps import (
     SessionDep,
     WritableLibraryDep,
 )
+from altero.api.jsonbody import read_json
 from altero.api.responses import (
     AtomFeed,
     entry_response,
@@ -402,7 +403,7 @@ async def _write_single(
     *,
     replace: bool,
 ) -> Response:
-    payload = await request.json()
+    payload = await read_json(request)
     if not isinstance(payload, dict):
         raise InvalidInputError("Uploaded data must be a JSON object")
 

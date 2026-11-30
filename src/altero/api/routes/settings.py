@@ -12,6 +12,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from altero.api.deps import AccessDep, ReadableLibraryDep, SessionDep, WritableLibraryDep
+from altero.api.jsonbody import read_json
 from altero.api.responses import library_headers, not_modified
 from altero.errors import ForbiddenError, InvalidInputError, RequestTooLargeError
 from altero.models import Library
@@ -60,7 +61,7 @@ async def replace_settings(
     request: Request, session: SessionDep, library: WritableLibraryDep, access: AccessDep
 ) -> Response:
     """Store a batch of settings, given as an object keyed by name."""
-    payload = await request.json()
+    payload = await read_json(request)
     if not isinstance(payload, dict):
         raise InvalidInputError("Uploaded data must be a JSON object")
 
@@ -113,7 +114,7 @@ async def replace_setting(
     name: str, request: Request, session: SessionDep, library: WritableLibraryDep, access: AccessDep
 ) -> Response:
     """Store one setting."""
-    payload: Any = await request.json()
+    payload: Any = await read_json(request)
 
     library = await writes.lock_library(session, library)
     await _refuse_admin_only(session, library, access, [name])

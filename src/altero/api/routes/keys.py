@@ -14,6 +14,7 @@ from starlette.responses import (
 
 from altero import serializers
 from altero.api.deps import ApiKeyDep, BaseUrlDep, SessionDep
+from altero.api.jsonbody import read_json
 from altero.api.spa import MOUNT_PATH, is_built
 from altero.errors import ForbiddenError
 from altero.models import ApiKey, Library
@@ -86,7 +87,7 @@ async def start_login_session(
     """
     body: dict[str, Any] = {}
     if await request.body():
-        body = await request.json()
+        body = await read_json(request)
 
     user_id = body.get("userID") if isinstance(body, dict) else None
     login = await login_service.start_session(

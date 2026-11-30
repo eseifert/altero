@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Answer malformed, too deeply nested or unstorable JSON request bodies with 400 `JSON Error`, as zotero.org does, not 500.
 - Refuse to start on a database that is not migrated to this release, instead of failing its requests with 500.
 - Hold archives restored from the browser to the upload limit per file, and skip files no item uses.
 - Hold mobile multipart uploads to one file and small form fields, and check their declared size before reading.
