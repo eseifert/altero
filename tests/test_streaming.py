@@ -21,7 +21,9 @@ from starlette.websockets import WebSocketDisconnect
 from altero.api.routes.streaming import (
     INVALID_KEY,
     INVALID_MESSAGE,
+    MAX_SUBSCRIPTIONS,
     STREAM_PATH,
+    TOO_MANY_SUBSCRIPTIONS,
 )
 from altero.services import auth
 from altero.services import login as login_service
@@ -241,6 +243,52 @@ class TestSubscriptions:
 
         assert deleted == {"event": "subscriptionsDeleted", "subscriptions": []}
         assert created["subscriptions"] == [{"apiKey": KEY, "topics": ["/users/1"]}]
+
+    @pytest.mark.parametrize(
+        "subscriptions",
+        [
+            [{"apiKey": f"guess{number:019d}"} for number in range(MAX_SUBSCRIPTIONS + 1)],
+            [{"topics": [f"/users/{number}" for number in range(MAX_SUBSCRIPTIONS + 1)]}],
+        ],
+    )
+    async def test_too_much_asked_at_once_is_refused_before_any_lookup(
+        self,
+        account,
+        http: TestClient,
+        monkeypatch: pytest.MonkeyPatch,
+        subscriptions: list[dict],
+    ) -> None:
+        """Anybody may open the socket, and each entry was a credential lookup:
+        one message of twenty thousand keys took fifteen seconds of database."""
+        looked_up: list[str] = []
+        authenticate = auth.authenticate
+
+        async def counted(session, presented):  # type: ignore[no-untyped-def]
+            looked_up.append(presented)
+            return await authenticate(session, presented)
+
+        monkeypatch.setattr(auth, "authenticate", counted)
+        with http.websocket_connect(STREAM_PATH) as socket:
+            receive(socket)
+            socket.send_text(
+                json.dumps({"action": "createSubscriptions", "subscriptions": subscriptions})
+            )
+            with pytest.raises(WebSocketDisconnect) as closed:
+                socket.receive_text()
+
+        assert closed.value.code == TOO_MANY_SUBSCRIPTIONS
+        assert looked_up == []
+
+    async def test_subscriptions_that_are_not_a_list_close_the_connection(
+        self, account, http: TestClient
+    ) -> None:
+        with http.websocket_connect(STREAM_PATH) as socket:
+            receive(socket)
+            socket.send_text(json.dumps({"action": "createSubscriptions", "subscriptions": "x"}))
+            with pytest.raises(WebSocketDisconnect) as closed:
+                socket.receive_text()
+
+        assert closed.value.code == INVALID_MESSAGE
 
     async def test_an_unreadable_message_closes_the_connection(
         self, account, http: TestClient

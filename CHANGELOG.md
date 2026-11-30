@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Refuse streaming subscription requests of more than 50 entries or topics before looking any key up.
 - List only the groups, and group members, that the credential may read, as zotero.org does.
 - Let only group admins change a group's attachment-renaming settings, as zotero.org does.
 - Stop a disabled OAuth application's access tokens at once, as `altero oauth disable` says, not when they expire.

@@ -193,6 +193,21 @@ class Connection:
 
     async def create(self, requested: list[Any]) -> None:
         """Add subscriptions and report what was added and what was refused."""
+        # Counted before anything is looked up. Each entry costs a credential
+        # lookup and each topic a check, and anybody may open this socket: one
+        # message of twenty thousand keys was fifteen seconds of the database.
+        if not isinstance(requested, list):
+            await self.close(INVALID_MESSAGE, "Invalid message")
+            return
+        topics = sum(
+            len(entry["topics"])
+            for entry in requested
+            if isinstance(entry, dict) and isinstance(entry.get("topics"), list)
+        )
+        if len(requested) > MAX_SUBSCRIPTIONS or topics > MAX_SUBSCRIPTIONS:
+            await self.close(TOO_MANY_SUBSCRIPTIONS, "Too many subscriptions")
+            return
+
         errors: list[dict[str, Any]] = []
 
         async with self._session() as session:
@@ -223,8 +238,11 @@ class Connection:
                 errors.append({"apiKey": key_value, "error": "Invalid API key"})
                 return
 
-        allowed = await _readable_topics(session, api_key)
         asked = entry.get("topics")
+        if asked is not None and not isinstance(asked, list):
+            errors.append({"error": "Invalid subscription"})
+            return
+        allowed = await _readable_topics(session, api_key)
 
         if asked is None:
             topics, automatic = allowed, True
