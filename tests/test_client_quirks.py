@@ -9,6 +9,8 @@ import gzip
 import hashlib
 import io
 import json
+import os
+import time
 import zipfile
 import zlib
 from pathlib import Path
@@ -176,6 +178,38 @@ class TestGzippedRequests:
 
         assert response.status_code == 200
         assert response.json()["failed"] == {}
+
+
+class TestTheDecompressor:
+    """How a compressed body is read, apart from any request."""
+
+    def test_a_member_longer_than_one_read_comes_out_whole(self) -> None:
+        body = os.urandom(300_000)
+
+        assert compression._decompress(gzip.compress(body), "gzip", 10**7) == body
+
+    def test_padding_between_members_is_skipped(self) -> None:
+        compressed = gzip.compress(b"one ") + b"\0" * 1_000_000 + gzip.compress(b"two")
+
+        assert compression._decompress(compressed, "gzip", 10**7) == b"one two"
+
+    def test_members_are_read_up_to_the_limit(self) -> None:
+        member = gzip.compress(b"x")
+
+        assert compression._decompress(member * compression.MAX_MEMBERS, "gzip", 10**7) == (
+            b"x" * compression.MAX_MEMBERS
+        )
+        too_many = member * (compression.MAX_MEMBERS + 1)
+        assert compression._decompress(too_many, "gzip", 10**7) is None
+
+    def test_a_body_of_empty_members_is_refused_without_reading_it_all(self) -> None:
+        """Each member once copied the rest of the body: two megabytes of empty
+        members took seconds, and the allowed 128 MB hours, before a key."""
+        body = gzip.compress(b"") * 100_000
+        started = time.monotonic()
+
+        assert compression._decompress(body, "gzip", compression.MAX_BODY_BYTES) is None
+        assert time.monotonic() - started < 1
 
 
 class TestCompressedBodyLimits:

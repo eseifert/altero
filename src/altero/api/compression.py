@@ -10,6 +10,7 @@ gigabytes in memory at the request of anybody who can reach the port.
 """
 
 import asyncio
+import re
 import zlib
 
 from starlette.datastructures import Headers
@@ -28,6 +29,18 @@ MAX_BODY_BYTES = 128 * 1024 * 1024
 #: ``wbits`` for a gzip stream; plain zlib's default reads ``deflate``.
 _WBITS = {"gzip": 16 + zlib.MAX_WBITS, "deflate": zlib.MAX_WBITS}
 
+#: The most gzip members one body may concatenate. The desktop sends one; a
+#: body of thousands of empty members is work for nothing.
+MAX_MEMBERS = 64
+
+#: How much compressed input is handed to zlib at once. zlib copies whatever
+#: follows the end of a member into ``unused_data``; given the whole rest of the
+#: body each time, a body of many members was copied once per member.
+_CHUNK = 64 * 1024
+
+#: The zero bytes that may pad a member, matched in place rather than copied.
+_PADDING = re.compile(rb"\0*")
+
 
 class _TooLarge(Exception):
     """The body inflates past :data:`MAX_BODY_BYTES`."""
@@ -45,23 +58,35 @@ def _decompress(body: bytes, encoding: str, limit: int) -> bytes | None:
 
     chunks: list[bytes] = []
     size = 0
-    remaining = body
+    view = memoryview(body)
+    offset = 0
+    members = 0
     try:
         while True:
+            members += 1
+            if members > MAX_MEMBERS:
+                return None
             decompressor = zlib.decompressobj(_WBITS[encoding])
-            # One byte past the limit is enough to know it was passed.
-            chunk = decompressor.decompress(remaining, limit - size + 1)
-            size += len(chunk)
-            if size > limit:
-                raise _TooLarge
-            chunks.append(chunk)
-            if not decompressor.eof:
-                return None  # truncated
+            while not decompressor.eof:
+                piece = view[offset : offset + _CHUNK]
+                if not piece:
+                    return None  # truncated
+                # One byte past the limit is enough to know it was passed.
+                chunk = decompressor.decompress(piece, limit - size + 1)
+                size += len(chunk)
+                if size > limit:
+                    raise _TooLarge
+                chunks.append(chunk)
+                offset += len(piece) - len(decompressor.unused_data)
             # What `gzip.decompress` and `zlib.decompress` accept, these accept:
             # concatenated gzip members are one stream and zero bytes after one
             # are padding, while whatever follows a zlib stream is ignored.
-            remaining = decompressor.unused_data.lstrip(b"\0")
-            if not remaining or encoding != "gzip":
+            if encoding != "gzip":
+                break
+            match = _PADDING.match(body, offset)
+            assert match is not None
+            offset = match.end()
+            if offset >= len(body):
                 break
     except zlib.error:
         return None
