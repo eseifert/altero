@@ -215,6 +215,20 @@ class TestANoteIsHiddenWithoutNotesAccess:
         assert "private" in [entry["tag"] for entry in full.json()]
         assert "private" not in [entry["tag"] for entry in scoped.json()]
 
+    async def test_a_note_s_own_tags_are_not_found(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        await client.patch(
+            f"/users/1/items/{LOOSE}",
+            headers=WITH | {"If-Unmodified-Since-Version": "1"},
+            json={"tags": [{"tag": "private"}]},
+        )
+
+        response = await client.get(f"/users/1/items/{LOOSE}/tags", headers=WITHOUT)
+
+        assert response.status_code == 404
+        assert "private" not in response.text
+
     async def test_a_full_key_still_sees_every_note(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:

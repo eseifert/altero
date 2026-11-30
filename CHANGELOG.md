@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Hold an item's own tag listing to the credential's note access and collection grant, as every other item read is.
 - Treat notes hidden from a credential as missing when it writes or deletes them, not only when it reads them.
 - Withhold attachment `lastRead` from Zotero 7 and 8, which failed to sync it, and serve it as a number, as zotero.org does.
 - Read an uploaded library archive only after the signed-in owner is checked, not before.

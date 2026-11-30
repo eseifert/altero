@@ -1090,6 +1090,28 @@ class TestNothingLeaksThroughAnIndirectPath:
 
         assert response.status_code == 404
 
+    async def test_the_tags_of_an_item_outside_are_not_found(
+        self, client: httpx2.AsyncClient, library: Fixture, token: str
+    ) -> None:
+        """They were listed, and a key with none answered 404: a way to ask
+        which keys exist outside the grant, and what they are tagged."""
+        response = await client.get(
+            f"/users/{library.user_id}/items/{library.sibling_item.key}/tags",
+            headers=bearer(token),
+        )
+
+        assert response.status_code == 404
+
+    async def test_the_tags_of_an_item_inside_are_found(
+        self, client: httpx2.AsyncClient, library: Fixture, token: str
+    ) -> None:
+        response = await client.get(
+            f"/users/{library.user_id}/items/{library.granted_item.key}/tags",
+            headers=bearer(token),
+        )
+
+        assert response.status_code == 200
+
     async def test_the_children_of_an_item_inside_are_found(
         self, client: httpx2.AsyncClient, library: Fixture, token: str
     ) -> None:

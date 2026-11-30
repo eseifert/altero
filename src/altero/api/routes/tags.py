@@ -357,14 +357,15 @@ async def list_item_tags(
     request: Request,
     session: SessionDep,
     library: ReadableLibraryDep,
+    access: AccessDep,
     base_url: BaseUrlDep,
 ) -> Response:
     """List the tags carried by one item."""
     query = tag_query(request)
-    item = await items_service.get_item(session, library, item_key, related=False)
+    item = await items_service.get_item(session, library, item_key, related=False, permit=access)
     scope = select(Item.id).where(Item.id == item.id)
 
-    page = await tags_service.list_tags(session, library, query, item_scope=scope)
+    page = await tags_service.list_tags(session, library, query, item_scope=scope, permit=access)
     return _render_tags(request, query, page, library, base_url)
 
 
