@@ -6,6 +6,10 @@ negation applies to the whole parameter value rather than to one alternative,
 and ``||`` only separates alternatives when it has whitespace on both sides.
 """
 
+import time
+
+import pytest
+
 from altero.search import (
     SearchExpression,
     parse_expression,
@@ -37,6 +41,29 @@ def test_extra_whitespace_around_the_separator_is_consumed() -> None:
         "book",
         "journalArticle",
     )
+
+
+@pytest.mark.parametrize(
+    ("raw", "values"),
+    [
+        ("a  ||  ||  b", ("a", "||  b")),
+        ("a ||| b", ("a ||| b",)),
+        ("a \t|| b", ("a", "b")),
+        ("a\u3000||\u3000b", ("a", "b")),
+    ],
+)
+def test_the_separator_splits_as_upstream_s_pattern_does(raw: str, values: tuple[str, ...]) -> None:
+    assert parse_expression(raw).values == values
+
+
+def test_a_long_run_of_spaces_is_read_in_linear_time() -> None:
+    """Each position of the run was once a fresh attempt scanning the rest of
+    it: a query string of 65,000 spaces held the event loop for seven seconds."""
+    raw = "a" + " " * 65_000 + "b"
+    started = time.monotonic()
+
+    assert parse_expression(raw).values == (raw,)
+    assert time.monotonic() - started < 0.5
 
 
 def test_a_leading_hyphen_negates_the_whole_expression() -> None:

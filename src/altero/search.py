@@ -22,7 +22,13 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 #: Separator between alternatives. Whitespace on both sides is required.
-OR_SEPARATOR = re.compile(r"\s+\|\|\s+")
+#:
+#: Upstream's pattern, held to start where a run of whitespace starts. Without
+#: that the engine tried it again from every position inside a long run that
+#: held no ``||``, each try scanning the rest of the run, so a query string of
+#: spaces took seconds of the event loop. A match found anywhere in a run is
+#: found from its start as well, so what it splits on is unchanged.
+OR_SEPARATOR = re.compile(r"(?<!\s)\s+\|\|\s+")
 
 
 @dataclass(frozen=True, slots=True)
