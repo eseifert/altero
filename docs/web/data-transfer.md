@@ -57,6 +57,10 @@ unreadable or has the wrong JSON structure, export a fresh archive from the
 source library and try again. The target library keeps its existing contents
 when this check fails.
 
+Each file in an archive restored from the browser is held to the server's
+upload limit (`ALTERO_MAX_UPLOAD_MB`), and each data file to 1 GiB. To restore
+an archive beyond either, use `altero library import` on the server.
+
 ## Export references for another application
 
 Use **Export…** above the item list or in the detail or selection pane. Choose

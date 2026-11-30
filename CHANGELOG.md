@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Hold archives restored from the browser to the upload limit per file, and skip files no item uses.
 - Hold mobile multipart uploads to one file and small form fields, and check their declared size before reading.
 - Refuse streaming subscription requests of more than 50 entries or topics before looking any key up.
 - List only the groups, and group members, that the credential may read, as zotero.org does.

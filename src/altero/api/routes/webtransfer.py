@@ -165,6 +165,9 @@ async def restore_archive(
             storage_root=Path(request.app.state.settings.storage_path),
             replace=replace,
             into=library,
+            # The file came from a browser, so what it unpacks to is held to
+            # what an upload from one could have been.
+            file_limit=request.app.state.settings.max_upload_bytes,
         )
     finally:
         shutil.rmtree(workspace, ignore_errors=True)

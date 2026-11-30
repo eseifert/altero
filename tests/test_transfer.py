@@ -12,6 +12,7 @@ difference rather than as silence.
 """
 
 import errno
+import hashlib
 import zipfile
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -22,7 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.db import Database
-from altero.errors import InvalidInputError, NotFoundError
+from altero.errors import InvalidInputError, NotFoundError, RequestTooLargeError
 from altero.models import (
     Collection,
     CollectionItem,
@@ -252,6 +253,72 @@ async def target(tmp_path: Path) -> AsyncIterator[tuple[AsyncSession, Path]]:
     async with database.session_factory() as session:
         yield session, tmp_path / "target-storage"
     await database.dispose()
+
+
+class TestAnUploadedArchiveIsBounded:
+    """An archive from a browser is somebody else's file.
+
+    A few megabytes of it could inflate past the disk or the memory: a JSON
+    document of deflated whitespace, or a carried file of deflated zeros. And
+    every ``files/`` entry was stored, wanted or not, where nothing would ever
+    collect it.
+    """
+
+    async def exported(self, session: AsyncSession, tmp_path: Path) -> Path:
+        await make_user(session, user_id=1, username="octocat")
+        library = await get_library(session, LibraryType.USER, 1)
+        await populate(session, library, tmp_path / "storage")
+        return await transfer.export_library(
+            session,
+            library_type=LibraryType.USER,
+            owner_id=1,
+            storage_root=tmp_path / "storage",
+            destination=tmp_path / "library.zip",
+        )
+
+    async def test_a_carried_file_past_the_limit_is_refused(
+        self, session: AsyncSession, tmp_path: Path, target: tuple[AsyncSession, Path]
+    ) -> None:
+        archive = await self.exported(session, tmp_path)
+        target_session, target_storage = target
+        await make_user(target_session, user_id=1, username="octocat")
+
+        with pytest.raises(RequestTooLargeError):
+            await transfer.import_library(
+                target_session, archive=archive, storage_root=target_storage, file_limit=1
+            )
+
+    async def test_a_document_past_the_limit_is_refused(
+        self,
+        session: AsyncSession,
+        tmp_path: Path,
+        target: tuple[AsyncSession, Path],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        archive = await self.exported(session, tmp_path)
+        target_session, target_storage = target
+        await make_user(target_session, user_id=1, username="octocat")
+        monkeypatch.setattr(transfer, "DOCUMENT_LIMIT", 10)
+
+        with pytest.raises(RequestTooLargeError, match="too large"):
+            await transfer.import_library(
+                target_session, archive=archive, storage_root=target_storage, file_limit=10**9
+            )
+
+    async def test_a_file_no_item_names_is_not_stored(
+        self, session: AsyncSession, tmp_path: Path, target: tuple[AsyncSession, Path]
+    ) -> None:
+        archive = await self.exported(session, tmp_path)
+        stray = b"carried for nobody"
+        digest = hashlib.md5(stray, usedforsecurity=False).hexdigest()
+        with zipfile.ZipFile(archive, "a") as bundle:
+            bundle.writestr(f"files/{digest}", stray)
+        target_session, target_storage = target
+        await make_user(target_session, user_id=1, username="octocat")
+
+        await transfer.import_library(target_session, archive=archive, storage_root=target_storage)
+
+        assert not storage.file_path(target_storage, digest).exists()
 
 
 class TestValuesTooWideForTheTarget:

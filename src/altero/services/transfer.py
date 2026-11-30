@@ -27,7 +27,7 @@ from sqlalchemy import Integer, String, bindparam, delete, insert, select, updat
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero import __version__
-from altero.errors import InvalidInputError, NotFoundError
+from altero.errors import InvalidInputError, NotFoundError, RequestTooLargeError
 from altero.models import (
     Collection,
     CollectionItem,
@@ -57,6 +57,10 @@ FORMAT_VERSION = 1
 
 MANIFEST = "manifest.json"
 FILE_PREFIX = "files/"
+
+#: The largest JSON document an uploaded archive may hold, uncompressed. Far
+#: beyond a large library's items, and short of what parsing would take down.
+DOCUMENT_LIMIT = 1024 * 1024 * 1024
 
 #: An archived file is named by its digest, and that name is joined onto the
 #: file store's root to decide where it lands. Anything that is not a digest is
@@ -449,8 +453,15 @@ async def import_library(
     storage_root: Path,
     replace: bool = False,
     into: Library | None = None,
+    file_limit: int | None = None,
 ) -> Library:
     """Restore an archive into the library it names, and return it.
+
+    ``file_limit``, when given, holds every file the archive carries to that
+    many bytes and each of its JSON documents to :data:`DOCUMENT_LIMIT`, by
+    their uncompressed size: an archive uploaded from a browser is somebody
+    else's file, and a few megabytes of it can inflate to fill the disk or the
+    memory. The command line, restoring the operator's own archive, gives none.
 
     ``into`` overrides that: the archive is restored into the library the
     caller chose, whatever the manifest says. Keys and versions are per library,
@@ -479,6 +490,10 @@ async def import_library(
             "deleted.json",
         ):
             try:
+                # The size the entry declares is the most zipfile will inflate
+                # of it, so it can be judged before anything is read.
+                if file_limit is not None and bundle.getinfo(name).file_size > DOCUMENT_LIMIT:
+                    raise RequestTooLargeError(f"The archive's {name} is too large")
                 records = json.loads(bundle.read(name))
             except (KeyError, ValueError, zipfile.BadZipFile) as error:
                 raise InvalidInputError(
@@ -511,7 +526,12 @@ async def import_library(
         item_records = documents["items.json"]
         # First, so that each file carried is known by the name its content
         # earns before any attachment is given one.
-        carried = await _unpack_files(bundle, storage_root)
+        carried = await _unpack_files(
+            bundle,
+            storage_root,
+            wanted={name for record in item_records if (name := _file_name(record))},
+            limit=file_limit,
+        )
         item_ids = await _insert_returning_ids(
             session,
             Item,
@@ -756,6 +776,18 @@ async def import_library(
     return library
 
 
+def _file_name(record: dict[str, Any]) -> str | None:
+    """Return the name an item record files its attachment's bytes under, if any.
+
+    The archive's own record of it where it has one, and otherwise -- an older
+    archive, or one `zoteroimport` built -- the digest the item claims.
+    """
+    if "registeredMd5" in record:
+        return record["registeredMd5"]
+    claimed = {f["field"]: f["value"] for f in record["fields"]}
+    return (claimed.get("md5") or "").lower() or None
+
+
 def _registered(record: dict[str, Any], carried: dict[str, tuple[str, bool]]) -> dict[str, Any]:
     """The file a restored attachment is given: one the archive itself carries.
 
@@ -766,11 +798,7 @@ def _registered(record: dict[str, Any], carried: dict[str, tuple[str, bool]]) ->
     another library put in the store, is not this library's to read, and bytes
     it carries under somebody else's digest do not become theirs.
     """
-    if "registeredMd5" in record:
-        name = record["registeredMd5"]
-    else:
-        claimed = {f["field"]: f["value"] for f in record["fields"]}
-        name = (claimed.get("md5") or "").lower() or None
+    name = _file_name(record)
     if name not in carried:
         return {"registered_md5": None, "registered_zip": False}
     digest, wrapped = carried[name]
@@ -857,8 +885,17 @@ async def _set_parents(
         )
 
 
-async def _unpack_files(bundle: zipfile.ZipFile, storage_root: Path) -> dict[str, tuple[str, bool]]:
-    """Put every file the archive carries into the store, by its own digest.
+async def _unpack_files(
+    bundle: zipfile.ZipFile,
+    storage_root: Path,
+    *,
+    wanted: set[str],
+    limit: int | None = None,
+) -> dict[str, tuple[str, bool]]:
+    """Put every file the archive carries for an item into the store, by its own digest.
+
+    Only those ``wanted``, which some item record names: anything else would be
+    stored for nothing and left behind with no attachment to collect it.
 
     Returns, for each name the archive files one under, the digest it is now
     stored as and whether it is a ZIP around the attachment's file. The bytes
@@ -877,6 +914,10 @@ async def _unpack_files(bundle: zipfile.ZipFile, storage_root: Path) -> dict[str
         # A digest, and nothing that could climb out of the store: checked by
         # read_manifest before a single row was written.
         name = entry[len(FILE_PREFIX) :]
+        if name not in wanted:
+            continue
+        if limit is not None and bundle.getinfo(entry).file_size > limit:
+            raise RequestTooLargeError(f"A file in the archive is larger than {limit} bytes")
         with bundle.open(entry) as source:
             digest = await storage.store_by_content(storage_root, source)
         wrapped = digest != name and await asyncio.to_thread(
