@@ -1,5 +1,6 @@
 """Access control, exercised directly against the service layer."""
 
+import httpx2
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -272,3 +273,21 @@ async def test_a_member_of_a_group_may_reach_its_files(session: AsyncSession) ->
 
     assert access.read
     assert access.files
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/users/abc/items",
+        "/users/99999999999999999999999/items",
+        "/users/3000000000/items",
+        "/groups/%EF%BC%91/items",
+        "/users/-1/items",
+    ],
+)
+async def test_a_library_id_that_cannot_be_one_is_not_found(
+    client: httpx2.AsyncClient, path: str
+) -> None:
+    """Converting them raised ValueError or OverflowError, and PostgreSQL
+    refused one past 32 bits: all 500s."""
+    assert (await client.get(path)).status_code == 404

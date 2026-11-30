@@ -111,7 +111,16 @@ async def get_library(request: Request, session: SessionDep) -> Library:
     else:  # pragma: no cover - a route without a library prefix must not use this
         raise NotFoundError("Not found")
 
-    return await auth.get_library(session, library_type, int(owner_id))
+    # Not a number, or past what an id column holds -- 32 bits on PostgreSQL --
+    # names no library: a 404, not the 500 that converting or comparing it was.
+    text = str(owner_id)
+    if not (text.isascii() and text.isdigit()) or len(text) > 10 or int(text) > MAX_ID:
+        raise NotFoundError("Not found")
+    return await auth.get_library(session, library_type, int(text))
+
+
+#: The largest id a library's owner can have.
+MAX_ID = 2**31 - 1
 
 
 LibraryDep = Annotated[Library, Depends(get_library)]
