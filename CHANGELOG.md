@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Hold mobile multipart uploads to one file and small form fields, and check their declared size before reading.
 - Refuse streaming subscription requests of more than 50 entries or topics before looking any key up.
 - List only the groups, and group members, that the credential may read, as zotero.org does.
 - Let only group admins change a group's attachment-renaming settings, as zotero.org does.

@@ -14,6 +14,7 @@ from starlette.datastructures import UploadFile
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, PlainTextResponse, Response
 
+from altero.api.bodylimit import UPLOAD_OVERHEAD
 from altero.api.deps import (
     AccessDep,
     BaseUrlDep,
@@ -132,6 +133,13 @@ async def _attachment(
     return item
 
 
+#: Fields a mobile application's upload form carries beside the file.
+FORM_FIELDS = 16
+
+#: The most one of those fields may hold.
+FORM_FIELD_BYTES = 64 * 1024
+
+
 @router.post("/storage/upload/{upload_key}")
 async def receive_upload(
     upload_key: str, request: Request, session: SessionDep, limit: UploadLimitDep
@@ -146,12 +154,20 @@ async def receive_upload(
 
     multipart = _is_multipart(request)
     declared = request.headers.get("Content-Length", "")
-    if not multipart and declared.isdigit() and int(declared) > limit:
+    # A form wraps the file in a little more; the allowance is the body
+    # limit's, which counts what arrives whatever the header said.
+    allowed = limit + UPLOAD_OVERHEAD if multipart else limit
+    if declared.isdigit() and len(declared) < 20 and int(declared) > allowed:
         # Refused before a byte is read.
         raise RequestTooLargeError("File is too large")
 
     if multipart:
-        async with request.form(max_part_size=limit) as form:
+        # One file and the few fields beside it. `max_part_size` bounds what a
+        # field other than the file may hold in memory; it was the upload
+        # limit, so a field could take a gigabyte.
+        async with request.form(
+            max_files=1, max_fields=FORM_FIELDS, max_part_size=FORM_FIELD_BYTES
+        ) as form:
             file = form.get("file")
             if not isinstance(file, UploadFile):
                 raise InvalidInputError("No file provided")

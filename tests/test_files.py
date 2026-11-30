@@ -16,6 +16,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.api.deps import get_upload_limit
+from altero.api.routes.files import FORM_FIELD_BYTES
 from altero.models import Library, LibraryType, StorageDownload
 from altero.services import storage
 from altero.services.auth import get_library
@@ -488,6 +489,35 @@ class TestFormUpload:
 
         sent = await client.post(
             body["url"], data={"file": CONTENT.decode()}, files={"other": ("x", b"", "text/plain")}
+        )
+
+        assert sent.status_code == 400
+
+    async def test_a_field_beside_the_file_is_held_to_a_field_s_size(
+        self, client: httpx2.AsyncClient, attachment: str
+    ) -> None:
+        """It was held to the upload limit, a gigabyte by default, in memory."""
+        body = await self.authorize(client, attachment)
+
+        sent = await client.post(
+            body["url"],
+            data={"key": "x" * (FORM_FIELD_BYTES + 1)},
+            files={"file": ("moby.txt", CONTENT, "text/plain")},
+        )
+
+        assert sent.status_code == 400
+
+    async def test_one_form_carries_one_file(
+        self, client: httpx2.AsyncClient, attachment: str
+    ) -> None:
+        body = await self.authorize(client, attachment)
+
+        sent = await client.post(
+            body["url"],
+            files=[
+                ("file", ("moby.txt", CONTENT, "text/plain")),
+                ("extra", ("more.txt", CONTENT, "text/plain")),
+            ],
         )
 
         assert sent.status_code == 400
