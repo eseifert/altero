@@ -228,6 +228,46 @@ ANALYSIS_LIMIT = 400
 OPTIMIZE = "PRAGMA optimize=0x10002"
 
 
+def _without_nul(value: Any) -> Any:
+    """Return ``value`` with every NUL character removed from the text in it."""
+    if isinstance(value, str):
+        return value.replace("\x00", "") if "\x00" in value else value
+    if isinstance(value, tuple):
+        return tuple(_without_nul(entry) for entry in value)
+    if isinstance(value, list):
+        return [_without_nul(entry) for entry in value]
+    if isinstance(value, dict):
+        return {name: _without_nul(entry) for name, entry in value.items()}
+    return value
+
+
+def _configure_postgresql(engine: AsyncEngine) -> None:
+    """Remove NUL characters from text before PostgreSQL is asked to take it.
+
+    PostgreSQL cannot store a NUL in text and refuses the whole statement
+    (``invalid byte sequence for encoding "UTF8": 0x00``), which failed every
+    object in a batch with a 500 and left the desktop sending the same batch on
+    each sync. zotero.org, on MySQL, stores the character, as SQLite does, so a
+    library that syncs there must sync here too. Removing it from every bound
+    parameter covers what is written and what is searched for alike -- a field,
+    a note, full text from a PDF, a tag in a query string -- and on the one
+    backend that needs it.
+    """
+    if engine.dialect.name != "postgresql":
+        return
+
+    @event.listens_for(engine.sync_engine, "before_cursor_execute", retval=True)
+    def _strip(
+        connection: Any,
+        cursor: Any,
+        statement: str,
+        parameters: Any,
+        context: Any,
+        executemany: bool,
+    ) -> tuple[str, Any]:
+        return statement, _without_nul(parameters)
+
+
 def _configure_sqlite(engine: AsyncEngine) -> None:
     """Apply the settings SQLite needs to behave under concurrent writes.
 
@@ -314,6 +354,7 @@ class Database:
             **_pool_options(settings),
         )
         _configure_sqlite(self.engine)
+        _configure_postgresql(self.engine)
         self.session_factory: async_sessionmaker[AsyncSession] = async_sessionmaker(
             self.engine,
             expire_on_commit=False,

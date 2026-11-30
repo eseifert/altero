@@ -41,6 +41,13 @@ and keeps syncing the rest of the library.
 A search condition longer than 50 bytes or an operator longer than 25 bytes
 fails its search with `400`, matching zotero.org's limits.
 
+### NUL characters
+
+zotero.org stores a NUL character in text, and so does altero on SQLite.
+PostgreSQL cannot store one, so on PostgreSQL altero removes NUL characters
+from everything it writes or searches for: an item, a note or full text that
+contains one is saved without it rather than refused.
+
 ### Racing ZIP archives of different sizes
 
 When the client uploads a web snapshot, `md5` describes the file inside the archive and `zipMD5` the archive itself. Two clients zipping the same snapshot produce archives of different sizes with the same `md5`.

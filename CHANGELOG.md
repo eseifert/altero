@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Save text containing NUL characters on PostgreSQL without them, instead of failing the whole batch with 500.
 - Stop bursts of API requests after a quiet minute from exhausting database connections and failing for 30 seconds.
 - Require a fresh password or other proof to connect a sign-in provider, and stop counting the connection as proof.
 - Refuse loopback redirect URIs carrying user information or a backslash, which sent authorization codes elsewhere.
