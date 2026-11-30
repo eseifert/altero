@@ -37,6 +37,10 @@ and keeps syncing the rest of the library.
 - **Collection names** quote the start of the name in `data.value`, and the
   desktop offers to show the collection.
 - **Saved-search names** are refused without `data`.
+- **Field values** longer than 65,535 bytes name the field and quote the
+  start of the value in `data`.
+- **Notes** longer than 500,000 characters are refused with the message the
+  desktop recognises, `Note '…' too long for item '…'`.
 
 A search condition longer than 50 bytes or an operator longer than 25 bytes
 fails its search with `400`, matching zotero.org's limits.

@@ -192,6 +192,44 @@ MAX_CREATOR_NAME_LENGTH = 255
 _QUOTED_NAME_LENGTH = 50
 
 
+#: Longest a field value may be, in bytes of UTF-8: upstream's
+#: ``Zotero_Items::$maxDataValueLength``, the width of its ``itemDataValues``.
+MAX_FIELD_LENGTH = 65535
+
+#: Longest a note may be, in characters: ``Zotero_Notes::$MAX_NOTE_LENGTH``.
+MAX_NOTE_LENGTH = 500_000
+
+#: How much of a note's text upstream quotes back, ``$MAX_TITLE_LENGTH``.
+_NOTE_EXCERPT_LENGTH = 80
+
+
+def _for_item(label: str | None) -> str:
+    return f" for item '{label}'" if label else ""
+
+
+def _check_field_lengths(fields: dict[str, str], label: str | None) -> None:
+    """Refuse a field value or note too long to store, as upstream does.
+
+    Upstream answers 413. For a field the desktop names it from ``data`` and
+    offers to show the item; for a note it recognises the message by its
+    shape, ``Note '…' too long for item``, and puts its own in its place.
+    """
+    for name, value in fields.items():
+        if name == "note":
+            if len(value) > MAX_NOTE_LENGTH:
+                text = " ".join(re.sub(r"<[^>]+>", "", value).split())
+                excerpt = (text or " ".join(value.split()))[:_NOTE_EXCERPT_LENGTH]
+                raise ValueTooLongError(f"Note '{excerpt}...' too long{_for_item(label)}")
+        elif len(value.encode()) > MAX_FIELD_LENGTH:
+            field = get_schema().field_label(name, "en-US")
+            quoted = f"{value[:_QUOTED_NAME_LENGTH]}\u2026"
+            raise ValueTooLongError(
+                f"{field} field value '{quoted}' too long{_for_item(label)}",
+                field=field,
+                value=quoted,
+            )
+
+
 def _check_creator_name_lengths(creator: dict[str, str]) -> None:
     """Refuse a creator with a name too long to store, as upstream does.
 
@@ -362,6 +400,8 @@ def validate_item(
     payload: dict[str, Any],
     existing: Item | None = None,
     library_type: LibraryType = LibraryType.USER,
+    *,
+    label: str | None = None,
 ) -> dict[str, Any]:
     """Check an item's JSON against the schema and return its parts.
 
@@ -371,6 +411,7 @@ def validate_item(
             update, and takes the type from that item.
         library_type: Which kind of library is being written to. Only a
             personal library has a My Publications.
+        label: How a refusal names the item, ``library/key``, when known.
 
     Raises:
         InvalidInputError: if the item type, a field or a creator type is not
@@ -442,6 +483,8 @@ def validate_item(
             fields["note"] = str(payload.get("note", ""))
     elif "note" in payload:
         raise InvalidInputError(f"'note' is not a valid field for type '{item_type}'")
+
+    _check_field_lengths(fields, label)
 
     collections = payload.get("collections", [])
     if not isinstance(collections, list):
@@ -1004,7 +1047,12 @@ async def save_item(
         raise NotFoundError("Item does not exist")
     if item is None and target_key:
         check_object_version(0, payload.get("version"), required=False)
-    parsed = validate_item(payload, item, library.type)
+    parsed = validate_item(
+        payload,
+        item,
+        library.type,
+        label=f"{library.id}/{target_key}" if target_key else None,
+    )
 
     # An object that addresses an existing item without restating its type is a
     # diff against what the server already holds, so it must not clear the rest.

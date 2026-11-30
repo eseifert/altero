@@ -319,6 +319,10 @@ class Schema:
 
     # -- lookups ---------------------------------------------------------
 
+    def field_label(self, name: str, locale: str | None = None) -> str:
+        """Return a field's name as people read it, such as "Title"."""
+        return self._translations("fields", locale).get(name, name)
+
     def get_item_type(self, name: str) -> ItemType:
         """Return the named item type, or report it as invalid input."""
         item_type = self.item_types.get(name)
