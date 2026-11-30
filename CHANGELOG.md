@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Identify a SAML account by its NameID alone; an attribute named `subject` no longer overrides it.
 - Refuse an upload whose `zipMD5` is not hexadecimal, as upstream does, instead of authorizing it.
 - Address outgoing mail to exactly the one recipient, rather than whatever the `To` header splits into.
 - Raise a library's version from the command line under the library's write lock, so a concurrent write is never lowered back.

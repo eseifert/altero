@@ -884,7 +884,8 @@ Signature verification is delegated to the XML-signature library. Altero also
 checks success status, validity, audience, recipient, request correlation and
 single use; a signature alone does not establish these. The audience and the
 bearer confirmation's recipient must be present, as the Web Browser SSO profile
-requires, and must name this server.
+requires, and must name this server. The account is identified by the
+assertion's NameID alone, never by an attribute.
 
 Supported sign-in starts at altero and uses signed, unencrypted assertions.
 Unsolicited assertions, encryption and SAML Single Logout are unsupported.

@@ -362,6 +362,14 @@ class TestTheChecksSignxmlDoesNotMake:
 
 
 class TestReadingWhichRequestItAnswers:
+    async def test_an_attribute_cannot_name_a_different_subject(self) -> None:
+        """Only the NameID identifies the account; attributes are whatever the
+        directory releases."""
+        result = verify(signed(attributes={"username": ["grace"], "subject": ["ada-subject-id"]}))
+
+        assert result.assertion.subject == "grace-subject-id"
+        assert result.assertion.claims["sub"] == "grace-subject-id"
+
     async def test_it_comes_out_of_the_response(self) -> None:
         assert saml.in_response_to(signed()) == REQUEST_ID
 

@@ -468,7 +468,10 @@ def _read_out(assertion: Any, provider: IdentityProvider) -> Assertion:
             attributes[friendly] = attributes[name]
 
     name_id = (assertion.findtext("./saml:Subject/saml:NameID", namespaces=NS) or "").strip()
-    subject = str(attributes.get("subject") or name_id)
+    # The NameID and nothing else: an attribute is whatever the directory
+    # releases, sometimes something its users can edit, and one that happened
+    # to be called `subject` decided which account was signed in.
+    subject = name_id
     if not subject:
         raise ForbiddenError("That sign-in names nobody")
 
@@ -486,5 +489,5 @@ def _read_out(assertion: Any, provider: IdentityProvider) -> Assertion:
         username=username,
         display_name=text(provider.name_claim) or username,
         email=text(provider.email_claim).lower(),
-        claims={"sub": subject, **attributes},
+        claims={**attributes, "sub": subject},
     )
