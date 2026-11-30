@@ -296,18 +296,38 @@ def _validate_creators(item_type: str, creators: Any, *, creating: bool) -> list
     return normalised
 
 
+def _php_text(value: str | int | float | bool) -> str:
+    """A scalar as PHP turns it into text, where ``true`` is "1" and ``false`` ""."""
+    if isinstance(value, bool):
+        return "1" if value else ""
+    return str(value)
+
+
 def _validate_tags(tags: Any) -> list[tuple[str, int]]:
-    """Check the ``tags`` array and return ``(name, type)`` pairs."""
+    """Check the ``tags`` array and return ``(name, type)`` pairs.
+
+    As upstream's ``validateJSONItem`` and ``setTags``: a tag is an object with
+    no properties but ``tag`` and ``type``; its name is trimmed, and a name
+    that is empty once trimmed is dropped rather than refused.
+    """
     if not isinstance(tags, list):
-        raise InvalidInputError("'tags' must be an array")
+        raise InvalidInputError("'tags' property must be an array")
 
     result: list[tuple[str, int]] = []
     for tag in tags:
-        if not isinstance(tag, dict) or "tag" not in tag:
-            raise InvalidInputError("Invalid tag")
-        name = str(tag["tag"])
+        if not isinstance(tag, dict):
+            raise InvalidInputError("Tag must be an object")
+        if not tag:
+            raise InvalidInputError("Tag object is empty")
+        for property_name in tag:
+            if property_name not in ("tag", "type"):
+                raise InvalidInputError(f"Invalid tag property '{property_name}'")
+        raw_name = tag.get("tag", "")
+        if not isinstance(raw_name, str | int | float | bool):
+            raise InvalidInputError("Invalid tag name")
+        name = _php_text(raw_name).strip(_PHP_WHITESPACE)
         if not name:
-            raise InvalidInputError("Tag cannot be empty")
+            continue
         if len(name) > MAX_TAG_LENGTH:
             # Upstream's 413 carries the whole name in `data.tag`, which is how
             # the desktop knows to open its long-tag fixer for the item.

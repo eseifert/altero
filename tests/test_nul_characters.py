@@ -89,7 +89,7 @@ async def test_an_item_with_a_nul_is_kept_with_the_rest_of_its_batch(
             "itemType": "book",
             "title": "Before\x00after",
             "creators": [{"creatorType": "author", "name": "Ada\x00"}],
-            "tags": [{"tag": "tag\x00"}],
+            "tags": [{"tag": "ta\x00g"}],
         },
     )
 
@@ -97,7 +97,7 @@ async def test_an_item_with_a_nul_is_kept_with_the_rest_of_its_batch(
     data = item.json()["data"]
     assert data["title"] == stored(settings, "Before\x00after")
     assert data["creators"][0]["name"] == stored(settings, "Ada\x00")
-    assert data["tags"][0]["tag"] == stored(settings, "tag\x00")
+    assert data["tags"][0]["tag"] == stored(settings, "ta\x00g")
 
 
 async def test_notes_collections_and_searches_take_one_too(

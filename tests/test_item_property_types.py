@@ -58,6 +58,43 @@ async def test_a_tag_type_given_as_text_is_still_a_number(
     assert body["successful"]["0"]["data"]["tags"] == [{"tag": "a", "type": 1}]
 
 
+@pytest.mark.parametrize(
+    ("tag", "message"),
+    [
+        ({"tag": "a", "colour": "red"}, "Invalid tag property 'colour'"),
+        ({"tag": ["a"]}, "Invalid tag name"),
+        ({"tag": None}, "Invalid tag name"),
+        ({}, "Tag object is empty"),
+        ("a", "Tag must be an object"),
+    ],
+)
+async def test_a_tag_upstream_would_not_read_is_refused(
+    client: httpx2.AsyncClient, library: Library, tag: Any, message: str
+) -> None:
+    """A list name was stored as its Python spelling, "['a']", and an unknown
+    property was dropped without a word."""
+    body = await post(client, {"itemType": "book", "tags": [tag]})
+
+    assert body["failed"]["0"]["message"] == message
+
+
+async def test_tag_names_are_trimmed_and_empty_ones_dropped(
+    client: httpx2.AsyncClient, library: Library
+) -> None:
+    """As upstream's setTags, rather than refusing the whole item for an empty
+    tag a client left behind."""
+    body = await post(
+        client,
+        {
+            "itemType": "book",
+            "tags": [{"tag": "  padded  "}, {"tag": ""}, {"tag": " \t"}, {"type": 1}, {"tag": 5}],
+        },
+    )
+
+    tags = body["successful"]["0"]["data"]["tags"]
+    assert sorted(tag["tag"] for tag in tags) == ["5", "padded"]
+
+
 @pytest.mark.parametrize("deleted", ["false", "0", 2, None])
 async def test_deleted_must_be_a_boolean(
     client: httpx2.AsyncClient, library: Library, deleted: Any
