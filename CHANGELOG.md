@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Require an invitation's emailed token to register its address on a closed instance, so nobody else can claim it first.
 - Limit password guesses when confirming identity for sensitive changes, as at sign-in.
 - Expire completed desktop login sessions after 30 minutes, so their token no longer reveals the issued API key.
 - Serve published items without their private tags, collections, relations and dates, and count only published children.

@@ -73,7 +73,7 @@ async def apply(request: Request, session: SessionDep, body: Application) -> Res
     settings = request.app.state.settings
     recipient = policy.address(body.email)
     allowed = not await webauth.no_accounts_yet(session) and await webauth.registration_open(
-        session, allow=settings.open_registration, email=recipient
+        session, allow=settings.open_registration, email=recipient, mailbox_checked=True
     )
     await registrationflow.submit(
         session,

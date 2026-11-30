@@ -24,6 +24,15 @@ const route = useRoute()
    the next thing they see rather than something to find again in an inbox. */
 const next = computed(() => (route.query.next as string) || { name: 'library' })
 
+/* The invitation's own token, read from the page it sent them back to. Where
+   registration is otherwise closed the server admits the invited address only
+   with it, as proof the mail was received rather than the address guessed. */
+const invitation = computed(() => {
+  const target = route.query.next
+  if (typeof target !== 'string' || !target.includes('?')) return undefined
+  return new URLSearchParams(target.slice(target.indexOf('?') + 1)).get('token') ?? undefined
+})
+
 /* Three ways to be looking at this form, and they are three different
    sentences: an invitation brought you, the instance has nobody in it yet, or
    the deployment leaves registration open. */
@@ -79,6 +88,7 @@ async function submit(): Promise<void> {
       email: email.value,
       password: password.value,
       displayName: displayName.value,
+      invitation: invitation.value,
     })
   } catch {
     return

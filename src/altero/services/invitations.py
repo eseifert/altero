@@ -70,21 +70,26 @@ async def require_admin(session: AsyncSession, library: Library, user: User) -> 
     await groups.require_admin(session, library, user.id)
 
 
-async def pending_for_email(session: AsyncSession, email: str) -> bool:
+async def pending_for_email(session: AsyncSession, email: str, *, token: str | None = None) -> bool:
     """Return whether ``email`` has an invitation still waiting to be answered.
 
     Asked during registration: an address somebody invited is allowed to make
     an account even where registration is otherwise closed, which is what makes
     inviting a person who is not here yet work.
+
+    Args:
+        token: When given, the invitation must be the one it names -- the proof
+            that whoever asks received the mail, rather than knowing the address.
     """
     address = emailverify.normalise(email)
-    found = await session.scalar(
-        select(Invitation).where(
-            Invitation.email == address,
-            Invitation.status == PENDING,
-            Invitation.expires >= _now(),
-        )
-    )
+    conditions = [
+        Invitation.email == address,
+        Invitation.status == PENDING,
+        Invitation.expires >= _now(),
+    ]
+    if token is not None:
+        conditions.append(Invitation.token_hash == hash_token(token))
+    found = await session.scalar(select(Invitation).where(*conditions))
     return found is not None
 
 

@@ -39,6 +39,7 @@ async def sign_up(
             "username": username,
             "password": "correct horse battery",
             "email": extra.get("email", f"{username}@example.org"),
+            **({"invitation": extra["invitation"]} if "invitation" in extra else {}),
         },
     )
 
@@ -61,7 +62,17 @@ async def ada(client: httpx2.AsyncClient) -> httpx2.AsyncClient:
     return client
 
 
-class TestGroups:
+class TestAnInvitationNeedsItsMailbox:
+    """An invitation goes to whoever reads the mail, not whoever knows the address."""
+
+    @pytest.fixture
+    def settings(self, tmp_path) -> Settings:  # type: ignore[no-untyped-def]
+        return Settings(
+            database_url=f"sqlite+aiosqlite:///{tmp_path / 'test.sqlite'}",
+            storage_path=tmp_path / "storage",
+            open_registration=True,
+        )
+
     @pytest.mark.parametrize("decision", ["read", "accept", "decline"])
     async def test_an_unverified_address_cannot_claim_an_invitation(
         self, ada: httpx2.AsyncClient, decision: str
@@ -75,8 +86,8 @@ class TestGroups:
             )
         ).json()["invitation"]
 
-        # Registration is allowed for an invited address, but typing it proves
-        # no control over its mailbox. The attacker never sees the mailed token.
+        # With registration open anybody may type the address, which proves no
+        # control over its mailbox. The attacker never sees the mailed token.
         assert (await sign_up(ada, "mallory", email="victim@example.org")).status_code == 201
         if decision == "read":
             pending = (await ada.get("/web/notifications")).json()
@@ -89,6 +100,8 @@ class TestGroups:
             assert response.status_code == 403
         assert (await ada.get("/web/groups")).json()["groups"] == []
 
+
+class TestGroups:
     async def test_a_new_account_is_in_no_groups(self, ada: httpx2.AsyncClient) -> None:
         response = await ada.get("/web/groups")
 
@@ -281,10 +294,36 @@ class TestRegistration:
             headers=csrf(ada),
         )
 
+        library = await session.get(Library, group["id"])
+        inviter = await session.get(User, 1)
+        assert library is not None
+        assert inviter is not None
+        _, token = await invitations.invite_with_token(
+            session, library=library, inviter=inviter, email="grace@example.org"
+        )
+
         assert (await sign_up(ada, "hopper")).status_code == 403
-        joined = await sign_up(ada, "grace", email="grace@example.org")
+        joined = await sign_up(ada, "grace", email="grace@example.org", invitation=token)
 
         assert joined.status_code == 201
+
+    async def test_knowing_the_invited_address_is_not_enough(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """Without the mailed token, a stranger who knew who had been invited
+        could take the address first and leave the invitee refused."""
+        group = (await ada.post("/web/groups", json={"name": "Engine"}, headers=csrf(ada))).json()
+        await ada.post(
+            f"/web/libraries/{group['id']}/invitations",
+            json={"email": "grace@example.org"},
+            headers=csrf(ada),
+        )
+
+        squatter = await sign_up(ada, "mallory", email="grace@example.org")
+        wrong = await sign_up(ada, "mallory", email="grace@example.org", invitation="guessed")
+
+        assert squatter.status_code == 403
+        assert wrong.status_code == 403
 
     async def test_the_public_config_still_says_closed(
         self, ada: httpx2.AsyncClient, session: AsyncSession

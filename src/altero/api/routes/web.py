@@ -69,6 +69,8 @@ class Credentials(BaseModel):
 class Registration(Credentials):
     email: str
     display_name: str = Field(default="", alias="displayName")
+    #: The token of the invitation that brought the person here, when one did.
+    invitation: str | None = None
 
 
 class Code(BaseModel):
@@ -336,6 +338,7 @@ async def register(session: SessionDep, request: Request, body: Registration) ->
         allow_registration=request.app.state.settings.open_registration,
         password_policy=passwords.PasswordPolicy.from_settings(request.app.state.settings),
         approval_required=request.app.state.settings.registration_approval,
+        invitation_token=body.invitation,
     )
     await _send_verification(request, session, user)
     token, _ = await websessions.create(

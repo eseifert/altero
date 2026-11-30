@@ -59,6 +59,8 @@ export interface RegistrationDetails {
   password: string
   email: string
   displayName?: string
+  /** The token of the invitation that brought the person here, if one did. */
+  invitation?: string
 }
 
 /**

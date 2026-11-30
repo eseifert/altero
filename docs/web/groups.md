@@ -26,7 +26,8 @@ Deleting a group permanently removes its library; there is no group Trash.
 A group administrator can invite someone by email and choose their role and
 permissions. Existing users with that confirmed address see the invitation in
 notifications. An emailed invitation link also lets someone register before
-accepting, even when general registration is closed. If approval-based
+accepting, even when general registration is closed; registering has to start
+from that link, since knowing the address alone is not enough. If approval-based
 registration is enabled, mailbox verification and administrator approval come
 before password setup and accepting the invitation.
 

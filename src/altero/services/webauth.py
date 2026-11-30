@@ -84,7 +84,12 @@ async def no_accounts_yet(session: AsyncSession) -> bool:
 
 
 async def registration_open(
-    session: AsyncSession, *, allow: bool = False, email: str | None = None
+    session: AsyncSession,
+    *,
+    allow: bool = False,
+    email: str | None = None,
+    invitation_token: str | None = None,
+    mailbox_checked: bool = False,
 ) -> bool:
     """Return whether an account may be registered right now.
 
@@ -98,13 +103,19 @@ async def registration_open(
       without this the link they receive lands on a registration form that
       refuses them -- which made the whole path unreachable on any instance
       that had not opened registration outright.
+
+      Knowing the address is not enough, or anybody who knew who had been
+      invited could take the address first and leave the invitee refused. The
+      invitation's token, sent only to that mailbox, has to come with it --
+      unless ``mailbox_checked`` says the address will be proved anyway, as
+      an application for approval does before anything else happens.
     """
     if allow:
         return True
     if await no_accounts_yet(session):
         return True
-    if email:
-        return await invitations.pending_for_email(session, email)
+    if email and (invitation_token or mailbox_checked):
+        return await invitations.pending_for_email(session, email, token=invitation_token)
     return False
 
 
@@ -118,6 +129,7 @@ async def register(
     allow_registration: bool = False,
     password_policy: passwords.PasswordPolicy | None = None,
     approval_required: bool = False,
+    invitation_token: str | None = None,
 ) -> User:
     """Create an account and its personal library, with a password and address.
 
@@ -139,7 +151,9 @@ async def register(
 
     # Checked with the address in hand, because an invitation to it is one of
     # the three things that opens the door.
-    if not await registration_open(session, allow=allow_registration, email=address):
+    if not await registration_open(
+        session, allow=allow_registration, email=address, invitation_token=invitation_token
+    ):
         raise ForbiddenError("Registration is closed on this server")
 
     taken = await session.scalar(select(User).where(func.lower(User.email) == address))

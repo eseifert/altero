@@ -92,7 +92,7 @@ Booleans accept `true`, `1`, `yes` and `on`, and their opposites, in any case. D
 
 | Setting                    | Default | What it does                                                                                                                                                                                                                                                           |
 |----------------------------|---------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `ALTERO_OPEN_REGISTRATION` | `false` | Whether anybody may register from the browser. First-account and invited-address registration are also available, except in SSO-only mode.                                                        |
+| `ALTERO_OPEN_REGISTRATION` | `false` | Whether anybody may register from the browser. First-account registration, and registration from an emailed invitation link, are also available, except in SSO-only mode.                                                        |
 | `ALTERO_REGISTRATION_APPROVAL` | `false` | Require mailbox proof and administrator approval for additional local accounts. Requires SMTP/public URL; incompatible with SSO-only mode. Open registration still controls general applications; invitations open a gated application, never direct admission. |
 | `ALTERO_REGISTRATION_DOMAINS` | `[]` | Exact allowed ASCII mailbox domains; subdomains must be listed. Empty permits any valid domain. Environment values are JSON arrays. |
 | `ALTERO_REGISTRATION_MAX_PENDING` | `1000` | Instance-wide cap on live pending applications. |

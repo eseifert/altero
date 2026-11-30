@@ -17,12 +17,12 @@ beforeEach(() => {
   requestMock.mockReset().mockResolvedValue({})
 })
 
-async function open() {
+async function open(query: Record<string, string> = {}) {
   const router = createRouter({ history: createMemoryHistory(), routes: [
     { path: '/register', component: RegisterView },
     { path: '/sign-in', name: 'sign-in', component: { template: '<div />' } },
   ] })
-  await router.push('/register')
+  await router.push({ path: '/register', query })
   await router.isReady()
   return mount(RegisterView, { global: { plugins: [i18n, router] } })
 }
@@ -49,4 +49,21 @@ it('keeps the first-owner bootstrap form password-based', async () => {
   auth.firstAccount = true
   const wrapper = await open()
   expect(wrapper.findAll('input[type=password]')).toHaveLength(2)
+})
+
+it('hands on the token of the invitation that brought the visitor', async () => {
+  // Where registration is closed, the server admits an invited address only
+  // with the invitation's token: knowing who was invited is not enough.
+  const wrapper = await open({ next: '/invitation?token=s3cret-token' })
+  await wrapper.find('input[autocomplete=username]').setValue('ada')
+  await wrapper.find('input[type=email]').setValue('ada@example.org')
+  for (const field of wrapper.findAll('input[type=password]')) {
+    await field.setValue('a long enough passphrase')
+  }
+  await wrapper.find('form').trigger('submit')
+  await flushPromises()
+  expect(requestMock).toHaveBeenCalledWith('/web/auth/register', {
+    method: 'POST',
+    body: expect.objectContaining({ email: 'ada@example.org', invitation: 's3cret-token' }),
+  })
 })
