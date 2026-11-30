@@ -143,6 +143,19 @@ describe('a profile page', () => {
     expect(links).toContain('/web/profiles/ada/items/FILE0001/file?download=true')
   })
 
+  it('does not make an address that would run script into a link', async () => {
+    /* An item's URL is whatever a client wrote, and this page is public. */
+    serve(PROFILE, [book({ url: 'javascript:alert(document.domain)' })])
+    const wrapper = await screen()
+
+    await wrapper.find('.publication__summary').trigger('click')
+    await flush()
+
+    const hrefs = wrapper.findAll('.publication__fields a').map((link) => link.attributes('href'))
+    expect(hrefs.every((href) => href === undefined)).toBe(true)
+    expect(wrapper.find('.publication__fields').text()).toContain('javascript:alert(document.domain)')
+  })
+
   it('links a licence the publishing wizard offers to the licence itself', async () => {
     /* What the wizard's licence question was for: a reader has to be able to
        reach the terms, not merely read their name. */

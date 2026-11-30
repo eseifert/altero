@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fieldHref } from '@/links'
 import { computed, nextTick, ref, watch } from 'vue'
 import { I18nT, useI18n } from 'vue-i18n'
 
@@ -153,8 +154,8 @@ const stamps = computed(() =>
   })),
 )
 
-function href(name: string, text: string): string {
-  return name === 'DOI' ? `https://doi.org/${text}` : text
+function href(name: string, text: string): string | undefined {
+  return fieldHref(name, text)
 }
 
 /** A field's name as the pane shows it; the schema names every field but the file's. */
@@ -486,7 +487,7 @@ watch(
           <!-- An address is opened from a button of its own, beside a value that
                is edited like any other. -->
           <a
-            v-if="fieldEditable(name) && LINKS.has(name) && value(name) && editing !== name"
+            v-if="fieldEditable(name) && LINKS.has(name) && href(name, value(name)) && editing !== name"
             class="info__open"
             :href="href(name, value(name))"
             target="_blank"

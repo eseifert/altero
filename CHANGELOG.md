@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Link item URLs in the web interface, profiles and shared collections only when they are web or mail addresses.
 - Refuse OAuth redirect URIs with schemes a browser handles itself, such as `javascript:` and `data:`.
 - Mark browser cookies `Secure` for requests to an https public URL's host, even behind a proxy whose headers are not trusted.
 - Refuse SAML assertions that name no audience or no recipient, as the SAML Web Browser SSO profile requires both.

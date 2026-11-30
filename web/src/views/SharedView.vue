@@ -20,6 +20,7 @@
  * a link means. Nothing on this page reveals who made it, who else may read it,
  * or that anything else exists in the library it came from.
  */
+import { externalHref, fieldHref } from '@/links'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -266,7 +267,7 @@ watch(
                 <dd dir="auto">
                   <a
                     v-if="field.name === 'url' || field.name === 'DOI'"
-                    :href="field.name === 'DOI' ? `https://doi.org/${field.value}` : field.value"
+                    :href="fieldHref(field.name, field.value)"
                     target="_blank"
                     rel="noopener noreferrer"
                     >{{ field.value }}</a
@@ -296,7 +297,7 @@ watch(
                   <a
                     v-else-if="typeof child.data.url === 'string'"
                     dir="auto"
-                    :href="child.data.url"
+                    :href="externalHref(child.data.url)"
                     target="_blank"
                     rel="noopener noreferrer"
                     >{{ attachmentName(child) }}</a

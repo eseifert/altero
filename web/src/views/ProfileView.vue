@@ -13,6 +13,7 @@
  * whether the file can be had — so each entry opens in place instead of
  * filling a pane beside a tree they cannot use.
  */
+import { externalHref, fieldHref } from '@/links'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -289,7 +290,7 @@ const audience = computed(() => {
                 <dd dir="auto">
                   <a
                     v-if="field.name === 'url' || field.name === 'DOI'"
-                    :href="field.name === 'DOI' ? `https://doi.org/${field.value}` : field.value"
+                    :href="fieldHref(field.name, field.value)"
                     target="_blank"
                     rel="noopener noreferrer"
                     >{{ field.value }}</a
@@ -339,7 +340,7 @@ const audience = computed(() => {
                   <a
                     v-else-if="typeof child.data.url === 'string'"
                     dir="auto"
-                    :href="child.data.url"
+                    :href="externalHref(child.data.url)"
                     target="_blank"
                     rel="noopener noreferrer"
                     >{{ attachmentName(child) }}</a
