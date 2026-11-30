@@ -1,0 +1,117 @@
+"""Item properties of the wrong type, read as upstream reads them.
+
+A tag ``type`` that is not a number was a 500 for the whole batch, and
+``"deleted": "false"`` trashed the item, being a non-empty string. A file's
+``mtime`` was kept as whatever text arrived and served as a header, so one with a
+line break in it stopped the file from being served at all; upstream casts it
+to an integer.
+"""
+
+import hashlib
+from pathlib import Path
+from typing import Any
+
+import httpx2
+import pytest
+from fastapi import FastAPI
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from altero.models import Library, LibraryType
+from altero.services import storage
+from altero.services.auth import get_library
+from tests.factories import make_api_key, make_item, make_user
+
+KEY = "P9NiFoyLeZu2bZNvvuQPDWsd"
+JSON = {"Zotero-API-Key": KEY, "Content-Type": "application/json"}
+
+
+@pytest.fixture
+async def library(session: AsyncSession) -> Library:
+    await make_user(session, user_id=1)
+    await make_api_key(session, key=KEY, user_id=1)
+    library = await get_library(session, LibraryType.USER, 1)
+    await session.commit()
+    return library
+
+
+async def post(client: httpx2.AsyncClient, item: dict[str, Any]) -> dict[str, Any]:
+    response = await client.post("/users/1/items", headers=JSON, json=[item])
+    assert response.status_code == 200, response.text
+    return dict(response.json())
+
+
+@pytest.mark.parametrize("tag_type", ["x", None, [], True])
+async def test_a_tag_type_that_is_not_a_number_is_refused(
+    client: httpx2.AsyncClient, library: Library, tag_type: Any
+) -> None:
+    body = await post(client, {"itemType": "book", "tags": [{"tag": "a", "type": tag_type}]})
+
+    assert body["failed"]["0"]["code"] == 400
+    assert body["failed"]["0"]["message"].startswith("Invalid tag type")
+
+
+async def test_a_tag_type_given_as_text_is_still_a_number(
+    client: httpx2.AsyncClient, library: Library
+) -> None:
+    body = await post(client, {"itemType": "book", "tags": [{"tag": "a", "type": "1"}]})
+
+    assert body["successful"]["0"]["data"]["tags"] == [{"tag": "a", "type": 1}]
+
+
+@pytest.mark.parametrize("deleted", ["false", "0", 2, None])
+async def test_deleted_must_be_a_boolean(
+    client: httpx2.AsyncClient, library: Library, deleted: Any
+) -> None:
+    body = await post(client, {"itemType": "book", "deleted": deleted})
+
+    assert body["failed"]["0"]["message"] == "'deleted' must be a boolean"
+
+
+@pytest.mark.parametrize(
+    ("deleted", "trashed"), [(True, True), (1, True), (False, False), (0, False)]
+)
+async def test_a_boolean_or_zero_or_one_is_taken(
+    client: httpx2.AsyncClient, library: Library, deleted: Any, trashed: bool
+) -> None:
+    body = await post(client, {"itemType": "book", "deleted": deleted})
+
+    assert bool(body["successful"]["0"]["data"].get("deleted")) is trashed
+
+
+@pytest.mark.parametrize(
+    ("mtime", "stored"),
+    [(1700000000000, 1700000000000), ("1700000000000", 1700000000000), ("1\r\nX: y", 1), ("x", 0)],
+)
+async def test_an_mtime_is_stored_as_an_integer(
+    client: httpx2.AsyncClient, library: Library, mtime: Any, stored: int
+) -> None:
+    body = await post(
+        client,
+        {"itemType": "attachment", "linkMode": "imported_file", "mtime": mtime},
+    )
+
+    assert body["successful"]["0"]["data"]["mtime"] == stored
+
+
+async def test_a_stored_mtime_that_is_not_a_number_does_not_break_the_download(
+    client: httpx2.AsyncClient, session: AsyncSession, library: Library, app: FastAPI
+) -> None:
+    """One written before this check: the redirect still goes out."""
+    content = b"the paper"
+    digest = hashlib.md5(content, usedforsecurity=False).hexdigest()
+    await make_item(
+        session,
+        library,
+        key="FILE2345",
+        item_type="attachment",
+        fields={"linkMode": "imported_file", "md5": digest, "mtime": "1\r\nX-Injected: 1"},
+    )
+    await session.commit()
+    path = storage.file_path(Path(app.state.settings.storage_path), digest)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(content)
+
+    response = await client.get("/users/1/items/FILE2345/file", headers=JSON)
+
+    assert response.status_code == 302
+    assert response.headers["Zotero-File-Modification-Time"] == "0"

@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Refuse non-numeric tag types and non-boolean `deleted` on items, and store attachment `mtime` as an integer, as zotero.org does.
 - Answer a library ID that is not a number, or is out of range, with 404 instead of 500.
 - Answer malformed, too deeply nested or unstorable JSON request bodies with 400 `JSON Error`, as zotero.org does, not 500.
 - Refuse to start on a database that is not migrated to this release, instead of failing its requests with 500.

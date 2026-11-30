@@ -131,6 +131,26 @@ UNLISTED_FIELDS: dict[str, tuple[str, ...]] = {
 
 _MD5 = re.compile(r"[0-9a-f]{32}")
 
+#: The leading integer PHP's ``(int)`` reads from a string.
+_LEADING_INTEGER = re.compile(r"\s*([+-]?\d+)")
+
+
+def _mtime(value: Any) -> str:
+    """Return a file's modification time as upstream stores it: an integer.
+
+    Upstream casts with ``(int)`` into an integer column, so a client's
+    ``"1700000000000"`` and ``1700000000000`` are one value and anything else
+    becomes what PHP reads of it. Kept as text it was served as the
+    ``Zotero-File-Modification-Time`` header, where a line break in it stopped
+    the file from being served at all.
+    """
+    if isinstance(value, bool | int):
+        return str(int(value))
+    if isinstance(value, float):
+        return str(int(value)) if value == value and abs(value) < 2**63 else "0"
+    match = _LEADING_INTEGER.match(str(value))
+    return str(int(match.group(1))) if match else "0"
+
 
 def _checked_md5(value: Any) -> str:
     """A file digest, lowercased, or a clean refusal.
@@ -254,7 +274,13 @@ def _validate_tags(tags: Any) -> list[tuple[str, int]]:
             # Upstream's 413 carries the whole name in `data.tag`, which is how
             # the desktop knows to open its long-tag fixer for the item.
             raise ValueTooLongError(f"Tag '{name[:_QUOTED_NAME_LENGTH]}\u2026' too long", tag=name)
-        tag_type = int(tag.get("type", TagType.MANUAL))
+        raw_type = tag.get("type", TagType.MANUAL)
+        try:
+            if isinstance(raw_type, bool):
+                raise ValueError(raw_type)
+            tag_type = int(raw_type)
+        except TypeError, ValueError:
+            raise InvalidInputError(f"Invalid tag type '{raw_type}'") from None
         if tag_type not in (TagType.MANUAL, TagType.AUTOMATIC):
             raise InvalidInputError(f"Invalid tag type '{tag_type}'")
         # A tag named twice is carried once, as upstream's `Zotero_Tag::addItem`
@@ -378,7 +404,12 @@ def validate_item(
             # absent rather than the string "None". Upstream skips them empty as
             # well, so they are never stored as "" and are served as null.
             if value is not None and not (name in FILE_STATE_FIELDS and value == ""):
-                fields[name] = _checked_md5(value) if name == "md5" else str(value)
+                if name == "md5":
+                    fields[name] = _checked_md5(value)
+                elif name == "mtime":
+                    fields[name] = _mtime(value)
+                else:
+                    fields[name] = str(value)
             continue
         if name not in schema.all_field_names:
             raise InvalidInputError(f"Invalid field '{name}'")
@@ -470,7 +501,12 @@ def validate_item(
     # Publications while changing its title. `_apply` clears both when the
     # write replaces, which is where the second half of that condition lives.
     if "deleted" in payload:
-        parsed["deleted"] = bool(payload["deleted"])
+        # Upstream takes a boolean or 0 and 1 and refuses anything else, as
+        # objectwrites.parse_deleted does for collections: "false" is truthy.
+        deleted = payload["deleted"]
+        if not isinstance(deleted, bool) and deleted not in (0, 1):
+            raise InvalidInputError("'deleted' must be a boolean")
+        parsed["deleted"] = bool(deleted)
     if "inPublications" in payload:
         parsed["in_publications"] = _validate_publications(
             payload, item_type, library_type, existing

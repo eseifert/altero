@@ -267,11 +267,14 @@ async def download_file(
     permission = await storage.authorize_download(session, library, item, item.registered_md5)
     await session.commit()
 
+    # Only digits reach a header: a value stored before writes were held to an
+    # integer could otherwise stop the file being served at all.
+    mtime = fields.get("mtime") or "0"
     return Response(
         status_code=302,
         headers={
             "Location": f"{base_url}/storage/download/{permission.key}",
-            "Zotero-File-Modification-Time": fields.get("mtime") or "0",
+            "Zotero-File-Modification-Time": mtime if mtime.isdigit() else "0",
             "Zotero-File-MD5": fields["md5"],
             "Zotero-File-Compressed": "Yes" if item.registered_zip else "No",
             # The location is a credential, so no shared cache may keep it and
