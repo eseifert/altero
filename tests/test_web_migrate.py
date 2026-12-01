@@ -244,13 +244,29 @@ class TestWhatItRefuses:
         assert response.status_code == 400
         assert (await ada.get("/web/migrate/zotero")).json() is None
 
-    async def test_two_at_once_are_refused(self, ada: httpx2.AsyncClient, reachable: None) -> None:
+    async def test_two_at_once_are_refused(
+        self, ada: httpx2.AsyncClient, reachable: None, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
         """They would race for the same rows, and the loser is a half library."""
+        from altero.api.routes import webmigrate
+
+        # The first is held until the second has been answered: the second's
+        # password check runs off the event loop, long enough for a one-item
+        # migration to finish, after which another may rightly start.
+        release = asyncio.Event()
+        run = webmigrate._run
+
+        async def held(**kwargs: Any) -> None:
+            await release.wait()
+            await run(**kwargs)
+
+        monkeypatch.setattr(webmigrate, "_run", held)
         first = await start(ada)
         assert first.status_code == 202
 
         second = await start(ada)
 
+        release.set()
         assert second.status_code == 400
         await settled(ada)
 
