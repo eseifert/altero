@@ -2447,7 +2447,9 @@ add <code>-f docker/compose.yaml</code> to each Compose command.</p>
 <p>Migrations run automatically when the container starts. On failure, the
 application exits instead of serving an incompatible database. Source
 installations must update dependencies, rebuild the browser interface and run
-<code>uv run alembic upgrade head</code> before restarting.</p>
+<code>uv run alembic upgrade head</code> before restarting.
+A server started on a database that was not migrated to its release, or one
+migrated by a newer release, exits and says which migration it needs.</p>
 <p>SMTP requires <code>ALTERO_PUBLIC_URL</code>; configure it before starting with email
 enabled. Single sign-on and passkeys also depend on a stable public address.</p>
 <p>Some older upgrades rebuild search indexes or rename stored files. Allow time
@@ -2628,11 +2630,12 @@ it is unset, those URLs use the request's address instead.</p>
 <h2 id="behind-a-reverse-proxy">Behind a reverse proxy<a class="headerlink" href="#behind-a-reverse-proxy" title="Permanent link">&para;</a></h2>
 <p>Configure your proxy to:</p>
 <ul>
-<li>Accept attachment uploads at least as large as <code>ALTERO_MAX_UPLOAD_MB</code> (1 GiB by default). A smaller proxy limit produces <code>413</code> errors.</li>
+<li>Accept attachment uploads at least as large as <code>ALTERO_MAX_UPLOAD_MB</code> (1 GiB by default). A smaller proxy limit produces <code>413</code> errors.
+  altero holds every other request body to what its route needs (8 MiB for the browser interface, 64 KiB for OAuth, 128 MiB for the API) and answers <code>413</code> beyond it; a library archive being restored is not limited. Limit request header size at the proxy, which altero does not do.</li>
 <li>Pass WebSocket upgrades for <code>/stream</code>, used by Zotero Desktop.</li>
 <li>Stream <code>/web/libraries/&lt;id&gt;/events</code> without buffering, used for live browser updates. Allow idle connections for at least a minute.</li>
 <li>Preserve altero's security headers and cache directives. Dynamic responses use <code>Cache-Control: no-store</code> by default because the same URL can return different accounts' data. Allow revalidation of <code>/app/sw.js</code> and <code>/app/manifest.webmanifest</code> on each visit.</li>
-<li>Pass the external <code>Host</code>, and overwrite <code>X-Forwarded-For</code> with the actual client address.</li>
+<li>Pass the external <code>Host</code>, and overwrite <code>X-Forwarded-For</code> with the actual client address. With an <code>https://</code> <code>ALTERO_PUBLIC_URL</code>, a request for that host gets <code>Secure</code> cookies even when the proxy's forwarded scheme is not trusted.</li>
 </ul>
 <p>Set <code>ALTERO_PUBLIC_URL</code> to the external HTTPS address. Set
 <code>ALTERO_FORWARDED_ALLOW_IPS</code> to the connecting proxy's address so client IPs
@@ -2710,7 +2713,7 @@ second-factor sign-in have separate, always-on protection described below.</p>
 </span></code></pre></div>
 <p>Requests over the limit receive <code>429</code> with a whole-second <code>Retry-After</code>, which Zotero understands.</p>
 <p>Unauthenticated requests are counted per client address. So are requests with a key that has not authenticated in the current window, as well as per key: made-up keys share their address's allowance. <code>/health</code> is never rate limited.</p>
-<p>The limiter is process-local. With several application workers, each process has its own allowance. Use the reverse proxy or another edge component if you need a deployment-wide defensive limit.</p>
+<p>The limiter is process-local. <code>altero serve</code> runs one process and ignores <code>WEB_CONCURRENCY</code>, because streaming subscriptions and migration jobs are held in its memory. Use the reverse proxy or another edge component if you need a deployment-wide defensive limit.</p>
 <h3 id="sign-in-backoff">Sign-in backoff<a class="headerlink" href="#sign-in-backoff" title="Permanent link">&para;</a></h3>
 <p>Password and second-factor guesses have always-on protection shared across
 workers and restarts. The first five account attempts and twenty address
@@ -2720,6 +2723,8 @@ of fifteen minutes resets the counters.</p>
 <p>Username and email share the same account budget; changing aliases or requesting
 another code does not bypass it. Passkey and institutional sign-in do not use
 these password/code budgets.</p>
+<p>Confirming the password again before a sensitive change, such as a new API key
+or password, has a budget of its own per account, with the same pauses.</p>
 <p>Configure <a href="#behind-a-reverse-proxy">forwarded headers</a> correctly so users behind
 a proxy are not all counted as one client address.</p>
 <h2 id="moving-or-restoring-data">Moving or restoring data<a class="headerlink" href="#moving-or-restoring-data" title="Permanent link">&para;</a></h2>
@@ -2730,6 +2735,10 @@ and other writers while taking it; for Compose, stop the application with
 <code>docker compose -f docker/compose.yaml stop altero</code> and leave PostgreSQL running.
 Use <code>pg_dump</code> for PostgreSQL, or copy the SQLite database while altero is stopped,
 and copy the attachment storage before restarting the application.</p>
+<p>Protect the database and its backups as credentials. Zotero API keys are stored
+as issued, as the desktop client presents them unchanged on every request;
+passwords, browser sessions and OAuth tokens are stored only as hashes. Anyone
+who reads the database can use its API keys until they are revoked.</p>
 <p>Keep configuration and the secrets needed to operate the instance with the
 backup. Test a restore in a separate instance before relying on it. A
 <a href="../administration/#library-transfer-and-recovery">library archive</a> preserves

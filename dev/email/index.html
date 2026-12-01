@@ -2189,15 +2189,15 @@ See <a href="../administration/#limit-automated-applications">registration abuse
 </span></code></pre></div>
 <p>Invalid SMTP URLs are rejected when configuration is loaded, so configuration errors appear at startup rather than only when a user is waiting for mail.</p>
 <h2 id="smtp-url-format">SMTP URL format<a class="headerlink" href="#smtp-url-format" title="Permanent link">&para;</a></h2>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>smtp://[username[:password]@]host[:port]
+<div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>smtp://[username[:password]@]host[:port][?tls=none]
 </span><span id="__span-3-2"><a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>smtps://[username[:password]@]host[:port]
 </span></code></pre></div>
 <ul>
-<li><code>smtp://</code> defaults to port <strong>587</strong> and attempts <code>STARTTLS</code>.</li>
+<li><code>smtp://</code> defaults to port <strong>587</strong> and requires <code>STARTTLS</code>.</li>
 <li><code>smtps://</code> defaults to port <strong>465</strong> and uses TLS from the start.</li>
 </ul>
-<p>With <code>smtp://</code>, if the relay does not offer <code>STARTTLS</code>, altero logs a warning and can continue in clear text. That can be acceptable for a relay on the same trusted host or container network. Over a network you do not control, prefer <code>smtps://</code>.</p>
-<p>Whenever TLS is used, altero verifies the relay's certificate against the system trust store and checks that it matches the host in the URL. If verification fails, the message is not sent and the log reports <code>certificate verify failed</code>. For a relay with a certificate from a private CA, <a href="../administration/#trust-a-private-certificate-authority">trust that CA</a> with <code>SSL_CERT_FILE</code> or <code>SSL_CERT_DIR</code>. A local relay whose self-signed certificate names another host fails verification: name a host in the URL that the certificate covers, or turn off <code>STARTTLS</code> for that relay.</p>
+<p>With <code>smtp://</code>, a relay that does not offer <code>STARTTLS</code> is refused and the message is not sent: anybody on the network path could remove the offer and read the relay password and every link. A relay on the same host (<code>localhost</code>, <code>127.0.0.1</code> or <code>::1</code>) may go without; altero then logs a warning and sends in clear text. To send in clear text to another relay on a network you trust, such as a container network of its own, add <code>?tls=none</code> to the URL.</p>
+<p>Whenever TLS is used, altero verifies the relay's certificate against the system trust store and checks that it matches the host in the URL. If verification fails, the message is not sent and the log reports <code>certificate verify failed</code>. For a relay with a certificate from a private CA, <a href="../administration/#trust-a-private-certificate-authority">trust that CA</a> with <code>SSL_CERT_FILE</code> or <code>SSL_CERT_DIR</code>. A local relay whose self-signed certificate names another host fails verification: name a host in the URL that the certificate covers, or add <code>?tls=none</code> for that relay.</p>
 <h3 id="encode-credentials-in-the-url">Encode credentials in the URL<a class="headerlink" href="#encode-credentials-in-the-url" title="Permanent link">&para;</a></h3>
 <p>Usernames and passwords are URL components. Characters such as <code>@</code>, <code>:</code>, <code>/</code>, <code>#</code>, <code>?</code> and <code>%</code> must be percent-encoded.</p>
 <p>For example:</p>

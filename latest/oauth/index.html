@@ -2064,10 +2064,13 @@ used to sign new ID tokens while retaining verification keys for older tokens.</
 <h3 id="redirect-uris">Redirect URIs<a class="headerlink" href="#redirect-uris" title="Permanent link">&para;</a></h3>
 <p>Use absolute URIs without fragments. HTTPS is required except for loopback
 addresses and native-app private schemes such as <code>com.example.app:/callback</code>.
-Matching is exact, including path and query.</p>
+Schemes a browser handles itself, such as <code>javascript:</code>, <code>data:</code> and <code>file:</code>,
+are refused. Matching is exact, including path and query.</p>
 <p>For a native app's loopback callback, the port may vary: registering
 <code>http://127.0.0.1:1/callback</code> permits another port at that same host and path.
-<code>localhost</code> and <code>[::1]</code> have the same exception.</p>
+<code>localhost</code> and <code>[::1]</code> have the same exception. Only the port may differ: a
+presented address with user information or a backslash before the host is
+refused.</p>
 <h2 id="what-an-application-gets">What an application gets<a class="headerlink" href="#what-an-application-gets" title="Permanent link">&para;</a></h2>
 <p>Access tokens last one hour; refresh tokens last thirty days. Send an access
 token with each API request:</p>

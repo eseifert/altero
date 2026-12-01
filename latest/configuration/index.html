@@ -2053,7 +2053,7 @@
 <tr>
 <td><code>ALTERO_OPEN_REGISTRATION</code></td>
 <td><code>false</code></td>
-<td>Whether anybody may register from the browser. First-account and invited-address registration are also available, except in SSO-only mode.</td>
+<td>Whether anybody may register from the browser. First-account registration, and registration from an emailed invitation link, are also available, except in SSO-only mode.</td>
 </tr>
 <tr>
 <td><code>ALTERO_REGISTRATION_APPROVAL</code></td>
@@ -2133,7 +2133,7 @@ registration and account password forms read the configured minimum from
 <tr>
 <td><code>ALTERO_SMTP_URL</code></td>
 <td><em>(empty)</em></td>
-<td>Relay for outgoing mail, as <code>smtp://[user:password@]host[:port]</code> or <code>smtps://…</code>. Empty writes messages to the log. See <a href="../email/">Email</a>.</td>
+<td>Relay for outgoing mail, as <code>smtp://[user:password@]host[:port]</code>, which requires STARTTLS unless the relay is local or the URL ends in <code>?tls=none</code>, or <code>smtps://…</code>. Empty writes messages to the log. See <a href="../email/">Email</a>.</td>
 </tr>
 <tr>
 <td><code>ALTERO_MAIL_FROM</code></td>

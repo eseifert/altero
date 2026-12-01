@@ -1833,6 +1833,9 @@ enable replacement. If altero reports that a required data file is missing,
 unreadable or has the wrong JSON structure, export a fresh archive from the
 source library and try again. The target library keeps its existing contents
 when this check fails.</p>
+<p>Each file in an archive restored from the browser is held to the server's
+upload limit (<code>ALTERO_MAX_UPLOAD_MB</code>), and each data file to 1 GiB. To restore
+an archive beyond either, use <code>altero library import</code> on the server.</p>
 <h2 id="export-references-for-another-application">Export references for another application<a class="headerlink" href="#export-references-for-another-application" title="Permanent link">&para;</a></h2>
 <p>Use <strong>Export…</strong> above the item list or in the detail or selection pane. Choose
 which references to include and a format such as BibTeX, RIS, CSV or CSL JSON.

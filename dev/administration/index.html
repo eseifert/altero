@@ -2960,6 +2960,11 @@ Linking an account or confirming identity also requires its existing sign-in.
 An expired handoff requires starting again. See the
 <a href="../compatibility/#binding-sign-in-to-the-initiating-browser">browser binding</a>
 for protocol details.</p>
+<p>Confirming identity through a provider asks it to authenticate the person
+again (<code>prompt=login</code> and <code>max_age=0</code>, or <code>ForceAuthn</code>). If the provider reports
+when that happened (<code>auth_time</code>, <code>AuthnInstant</code>) and the time is more than five
+minutes old, the confirmation is refused. A provider that reports no time is
+trusted to have asked again.</p>
 <p>The SAML implementation is deliberately limited to:</p>
 <ul>
 <li>SP-initiated sign-in;</li>
