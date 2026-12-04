@@ -464,8 +464,8 @@ Zotero 10.0.7 Linux x86-64; actual desktop profiles.
 
 <!-- /desktop-matrix -->
 
-Results above are local executions with the pinned Linux x86-64 Zotero 10.0.7
-archive on Python 3.14.10. The original 36 scenarios ran on each database on 2026-10-30
+Results above are local executions with the Linux x86-64 Zotero 10.0.7
+archive, pinned at the time, on Python 3.14.10. The original 36 scenarios ran on each database on 2026-10-30
 against the beta.7 release candidate, including the 15-phase schema baseline.
 PostgreSQL uses the existing 18.4 container, with a fresh database per scenario.
 **Not run** means there is no successful result recorded for that combination;
@@ -521,9 +521,15 @@ The original 2026-10-30 run recorded 72 database/scenario combinations and 838
 phases across 36 scenarios. Later undo scenarios are recorded separately above.
 The baseline includes all 40 schema types.
 The 2026-10-30 source-replay run passed 333 tests with no skips against the
-pinned 10.0.7 sources, with Node 24.22.1; its network-consumer review gate had
+10.0.7 sources pinned at the time, with Node 24.22.1; its network-consumer review gate had
 no stale or unreviewed consumers. Regressions cover the restore request marker
 and reconnecting after WebSocket close 4429; both fail against the older source.
+
+On 2026-12-04 the pins moved to Zotero 10.0.10, which fixes desktop flaws a
+synced note or item could exploit. Its 31 contract functions are unchanged from
+10.0.7. The network-consumer review gate passed after seven changed call sites,
+all outside the Zotero API, were reviewed again. The source-replay suite passed
+333 tests with no skips against the 10.0.10 sources, with Node 24.22.1.
 
 The earlier 10.0.6 browser-merge checks also ran with deliberate omissions
 after their intact baselines passed. Missing replacement history failed at

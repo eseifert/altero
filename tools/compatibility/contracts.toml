@@ -1,7 +1,7 @@
 # The revision and complete file hashes must be reviewed together on an update.
 [zotero]
 repository = "https://github.com/zotero/zotero"
-revision = "35429ad62024032e0888b6cc1b6b51f96f8a8f1d"
+revision = "0bb71e3d9a14b5f1ccfe71c71f246c7b310de948"
 
 [discovery]
 client_globs = [

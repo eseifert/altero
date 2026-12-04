@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Compatibility checks pin Zotero 10.0.10, the release with the desktop fixes group libraries need.
 - Read and hash the PDFs a merge compares before locking the library, so other syncs no longer wait for them.
 - Check a SAML response's signature before using up the sign-in it names, so a forged one cannot cancel it.
 - Check OAuth client secrets by SHA-256, not Argon2, so token requests cannot hold up sign-ins; older secrets are upgraded when used.

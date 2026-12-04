@@ -1,5 +1,5 @@
 {
-  "revision": "35429ad62024032e0888b6cc1b6b51f96f8a8f1d",
+  "revision": "0bb71e3d9a14b5f1ccfe71c71f246c7b310de948",
   "consumers": {
     "chrome/content/zotero/actors/translation/http.js::this.request": {
       "sha256": "de12ec4a2c843ccd82fefacf508e8c55746f65a510c6b2729ec30b0c258c2170",
@@ -62,7 +62,7 @@
       "reason": "Attachment discovery downloads original publisher/resolver URLs; ZFS transfer is separately inventoried."
     },
     "chrome/content/zotero/xpcom/citeproc.js::DOMParser.prototype.parseFromString": {
-      "sha256": "cc4e20c16ea7954b5010c6a88fdc412ade00820c1e8b7a98a90ee66e26e0b9b9",
+      "sha256": "c03bedef5cf5f320ec99ac2f8678a0fdab7bd4abb969422c043c6d4226fee661",
       "status": "external",
       "reason": "Vendored XML parser constructs an XHR fallback; this is not a Zotero API operation."
     },
@@ -82,7 +82,7 @@
       "reason": "Dictionary downloads use dictionaries.url or the Zotero dictionary repository."
     },
     "chrome/content/zotero/xpcom/editorInstance.js::<top-level>": {
-      "sha256": "82b221f646254c9e10584df77dd31f2b1c7fdd8c1cca08502aeb03194ebb251a",
+      "sha256": "dd12e6abeb01ee5a3da69bb270be0ccf46ce30e240e0268450a324f38ef82181",
       "status": "external",
       "reason": "Editor downloads embedded image source URLs."
     },
@@ -202,7 +202,7 @@
       "reason": "Retraction list/search services are not implemented; sync continues after the missing list response."
     },
     "chrome/content/zotero/xpcom/schema.js::this.updateFromRepository": {
-      "sha256": "b1799f13a41ffea3c4dcebcd2185568e37e393db1743c86ae031bdab33e7abb8",
+      "sha256": "e6cb7809abb5a02d5047c2ef80f88cf025c34c635c51d3476c629785980df1c1",
       "status": "external",
       "reason": "Schema/translator updates use REPOSITORY_URL."
     },
@@ -310,7 +310,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/style.js::_install": {
-      "sha256": "5348ea118a75cfaf8d49981dd9b980a3bc928b6afbf3bfa9003119bdd2aa8009",
+      "sha256": "84b18e3f55064d3edab63fc3b3495d80e69e5be9d0c118175b3ec7e7f5e83034",
       "status": "external",
       "reason": "CSL installation downloads the selected style source."
     },
@@ -515,12 +515,12 @@
       ]
     },
     "chrome/content/zotero/xpcom/utilities_internal.js::getOpenAccessPDFURLs": {
-      "sha256": "9ea5d69caa77620825ebe4dfffedfd0e8190441b4242c4002930fbe13d58e2bd",
+      "sha256": "ee49cced87850e04fae12edd3c4d7d379d6121e9bd34ab6b62e6ec3e3fdddf2f",
       "status": "external",
       "reason": "Open-access discovery uses SERVICES_URL; OpenURL resolver listing uses zotero.org/support."
     },
     "chrome/content/zotero/xpcom/utilities_internal.js::getResolvers": {
-      "sha256": "1e1070616906b71b1189241b23106c11e95e5a0d3fbea5a38f7bd0421ee6e7ae",
+      "sha256": "2a1aaeee6be5e7c5384439176bc045c04997b2c35f6c42996b69a0671d445437",
       "status": "external",
       "reason": "Open-access discovery uses SERVICES_URL; OpenURL resolver listing uses zotero.org/support."
     },
@@ -528,6 +528,11 @@
       "sha256": "ed3b60b7c9abac3164c85ff62ece9d139563ed2dddb8f0d33a913ed124ba1a2d",
       "status": "transport",
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint."
+    },
+    "chrome/content/zotero/xpcom/zotero.js::_reportBuildMismatch": {
+      "sha256": "93eec4ca24a09885d49d46e504dc27c8e97d0ba96139982aecf63166d45068ea",
+      "status": "external",
+      "reason": "Build-mismatch reports go to REPOSITORY_URL; this is not a Zotero API operation."
     }
   }
 }
