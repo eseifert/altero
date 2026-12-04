@@ -212,10 +212,11 @@ class TestASyncCycleOverASocket:
         sent = await uploader.post(instructions["url"], content=SNAPSHOT, headers=AUTH)
         assert sent.status_code == 201
 
+        # Registration repeats the precondition, as the client sends it.
         registered = await uploader.post(
             "/users/1/items/BG92XXQJ/file",
             data={"upload": instructions["uploadKey"]},
-            headers=AUTH,
+            headers=AUTH | {"If-None-Match": "*"},
         )
         assert registered.status_code == 204
 

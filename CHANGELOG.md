@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Check `If-Match` and `If-None-Match` when registering an upload, as zotero.org does, so a competing file edit is not lost.
 - Drop a recreated item, collection or search from `/deleted`, as zotero.org does, and resend those earlier releases left there.
 
 ## [1.0.0-rc.4] — 2026-11-30

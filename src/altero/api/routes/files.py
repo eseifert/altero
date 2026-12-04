@@ -71,11 +71,22 @@ async def upload_file(
         # nothing it concludes can be undone in between.
         upload = await storage.get_upload(session, upload_key)
         await storage.confirm_upload(upload, item, _storage_root(request))
+        # Nothing read so far is believed under the lock: the session would
+        # hand back the item as it was, with the digest a competing
+        # registration may since have moved on from.
+        session.expunge_all()
 
         library = await writes.lock_library(session, library)
         # Asked again under the lock: a registration that finished meanwhile
         # consumed the token, and a retry of it is told so.
         upload = await storage.get_upload(session, upload_key, fresh=True)
+        item = await _attachment(session, library, item_key, access)
+        # Upstream asks the same of a registration as of an authorization. Two
+        # clients may each have been authorized against the same file; the
+        # second to register would otherwise replace the first's unseen, and
+        # the first would download the second's file over its own edit.
+        if refused := _unmet_precondition(request, item):
+            return refused
         version = await writes.bump_library_version(session, library)
         await storage.register(session, item, upload, version)
         await session.commit()
@@ -84,16 +95,8 @@ async def upload_file(
     library = await writes.lock_library(session, library)
     item = await _attachment(session, library, item_key, access)
 
-    if_match = request.headers.get("If-Match")
-    if_none_match = request.headers.get("If-None-Match")
-
-    try:
-        storage.check_preconditions(item, if_match, if_none_match, _storage_root(request))
-    except PreconditionFailedError as error:
-        # ZFS distinguishes a competing upload from a missing remote file by
-        # this header. Upstream names the attachment's version, not the library.
-        headers = library_headers(item.version) if storage.current_md5(item) else {}
-        return PlainTextResponse(error.message, status_code=412, headers=headers)
+    if refused := _unmet_precondition(request, item):
+        return refused
     declared = storage.parse_authorization(form)
     if declared["filesize"] > limit:
         raise RequestTooLargeError("File is too large")
@@ -117,6 +120,26 @@ async def upload_file(
 
     await session.commit()
     return JSONResponse(result, headers=library_headers(library.version))
+
+
+def _unmet_precondition(request: Request, item: Item) -> Response | None:
+    """Answer 412 unless the client's idea of the attached file is current.
+
+    A missing precondition raises instead, and is answered 428.
+    """
+    try:
+        storage.check_preconditions(
+            item,
+            request.headers.get("If-Match"),
+            request.headers.get("If-None-Match"),
+            _storage_root(request),
+        )
+    except PreconditionFailedError as error:
+        # ZFS distinguishes a competing upload from a missing remote file by
+        # this header. Upstream names the attachment's version, not the library.
+        headers = library_headers(item.version) if storage.current_md5(item) else {}
+        return PlainTextResponse(error.message, status_code=412, headers=headers)
+    return None
 
 
 async def _attachment(

@@ -644,6 +644,87 @@ class TestUploadAndRegistration:
 
         assert response.status_code == 204
 
+    async def _sent(
+        self, client: httpx2.AsyncClient, key: str, content: bytes, precondition: dict[str, str]
+    ) -> str:
+        """Authorize ``content`` under ``precondition`` and send it; return its upload key."""
+        md5 = hashlib.md5(content, usedforsecurity=False).hexdigest()
+        authorized = await client.post(
+            f"/users/1/items/{key}/file",
+            headers=AUTH | precondition,
+            data=authorization(md5=md5, filesize=len(content)),
+        )
+        assert authorized.status_code == 200
+        body = authorized.json()
+        assert (await client.post(body["url"], content=content)).status_code == 201
+        return str(body["uploadKey"])
+
+    async def _registered_md5(self, client: httpx2.AsyncClient, key: str) -> str | None:
+        response = await client.get(f"/users/1/items/{key}", headers=AUTH)
+        return response.json()["data"].get("md5")
+
+    async def test_registration_requires_a_precondition(
+        self, client: httpx2.AsyncClient, attachment: str
+    ) -> None:
+        upload_key = await self._sent(client, attachment, CONTENT, {"If-None-Match": "*"})
+
+        response = await client.post(
+            f"/users/1/items/{attachment}/file", headers=AUTH, data={"upload": upload_key}
+        )
+
+        assert response.status_code == 428
+        assert await self._registered_md5(client, attachment) is None
+
+    async def test_a_second_first_file_is_refused(
+        self, client: httpx2.AsyncClient, attachment: str
+    ) -> None:
+        # Two clients both found no file and both sent one. The second to
+        # register is told the file exists now, as upstream tells it, rather
+        # than replacing the first unseen.
+        precondition = {"If-None-Match": "*"}
+        first = await self._sent(client, attachment, CONTENT, precondition)
+        second = await self._sent(client, attachment, b"another file", precondition)
+
+        won = await client.post(
+            f"/users/1/items/{attachment}/file",
+            headers=AUTH | precondition,
+            data={"upload": first},
+        )
+        lost = await client.post(
+            f"/users/1/items/{attachment}/file",
+            headers=AUTH | precondition,
+            data={"upload": second},
+        )
+
+        assert won.status_code == 204
+        assert lost.status_code == 412
+        item = (await client.get(f"/users/1/items/{attachment}", headers=AUTH)).json()
+        assert lost.headers["Last-Modified-Version"] == str(item["version"])
+        assert item["data"]["md5"] == MD5
+
+    async def test_a_replacement_of_a_replaced_file_is_refused(
+        self, client: httpx2.AsyncClient, attachment: str
+    ) -> None:
+        await upload(client, attachment)
+        precondition = {"If-Match": MD5}
+        first = await self._sent(client, attachment, b"edited here", precondition)
+        second = await self._sent(client, attachment, b"edited there", precondition)
+
+        won = await client.post(
+            f"/users/1/items/{attachment}/file",
+            headers=AUTH | precondition,
+            data={"upload": first},
+        )
+        lost = await client.post(
+            f"/users/1/items/{attachment}/file",
+            headers=AUTH | precondition,
+            data={"upload": second},
+        )
+
+        assert (won.status_code, lost.status_code) == (204, 412)
+        expected = hashlib.md5(b"edited here", usedforsecurity=False).hexdigest()
+        assert await self._registered_md5(client, attachment) == expected
+
     async def test_registration_advances_the_version(
         self, client: httpx2.AsyncClient, attachment: str
     ) -> None:
