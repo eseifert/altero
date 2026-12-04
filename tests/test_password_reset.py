@@ -6,6 +6,7 @@ authentication, and the form needs a rate limit and an answer to what it tells
 an address that has no account here. Those are the three things being tested.
 """
 
+import json
 from pathlib import Path
 
 import httpx2
@@ -13,6 +14,7 @@ import pytest
 from fastapi import FastAPI
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.types import Message as ASGIMessage
 
 from altero.models import PasswordReset, User
 from altero.services import admin, emailverify, passwordreset, webauth
@@ -131,6 +133,45 @@ class TestItSaysNothingAboutWhoHasAnAccount:
         assert known.status_code == unknown.status_code == 202
         assert known.content == unknown.content
         assert len(outbox.sent) == 1
+
+    async def test_the_answer_does_not_wait_for_the_mail(
+        self, app: FastAPI, session: AsyncSession, outbox: Outbox
+    ) -> None:
+        """A relay takes a moment, and waiting for it only when there is an
+        account made the time the answer took say what its status does not."""
+        await confirmed_account(session)
+        events: list[str] = []
+
+        async def sending(message: Message) -> bool:
+            events.append("mail")
+            return True
+
+        outbox.send = sending  # type: ignore[method-assign]
+        body = json.dumps({"email": "grace@example.org"}).encode()
+        scope = {
+            "type": "http",
+            "asgi": {"version": "3.0"},
+            "http_version": "1.1",
+            "method": "POST",
+            "scheme": "http",
+            "path": "/web/auth/forgot",
+            "raw_path": b"/web/auth/forgot",
+            "query_string": b"",
+            "headers": [(b"content-type", b"application/json"), (b"host", b"testserver")],
+            "client": ("127.0.0.1", 1),
+            "server": ("testserver", 80),
+        }
+
+        async def receive() -> ASGIMessage:
+            return {"type": "http.request", "body": body, "more_body": False}
+
+        async def send(message: ASGIMessage) -> None:
+            if message["type"] == "http.response.start":
+                events.append(f"answer {message['status']}")
+
+        await app(scope, receive, send)
+
+        assert events == ["answer 202", "mail"]
 
     async def test_something_that_is_not_an_address_answers_the_same(
         self, client: httpx2.AsyncClient, outbox: Outbox

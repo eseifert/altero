@@ -22,6 +22,7 @@ from urllib.parse import quote
 from fastapi import APIRouter, Body, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.background import BackgroundTask
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
@@ -562,9 +563,7 @@ def _reset_allowed(request: Request) -> bool:
 
 
 @router.post("/auth/forgot", status_code=202)
-async def forgot_password(
-    request: Request, session: SessionDep, body: Annotated[ForgottenPassword, Body()]
-) -> Response:
+async def forgot_password(request: Request, body: Annotated[ForgottenPassword, Body()]) -> Response:
     """Send a link to set a new password, if this address has an account.
 
     **202 whatever happens**, and deliberately so. A response that told a
@@ -591,9 +590,23 @@ async def forgot_password(
     if limiter.check(body.email.strip().lower()) is not None:
         return Response(status_code=202)
 
-    issued = await passwordreset.self_service(session, body.email)
+    # Everything after this happens once the answer has gone: looking the
+    # address up, making a link and waiting for the relay all take longer when
+    # there is an account, and the time an answer took would say what its
+    # status code does not.
+    return Response(status_code=202, background=BackgroundTask(_send_reset, request, body.email))
+
+
+async def _send_reset(request: Request, email: str) -> None:
+    """Make a reset link for ``email``, if it has an account, and mail it.
+
+    On a session of its own, as the request's has been closed by now. The
+    mailer logs a delivery that fails.
+    """
+    async with request.app.state.database.session_factory() as session:
+        issued = await passwordreset.self_service(session, email)
     if issued is None:
-        return Response(status_code=202)
+        return
 
     user, token = issued
     assert user.email is not None
@@ -614,7 +627,6 @@ async def forgot_password(
             ),
         )
     )
-    return Response(status_code=202)
 
 
 @router.get("/auth/reset/{token}", dependencies=[Depends(require_local_auth)])
