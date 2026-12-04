@@ -137,7 +137,7 @@ export const useProfileStore = defineStore('profile', () => {
   /** Where an attachment's bytes are, for a link the browser follows itself. */
   function fileUrl(username: string, key: string, options: { download?: boolean } = {}): string {
     const query = options.download ? '?download=true' : ''
-    return `/web/profiles/${encodeURIComponent(username)}/items/${key}/file${query}`
+    return `/web/profiles/${encodeURIComponent(username)}/items/${encodeURIComponent(key)}/file${query}`
   }
 
   return {

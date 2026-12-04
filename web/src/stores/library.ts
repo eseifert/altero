@@ -1390,7 +1390,9 @@ export const useLibraryStore = defineStore('library', () => {
 
   function fileUrl(key: string, { download = false } = {}): string {
     const suffix = download ? '?download=true' : ''
-    return `/web/libraries/${libraryId.value}/items/${key}/file${suffix}`
+    // Encoded: a note names its images by a key anybody in the group wrote, and
+    // an unencoded one could point the reader's browser at any path here.
+    return `/web/libraries/${libraryId.value}/items/${encodeURIComponent(key)}/file${suffix}`
   }
 
   /*

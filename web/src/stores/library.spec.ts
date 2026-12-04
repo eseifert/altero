@@ -133,6 +133,17 @@ describe('opening a library', () => {
   })
 })
 
+describe('file addresses', () => {
+  it('keep a key from note markup inside its own path segment', () => {
+    const library = useLibraryStore()
+    library.libraryId = 1
+
+    expect(library.fileUrl('../../../account/keys?x=')).toBe(
+      '/web/libraries/1/items/..%2F..%2F..%2Faccount%2Fkeys%3Fx%3D/file',
+    )
+  })
+})
+
 describe('the collection tree', () => {
   it('nests children under their parent', async () => {
     respond({

@@ -169,7 +169,7 @@ export const useSharedStore = defineStore('shared', () => {
   /** Where an attachment's bytes are, for a link the browser follows itself. */
   function fileUrl(token: string, key: string, options: { download?: boolean } = {}): string {
     const suffix = options.download ? '?download=true' : ''
-    return `${base(token)}/items/${key}/file${suffix}`
+    return `${base(token)}/items/${encodeURIComponent(key)}/file${suffix}`
   }
 
   return {
