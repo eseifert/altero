@@ -32,7 +32,11 @@ API_BYTES = 128 * 1024 * 1024
 UPLOAD_OVERHEAD = 1024 * 1024
 
 #: Routes that take a file, and enforce the upload limit on it themselves.
-_UPLOADS = re.compile(r"/storage/upload/[^/]+|/web/libraries/\d+/items/[^/]+/file")
+_UPLOADS = re.compile(
+    r"/storage/upload/[^/]+"
+    r"|/web/libraries/\d+/items/[^/]+/file"
+    r"|/web/libraries/\d+/attachments"
+)
 
 #: Routes not limited here. An archive holds a whole library and is read only
 #: once the session sending it has been checked; see ``webtransfer``.

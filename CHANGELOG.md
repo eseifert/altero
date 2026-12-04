@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Accept new attachments from the web interface up to the upload limit, rather than refusing files over 8 MB.
 - Refuse an API key in a file URL, and a `key` parameter differing from the header, with 400 as zotero.org now does; send the header.
 - Keep the library version when a single item, collection or search is sent unchanged, as zotero.org does.
 - Check `If-Match` and `If-None-Match` when registering an upload, as zotero.org does, so a competing file edit is not lost.

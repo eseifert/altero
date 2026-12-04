@@ -19,6 +19,7 @@ from fastapi import FastAPI
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from altero.api import bodylimit
 from altero.api.deps import get_upload_limit
 from altero.models import Group, Item, Library, LibraryType, MemberPermission, User
 from altero.services import admin, groups, itemwrites, storage
@@ -267,6 +268,17 @@ class TestANewAttachment:
         data = response.json()["data"]
         assert data["collections"] == [papers]
         assert "parentItem" not in data
+
+    async def test_a_file_larger_than_a_web_request_is_taken(self, ada: httpx2.AsyncClient) -> None:
+        # The interface advertises the upload limit, not the 8 MiB of JSON
+        # every other browser request is held to.
+        library_id = await personal_library(ada)
+        content = b"%PDF-1.7\n" + b"\0" * bodylimit.WEB_BYTES
+
+        response = await upload(ada, library_id, content)
+
+        assert response.status_code == 201, response.text
+        assert response.json()["data"]["md5"] == hashlib.md5(content).hexdigest()
 
     async def test_it_takes_one_version(self, ada: httpx2.AsyncClient) -> None:
         library_id = await personal_library(ada)

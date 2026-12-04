@@ -34,6 +34,7 @@ async def nothing(scope: Scope, receive: Receive, send: Send) -> None:
         ("/oauth/token", bodylimit.OAUTH_BYTES),
         ("/storage/upload/abc", 10 + bodylimit.UPLOAD_OVERHEAD),
         ("/web/libraries/1/items/ABCD2345/file", 10 + bodylimit.UPLOAD_OVERHEAD),
+        ("/web/libraries/1/attachments", 10 + bodylimit.UPLOAD_OVERHEAD),
         ("/web/libraries/1/archive", None),
     ],
 )
