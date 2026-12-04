@@ -291,6 +291,29 @@ class TestWhenItGoesWrong:
         assert finished["error"]
         assert finished["stage"] == "failed"
 
+    async def test_an_unexpected_failure_is_logged_for_the_operator(
+        self,
+        ada: httpx2.AsyncClient,
+        reachable: None,
+        monkeypatch: pytest.MonkeyPatch,
+        caplog: pytest.LogCaptureFixture,
+    ) -> None:
+        """The task runs on after its request, beyond every exception handler:
+        only the browser that started it would otherwise hear of a bug."""
+
+        from altero.api.routes import webmigrate
+
+        async def broken(*args: Any, **kwargs: Any) -> None:
+            raise RuntimeError("a bug in the restore")
+
+        monkeypatch.setattr(webmigrate.transfer, "import_library", broken)
+
+        await start(ada)
+        finished = await settled(ada)
+
+        assert finished["stage"] == "failed"
+        assert "a bug in the restore" in caplog.text
+
     async def test_a_failure_leaves_the_library_alone(
         self, ada: httpx2.AsyncClient, session: AsyncSession, reachable: None
     ) -> None:

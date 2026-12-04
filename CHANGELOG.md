@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Log an unexpected failure of a migration from zotero.org for the operator, not only report it to the browser.
 - Run PostgreSQL sessions in UTC, so digests and the upload sweep keep time on servers set to another time zone.
 - Store a relation given twice once, as zotero.org does, instead of failing the whole batch with 500.
 - Send group activity digests by email only to confirmed addresses, as security notices already are.

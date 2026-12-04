@@ -23,6 +23,7 @@ the library and no longer.
 """
 
 import asyncio
+import logging
 import shutil
 import tempfile
 from pathlib import Path
@@ -41,6 +42,8 @@ from altero.api.routes.web import AuthenticatedDep, CsrfDep, CurrentUserDep
 from altero.errors import AlteroError, ForbiddenError, InvalidInputError
 from altero.models import LibraryType, User
 from altero.services import account, auth, migrations, transfer, zoteroapi, zoteroimport
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/web", tags=["web"])
 
@@ -119,7 +122,10 @@ async def _run(
         migrations.register.finish(migration)
     except AlteroError as thrown:
         migrations.register.finish(migration, error=thrown.message)
-    except Exception as thrown:  # pragma: no cover - defensive
+    except Exception as thrown:
+        # Nobody but the browser that started it would hear of this otherwise:
+        # the task runs on after the request, beyond any exception handler.
+        logger.exception("The migration from zotero.org for account %s failed", user_id)
         migrations.register.finish(migration, error=str(thrown) or thrown.__class__.__name__)
     finally:
         shutil.rmtree(workspace, ignore_errors=True)
