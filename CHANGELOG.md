@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Run PostgreSQL sessions in UTC, so digests and the upload sweep keep time on servers set to another time zone.
 - Store a relation given twice once, as zotero.org does, instead of failing the whole batch with 500.
 - Send group activity digests by email only to confirmed addresses, as security notices already are.
 - Show a collection-confined OAuth token no parent collection outside its grant, as `/collections/top` already did.

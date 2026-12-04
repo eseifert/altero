@@ -1,11 +1,15 @@
 """The engine's own settings: what every SQLite connection is opened with."""
 
 import asyncio
+import os
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from threading import Event
 
 import anyio
-from sqlalchemy import QueuePool, event, text
+import pytest
+from sqlalchemy import QueuePool, event, make_url, text
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from altero.db import Database
 from altero.models import LibraryType
@@ -163,3 +167,33 @@ async def test_cancelling_a_read_returns_the_connection_slot(tmp_path: Path) -> 
     finally:
         released.set()
         await database.dispose()
+
+
+POSTGRES_URL = os.environ.get("ALTERO_TEST_POSTGRES_URL")
+
+
+@pytest.mark.skipif(not POSTGRES_URL, reason="ALTERO_TEST_POSTGRES_URL is not set")
+async def test_postgresql_sessions_run_in_utc() -> None:
+    """Columns filled by ``now()`` are compared with UTC in Python, so a server
+    whose default zone is the host's must not shift them."""
+    assert POSTGRES_URL
+    name = make_url(POSTGRES_URL).database
+    owner = create_async_engine(POSTGRES_URL)
+    async with owner.connect() as connection:
+        await connection.execute(
+            text(f"ALTER DATABASE \"{name}\" SET timezone TO 'America/New_York'")
+        )
+        await connection.commit()
+    database = Database(Settings(database_url=POSTGRES_URL))
+    try:
+        async with database.engine.connect() as connection:
+            zone = (await connection.execute(text("SHOW TIME ZONE"))).scalar_one()
+            stamp = (await connection.execute(text("SELECT now()::timestamp"))).scalar_one()
+        assert zone == "UTC"
+        assert abs(stamp - datetime.now(UTC).replace(tzinfo=None)) < timedelta(minutes=1)
+    finally:
+        await database.dispose()
+        async with owner.connect() as connection:
+            await connection.execute(text(f'ALTER DATABASE "{name}" RESET timezone'))
+            await connection.commit()
+        await owner.dispose()

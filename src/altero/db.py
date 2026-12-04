@@ -344,6 +344,20 @@ def _pool_options(settings: Settings) -> dict[str, Any]:
     }
 
 
+def _connect_args(settings: Settings) -> dict[str, Any]:
+    """Run every PostgreSQL session in UTC, whatever the server's default.
+
+    Times are stored naive and meant as UTC, and Python compares them with UTC.
+    A column filled by ``now()`` -- when group activity happened, when an upload
+    was authorized -- takes the session's zone, so on a server configured for
+    the host's zone the quiet period and the upload sweep were off by the
+    offset. SQLite's ``CURRENT_TIMESTAMP`` is UTC already.
+    """
+    if make_url(settings.database_url).get_driver_name() == "asyncpg":
+        return {"connect_args": {"server_settings": {"timezone": "UTC"}}}
+    return {}
+
+
 class Database:
     """Owns the async engine and hands out sessions."""
 
@@ -352,6 +366,7 @@ class Database:
             settings.database_url,
             echo=settings.debug,
             **_pool_options(settings),
+            **_connect_args(settings),
         )
         _configure_sqlite(self.engine)
         _configure_postgresql(self.engine)
