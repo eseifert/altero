@@ -969,4 +969,6 @@ export default {
     '“{name}” is ontkoppel en hou onmiddellik op werk.',
   '“{name}” was revoked and stops working immediately.':
     '“{name}” is herroep en hou onmiddellik op werk.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Voer slegs ’n kode in van ’n toestel wat u self gebruik. Voer nooit een in wat iemand vir u gestuur het nie.',
 }

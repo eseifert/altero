@@ -974,4 +974,6 @@ export default {
     '„{name}“ ühendus katkestati ja see lakkab kohe töötamast.',
   '“{name}” was revoked and stops working immediately.':
     '„{name}“ tühistati ja see lakkab kohe töötamast.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Sisestage ainult kood seadmest, mida ise kasutate. Ärge kunagi sisestage koodi, mille keegi teile saatis.',
 }

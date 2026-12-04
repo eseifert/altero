@@ -961,4 +961,6 @@ export default {
   '“{name}” was disconnected and stops working immediately.': '“{name}” blev afbrudt og holder op med at virke med det samme.',
   '“{name}” was revoked and stops working immediately.':
     '“{name}” blev tilbagekaldt og holder op med at virke med det samme.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Indtast kun en kode fra en enhed, du selv bruger. Indtast aldrig en kode, som nogen har sendt dig.',
 }

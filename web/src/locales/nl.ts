@@ -972,4 +972,6 @@ export default {
   '“{name}” was disconnected and stops working immediately.': '“{name}” is losgekoppeld en werkt per direct niet meer.',
   '“{name}” was revoked and stops working immediately.':
     '“{name}” is ingetrokken en werkt met onmiddellijke ingang niet meer.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Voer alleen een code in van een apparaat dat u zelf gebruikt. Voer nooit een code in die iemand u heeft gestuurd.',
 }

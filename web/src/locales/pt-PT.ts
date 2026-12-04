@@ -916,4 +916,6 @@ export default {
   '“{name}” was revoked and stops working immediately.':
     '«{name}» foi revogada e deixa de funcionar imediatamente.',
   'Know who you are': 'Saber quem você é',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Introduza apenas o código de um dispositivo que esteja a utilizar. Nunca introduza um código que alguém lhe tenha enviado.',
 }

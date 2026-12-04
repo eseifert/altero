@@ -826,4 +826,6 @@ export default {
   "{who} invited you to “{name}” as an administrator.": "{who} amekualika kwenye “{name}” kuwa msimamizi.",
   "“{name}” was disconnected and stops working immediately.": "“{name}” imetenganishwa na inaacha kufanya kazi mara moja.",
   "“{name}” was revoked and stops working immediately.": "Ruhusa ya “{name}” imefutwa na inaacha kufanya kazi mara moja.",
+  "Only enter a code from a device you are using yourself. Never enter one somebody sent you.":
+    "Ingiza msimbo kutoka kwenye kifaa unachotumia wewe mwenyewe tu. Usiingize kamwe msimbo ambao mtu fulani amekutumia.",
 }

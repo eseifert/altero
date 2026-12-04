@@ -985,4 +985,6 @@ export default {
     'Nadiskonekta ang “{name}” at agad itong titigil sa paggana.',
   '“{name}” was revoked and stops working immediately.':
     'Binawi ang “{name}” at agad itong titigil sa paggana.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Ilagay lamang ang code mula sa device na ikaw mismo ang gumagamit. Huwag kailanman ilagay ang code na ipinadala sa iyo ng iba.',
 }

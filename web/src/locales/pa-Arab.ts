@@ -825,4 +825,6 @@ export default {
   "{who} invited you to “{name}” as an administrator.": "{who} نے تہانوں “{name}” وچ منتظم دے طور اُتے سدیا۔",
   "“{name}” was disconnected and stops working immediately.": "“{name}” دا رابطہ توڑ دتا تے اوہ اوہدو ای بند ہو گیا۔",
   "“{name}” was revoked and stops working immediately.": "“{name}” منسوخ کر دتا تے اوہ اوہدو ای بند ہو گیا۔",
+  "Only enter a code from a device you are using yourself. Never enter one somebody sent you.":
+    "صرف اوہ کوڈ پاؤ جیہڑا تُسیں آپ ورتدے آلے اُتے دِسدا اے۔ کسے دا گھلیا ہویا کوڈ کدے نہ پاؤ۔",
 }

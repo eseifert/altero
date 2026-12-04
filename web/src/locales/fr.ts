@@ -928,4 +928,6 @@ export default {
   '“{name}” was revoked and stops working immediately.':
     '« {name} » a été révoquée et cesse de fonctionner immédiatement.',
   'Know who you are': 'Savoir qui vous êtes',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Ne saisissez qu’un code affiché sur un appareil que vous utilisez vous-même. Ne saisissez jamais un code que quelqu’un vous a envoyé.',
 }

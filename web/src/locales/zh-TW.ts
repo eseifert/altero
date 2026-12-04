@@ -912,4 +912,6 @@ export default {
   '{who} invited you to “{name}” as an administrator.': '{who} 邀請你以管理員身分加入「{name}」。',
   '“{name}” was disconnected and stops working immediately.': '「{name}」已中斷連接，立即停止運作。',
   '“{name}” was revoked and stops working immediately.': '「{name}」已被撤銷，立即失效。',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    '只輸入你自己正在使用的裝置上顯示的代碼。切勿輸入別人傳給你的代碼。',
 }

@@ -959,4 +959,6 @@ export default {
     'ยกเลิกการเชื่อมต่อ “{name}” แล้ว และจะหยุดทำงานทันที',
   '“{name}” was revoked and stops working immediately.':
     'เพิกถอน “{name}” แล้ว และจะหยุดทำงานทันที',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'ป้อนเฉพาะรหัสจากอุปกรณ์ที่คุณใช้งานเองเท่านั้น อย่าป้อนรหัสที่ผู้อื่นส่งมาให้คุณเด็ดขาด',
 }

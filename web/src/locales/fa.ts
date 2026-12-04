@@ -825,4 +825,6 @@ export default {
   "{who} invited you to “{name}” as an administrator.": "{who} شما را به‌عنوان مدیر به «{name}» دعوت کرد.",
   "“{name}” was disconnected and stops working immediately.": "اتصال «{name}» قطع شد و فوراً از کار افتاد.",
   "“{name}” was revoked and stops working immediately.": "«{name}» لغو شد و فوراً از کار افتاد.",
+  "Only enter a code from a device you are using yourself. Never enter one somebody sent you.":
+    "فقط کد دستگاهی را وارد کنید که خودتان از آن استفاده می‌کنید. هرگز کدی را که کسی برایتان فرستاده وارد نکنید.",
 }

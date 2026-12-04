@@ -942,4 +942,6 @@ export default {
     '“{name}” को डिस्कनेक्ट कर दिया गया है और यह तुरंत काम करना बंद कर देता है।',
   '“{name}” was revoked and stops working immediately.':
     '“{name}” को निरस्त कर दिया गया है और यह तुरंत काम करना बंद कर देती है।',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'केवल उसी डिवाइस का कोड दर्ज करें जिसका आप स्वयं उपयोग कर रहे हैं। किसी के भेजे गए कोड को कभी दर्ज न करें।',
 }

@@ -967,4 +967,6 @@ export default {
     'Yhteys sovellukseen “{name}” katkaistiin, ja se lakkaa toimimasta heti.',
   '“{name}” was revoked and stops working immediately.':
     'Avain “{name}” peruttiin, ja se lakkaa toimimasta heti.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Syötä vain koodi laitteesta, jota käytät itse. Älä koskaan syötä koodia, jonka joku on lähettänyt sinulle.',
 }

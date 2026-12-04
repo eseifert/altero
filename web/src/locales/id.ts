@@ -977,4 +977,6 @@ export default {
     '“{name}” telah diputuskan dan langsung berhenti berfungsi.',
   '“{name}” was revoked and stops working immediately.':
     '“{name}” telah dicabut dan langsung berhenti berfungsi.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Masukkan hanya kode dari perangkat yang Anda gunakan sendiri. Jangan pernah memasukkan kode yang dikirim seseorang kepada Anda.',
 }

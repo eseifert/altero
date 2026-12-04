@@ -947,4 +947,6 @@ export default {
   '“{name}” was disconnected and stops working immediately.':
     '“{name}” đã bị ngắt kết nối và ngừng hoạt động ngay lập tức.',
   '“{name}” was revoked and stops working immediately.': '“{name}” đã bị thu hồi và ngừng hoạt động ngay lập tức.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Chỉ nhập mã từ thiết bị mà bạn đang tự sử dụng. Không bao giờ nhập mã do người khác gửi cho bạn.',
 }

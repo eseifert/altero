@@ -355,6 +355,9 @@ class PendingAuthorization:
     granted_resources: list[GrantedResource] = field(default_factory=list)
     #: Whether the standing grant is confined at all.
     restricted: bool = False
+    #: Whether a device asked, through a code somebody typed or followed a
+    #: link to. The screen warns then: the code may be somebody else's.
+    device: bool = False
 
 
 async def pending(session: AsyncSession, handle: str, user: User) -> PendingAuthorization:
@@ -389,6 +392,7 @@ async def pending(session: AsyncSession, handle: str, user: User) -> PendingAuth
         offered=await offered_resources(session, user) if reaches else [],
         granted_resources=(await granted_resources(session, grant) if grant is not None else []),
         restricted=bool(grant) and grant.restricted,
+        device=request.device_code_id is not None,
     )
 
 
@@ -745,6 +749,10 @@ async def begin_device(session: AsyncSession, *, client_id: str, scope: str) -> 
     client = await oauthclients.by_client_id(session, client_id)
     if client is None or client.disabled_at is not None:
         raise OAuthError("invalid_client", "No such client")
+    if not client.device_grant:
+        # Without the redirect URI that ties a code to the application, anybody
+        # could start one under this client's name and send the link round.
+        raise OAuthError("unauthorized_client", f"{client_id} may not use the device grant")
 
     try:
         requested = oauthscopes.validate(scope)

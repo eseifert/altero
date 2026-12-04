@@ -977,4 +977,6 @@ export default {
     '“{name}” uygulamasının bağlantısı kesildi; artık çalışmıyor.',
   '“{name}” was revoked and stops working immediately.':
     '“{name}” anahtarı iptal edildi; artık çalışmıyor.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Yalnızca kendi kullandığınız bir cihazdaki kodu giriniz. Birinin size gönderdiği bir kodu asla girmeyiniz.',
 }

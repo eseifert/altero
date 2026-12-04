@@ -188,6 +188,10 @@ clients cannot revoke another application's tokens.
 
 ## A device with no browser
 
+The application must be registered with `--device`; otherwise the request is
+refused with `unauthorized_client`. The browser pages warn the user to enter
+only a code from a device they are using.
+
 Post `client_id` and `scope` to `/oauth/device_authorization`. Show the returned
 `user_code` and `verification_uri`, or open `verification_uri_complete` on
 another device. Keep `device_code` private.

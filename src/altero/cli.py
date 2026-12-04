@@ -206,12 +206,15 @@ async def _oauth_client_add(session: AsyncSession, args: argparse.Namespace) -> 
         description=args.description,
         confidential=args.confidential,
         post_logout_redirect_uris=args.post_logout_redirect_uri,
+        device_grant=args.device,
     )
     print(f"Registered '{client.name}' as {client.client_id}.")
     print(f"  redirect URIs: {', '.join(args.redirect_uri)}")
     if args.post_logout_redirect_uri:
         print(f"  after signing out: {', '.join(args.post_logout_redirect_uri)}")
     print(f"  scopes:        {client.scopes}")
+    if client.device_grant:
+        print("  device grant:  allowed")
     if secret is not None:
         # Printed once and never recoverable, the same bargain `key add` makes.
         print(f"  client secret: {secret}")
@@ -228,7 +231,8 @@ async def _oauth_client_list(session: AsyncSession, args: argparse.Namespace) ->
     for client in clients:
         state = "disabled" if client.disabled_at else "enabled"
         kind = "confidential" if client.secret_hash else "public"
-        print(f"{client.client_id}  {state}  {kind}  {client.name}")
+        device = "  device" if client.device_grant else ""
+        print(f"{client.client_id}  {state}  {kind}{device}  {client.name}")
         for uri in client.redirect_uris.splitlines():
             print(f"    -> {uri}")
         for uri in client.post_logout_redirect_uris.splitlines():
@@ -623,6 +627,11 @@ def build_parser() -> argparse.ArgumentParser:
         "--confidential",
         action="store_true",
         help="issue a client secret, for an application that runs on a server",
+    )
+    oauth_add.add_argument(
+        "--device",
+        action="store_true",
+        help="let it use the device authorization grant, for a device without a browser",
     )
     oauth_add.set_defaults(handler=_oauth_client_add)
     oauth.add_parser("list", help="list registered applications").set_defaults(

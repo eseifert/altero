@@ -981,4 +981,6 @@ export default {
     'Aplikácia „{name}“ bola odpojená a okamžite prestáva fungovať.',
   '“{name}” was revoked and stops working immediately.':
     'Kľúč „{name}“ bol odvolaný a okamžite prestáva fungovať.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Zadávajte iba kód zo zariadenia, ktoré sami používate. Nikdy nezadávajte kód, ktorý vám niekto poslal.',
 }

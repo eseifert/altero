@@ -946,4 +946,6 @@ export default {
     'Ο χρήστης {who} σάς προσκάλεσε στην ομάδα «{name}» ως διαχειριστή.',
   '“{name}” was disconnected and stops working immediately.': 'Η εφαρμογή «{name}» αποσυνδέθηκε και σταματά να λειτουργεί αμέσως.',
   '“{name}” was revoked and stops working immediately.': 'Το κλειδί «{name}» ανακλήθηκε και σταματά να λειτουργεί αμέσως.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Εισαγάγετε μόνο κωδικό από συσκευή που χρησιμοποιείτε εσείς. Μην εισαγάγετε ποτέ κωδικό που σας έστειλε κάποιος.',
 }

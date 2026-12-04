@@ -825,4 +825,6 @@ export default {
   "{who} invited you to “{name}” as an administrator.": "{who} הזמין אותך ל־„{name}” כמנהל.",
   "“{name}” was disconnected and stops working immediately.": "„{name}” נותק והפסיק לפעול מייד.",
   "“{name}” was revoked and stops working immediately.": "„{name}” בוטל והפסיק לפעול מייד.",
+  "Only enter a code from a device you are using yourself. Never enter one somebody sent you.":
+    "יש להזין רק קוד ממכשיר שבשימושך. אין להזין אף פעם קוד שמישהו שלח לך.",
 }

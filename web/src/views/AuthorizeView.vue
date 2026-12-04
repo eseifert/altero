@@ -61,6 +61,8 @@ interface PendingAuthorization {
   libraries: OfferedLibrary[]
   restricted: boolean
   grantedResources: GrantedResource[]
+  /** A device asked, through a code somebody typed or followed a link to. */
+  device: boolean
 }
 
 const auth = useAuthStore()
@@ -284,6 +286,12 @@ async function decide(approve: boolean): Promise<void> {
         {{ pending.description }}
       </p>
 
+      <!-- Said again here, because the code may have come in a link: the
+           device that polls for this grant may be somebody else's. -->
+      <p v-if="pending.device" class="authorize__caution" role="note">
+        {{ t('Only enter a code from a device you are using yourself. Never enter one somebody sent you.') }}
+      </p>
+
       <p v-if="pending.alreadyGranted" class="authorize__note">
         {{ t('You have already given this application these permissions.') }}
       </p>
@@ -465,6 +473,13 @@ async function decide(approve: boolean): Promise<void> {
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
   font-size: var(--md-sys-typescale-label-small-size);
+}
+
+.authorize__caution {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-small-size);
+  font-weight: 500;
 }
 
 .authorize__note {

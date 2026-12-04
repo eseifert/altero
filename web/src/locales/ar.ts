@@ -825,4 +825,6 @@ export default {
   "{who} invited you to “{name}” as an administrator.": "دعاك {who} إلى «{name}» كمسؤول.",
   "“{name}” was disconnected and stops working immediately.": "قُطع اتصال «{name}» وتوقف عن العمل فورًا.",
   "“{name}” was revoked and stops working immediately.": "أُلغي «{name}» وتوقف عن العمل فورًا.",
+  "Only enter a code from a device you are using yourself. Never enter one somebody sent you.":
+    "لا تُدخل إلا رمزًا من جهاز تستخدمه بنفسك. لا تُدخل أبدًا رمزًا أرسله إليك أحد.",
 }

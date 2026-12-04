@@ -925,4 +925,6 @@ export default {
   '{who} invited you to “{name}” as an administrator.': '{who} გიწვევთ „{name}“-ში ადმინისტრატორად.',
   '“{name}” was disconnected and stops working immediately.': '„{name}“ გაითიშა და დაუყოვნებლივ წყვეტს მუშაობას.',
   '“{name}” was revoked and stops working immediately.': '„{name}“ გაუქმდა და დაუყოვნებლივ წყვეტს მუშაობას.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'შეიყვანეთ მხოლოდ იმ მოწყობილობის კოდი, რომელსაც თავად იყენებთ. არასოდეს შეიყვანოთ ვინმეს მიერ გამოგზავნილი კოდი.',
 }

@@ -934,4 +934,6 @@ export default {
   '{who} invited you to “{name}” as an administrator.': '{who} pakvietė jus į „{name}“ kaip administratorių.',
   '“{name}” was disconnected and stops working immediately.': 'Programa „{name}“ atjungta ir iš karto nustoja veikti.',
   '“{name}” was revoked and stops working immediately.': 'Raktas „{name}“ atšauktas ir iš karto nustoja veikti.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Įveskite tik kodą iš įrenginio, kurį naudojate patys. Niekada neįveskite kodo, kurį jums kas nors atsiuntė.',
 }

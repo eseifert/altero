@@ -826,4 +826,6 @@ export default {
   "{who} invited you to “{name}” as an administrator.": "{who} ya gayyace ka zuwa “{name}” a matsayin mai gudanarwa.",
   "“{name}” was disconnected and stops working immediately.": "An cire haɗin “{name}” kuma ya daina aiki nan take.",
   "“{name}” was revoked and stops working immediately.": "An janye izinin “{name}” kuma ya daina aiki nan take.",
+  "Only enter a code from a device you are using yourself. Never enter one somebody sent you.":
+    "Shigar da lambar na'urar da kake amfani da ita da kanka kawai. Kada ka taɓa shigar da lambar da wani ya aiko maka.",
 }

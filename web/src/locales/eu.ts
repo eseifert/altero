@@ -976,4 +976,6 @@ export default {
     '“{name}” deskonektatu da eta berehala utziko dio funtzionatzeari.',
   '“{name}” was revoked and stops working immediately.':
     '“{name}” baliogabetu da eta berehala utziko dio funtzionatzeari.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Idatzi zuk zeuk erabiltzen duzun gailu bateko kodea soilik. Ez idatzi inoiz norbaitek bidalitako koderik.',
 }

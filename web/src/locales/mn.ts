@@ -975,4 +975,6 @@ export default {
     '“{name}” програмыг салгалаа; тэр даруй ажиллахаа болино.',
   '“{name}” was revoked and stops working immediately.':
     '“{name}” түлхүүрийг цуцаллаа; тэр даруй ажиллахаа болино.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Зөвхөн өөрийн ашиглаж буй төхөөрөмжийн кодыг оруулна уу. Хэн нэгний илгээсэн кодыг хэзээ ч бүү оруулаарай.',
 }

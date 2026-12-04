@@ -836,4 +836,6 @@ export default {
   '{who} invited you to “{name}” as an administrator.': '{who} meghívta Önt adminisztrátorként ide: „{name}”.',
   '“{name}” was disconnected and stops working immediately.': '„{name}” leválasztva, azonnal megszűnik működni.',
   '“{name}” was revoked and stops working immediately.': '„{name}” visszavonva, azonnal megszűnik működni.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Csak olyan eszköz kódját írja be, amelyet Ön használ. Soha ne írjon be olyan kódot, amelyet valaki küldött Önnek.',
 }

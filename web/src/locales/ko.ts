@@ -924,4 +924,6 @@ export default {
   '“{name}” was disconnected and stops working immediately.':
     '“{name}” 연결을 해제했습니다. 즉시 사용할 수 없게 됩니다.',
   '“{name}” was revoked and stops working immediately.': '“{name}” 키를 폐기했습니다. 즉시 사용할 수 없게 됩니다.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    '직접 사용 중인 기기의 코드만 입력하세요. 다른 사람이 보낸 코드는 절대 입력하지 마세요.',
 }

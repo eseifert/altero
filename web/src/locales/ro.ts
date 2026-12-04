@@ -986,4 +986,6 @@ export default {
     '„{name}” a fost deconectată și nu mai funcționează începând de acum.',
   '“{name}” was revoked and stops working immediately.':
     '„{name}” a fost revocată și nu mai funcționează începând de acum.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Introdu doar codul de pe un dispozitiv pe care îl folosești tu. Nu introduce niciodată un cod trimis de altcineva.',
 }

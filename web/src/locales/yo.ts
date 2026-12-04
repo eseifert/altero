@@ -827,4 +827,6 @@ export default {
   "{who} invited you to “{name}” as an administrator.": "{who} ti pè ọ́ sí “{name}” gẹ́gẹ́ bí alábòójútó.",
   "“{name}” was disconnected and stops working immediately.": "A ti ge àsopọ̀ “{name}”, ó sì dá iṣẹ́ dúró lẹ́sẹ̀kẹsẹ̀.",
   "“{name}” was revoked and stops working immediately.": "A ti fagilé àṣẹ “{name}”, ó sì dá iṣẹ́ dúró lẹ́sẹ̀kẹsẹ̀.",
+  "Only enter a code from a device you are using yourself. Never enter one somebody sent you.":
+    "Kóòdù láti inú ẹ̀rọ tí ìwọ fúnra rẹ ń lò nìkan ni kí o tẹ̀ sílẹ̀. Má ṣe tẹ kóòdù tí ẹnìkan fi ránṣẹ́ sí ọ sílẹ̀ láé.",
 }

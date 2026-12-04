@@ -80,6 +80,7 @@ async def relying_party(
                 post_logout_redirect_uris=[SIGNED_OUT],
                 scopes=SCOPE,
                 confidential=method != "none",
+                device_grant=True,
             )
     finally:
         await database.dispose()

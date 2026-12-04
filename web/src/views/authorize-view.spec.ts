@@ -41,6 +41,7 @@ const PENDING = {
   libraries: LIBRARIES,
   restricted: false,
   grantedResources: [],
+  device: false,
 }
 
 /**
@@ -125,6 +126,15 @@ describe('the consent screen', () => {
 
     expect(wrapper.text()).toContain('Notebook')
     expect(wrapper.text()).not.toContain('Trustworthy Bank')
+  })
+
+  it('warns that a device code may be somebody else\'s', async () => {
+    const caution = 'Never enter one somebody sent you.'
+    expect((await open()).text()).not.toContain(caution)
+
+    requestMock.mockResolvedValue({ ...PENDING, device: true })
+
+    expect((await open()).text()).toContain(caution)
   })
 
   it('will not approve a grant reaching a library until the browser proves itself', async () => {

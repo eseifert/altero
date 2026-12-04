@@ -973,4 +973,6 @@ export default {
     '„{name}“ var aftengt og hættir strax að virka.',
   '“{name}” was revoked and stops working immediately.':
     '„{name}“ var afturkallað og hættir strax að virka.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Sláðu aðeins inn kóða úr tæki sem þú ert að nota. Sláðu aldrei inn kóða sem einhver sendi þér.',
 }

@@ -973,4 +973,6 @@ export default {
     '„{name}” tika atvienota un nekavējoties pārstāj darboties.',
   '“{name}” was revoked and stops working immediately.':
     '„{name}” tika atsaukta un nekavējoties pārstāj darboties.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Ievadiet tikai kodu no ierīces, ko izmantojat paši. Nekad neievadiet kodu, ko kāds jums ir atsūtījis.',
 }

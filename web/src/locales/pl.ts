@@ -971,4 +971,6 @@ export default {
   '“{name}” was disconnected and stops working immediately.': '„{name}” została odłączona i natychmiast przestaje działać.',
   '“{name}” was revoked and stops working immediately.':
     '„{name}” został unieważniony i natychmiast przestaje działać.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Wpisuj tylko kod z urządzenia, którego używasz samodzielnie. Nigdy nie wpisuj kodu przysłanego przez kogoś innego.',
 }

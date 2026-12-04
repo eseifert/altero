@@ -894,4 +894,6 @@ export default {
   '{who} invited you to “{name}” as an administrator.': '{who} invited you to “{name}” as an administrator.',
   '“{name}” was disconnected and stops working immediately.': '“{name}” was disconnected and stops working immediately.',
   '“{name}” was revoked and stops working immediately.': '“{name}” was revoked and stops working immediately.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Only enter a code from a device you are using yourself. Never enter one somebody sent you.',
 }

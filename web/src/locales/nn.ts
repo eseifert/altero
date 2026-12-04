@@ -971,4 +971,6 @@ export default {
     '«{name}» vart kopla frå og sluttar å verke med ein gong.',
   '“{name}” was revoked and stops working immediately.':
     '«{name}» vart kalla tilbake og sluttar å verke med ein gong.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Skriv berre inn ein kode frå ei eining du sjølv brukar. Skriv aldri inn ein kode nokon har sendt deg.',
 }

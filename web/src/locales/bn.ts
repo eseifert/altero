@@ -975,4 +975,6 @@ export default {
     '“{name}”-এর সংযোগ বিচ্ছিন্ন করা হয়েছে এবং এটি সঙ্গে সঙ্গে কাজ বন্ধ করেছে।',
   '“{name}” was revoked and stops working immediately.':
     '“{name}” প্রত্যাহার করা হয়েছে এবং এটি সঙ্গে সঙ্গে কাজ বন্ধ করেছে।',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'শুধু নিজে ব্যবহার করছেন এমন ডিভাইসের কোড লিখুন। কারও পাঠানো কোড কখনো লিখবেন না।',
 }

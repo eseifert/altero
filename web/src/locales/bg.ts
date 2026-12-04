@@ -971,4 +971,6 @@ export default {
     'Връзката с „{name}“ е прекъсната и спира да работи незабавно.',
   '“{name}” was revoked and stops working immediately.':
     '„{name}“ е оттеглен и спира да работи незабавно.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Въвеждайте само код от устройство, което използвате самите вие. Никога не въвеждайте код, изпратен ви от някого.',
 }

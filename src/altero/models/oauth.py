@@ -46,7 +46,7 @@ about it -- a client that cached the JWKS looks a ``kid`` up and has to find it.
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text, UniqueConstraint, false, func
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text, UniqueConstraint, false, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from altero.db import Base
@@ -95,6 +95,11 @@ class OAuthClient(Base):
     #: Set to stop the client working without losing the record of it, the same
     #: way an account is suspended rather than deleted.
     disabled_at: Mapped[datetime | None] = mapped_column(DateTime, default=None)
+    #: Whether the client may start the device authorization grant. Off unless
+    #: the administrator says so: the grant needs no redirect URI, which for a
+    #: public client is the only thing tying a consent to the application named
+    #: on it, so anybody could otherwise start one under any client's name.
+    device_grant: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())
 
 
 class OAuthAuthorizationRequest(Base):

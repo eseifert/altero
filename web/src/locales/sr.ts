@@ -969,4 +969,6 @@ export default {
     'Веза са „{name}“ је прекинута и одмах престаје да ради.',
   '“{name}” was revoked and stops working immediately.':
     '„{name}“ је опозван и одмах престаје да важи.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Уносите само код са уређаја који сами користите. Никада не уносите код који вам је неко послао.',
 }

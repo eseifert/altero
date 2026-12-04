@@ -988,4 +988,6 @@ export default {
     'Digevreet eo bet “{name}” ha paouez a ra da vont en-dro diouzhtu.',
   '“{name}” was revoked and stops working immediately.':
     'Nullet eo bet “{name}” ha paouez a ra da vont en-dro diouzhtu.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    "Na ebarzhit nemet ur c'hod eus un trevnad a implijit hoc'h-unan. Na ebarzhit morse ur c'hod kaset deoc'h gant unan bennak.",
 }

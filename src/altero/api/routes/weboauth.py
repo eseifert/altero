@@ -97,6 +97,7 @@ async def read_pending(handle: str, session: SessionDep, user: CurrentUserDep) -
                 for library in pending.offered
             ],
             "restricted": pending.restricted,
+            "device": pending.device,
             "grantedResources": [_resource(entry) for entry in pending.granted_resources],
         }
     )

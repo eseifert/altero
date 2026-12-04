@@ -925,4 +925,6 @@ export default {
   '{who} invited you to “{name}” as an administrator.': '{who} 邀请你以管理员身份加入“{name}”。',
   '“{name}” was disconnected and stops working immediately.': '“{name}”已断开连接，立即停止工作。',
   '“{name}” was revoked and stops working immediately.': '“{name}”已被吊销，立即失效。',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    '只输入你自己正在使用的设备上显示的代码。切勿输入别人发给你的代码。',
 }

@@ -82,6 +82,11 @@ async function submit(): Promise<void> {
       <p class="auth-form__lead">
         {{ t('Enter the code shown on your device.') }}
       </p>
+      <!-- A code arriving in a link is how this grant is phished: the device
+           that polls for it may be somebody else's (RFC 8628 §5.4). -->
+      <p class="device__caution">
+        {{ t('Only enter a code from a device you are using yourself. Never enter one somebody sent you.') }}
+      </p>
 
       <AppTextField
         v-model="code"
@@ -105,4 +110,11 @@ async function submit(): Promise<void> {
 
 <style scoped>
 @import '@/styles/auth-form.css';
+
+.device__caution {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-small-size);
+  font-weight: 500;
+}
 </style>

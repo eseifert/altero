@@ -972,4 +972,6 @@ export default {
     'Veza s aplikacijom „{name}“ je prekinuta i njezin pristup odmah prestaje.',
   '“{name}” was revoked and stops working immediately.':
     'Ključ „{name}“ je opozvan i odmah prestaje raditi.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Unesite samo kôd s uređaja koji sami koristite. Nikada ne unosite kôd koji Vam je netko poslao.',
 }

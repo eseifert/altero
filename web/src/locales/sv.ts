@@ -972,4 +972,6 @@ export default {
     '”{name}” har kopplats från och slutar fungera omedelbart.',
   '“{name}” was revoked and stops working immediately.':
     '”{name}” har återkallats och slutar fungera omedelbart.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Ange bara en kod från en enhet som du själv använder. Ange aldrig en kod som någon har skickat till dig.',
 }

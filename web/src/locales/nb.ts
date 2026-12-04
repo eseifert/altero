@@ -973,4 +973,6 @@ export default {
     '«{name}» ble koblet fra og slutter å virke umiddelbart.',
   '“{name}” was revoked and stops working immediately.':
     '«{name}» ble tilbakekalt og slutter å virke umiddelbart.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'Skriv bare inn en kode fra en enhet du selv bruker. Skriv aldri inn en kode noen har sendt deg.',
 }

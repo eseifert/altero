@@ -982,4 +982,6 @@ export default {
     '“{name}” വിച്ഛേദിച്ചു, അത് ഉടൻ പ്രവർത്തനം നിർത്തും.',
   '“{name}” was revoked and stops working immediately.':
     '“{name}” അസാധുവാക്കി, അത് ഉടൻ പ്രവർത്തനം നിർത്തും.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'നിങ്ങൾ സ്വയം ഉപയോഗിക്കുന്ന ഉപകരണത്തിലെ കോഡ് മാത്രം നൽകുക. ആരെങ്കിലും അയച്ചുതന്ന കോഡ് ഒരിക്കലും നൽകരുത്.',
 }

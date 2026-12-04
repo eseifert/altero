@@ -172,6 +172,7 @@ async def create(
     description: str = "",
     confidential: bool = False,
     post_logout_redirect_uris: list[str] | None = None,
+    device_grant: bool = False,
 ) -> tuple[OAuthClient, str | None]:
     """Register an application, returning it and its secret if it has one.
 
@@ -205,6 +206,7 @@ async def create(
         post_logout_redirect_uris="\n".join(post_logout_redirect_uris or []),
         scopes=permitted,
         description=description,
+        device_grant=device_grant,
     )
     session.add(client)
     await session.commit()

@@ -80,6 +80,7 @@ async def make_client(
     scopes: str = "openid profile email groups library.read library.write files.read notes.read",
     confidential: bool = False,
     post_logout_redirect_uris: list[str] | None = None,
+    device_grant: bool = True,
 ) -> tuple[OAuthClient, str | None]:
     return await oauthclients.create(
         session,
@@ -92,6 +93,7 @@ async def make_client(
         post_logout_redirect_uris=(
             [SIGNED_OUT] if post_logout_redirect_uris is None else post_logout_redirect_uris
         ),
+        device_grant=device_grant,
     )
 
 
@@ -2391,6 +2393,33 @@ class TestTheDeviceGrant:
     is the design -- a second consent screen would be a second place for the
     two to disagree about what is being granted.
     """
+
+    async def test_a_client_must_be_registered_for_it(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """For a public client the redirect URI is what ties a consent to the
+        application it names, and this grant has none: allowed for every
+        client, anybody could start one under any client's name."""
+        await make_client(session, device_grant=False)
+
+        response = await start_device(client)
+
+        assert response.status_code == 400
+        assert response.json()["error"] == "unauthorized_client"
+
+    async def test_the_consent_screen_is_told_a_device_asked(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        await make_client(session)
+        await make_account(client)
+        started = (await start_device(client)).json()
+        device = (await enter_code(client, started["user_code"])).json()["handle"]
+        _, challenge = pkce()
+        redirected = await authorize(client, challenge=challenge)
+        browser = redirected.headers["location"].split("request=")[1]
+
+        assert (await client.get(f"/web/oauth/pending/{device}")).json()["device"] is True
+        assert (await client.get(f"/web/oauth/pending/{browser}")).json()["device"] is False
 
     async def test_approving_a_device_needs_fresh_proof(
         self, client: httpx2.AsyncClient, session: AsyncSession

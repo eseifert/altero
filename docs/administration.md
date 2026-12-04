@@ -38,7 +38,7 @@ uv run altero key add <username> [--name LABEL] [--read-only] [--groups]
 uv run altero key list
 uv run altero key revoke <key>
 
-uv run altero oauth add <client-id> --redirect-uri URL [--scope SCOPE] [--confidential]
+uv run altero oauth add <client-id> --redirect-uri URL [--scope SCOPE] [--confidential] [--device]
 uv run altero oauth list
 uv run altero oauth disable <client-id>
 uv run altero oauth rotate-key
@@ -559,6 +559,11 @@ uv run altero oauth add notebook \
 uv run altero oauth list
 uv run altero oauth disable notebook
 ```
+
+Add `--device` only for an application that runs on a device without a
+browser. Without a redirect URI to check, anybody can start that grant under
+the application's name and send someone the link. Applications registered
+before this option existed keep the device grant.
 
 Account holders approve access in their browsers and can disconnect an
 application under **Settings → Connected applications**. See

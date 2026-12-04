@@ -55,6 +55,12 @@ describe('the device page', () => {
     expect(wrapper.find('input').exists()).toBe(true)
   })
 
+  it('warns against a code somebody else sent', async () => {
+    const { wrapper } = await open('/device?code=WDJB-MJHT')
+
+    expect(wrapper.text()).toContain('Never enter one somebody sent you.')
+  })
+
   it('sends the code and goes on to the consent screen', async () => {
     const { wrapper, router } = await open()
     await wrapper.find('input').setValue('WDJB-MJHT')

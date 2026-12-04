@@ -970,4 +970,6 @@ export default {
     '“{name}” ត្រូវបានផ្តាច់ ហើយឈប់ដំណើរការភ្លាមៗ។',
   '“{name}” was revoked and stops working immediately.':
     '“{name}” ត្រូវបានដកហូត ហើយឈប់ដំណើរការភ្លាមៗ។',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'បញ្ចូលតែកូដពីឧបករណ៍ដែលអ្នកកំពុងប្រើដោយខ្លួនឯងប៉ុណ្ណោះ។ កុំបញ្ចូលកូដដែលនរណាម្នាក់ផ្ញើមកអ្នកឡើយ។',
 }

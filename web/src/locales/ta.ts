@@ -989,4 +989,6 @@ export default {
     '“{name}” துண்டிக்கப்பட்டது, உடனடியாக வேலை செய்வதை நிறுத்தும்.',
   '“{name}” was revoked and stops working immediately.':
     '“{name}” திரும்பப் பெறப்பட்டது, உடனடியாக வேலை செய்வதை நிறுத்தும்.',
+  'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
+    'நீங்களே பயன்படுத்தும் சாதனத்தின் குறியீட்டை மட்டும் உள்ளிடவும். யாரோ அனுப்பிய குறியீட்டை ஒருபோதும் உள்ளிட வேண்டாம்.',
 }
