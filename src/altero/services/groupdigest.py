@@ -24,7 +24,7 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.models import ActivityKind, GroupActivity, Library, User
-from altero.services import groupprefs, notifications
+from altero.services import emailverify, groupprefs, notifications
 from altero.services.mail import Message
 
 logger = logging.getLogger("altero.groupdigest")
@@ -156,7 +156,10 @@ async def _deliver(
         )
         told += 1
 
-        if user.email:
+        # Only to an address the account has confirmed, as a security notice
+        # is: anybody can register with somebody else's address, and a group
+        # they made would then be mail sent there in its name.
+        if user.email and emailverify.is_verified(user):
             message = Message(
                 to=user.email,
                 subject=subject,

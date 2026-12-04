@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Send group activity digests by email only to confirmed addresses, as security notices already are.
 - Show a collection-confined OAuth token no parent collection outside its grant, as `/collections/top` already did.
 - Leave collections nested inside a trashed subcollection out of a shared collection's tree.
 - Report in an ID token's `auth_time` when the person last signed in or confirmed their identity, not when they approved.

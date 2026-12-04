@@ -17,7 +17,7 @@ import pytest
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import ActivityKind, GroupActivity, Library, Notification
+from altero.models import ActivityKind, GroupActivity, Library, Notification, User
 from altero.services import groupactivity, groupdigest, groupprefs
 from altero.services.mail import Message
 from tests.factories import make_group, make_user
@@ -46,7 +46,10 @@ def outbox() -> Outbox:
 async def group(session: AsyncSession) -> Library:
     """A group whose owner writes and whose member subscribes to everything."""
     await make_user(session, user_id=1, username="alice", display_name="Alice")
-    await make_user(session, user_id=2, username="bob", display_name="Bob", email="bob@example.org")
+    bob = await make_user(
+        session, user_id=2, username="bob", display_name="Bob", email="bob@example.org"
+    )
+    bob.email_verified = datetime.now(UTC).replace(tzinfo=None)
     library = await make_group(session, group_id=100, owner_id=1, members={2: "member"})
     for kind in ActivityKind:
         await groupprefs.set_kind(session, library, user_id=2, kind=kind, wanted=True)
@@ -104,6 +107,22 @@ class TestWhatIsDue:
 
         assert sent == 1
         assert len(outbox.sent) == 1
+        assert len(await notices(session, 2)) == 1
+
+    async def test_an_unconfirmed_address_is_not_written_to(
+        self, session: AsyncSession, group: Library, outbox: Outbox
+    ) -> None:
+        """Anybody can register with somebody else's address. The notice in
+        the interface still says what happened."""
+        bob = await session.get(User, 2)
+        assert bob is not None
+        bob.email_verified = None
+        await session.commit()
+        await record(session, group)
+        await age(session, minutes=30)
+
+        assert await groupdigest.sweep(session, outbox.send, quiet_period=QUIET) == 1
+        assert outbox.sent == []
         assert len(await notices(session, 2)) == 1
 
     async def test_a_fresh_write_holds_back_the_whole_burst(

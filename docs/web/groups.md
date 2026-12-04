@@ -59,6 +59,6 @@ All categories are off by default. Your choices affect only your own
 notifications for that group.
 
 Notifications appear in the interface. When mail is configured, altero can
-also send a digest after changes settle. It does not email you a digest about
-your own changes. See [Group notifications](../email.md#group-notifications)
+also send a digest after changes settle, to a confirmed email address only. It
+does not email you a digest about your own changes. See [Group notifications](../email.md#group-notifications)
 for delivery timing.

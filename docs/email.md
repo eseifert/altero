@@ -169,7 +169,8 @@ p%40ss$$1
 
 ## Group notifications
 
-Group activity email is opt-in. Every member starts unsubscribed.
+Group activity email is opt-in. Every member starts unsubscribed, and only a
+confirmed address receives it.
 
 A user can independently subscribe to these categories for each group:
 
