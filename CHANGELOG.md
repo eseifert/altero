@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Leave collections nested inside a trashed subcollection out of a shared collection's tree.
 - Report in an ID token's `auth_time` when the person last signed in or confirmed their identity, not when they approved.
 - Let a passkey answer the second factor after a password, which always failed because no challenge was issued for it.
 - Revoke a group member's collection links when they leave the group or may no longer create links.

@@ -376,10 +376,12 @@ async def list_shared_collections(
     if not share.subcollections:
         return JSONResponse({"collections": []})
 
+    # Stopping at a trashed collection rather than skipping only it: what is
+    # nested inside one is in the trash with it, as reading its items says.
     nested = [
         entry
-        for entry in await collections_service.subtree(session, collection)
-        if entry.id != collection.id and not entry.deleted
+        for entry in await collections_service.subtree(session, collection, include_trashed=False)
+        if entry.id != collection.id
     ]
     counts = await collections_service.count_items(session, nested)
     parents = await collections_service.parent_keys_for(session, nested)

@@ -417,6 +417,25 @@ class TestHowMuchOfTheTree:
         assert single.status_code == 404
         assert narrowed.status_code == 404
 
+    async def test_what_is_nested_in_a_trashed_subcollection_is_not_listed(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        library_id = await personal_library(ada)
+        parent = await make_collection(ada, library_id, "Papers")
+        library = await session.get(Library, library_id)
+        assert library is not None
+        above = await factories.get_collection_by_key(session, library, parent)
+        trashed = await factories.make_collection(session, library, name="Drafts", parent=above)
+        trashed.deleted = True
+        await factories.make_collection(session, library, name="Inside drafts", parent=trashed)
+        await factories.make_collection(session, library, name="Kept", parent=above)
+        await session.commit()
+
+        token = token_of(await share(ada, library_id, parent))
+        body = (await ada.get(f"/web/shared/{token}/collections")).json()
+
+        assert [entry["data"]["name"] for entry in body["collections"]] == ["Kept"]
+
 
 class TestFiles:
     """Whether the bytes go is a separate answer from whether the metadata does.
