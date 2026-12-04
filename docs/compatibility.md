@@ -356,7 +356,7 @@ The desktop relies on behavior beyond the published request examples:
 
 - `mtime` is a numeric millisecond timestamp and requires 64-bit storage.
 - Full text is uploaded as a `POST <prefix>/fulltext` batch with `If-Unmodified-Since-Version`. Result entries are objects containing `key`.
-- Recreating a setting clears its deletion record, so deletion processing does not erase the new value.
+- Recreating an item, collection, search or setting clears its deletion record, so deletion processing does not erase the new object.
 - A bare `DELETE <prefix>/tags` answers 204 without deleting anything. The client can drop the query naming the tags; it accepts only 204 or 412. An explicit `tags=a||b` is also supported.
 - Gzipped bodies are accepted. Compressed and expanded bodies are each held to the route's limit, 128 MiB for the API; invalid compression returns 400 and excess size returns 413. File uploads are never compressed, and a compressed one returns 415.
 - Snapshots carry `md5` for the main file and `zipMD5` for the archive. Transfer validation uses the archive digest.
