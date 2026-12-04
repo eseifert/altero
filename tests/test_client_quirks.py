@@ -20,7 +20,7 @@ import httpx2
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.api import compression
+from altero.api import bodylimit, compression
 from altero.models import Library, LibraryType
 from altero.services.auth import get_library
 from altero.services.storage import file_path
@@ -246,6 +246,41 @@ class TestCompressedBodyLimits:
         )
 
         assert response.status_code == 413
+
+    @pytest.mark.parametrize(
+        ("path", "limit"),
+        [("/oauth/token", bodylimit.OAUTH_BYTES), ("/web/auth/login", bodylimit.WEB_BYTES)],
+    )
+    async def test_a_body_is_held_to_its_route_s_limit_once_inflated(
+        self,
+        client: httpx2.AsyncClient,
+        monkeypatch: pytest.MonkeyPatch,
+        path: str,
+        limit: int,
+    ) -> None:
+        # The route's own limit counts what arrives, which for a compressed body
+        # is the gzip; inflated, it was held only to the API's 128 MiB.
+        monkeypatch.setattr(compression, "MAX_BODY_BYTES", bodylimit.API_BYTES)
+        inflated = b"[" + b" " * limit + b"]"
+        response = await client.post(
+            path,
+            headers={"Content-Encoding": "gzip", "Content-Type": "application/json"},
+            content=gzip.compress(inflated),
+        )
+
+        assert response.status_code == 413
+        assert response.text == f"Request body is larger than {limit} bytes"
+
+    async def test_an_upload_is_never_compressed(self, client: httpx2.AsyncClient) -> None:
+        # Inflating means holding the whole body in memory, which an upload of
+        # up to the upload limit must never be. No client compresses one.
+        response = await client.post(
+            "/storage/upload/whatever",
+            headers={"Content-Encoding": "gzip"},
+            content=gzip.compress(b"bytes"),
+        )
+
+        assert response.status_code == 415
 
     async def test_a_body_inside_the_limit_is_untouched(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library

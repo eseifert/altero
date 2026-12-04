@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Hold a compressed request body, once inflated, to its route's size limit, and refuse compressed file uploads with 415.
 - Release the database connection while a file upload arrives, so slow uploads cannot stall every other request.
 - Accept new attachments from the web interface up to the upload limit, rather than refusing files over 8 MB.
 - Refuse an API key in a file URL, and a `key` parameter differing from the header, with 400 as zotero.org now does; send the header.

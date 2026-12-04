@@ -218,9 +218,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         max_age=86400,
     )
 
-    # Outermost, so the body is already decompressed by the time anything else
-    # looks at it.
-    app.add_middleware(DecompressionMiddleware)
+    # Inside the body limit, so the body is already decompressed by the time a
+    # route looks at it. It holds the inflated body to the same per-route limit.
+    app.add_middleware(DecompressionMiddleware, upload_bytes=settings.max_upload_bytes)
 
     # Outside decompression, so a body is counted as it arrives, and inside the
     # rate limiter, which refuses without reading anything.

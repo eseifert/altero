@@ -8,7 +8,9 @@ refused for carrying no credential: 150 MB sent there took 680 MB.
 
 Each body is held to what its route can need, counted as it arrives rather
 than taken from ``Content-Length``, which a client may leave out or understate.
-Plain ASGI, so an upload of a gigabyte still streams through untouched.
+A compressed body is counted as it arrives too, and decompression holds what it
+inflates to to the same limit. Plain ASGI, so an upload of a gigabyte still
+streams through untouched.
 """
 
 import re
@@ -43,6 +45,29 @@ _UPLOADS = re.compile(
 _UNLIMITED = re.compile(r"/web/libraries/\d+/archive")
 
 
+def is_upload(path: str) -> bool:
+    """Whether ``path`` takes a file, read as it arrives rather than whole."""
+    return _UPLOADS.fullmatch(path) is not None
+
+
+def route_limit(path: str, upload_bytes: int) -> int | None:
+    """Return the most ``path`` may be sent, or ``None`` for no limit here.
+
+    Also what a compressed body may inflate to, which
+    :class:`~altero.api.compression.DecompressionMiddleware` asks here: counted
+    as it arrives, a compressed body is held only to its compressed size.
+    """
+    if _UNLIMITED.fullmatch(path):
+        return None
+    if is_upload(path):
+        return upload_bytes + UPLOAD_OVERHEAD
+    if path.startswith("/oauth/"):
+        return OAUTH_BYTES
+    if path.startswith("/web/"):
+        return WEB_BYTES
+    return API_BYTES
+
+
 class BodyLimitMiddleware:
     """Refuse a body larger than its route can need, before it is all read."""
 
@@ -52,15 +77,7 @@ class BodyLimitMiddleware:
 
     def limit(self, path: str) -> int | None:
         """Return the most ``path`` may be sent, or ``None`` for no limit here."""
-        if _UNLIMITED.fullmatch(path):
-            return None
-        if _UPLOADS.fullmatch(path):
-            return self.upload_bytes + UPLOAD_OVERHEAD
-        if path.startswith("/oauth/"):
-            return OAUTH_BYTES
-        if path.startswith("/web/"):
-            return WEB_BYTES
-        return API_BYTES
+        return route_limit(path, self.upload_bytes)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http" or (limit := self.limit(scope["path"])) is None:

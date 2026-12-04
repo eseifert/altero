@@ -17,6 +17,8 @@ from starlette.datastructures import Headers
 from starlette.responses import PlainTextResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from altero.api import bodylimit
+
 #: Encodings understood on the way in.
 SUPPORTED = {"gzip", "deflate"}
 
@@ -101,8 +103,9 @@ async def _refuse(scope: Scope, receive: Receive, send: Send, status: int, text:
 class DecompressionMiddleware:
     """Decompress a request body before anything downstream reads it."""
 
-    def __init__(self, app: ASGIApp) -> None:
+    def __init__(self, app: ASGIApp, upload_bytes: int) -> None:
         self.app = app
+        self.upload_bytes = upload_bytes
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -115,7 +118,17 @@ class DecompressionMiddleware:
             await self.app(scope, receive, send)
             return
 
-        limit = MAX_BODY_BYTES
+        path = scope["path"]
+        if bodylimit.is_upload(path):
+            # Inflating holds the whole body in memory, which a file of up to
+            # the upload limit must never be. No client compresses one.
+            await _refuse(scope, receive, send, 415, "File uploads cannot be compressed")
+            return
+
+        # The route's own limit, which counted only the compressed bytes, holds
+        # for what they inflate to as well.
+        route = bodylimit.route_limit(path, self.upload_bytes)
+        limit = MAX_BODY_BYTES if route is None else min(MAX_BODY_BYTES, route)
         too_large = f"Request body is larger than {limit} bytes"
         declared = headers.get("content-length", "")
         if declared.isascii() and declared.isdigit():
