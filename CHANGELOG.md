@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Let a passkey answer the second factor after a password, which always failed because no challenge was issued for it.
 - Revoke a group member's collection links when they leave the group or may no longer create links.
 - Allow the OAuth device grant only for applications registered with `--device`, and warn against codes sent by others.
 - Ask a person to confirm their identity before approving an application's access to a library, as for an API key.

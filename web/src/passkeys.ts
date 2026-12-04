@@ -171,7 +171,8 @@ export async function signIn(): Promise<Record<string, unknown>> {
 
 /** Answer an outstanding second factor with a passkey instead of a code. */
 export async function satisfyFactor(): Promise<Record<string, unknown>> {
-  const options = await request<Record<string, unknown>>('/web/auth/passkey/options', {
+  // The account's own challenge, not a sign-in's: only its passkeys answer it.
+  const options = await request<Record<string, unknown>>('/web/auth/passkey/factor/options', {
     method: 'POST',
   })
 

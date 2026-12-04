@@ -38,7 +38,7 @@ from altero.api.routes.web import (
     _set_session_cookies,
 )
 from altero.errors import ForbiddenError
-from altero.models import PasskeyCredential
+from altero.models import PasskeyCredential, User
 from altero.services import account, passkeys, websessions
 
 router = APIRouter(prefix="/web", tags=["web"])
@@ -129,6 +129,31 @@ async def sign_in(
     )
     _set_session_cookies(response, request, token)
     return response
+
+
+@router.post("/auth/passkey/factor/options", dependencies=[Depends(require_local_auth)])
+async def factor_options(
+    request: Request,
+    session: SessionDep,
+    record: PendingSessionDep,
+    _csrf: CsrfDep,
+) -> Response:
+    """Ask for one of this account's passkeys, to clear an outstanding factor.
+
+    Its own challenge rather than a sign-in's: bound to the account that gave
+    its password, so only that account's passkeys are offered, and only they
+    can answer it -- see :func:`satisfy_factor`.
+    """
+    if record.pending_factor is None:
+        raise HTTPException(status_code=401, detail="This session is not waiting for a factor")
+    user = await session.get(User, record.user_id)
+    if user is None:  # pragma: no cover - sessions are deleted with their account
+        raise HTTPException(status_code=401, detail="This session is not waiting for a factor")
+    return JSONResponse(
+        await passkeys.begin_authentication(
+            session, party=_party(request), user=user, purpose="reauth"
+        )
+    )
 
 
 @router.post("/auth/passkey/factor", dependencies=[Depends(require_local_auth)])

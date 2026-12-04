@@ -222,6 +222,67 @@ class TestSigningIn:
         assert response.status_code == 401
 
 
+class TestAsASecondFactor:
+    """For the account that signs in with its password and would rather touch
+    a key than read a code."""
+
+    async def password_then_factor(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> Authenticator:
+        await register(client)
+        device = await enrol(client)
+        user = await session.scalar(select(User).where(User.username == "ada"))
+        assert user is not None
+        await webauth.enrol_totp(session, user, confirm_with=None)
+        await client.post("/web/auth/logout", headers=csrf_headers(client))
+        signed_in = await client.post(
+            "/web/auth/login", json={"username": "ada", "password": PASSWORD}
+        )
+        assert signed_in.json()["needsFactor"] is not None
+        return device
+
+    async def test_it_clears_the_factor(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        device = await self.password_then_factor(client, session)
+
+        options = await client.post(
+            "/web/auth/passkey/factor/options", headers=csrf_headers(client)
+        )
+        answer = device.authenticate(options.json(), origin=ORIGIN, rp_id=RP_ID)
+        response = await client.post(
+            "/web/auth/passkey/factor", json={"credential": answer}, headers=csrf_headers(client)
+        )
+
+        assert response.status_code == 200, response.text
+        assert response.json()["needsFactor"] is None
+        assert (await client.get("/web/auth/session")).status_code == 200
+
+    async def test_a_sign_in_challenge_does_not_answer_it(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        device = await self.password_then_factor(client, session)
+
+        options = (await client.post("/web/auth/passkey/options")).json()
+        answer = device.authenticate(options, origin=ORIGIN, rp_id=RP_ID)
+        response = await client.post(
+            "/web/auth/passkey/factor", json={"credential": answer}, headers=csrf_headers(client)
+        )
+
+        assert response.status_code == 401
+
+    async def test_no_challenge_without_an_outstanding_factor(
+        self, client: httpx2.AsyncClient
+    ) -> None:
+        await register(client)
+
+        response = await client.post(
+            "/web/auth/passkey/factor/options", headers=csrf_headers(client)
+        )
+
+        assert response.status_code == 401
+
+
 class TestManagingThem:
     async def test_one_can_be_renamed(self, client: httpx2.AsyncClient) -> None:
         await register(client)

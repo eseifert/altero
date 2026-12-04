@@ -49,6 +49,7 @@ EXPECTED = [
     # enumeration impossible here. See altero/api/routes/webpasskeys.py.
     ("/web/auth/passkey/options", "POST"),
     ("/web/auth/passkey/verify", "POST"),
+    ("/web/auth/passkey/factor/options", "POST"),
     ("/web/auth/passkey/factor", "POST"),
     ("/web/auth/verify/resend", "POST"),
     ("/web/auth/session", "GET"),
