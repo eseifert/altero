@@ -827,6 +827,54 @@ class TestTheBytesOnTheWayIn:
         assert response.status_code == 201
         assert file_path(settings.storage_path, MD5).read_bytes() == CONTENT
 
+    @pytest.mark.parametrize("as_form", [False, True])
+    async def test_no_connection_is_held_while_the_bytes_arrive(
+        self, client: httpx2.AsyncClient, app: FastAPI, attachment: str, as_form: bool
+    ) -> None:
+        """A slow upload would otherwise hold a pooled connection for as long as
+        its client takes, and fifteen of them stall every other request."""
+        authorized = await self._authorized(client, attachment)
+        pool = app.state.database.engine.sync_engine.pool
+        before = pool.checkedout()
+        held: list[int] = []
+
+        async def chunks() -> AsyncIterator[bytes]:
+            held.append(pool.checkedout())
+            yield CONTENT
+
+        if as_form:
+            # The mobile applications' form: the part arrives with the body.
+            boundary = "altero-boundary"
+            body = (
+                (
+                    f'--{boundary}\r\nContent-Disposition: form-data; name="file"; '
+                    f'filename="moby.txt"\r\n\r\n'
+                ).encode()
+                + CONTENT
+                + f"\r\n--{boundary}--\r\n".encode()
+            )
+
+            async def form() -> AsyncIterator[bytes]:
+                held.append(pool.checkedout())
+                yield body
+
+            response = await client.post(
+                authorized["url"],
+                content=form(),
+                headers={"Content-Type": f"multipart/form-data; boundary={boundary}"},
+            )
+        else:
+            response = await client.post(authorized["url"], content=chunks())
+
+        assert response.status_code == 201
+        assert held == [before]
+        registered = await client.post(
+            f"/users/1/items/{attachment}/file",
+            headers=AUTH | {"If-None-Match": "*"},
+            data={"upload": authorized["uploadKey"]},
+        )
+        assert registered.status_code == 204
+
     async def test_a_declared_size_over_the_limit_is_refused_unread(
         self, client: httpx2.AsyncClient, app: FastAPI, attachment: str
     ) -> None:

@@ -179,6 +179,11 @@ async def receive_upload(
     proved it may write to the library.
     """
     upload = await storage.get_upload(session, upload_key)
+    # The connection goes back to the pool before the body is read: a client
+    # may take minutes to send it, and a few slow ones would otherwise hold
+    # every pooled connection while other requests waited for one. What the
+    # token promised stays readable, as the session does not expire on commit.
+    await session.commit()
 
     multipart = _is_multipart(request)
     declared = request.headers.get("Content-Length", "")
@@ -204,6 +209,10 @@ async def receive_upload(
             )
     else:
         await storage.receive_file(_storage_root(request), upload, _read_body(request), limit=limit)
+    # Asked again: the item, and its authorization with it, may have been
+    # deleted while the bytes arrived. They stay in the store, unreferenced,
+    # for the sweep of unused files.
+    upload = await storage.get_upload(session, upload_key, fresh=True)
     upload.received = True
     await session.commit()
 
