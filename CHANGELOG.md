@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Ask for Zotero 10.0.10 or later, which fixed desktop flaws a group member could exploit through synced notes and items.
 - Stop a group member limited to their own items from deleting other members' notes and attachments with their own parent item.
 - Leave private tags and dates out of My Publications in export formats such as RIS, BibTeX and CSV, as its JSON already did.
 - Refuse browser-restored archives whose entries inflate far past their size, damaged entries and malformed records with 4xx, not 500.

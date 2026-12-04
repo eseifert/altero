@@ -376,6 +376,14 @@ The streaming URL is independent of the API URL. Configure both, or disable
 streaming explicitly, to avoid sending the altero key to Zotero's default
 streaming service. See [client setup](clients.md).
 
+**Item data reaches every client as stored.** Zotero 10.0.10 fixed flaws
+through which a synced title, creator or note could run code or open local
+files on the desktop. zotero.org evidently alters what it sends older versions
+to defuse such content: Zotero 10.0.10 removes the markers it inserted when it
+starts. altero does not, because that server code is not public and guessing it
+risks data the client cannot clean up. Group members need Zotero 10.0.10 or
+later; see [client setup](clients.md).
+
 [streaming]: https://www.zotero.org/support/dev/web_api/v3/streaming_api
 
 ### The streaming API
