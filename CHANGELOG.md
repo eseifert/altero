@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Refuse browser-restored archives whose entries inflate far past their size, damaged entries and malformed records with 4xx, not 500.
 - Hold a compressed request body, once inflated, to its route's size limit, and refuse compressed file uploads with 415.
 - Release the database connection while a file upload arrives, so slow uploads cannot stall every other request.
 - Accept new attachments from the web interface up to the upload limit, rather than refusing files over 8 MB.

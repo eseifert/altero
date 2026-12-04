@@ -17,6 +17,7 @@ naming ``user/2`` would otherwise be restored over user 2's library by anyone
 who could upload it.
 """
 
+import logging
 import shutil
 import tempfile
 from pathlib import Path
@@ -33,6 +34,8 @@ from altero.api.routes.web import AuthenticatedDep, CsrfDep, CurrentUserDep
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
 from altero.models import Library, LibraryType, User
 from altero.services import account, groups, transfer
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/web", tags=["web"])
 
@@ -159,16 +162,23 @@ async def restore_archive(
                     sink.write(chunk)
 
         manifest = transfer.read_manifest(uploaded)
-        restored = await transfer.import_library(
-            session,
-            archive=uploaded,
-            storage_root=Path(request.app.state.settings.storage_path),
-            replace=replace,
-            into=library,
-            # The file came from a browser, so what it unpacks to is held to
-            # what an upload from one could have been.
-            file_limit=request.app.state.settings.max_upload_bytes,
-        )
+        try:
+            restored = await transfer.import_library(
+                session,
+                archive=uploaded,
+                storage_root=Path(request.app.state.settings.storage_path),
+                replace=replace,
+                into=library,
+                # The file came from a browser, so what it unpacks to is held to
+                # what an upload from one could have been.
+                file_limit=request.app.state.settings.max_upload_bytes,
+            )
+        except (KeyError, TypeError, ValueError) as error:
+            # A record missing what an export writes, or holding the wrong kind
+            # of value: the file is at fault, so the answer is a 400 -- with the
+            # cause logged, in case it is this server's own archive.
+            logger.info("Refused a malformed archive for library %s", library.id, exc_info=True)
+            raise InvalidInputError("That archive's records are malformed") from error
     finally:
         shutil.rmtree(workspace, ignore_errors=True)
 

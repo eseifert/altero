@@ -14,6 +14,7 @@ difference rather than as silence.
 import errno
 import hashlib
 import sqlite3
+import struct
 import zipfile
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -302,6 +303,67 @@ class TestAnUploadedArchiveIsBounded:
         monkeypatch.setattr(transfer, "DOCUMENT_LIMIT", 10)
 
         with pytest.raises(RequestTooLargeError, match="too large"):
+            await transfer.import_library(
+                target_session, archive=archive, storage_root=target_storage, file_limit=10**9
+            )
+
+    async def test_a_large_manifest_is_refused_unread(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        archive = tmp_path / "manifest.zip"
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:
+            bundle.writestr("manifest.json", b" " * (transfer.MANIFEST_LIMIT + 1) + b"{}")
+
+        def parsed(*arguments: object) -> None:
+            raise AssertionError("the manifest was parsed")
+
+        monkeypatch.setattr(transfer.json, "loads", parsed)
+        with pytest.raises(InvalidInputError, match="manifest is too large"):
+            transfer.read_manifest(archive)
+
+    async def test_an_archive_that_expands_too_far_is_refused(
+        self,
+        session: AsyncSession,
+        tmp_path: Path,
+        target: tuple[AsyncSession, Path],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Deflated zeros or whitespace are what a bomb is made of; real
+        libraries -- PDFs and compressed JSON -- expand a little."""
+        archive = await self.exported(session, tmp_path)
+        zeros = bytes(4 * 1024 * 1024)
+        digest = hashlib.md5(zeros, usedforsecurity=False).hexdigest()
+        with zipfile.ZipFile(archive, "a", zipfile.ZIP_DEFLATED) as bundle:
+            bundle.writestr(f"files/{digest}", zeros)
+        monkeypatch.setattr(transfer, "EXPANSION_FLOOR", 0)
+        target_session, target_storage = target
+        await make_user(target_session, user_id=1, username="octocat")
+
+        with pytest.raises(RequestTooLargeError, match="expands to more than"):
+            await transfer.import_library(
+                target_session, archive=archive, storage_root=target_storage, file_limit=10**9
+            )
+        # The operator's own archive, restored from the command line, is not.
+        await transfer.import_library(target_session, archive=archive, storage_root=target_storage)
+
+    async def test_a_damaged_carried_file_is_refused(
+        self, session: AsyncSession, tmp_path: Path, target: tuple[AsyncSession, Path]
+    ) -> None:
+        archive = await self.exported(session, tmp_path)
+        with zipfile.ZipFile(archive) as bundle:
+            entry = next(info for info in bundle.infolist() if info.filename.startswith("files/"))
+        with archive.open("r+b") as raw:
+            # Past the local header, into the entry's bytes.
+            raw.seek(entry.header_offset + 26)
+            name_length, extra_length = struct.unpack("<HH", raw.read(4))
+            raw.seek(entry.header_offset + 30 + name_length + extra_length)
+            first = raw.read(1)
+            raw.seek(-1, 1)
+            raw.write(bytes([first[0] ^ 0xFF]))
+        target_session, target_storage = target
+        await make_user(target_session, user_id=1, username="octocat")
+
+        with pytest.raises(InvalidInputError, match="damaged"):
             await transfer.import_library(
                 target_session, archive=archive, storage_root=target_storage, file_limit=10**9
             )

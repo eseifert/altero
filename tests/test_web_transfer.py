@@ -179,6 +179,8 @@ class TestRestore:
             ("manifest.json", b"[]"),
             ("items.json", b"{}"),
             ("items.json", b"[null]"),
+            # A record without what an export writes into every one.
+            ("items.json", b"[{}]"),
             ("items.json", b""),
             ("items.json", None),
         ],
@@ -208,6 +210,29 @@ class TestRestore:
         assert response.status_code == 400
         titles = await ada.get(f"/web/libraries/{library.id}/items")
         assert [item["data"]["title"] for item in titles.json()["items"]] == ["Original title"]
+
+    async def test_a_document_of_deflated_nothing_is_refused_unparsed(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        library = await personal(session, 1)
+        path = f"/web/libraries/{library.id}/archive"
+        original = await ada.get(path)
+        bomb = io.BytesIO()
+        with (
+            zipfile.ZipFile(io.BytesIO(original.content)) as source,
+            zipfile.ZipFile(bomb, "w", zipfile.ZIP_DEFLATED) as target,
+        ):
+            for name in source.namelist():
+                if name == "items.json":
+                    # Kilobytes compressed; parsed, a few hundred megabytes.
+                    target.writestr(name, b"[" + b"{}," * 2_000_000 + b"{}]")
+                else:
+                    target.writestr(name, source.read(name))
+
+        response = await ada.post(path, headers=csrf(ada), **upload(bomb.getvalue()))
+
+        assert response.status_code == 413
+        assert "items.json expands to more than" in response.text
 
     async def test_an_archive_goes_back_into_the_library_it_came_from(
         self, ada: httpx2.AsyncClient, session: AsyncSession

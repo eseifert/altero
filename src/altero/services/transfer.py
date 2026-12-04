@@ -18,6 +18,7 @@ import asyncio
 import json
 import re
 import zipfile
+import zlib
 from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
@@ -61,6 +62,24 @@ FILE_PREFIX = "files/"
 #: The largest JSON document an uploaded archive may hold, uncompressed. Far
 #: beyond a large library's items, and short of what parsing would take down.
 DOCUMENT_LIMIT = 1024 * 1024 * 1024
+
+#: The largest manifest any archive may hold. One names a library and counts
+#: its contents; it is read before anything else, the command line's too.
+MANIFEST_LIMIT = 1024 * 1024
+
+#: How far an entry of an uploaded archive may expand, against its compressed
+#: size. PDFs barely compress and a library's JSON shrinks about tenfold, while
+#: deflated zeros or whitespace -- what a bomb is made of -- shrink a
+#: thousandfold, so a few kilobytes would otherwise parse into gigabytes of
+#: memory or fill the disk.
+EXPANSION_RATIO = 100
+
+#: What any entry may expand to, however small it is compressed.
+EXPANSION_FLOOR = 1024 * 1024
+
+#: What reading an archive's entry raises when its bytes are not what its
+#: directory promised: a bad checksum, a broken stream, a cipher.
+_DAMAGED = (zipfile.BadZipFile, zlib.error, EOFError, RuntimeError, NotImplementedError)
 
 #: An archived file is named by its digest, and that name is joined onto the
 #: file store's root to decide where it lands. Anything that is not a digest is
@@ -374,9 +393,13 @@ def read_manifest(archive: Path) -> dict[str, Any]:
 
     try:
         with zipfile.ZipFile(archive) as bundle:
+            # The size the entry declares is the most zipfile will inflate of
+            # it, so it can be judged before anything is read.
+            if bundle.getinfo(MANIFEST).file_size > MANIFEST_LIMIT:
+                raise InvalidInputError("That archive's manifest is too large")
             manifest = json.loads(bundle.read(MANIFEST))
             names = bundle.namelist()
-    except (zipfile.BadZipFile, KeyError, UnicodeDecodeError, json.JSONDecodeError) as error:
+    except (*_DAMAGED, KeyError, UnicodeDecodeError, json.JSONDecodeError) as error:
         raise InvalidInputError("That file is not an altero library archive") from error
 
     if not isinstance(manifest, dict):
@@ -492,6 +515,8 @@ async def import_library(
     await storelayout.ensure_current(session, storage_root)
 
     with zipfile.ZipFile(archive) as bundle:
+        if file_limit is not None:
+            _check_expansion(bundle)
         documents = {}
         for name in (
             "items.json",
@@ -507,8 +532,10 @@ async def import_library(
                 # of it, so it can be judged before anything is read.
                 if file_limit is not None and bundle.getinfo(name).file_size > DOCUMENT_LIMIT:
                     raise RequestTooLargeError(f"The archive's {name} is too large")
-                records = json.loads(bundle.read(name))
-            except (KeyError, ValueError, zipfile.BadZipFile) as error:
+                # Off the event loop: a large library's items take long enough
+                # to parse to hold up every other request this process serves.
+                records = await asyncio.to_thread(_read_document, bundle, name)
+            except (KeyError, ValueError, *_DAMAGED) as error:
                 raise InvalidInputError(
                     f"The archive is missing {name} or it is unreadable"
                 ) from error
@@ -912,6 +939,24 @@ async def _set_parents(
         )
 
 
+def _check_expansion(bundle: zipfile.ZipFile) -> None:
+    """Refuse an archive whose entries say they hold far more than they weigh.
+
+    Asked of the directory before a byte is inflated; zipfile inflates no
+    entry past the size it declares, so the declarations are what count.
+    """
+    for entry in bundle.infolist():
+        allowed = max(EXPANSION_RATIO * entry.compress_size, EXPANSION_FLOOR)
+        if entry.file_size > allowed:
+            raise RequestTooLargeError(
+                f"The archive's {entry.filename} expands to more than {allowed} bytes"
+            )
+
+
+def _read_document(bundle: zipfile.ZipFile, name: str) -> Any:
+    return json.loads(bundle.read(name))
+
+
 async def _unpack_files(
     bundle: zipfile.ZipFile,
     storage_root: Path,
@@ -945,8 +990,12 @@ async def _unpack_files(
             continue
         if limit is not None and bundle.getinfo(entry).file_size > limit:
             raise RequestTooLargeError(f"A file in the archive is larger than {limit} bytes")
-        with bundle.open(entry) as source:
-            digest = await storage.store_by_content(storage_root, source)
+        try:
+            with bundle.open(entry) as source:
+                digest = await storage.store_by_content(storage_root, source)
+        except _DAMAGED as error:
+            # Nothing of it is kept: the store takes a file whole or not at all.
+            raise InvalidInputError(f"The archive's {entry} is damaged") from error
         wrapped = digest != name and await asyncio.to_thread(
             storage.starts_like_zip, storage.file_path(storage_root, digest)
         )
