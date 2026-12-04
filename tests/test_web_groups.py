@@ -12,11 +12,11 @@ from datetime import UTC, datetime, timedelta
 import httpx2
 import pytest
 from fastapi import FastAPI
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import Invitation, Library, User
-from altero.services import invitations, passwords, webauth
+from altero.models import Invitation, Library, RegistrationBudget, User
+from altero.services import admin, invitations, passwords, webauth
 from altero.settings import Settings
 from tests import factories
 
@@ -60,6 +60,50 @@ async def ada(client: httpx2.AsyncClient) -> httpx2.AsyncClient:
     """One account, signed in. The first is always allowed to register."""
     assert (await sign_up(client)).status_code == 201
     return client
+
+
+class TestInvitationsAreMailSent:
+    """Each is a mail to an address and about a group of the inviter's choosing,
+    and anybody can make a group: so each is counted before it is sent."""
+
+    async def invite(self, client: httpx2.AsyncClient, group: dict, email: str) -> int:
+        response = await client.post(
+            f"/web/libraries/{group['id']}/invitations",
+            json={"email": email},
+            headers=csrf(client),
+        )
+        return response.status_code
+
+    async def test_one_address_gets_only_a_few_a_day(self, ada: httpx2.AsyncClient) -> None:
+        group = (await ada.post("/web/groups", json={"name": "Any"}, headers=csrf(ada))).json()
+
+        answers = [await self.invite(ada, group, "victim@example.org") for _ in range(6)]
+
+        assert answers == [201] * 5 + [429]
+        # Somebody else is still invited.
+        assert await self.invite(ada, group, "colleague@example.org") == 201
+
+    async def test_one_inviter_sends_only_so_many_an_hour(self, ada: httpx2.AsyncClient) -> None:
+        group = (await ada.post("/web/groups", json={"name": "Any"}, headers=csrf(ada))).json()
+
+        answers = [await self.invite(ada, group, f"person{n}@example.org") for n in range(31)]
+
+        assert answers == [201] * 30 + [429]
+
+    async def test_somebody_who_may_not_invite_spends_nothing(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        group = (await ada.post("/web/groups", json={"name": "Any"}, headers=csrf(ada))).json()
+        mallory = await admin.create_user(session, username="mallory")
+        mallory.password_hash = passwords.hash_password("correct horse battery")
+        await session.commit()
+        await ada.post("/web/auth/logout", headers=csrf(ada))
+        await sign_in(ada, "mallory")
+
+        refused = [await self.invite(ada, group, "victim@example.org") for _ in range(6)]
+
+        assert refused == [403] * 6
+        assert await session.scalar(select(func.count()).select_from(RegistrationBudget)) == 0
 
 
 class TestAnInvitationNeedsItsMailbox:

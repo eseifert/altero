@@ -88,8 +88,10 @@ class ValueTooLongError(InvalidInputError):
 class RegistrationLimitError(AlteroError):
     """A durable registration or mailbox budget has been spent."""
 
-    def __init__(self, retry_after: int) -> None:
-        super().__init__("Too many registration requests. Try again shortly.")
+    def __init__(
+        self, retry_after: int, message: str = "Too many registration requests. Try again shortly."
+    ) -> None:
+        super().__init__(message)
         self.retry_after = retry_after
 
 

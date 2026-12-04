@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Limit invitation emails to 30 an hour per inviter and five a day per address, so a group cannot be used to flood a mailbox.
 - Ask for the password before setting up an authenticator app, so a borrowed browser cannot lock its owner out.
 - View a zipped snapshot as the page inside it, as zotero.org does, and download it as the archive, rather than mislabelled bytes.
 - Refuse renaming a tag on notes with a key that cannot read notes, rather than rewriting notes it cannot see.

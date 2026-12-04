@@ -13,14 +13,20 @@ anyone is a group nobody can keep track of.
 
 import hashlib
 import secrets
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
+from altero.errors import (
+    ForbiddenError,
+    InvalidInputError,
+    NotFoundError,
+    RegistrationLimitError,
+)
 from altero.models import GroupMember, Invitation, Library, LibraryType, MemberPermission, User
-from altero.services import emailverify, groups, notifications, writes
+from altero.services import emailverify, groups, notifications, registrationlimits, writes
 from altero.services.groups import MEMBER_PERMISSIONS
 
 PENDING = "pending"
@@ -91,6 +97,31 @@ async def pending_for_email(session: AsyncSession, email: str, *, token: str | N
         conditions.append(Invitation.token_hash == hash_token(token))
     found = await session.scalar(select(Invitation).where(*conditions))
     return found is not None
+
+
+#: Invitations one account may send in an hour.
+INVITER_BUDGET = registrationlimits.Budget("invitation-sender", "", 30, timedelta(hours=1))
+
+#: Invitations one address may receive in a day, from everybody together.
+ADDRESS_BUDGET = registrationlimits.Budget("invitation-address", "", 5, timedelta(days=1))
+
+
+async def reserve_mail(session: AsyncSession, *, inviter: User, email: str) -> None:
+    """Spend one invitation from the inviter's budget and the address's.
+
+    Raises:
+        RegistrationLimitError: If either is spent, with when to try again.
+    """
+    try:
+        await registrationlimits.reserve(
+            session,
+            replace(INVITER_BUDGET, value=str(inviter.id)),
+            replace(ADDRESS_BUDGET, value=emailverify.normalise(email)),
+        )
+    except RegistrationLimitError as error:
+        raise RegistrationLimitError(
+            error.retry_after, "Too many invitations. Try again later."
+        ) from error
 
 
 async def invite_with_token(

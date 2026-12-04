@@ -571,11 +571,21 @@ async def invite_to_library(
     body: Annotated[InviteRequest, Body()],
     _csrf: CsrfDep,
 ) -> Response:
-    """Invite an address to a group library. Administrators only."""
+    """Invite an address to a group library. Administrators only.
+
+    Every invitation is a mail to an address of the inviter's choosing, naming
+    a group of the inviter's choosing, and anybody can make a group. So each
+    is held to two budgets before anything is sent: the inviter's, and the
+    address's, which no number of inviters can share out between them.
+    """
     library = await session.get(Library, library_id)
     if library is None:
         raise NotFoundError("No such library")
 
+    # Asked first, so somebody who may not invite cannot spend an address's
+    # budget and keep the group's real invitation from reaching it.
+    await invitations.require_admin(session, library, user)
+    await invitations.reserve_mail(session, inviter=user, email=body.email)
     record, token = await invitations.invite_with_token(
         session,
         library=library,
