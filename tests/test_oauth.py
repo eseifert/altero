@@ -1381,6 +1381,7 @@ class TestConfidentialClients:
         assert (await self.exchange_with(client, "wrong")).status_code == 401
         assert (await self.exchange_with(client, secret)).status_code == 200
         await session.refresh(registered)
+        assert registered.secret_hash is not None
         assert registered.secret_hash.startswith("sha256$")
         assert (await self.exchange_with(client, secret)).status_code == 200
 
