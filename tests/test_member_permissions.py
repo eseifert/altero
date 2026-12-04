@@ -322,6 +322,40 @@ class TestOwnItemsOnly:
 
         assert (await delete_item(client, AS_BOB, key)).status_code == 204
 
+    async def _note_under(
+        self, client: httpx2.AsyncClient, headers: dict[str, str], parent: str
+    ) -> str:
+        response = await client.post(
+            "/groups/100/items",
+            headers=headers | JSON,
+            json=[{"itemType": "note", "note": "<p>Mine</p>", "parentItem": parent}],
+        )
+        return str(response.json()["successful"]["0"]["key"])
+
+    async def test_the_member_cannot_remove_somebody_elses_child_with_their_parent(
+        self, client: httpx2.AsyncClient, session: AsyncSession, group: Library
+    ) -> None:
+        # Deleting a parent deletes what hangs from it, so a note somebody else
+        # wrote under Bob's item is not Bob's to take with it.
+        await restrict(session, group, MemberPermission.OWN)
+        parent = await add_item(client, AS_BOB)
+        note = await self._note_under(client, AS_ALICE, parent)
+
+        assert (await delete_item(client, AS_BOB, parent)).status_code == 403
+        for key in (parent, note):
+            response = await client.get(f"/groups/100/items/{key}", headers=AS_ALICE)
+            assert response.status_code == 200
+
+    async def test_the_member_still_removes_their_own_children_with_their_parent(
+        self, client: httpx2.AsyncClient, session: AsyncSession, group: Library
+    ) -> None:
+        await restrict(session, group, MemberPermission.OWN)
+        parent = await add_item(client, AS_BOB)
+        note = await self._note_under(client, AS_BOB, parent)
+
+        assert (await delete_item(client, AS_BOB, parent)).status_code == 204
+        assert (await client.get(f"/groups/100/items/{note}", headers=AS_ALICE)).status_code == 404
+
     async def test_the_member_cannot_change_somebody_elses(
         self, client: httpx2.AsyncClient, session: AsyncSession, group: Library
     ) -> None:

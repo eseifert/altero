@@ -40,6 +40,7 @@ from altero.models import (
     ItemTag,
     Library,
     LibraryType,
+    MemberPermission,
     StorageDownload,
     StorageUpload,
     Tag,
@@ -1725,6 +1726,25 @@ async def _drop_unused_tags(session: AsyncSession, tag_ids: list[int]) -> None:
         )
 
 
+async def _authors_below(session: AsyncSession, parents: list[int]) -> set[int | None]:
+    """Return who created each item below ``parents``, at any depth."""
+    authors: set[int | None] = set()
+    frontier = parents
+    for _level in range(_DEEPEST):
+        below: list[int] = []
+        for chunk in chunked(frontier):
+            rows = await session.execute(
+                select(Item.id, Item.created_by_user_id).where(Item.parent_id.in_(chunk))
+            )
+            for item_id, author in rows.tuples():
+                authors.add(author)
+                below.append(item_id)
+        if not below:
+            break
+        frontier = below
+    return authors
+
+
 async def delete_items(
     session: AsyncSession,
     library: Library,
@@ -1777,6 +1797,12 @@ async def delete_items(
                 # names something, which is what the grant was drawn to hide.
                 raise NotFoundError("Item does not exist")
             permit.require_remove(found[key][1])
+        if permit.permission == MemberPermission.OWN:
+            # What goes with an item is removed too, and a member held to
+            # their own items may not take somebody else's note or attachment
+            # out of the library by deleting the parent it hangs from.
+            for author in await _authors_below(session, [item_id for item_id, _ in found.values()]):
+                permit.require_remove(author)
 
     if found:
         await _remove(

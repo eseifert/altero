@@ -676,7 +676,7 @@ A role says whether somebody helps run the group; a permission says how far they
 Four decisions shape it:
 
 - **It only ever restricts.** It is applied last, after the key's permissions, membership and the group's own editing setting. A member marked `add` in a group where only administrators edit still cannot edit.
-- **Moving to the trash counts as removing**, because that is how the desktop deletes. Otherwise a member who may not delete could still empty the library. Restoring from the trash is allowed.
+- **Moving to the trash counts as removing**, because that is how the desktop deletes. Otherwise a member who may not delete could still empty the library. Restoring from the trash is allowed. Deleting an item deletes the notes and attachments under it, so `own` may delete one only when they are its own as well.
 - **The shared structure belongs to nobody.** Nothing records who made a collection, saved search or setting, so `own` treats all of them as somebody else's. Filing your own item into a collection is a change to the item and is allowed: contributors put their work where the group's structure says, but cannot restructure it.
 - **Administrators cannot be restricted.** They can edit any membership, including their own, so a restriction would be shown but not enforced. Making somebody an administrator clears theirs.
 
