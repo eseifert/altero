@@ -244,7 +244,14 @@ async def test_two_sweeps_at_once_send_one_digest(database: Database) -> None:
     from altero.services.mail import Message
 
     async with database.session_factory() as session:
-        session.add(User(id=2, username="bob", email="bob@example.org"))
+        session.add(
+            User(
+                id=2,
+                username="bob",
+                email="bob@example.org",
+                email_verified=datetime.now(UTC).replace(tzinfo=None),
+            )
+        )
         await session.flush()
         session.add(Library(type=LibraryType.USER, owner_id=2, version=0))
         library = Library(type=LibraryType.GROUP, owner_id=100, name="Kollaps", version=1)
