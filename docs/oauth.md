@@ -242,6 +242,8 @@ operate without it. Signing keys persist in the database.
 The consent page names the application, explains its permissions, highlights
 new permissions, and offers library or collection restrictions. Users sign in
 through their usual password, passkey or institutional provider first.
+Approving access to a library also asks them to confirm their identity, as
+linking Zotero Desktop does, unless they did so in the last five minutes.
 
 **Settings → Connected applications** shows permissions and restrictions.
 Disconnecting revokes access immediately.

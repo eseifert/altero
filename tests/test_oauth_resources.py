@@ -207,7 +207,7 @@ async def token_for(
 
     decided = await client.post(
         f"/web/oauth/pending/{handle}",
-        json={"approve": True, "resources": resources},
+        json={"approve": True, "resources": resources, "currentPassword": PASSWORD},
         headers=csrf(client),
     )
     assert decided.status_code == 200, decided.text
@@ -552,7 +552,7 @@ class TestACollectionOfAGroupLibrary:
 
         response = await client.post(
             f"/web/oauth/pending/{handle}",
-            json={"approve": True, "resources": ["groups/7"]},
+            json={"approve": True, "resources": ["groups/7"], "currentPassword": PASSWORD},
             headers=csrf(client),
         )
 

@@ -23,7 +23,7 @@ from altero.db import Database
 from altero.services import oauthclients
 from altero.settings import Settings
 from tests.idp.http import ALTERO_URL, live_browser
-from tests.test_web_routes import csrf_headers
+from tests.test_web_routes import PASSWORD, csrf_headers
 
 CLIENT_ID = "authlib+notebook"
 CALLBACK = "http://127.0.0.1:19874/callback"
@@ -116,7 +116,9 @@ async def authorize(browser: httpx2.AsyncClient, rp: RelyingParty) -> tuple[dict
     assert pending.status_code == 200
     assert pending.json()["clientId"] == CLIENT_ID
     decided = await browser.post(
-        f"/web/oauth/pending/{handle}", json={"approve": True}, headers=csrf_headers(browser)
+        f"/web/oauth/pending/{handle}",
+        json={"approve": True, "currentPassword": PASSWORD},
+        headers=csrf_headers(browser),
     )
     assert decided.status_code == 200
     return authorization, decided.json()["redirect"]
@@ -254,7 +256,9 @@ async def test_device_authorization_uses_browser_consent_and_authlib_token_excha
         assert claimed.status_code == 200
         handle = claimed.json()["handle"]
         decided = await browser.post(
-            f"/web/oauth/pending/{handle}", json={"approve": True}, headers=csrf_headers(browser)
+            f"/web/oauth/pending/{handle}",
+            json={"approve": True, "currentPassword": PASSWORD},
+            headers=csrf_headers(browser),
         )
         assert decided.status_code == 200
         assert decided.json()["redirect"] == "/app/device/done"

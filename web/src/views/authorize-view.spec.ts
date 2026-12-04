@@ -43,6 +43,22 @@ const PENDING = {
   grantedResources: [],
 }
 
+/**
+ * The identity check, which has its own tests. Here it only reports whether
+ * the browser has proved itself: a moment ago, unless a test says otherwise.
+ */
+function identity(ready: boolean) {
+  return {
+    name: 'ConfirmIdentity',
+    emits: ['update:ready', 'update:modelValue'],
+    template: '<div class="confirm-identity" />',
+    mounted(this: { $emit: (event: string, value: boolean) => void }) {
+      this.$emit('update:ready', ready)
+    },
+    methods: { refresh: () => undefined },
+  }
+}
+
 beforeEach(() => {
   setActivePinia(createPinia())
   i18n.global.locale.value = 'en-US'
@@ -55,7 +71,7 @@ async function flush(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve))
 }
 
-async function open(query = '?request=opaque') {
+async function open(query = '?request=opaque', proved = true) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -66,7 +82,9 @@ async function open(query = '?request=opaque') {
   await router.push(`/authorize${query}`)
   await router.isReady()
 
-  const wrapper = mount(AuthorizeView, { global: { plugins: [i18n, router] } })
+  const wrapper = mount(AuthorizeView, {
+    global: { plugins: [i18n, router], stubs: { ConfirmIdentity: identity(proved) } },
+  })
   await flush()
   return wrapper
 }
@@ -109,10 +127,27 @@ describe('the consent screen', () => {
     expect(wrapper.text()).not.toContain('Trustworthy Bank')
   })
 
-  it('has no password field, because signing in happens elsewhere', async () => {
-    const wrapper = await open()
+  it('will not approve a grant reaching a library until the browser proves itself', async () => {
+    const wrapper = await open('?request=opaque', false)
 
-    expect(wrapper.findAll('input[type="password"]')).toHaveLength(0)
+    expect(wrapper.find('.confirm-identity').exists()).toBe(true)
+    const allow = wrapper.findAll('button').find((button) => button.text() === 'Allow')
+    expect(allow?.attributes('disabled')).toBeDefined()
+  })
+
+  it('asks for no proof of a sign-in that reaches no library', async () => {
+    requestMock.mockResolvedValue({
+      ...PENDING,
+      scopes: ['openid', 'profile'],
+      reachesLibraries: false,
+      libraries: [],
+    })
+
+    const wrapper = await open('?request=opaque', false)
+
+    expect(wrapper.find('.confirm-identity').exists()).toBe(false)
+    const allow = wrapper.findAll('button').find((button) => button.text() === 'Allow')
+    expect(allow?.attributes('disabled')).toBeUndefined()
   })
 
   it('says plainly when nothing on offer reaches a library', async () => {

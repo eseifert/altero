@@ -145,7 +145,7 @@ async def grant(client: httpx2.AsyncClient, handle: str, approve: bool = True) -
     """Approve a pending authorization and return where the browser is sent."""
     response = await client.post(
         f"/web/oauth/pending/{handle}",
-        json={"approve": approve},
+        json={"approve": approve, "currentPassword": PASSWORD},
         headers=csrf(client),
     )
     assert response.status_code == 200, response.text
@@ -488,6 +488,45 @@ class TestSigningInGoesThroughTheOneDoor:
             )
 
         assert refused.status_code == 401
+
+    async def test_a_grant_reaching_a_library_needs_fresh_proof(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """It hands out a credential that outlives the session, so a browser
+        somebody walked away from is not enough, as for an API key."""
+        await make_client(session)
+        await make_account(client)
+        _, challenge = pkce()
+        started = await authorize(client, challenge=challenge, scope="openid library.read")
+        handle = started.headers["location"].split("request=")[1]
+
+        unproved = await client.post(
+            f"/web/oauth/pending/{handle}", json={"approve": True}, headers=csrf(client)
+        )
+        wrong = await client.post(
+            f"/web/oauth/pending/{handle}",
+            json={"approve": True, "currentPassword": "not it"},
+            headers=csrf(client),
+        )
+
+        assert unproved.status_code == 403
+        assert wrong.status_code == 403
+        assert "code=" in await grant(client, handle)
+
+    async def test_signing_in_somewhere_needs_no_fresh_proof(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        await make_client(session)
+        await make_account(client)
+        _, challenge = pkce()
+        started = await authorize(client, challenge=challenge, scope="openid profile")
+        handle = started.headers["location"].split("request=")[1]
+
+        response = await client.post(
+            f"/web/oauth/pending/{handle}", json={"approve": True}, headers=csrf(client)
+        )
+
+        assert response.status_code == 200
 
     async def test_approving_needs_the_csrf_token(
         self, client: httpx2.AsyncClient, session: AsyncSession
@@ -2353,6 +2392,24 @@ class TestTheDeviceGrant:
     two to disagree about what is being granted.
     """
 
+    async def test_approving_a_device_needs_fresh_proof(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        # Somebody at a borrowed browser could otherwise type in a code from
+        # their own machine and walk off with weeks of access to the library.
+        await make_client(session)
+        await make_account(client)
+        started = (await start_device(client)).json()
+        handle = (await enter_code(client, started["user_code"])).json()["handle"]
+
+        response = await client.post(
+            f"/web/oauth/pending/{handle}", json={"approve": True}, headers=csrf(client)
+        )
+
+        assert response.status_code == 403
+        polled = await poll_device(client, started["device_code"])
+        assert polled.json()["error"] == "authorization_pending"
+
     async def test_it_is_advertised(self, client: httpx2.AsyncClient) -> None:
         document = (await client.get("/.well-known/openid-configuration")).json()
 
@@ -2618,7 +2675,9 @@ class TestTheDeviceGrant:
         await session.commit()
 
         response = await client.post(
-            f"/web/oauth/pending/{handle}", json={"approve": True}, headers=csrf(client)
+            f"/web/oauth/pending/{handle}",
+            json={"approve": True, "currentPassword": PASSWORD},
+            headers=csrf(client),
         )
 
         assert response.status_code == 404

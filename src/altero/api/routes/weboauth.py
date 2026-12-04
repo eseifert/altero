@@ -13,6 +13,11 @@ took a password of its own would be the weakest door in the building, and it
 would be weakest precisely at the moment somebody is handing a stranger's
 application the keys to their library.
 
+Approving a request that reaches a library asks the browser to prove itself
+again, as linking a desktop client and making an API key do: the grant outlives
+the session, and a borrowed browser should not be enough to hand one out. That
+proof is the account's own re-authentication, not a password of this server's.
+
 Nothing here writes to a library. Approving an application creates a grant and
 an authorization code; no object is touched and no library version moves, for
 the same reason making a share does not -- see ``api/routes/webshares.py``.
@@ -25,10 +30,11 @@ from pydantic import BaseModel, Field
 from starlette.responses import JSONResponse, Response
 
 from altero.api.deps import SessionDep
-from altero.api.routes.web import CsrfDep, CurrentUserDep
+from altero.api.local_auth import SsoOnlyDep
+from altero.api.routes.web import AuthenticatedDep, CsrfDep, CurrentUserDep
 from altero.api.spa import MOUNT_PATH
 from altero.errors import InvalidInputError
-from altero.services import oauthserver
+from altero.services import account, oauthserver
 
 router = APIRouter(prefix="/web/oauth", tags=["web"])
 
@@ -50,6 +56,9 @@ class Decision(BaseModel):
 
     approve: bool
     resources: list[str] | None = None
+    #: Proof for a request that reaches a library, unless given in the last
+    #: few minutes; see :func:`altero.services.account.require_proof`.
+    current_password: str | None = Field(default=None, alias="currentPassword")
 
 
 @router.get("/pending/{handle}")
@@ -106,8 +115,10 @@ def _resource(entry: oauthserver.GrantedResource) -> dict[str, str | None]:
 @router.post("/pending/{handle}")
 async def decide(
     handle: str,
+    sso_only: SsoOnlyDep,
     session: SessionDep,
     user: CurrentUserDep,
+    browser: AuthenticatedDep,
     _csrf: CsrfDep,
     decision: Annotated[Decision, Body()],
 ) -> JSONResponse:
@@ -120,6 +131,12 @@ async def decide(
     waiting, and an application that knows it was refused can say so instead of
     spinning.
     """
+    if decision.approve and (await oauthserver.pending(session, handle, user)).reaches_libraries:
+        # A token reaching a library lives for weeks through its refresh
+        # token, as an API key does; it is given out on the same proof.
+        await account.require_proof(
+            session, user, browser, password=decision.current_password, sso_only=sso_only
+        )
     redirect = (
         await oauthserver.approve(session, handle, user, decision.resources)
         if decision.approve

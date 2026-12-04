@@ -11,9 +11,12 @@
  *
  * The route is guarded like any other, so somebody who is not signed in goes
  * through the ordinary sign-in first — with the second factor, the passkey or
- * the single sign-on their account actually has — and comes back here. There is
- * no password field on this page and there must never be one: a second way to
- * prove who you are is a second place for the second factor to be forgotten.
+ * the single sign-on their account actually has — and comes back here.
+ *
+ * A request that reaches a library also asks the browser to prove itself again,
+ * through the same `ConfirmIdentity` as linking a desktop client: the grant
+ * outlives the session, and a borrowed browser is not enough to hand one out.
+ * That is the account's own re-authentication, not a sign-in of this page's.
  */
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -21,6 +24,7 @@ import { useRoute } from 'vue-router'
 
 import { ApiError, request } from '@/api/client'
 import AppButton from '@/components/AppButton.vue'
+import ConfirmIdentity from '@/components/ConfirmIdentity.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
@@ -70,6 +74,12 @@ const pending = ref<PendingAuthorization | null>(null)
 const state = ref<'loading' | 'asking' | 'leaving' | 'failed'>('loading')
 const failure = ref<string | null>(null)
 const busy = ref(false)
+const password = ref('')
+const confirmed = ref(false)
+const identity = ref<InstanceType<typeof ConfirmIdentity> | null>(null)
+
+/** Whether approving needs the browser to prove itself first. */
+const needsProof = computed(() => pending.value?.reachesLibraries === true)
 
 /**
  * What each scope lets the application do, in a sentence rather than a token.
@@ -222,6 +232,8 @@ async function decide(approve: boolean): Promise<void> {
           // empty list and no list mean the same thing to the server and the
           // absent one is the one that reads as "I did not narrow this".
           ...(approve && narrowing.value ? { resources: [...chosen.value] } : {}),
+          // Absent when the browser proved itself a moment ago and nothing was typed.
+          ...(approve && needsProof.value && password.value ? { currentPassword: password.value } : {}),
         },
       },
     )
@@ -230,6 +242,10 @@ async function decide(approve: boolean): Promise<void> {
   } catch (thrown) {
     failure.value = message(thrown)
     busy.value = false
+    // The refusal may be a proof that lapsed while the page stood open.
+    await identity.value?.refresh()
+  } finally {
+    password.value = ''
   }
 }
 </script>
@@ -375,13 +391,20 @@ async function decide(approve: boolean): Promise<void> {
         }}
       </p>
 
+      <ConfirmIdentity
+        v-if="needsProof"
+        ref="identity"
+        v-model="password"
+        v-model:ready="confirmed"
+      />
+
       <p v-if="failure" class="auth-form__error" role="alert">{{ failure }}</p>
 
       <AppButton
         type="button"
         full-width
         :loading="busy"
-        :disabled="nothingChosen"
+        :disabled="nothingChosen || (needsProof && !confirmed)"
         @click="decide(true)"
       >
         {{ t('Allow') }}
