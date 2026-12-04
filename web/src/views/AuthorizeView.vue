@@ -203,6 +203,19 @@ onMounted(async () => {
     pending.value = await request<PendingAuthorization>(
       `/web/oauth/pending/${encodeURIComponent(handle.value)}`,
     )
+    // A grant already limited stays limited unless the person widens it: an
+    // application can send them back here whenever it likes, and a habitual
+    // Allow must not hand it the whole library.
+    if (pending.value.restricted) {
+      narrowing.value = true
+      chosen.value = new Set(
+        pending.value.grantedResources.map((resource) =>
+          resource.collectionKey === null
+            ? resource.library
+            : `${resource.library}/collections/${resource.collectionKey}`,
+        ),
+      )
+    }
     state.value = 'asking'
   } catch (thrown) {
     failure.value =

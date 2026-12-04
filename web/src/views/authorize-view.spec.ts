@@ -384,6 +384,33 @@ describe('the consent screen', () => {
     expect(wrapper.text()).toContain('Ada Lovelace → Reading')
   })
 
+  it('keeps a standing limit unless the person widens it', async () => {
+    requestMock.mockResolvedValue({
+      ...PENDING,
+      restricted: true,
+      grantedResources: [
+        {
+          library: 'users/1',
+          libraryName: 'Ada Lovelace',
+          collectionKey: 'READING1',
+          collectionName: 'Reading',
+        },
+        { library: 'groups/42', libraryName: 'Allowed', collectionKey: null, collectionName: null },
+      ],
+    })
+    const wrapper = await open()
+    requestMock.mockResolvedValue({ redirect: 'https://app.example.com/callback?code=abc' })
+
+    const allow = wrapper.findAll('button').find((button) => button.text() === 'Allow')
+    await allow?.trigger('click')
+    await flush()
+
+    expect(requestMock).toHaveBeenLastCalledWith('/web/oauth/pending/opaque', {
+      method: 'POST',
+      body: { approve: true, resources: ['users/1/collections/READING1', 'groups/42'] },
+    })
+  })
+
   it('says so when the link carries no request at all', async () => {
     const wrapper = await open('')
 

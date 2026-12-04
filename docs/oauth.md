@@ -99,7 +99,8 @@ Items inside the grant remain writable when scopes permit; new items must
 be filed within it.
 
 Restrictions persist when tokens are refreshed. Approving again replaces the
-grant rather than accumulating access. Deleting its last selected collection
+grant rather than accumulating access; the consent screen then starts from the
+current selection, so widening it is always a choice. Deleting its last selected collection
 does not turn a restricted grant into unrestricted access. API keys are unaffected.
 See [resource restrictions](compatibility.md#confining-a-grant-to-particular-resources)
 for endpoint behavior.
