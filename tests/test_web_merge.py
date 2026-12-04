@@ -12,8 +12,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from altero.models import GroupActivity, Item, Library, User
-from altero.services import groups, writes
+from altero.services import groups, pdfmerge, writes
+from altero.settings import Settings
 from tests import factories
+from tests.test_merge_attachments import attachment
 from tests.test_web_routes import csrf_headers, register
 
 
@@ -303,3 +305,35 @@ async def test_a_write_while_waiting_for_the_lock_invalidates_the_merge(
     assert not case.other.deleted
     assert case.other.field_values()["title"] == "Desktop's new title"
     assert case.master.field_values()["title"] == "Original"
+
+
+async def test_pdfs_are_read_before_the_library_is_locked(
+    client: httpx2.AsyncClient,
+    session: AsyncSession,
+    case: MergeCase,
+    settings: Settings,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Parsing one may take a subprocess half a minute, and the lock is the
+    whole database on SQLite: every other writer waited for every PDF."""
+    for parent in (case.master, case.other):
+        await attachment(session, case.library, parent, settings.storage_path)
+    events: list[str] = []
+    inspect, lock = pdfmerge.inspect_pdf, writes.lock_library
+
+    async def inspecting(*args: Any, **kwargs: Any) -> Any:
+        events.append("pdf")
+        return await inspect(*args, **kwargs)
+
+    async def locking(*args: Any, **kwargs: Any) -> Any:
+        events.append("lock")
+        return await lock(*args, **kwargs)
+
+    monkeypatch.setattr(pdfmerge, "inspect_pdf", inspecting)
+    monkeypatch.setattr(writes, "lock_library", locking)
+
+    response = await client.post(case.url, headers=headers(client), json=case.body())
+
+    assert response.status_code == 200, response.text
+    assert "pdf" in events
+    assert events.index("lock") > max(i for i, event in enumerate(events) if event == "pdf")

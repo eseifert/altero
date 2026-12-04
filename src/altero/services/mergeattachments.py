@@ -43,6 +43,53 @@ def _digest(path: Path) -> str:
         return hashlib.file_digest(source, lambda: hashlib.md5(usedforsecurity=False)).hexdigest()
 
 
+@dataclass
+class FileCache:
+    """What reading attachment files found, by the path each is stored at.
+
+    Stored files are named by their digest, so a path always holds the same
+    bytes: what was read before the library was locked is still true under the
+    lock, and a file the library has moved on to since is simply another path.
+    """
+
+    parsed: dict[tuple[Path, bool], pdfmerge.PDFInfo] = field(default_factory=dict)
+    byte_hashes: dict[Path, str | None] = field(default_factory=dict)
+
+
+def _stored_path(item: Item, root: Path | None) -> Path | None:
+    if root is None or item.field_values().get("linkMode") not in {"imported_file", "imported_url"}:
+        return None
+    digest = storage.stored_md5(item, root)
+    return storage.file_path(root, digest) if digest else None
+
+
+async def warm(children: list[Item], root: Path | None, *, locale: str) -> FileCache:
+    """Read every file a merge of these children could ask about, ahead of the lock.
+
+    Parsing a PDF takes a subprocess up to half a minute and hashing a large
+    file a while longer. Done while the library is locked -- on SQLite, the
+    whole database -- every other writer waited on it, and syncs failed on
+    ``busy_timeout``. :func:`plan_attachments` then finds the answers here.
+    """
+    cache = FileCache()
+    for item in children:
+        if item.item_type != "attachment" or (path := _stored_path(item, root)) is None:
+            continue
+        try:
+            cache.byte_hashes[path] = await asyncio.to_thread(_digest, path)
+            large = path.stat().st_size > pdfmerge.MAX_TEXT_FILE_SIZE
+        except OSError:
+            cache.byte_hashes[path] = None
+            continue
+        if _is_pdf(item) and (path, True) not in cache.parsed:
+            # With its text unless too large to hash it, which answers the
+            # question without text as well.
+            cache.parsed[(path, not large)] = await pdfmerge.inspect_pdf(
+                path, locale, text=not large
+            )
+    return cache
+
+
 async def plan_attachments(
     master: Item,
     others: list[Item],
@@ -52,6 +99,7 @@ async def plan_attachments(
     *,
     locale: str,
     cached_text: dict[int, str],
+    cache: FileCache | None = None,
 ) -> AttachmentPlan:
     """PDFs, then web attachments, then all remaining attachment types.
 
@@ -70,8 +118,9 @@ async def plan_attachments(
         key=lambda item: (collator.getSortKey(item.field_values().get("title", "")), item.id),
     )
     files: dict[int, Path | None] = {}
-    byte_hashes: dict[Path, str | None] = {}
-    parsed: dict[tuple[Path, bool], pdfmerge.PDFInfo] = {}
+    cache = cache or FileCache()
+    byte_hashes = cache.byte_hashes
+    parsed = cache.parsed
     parent_keys = {item.id: item.key for item in [master, *others, *attachments]}
 
     def parent_key(item: Item) -> str | None:
@@ -79,15 +128,7 @@ async def plan_attachments(
 
     def path_of(item: Item) -> Path | None:
         if item.id not in files:
-            mode = item.field_values().get("linkMode")
-            digest = (
-                storage.stored_md5(item, root)
-                if root is not None and mode in {"imported_file", "imported_url"}
-                else None
-            )
-            files[item.id] = (
-                storage.file_path(root, digest) if root is not None and digest else None
-            )
+            files[item.id] = _stored_path(item, root)
         return files[item.id]
 
     async def byte_hash(item: Item) -> str | None:

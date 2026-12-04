@@ -97,6 +97,32 @@ def _move_relations(
     relations[target.id].add((REPLACED, source_uri))
 
 
+async def read_files_ahead(
+    session: AsyncSession,
+    library: Library,
+    keys: list[str],
+    *,
+    storage_root: Path | None,
+    locale: str,
+) -> mergeattachments.FileCache:
+    """Read the files a merge of ``keys`` will compare, before anything is locked.
+
+    In a session of the caller's that is not the one the merge runs in: what it
+    loads must not be what the merge reads once the library is locked. Whether
+    the merge is allowed is asked there, under the lock, and an item that
+    changed in between only means a file read again.
+    """
+    targets = list(
+        await session.scalars(select(Item).where(Item.library_id == library.id, Item.key.in_(keys)))
+    )
+    children = list(
+        await session.scalars(
+            select(Item).where(Item.parent_id.in_([item.id for item in targets])).order_by(Item.id)
+        )
+    )
+    return await mergeattachments.warm(children, storage_root, locale=locale)
+
+
 async def merge_items(
     session: AsyncSession,
     library: Library,
@@ -110,6 +136,7 @@ async def merge_items(
     locale: str = "en-US",
     fields: dict[str, Any] | None = None,
     undo: list[dict[str, Any]] | None = None,
+    files: mergeattachments.FileCache | None = None,
 ) -> list[Item]:
     """Keep ``master``, move the duplicates' children and links, then trash them.
 
@@ -193,6 +220,7 @@ async def merge_items(
         storage_root,
         locale=locale,
         cached_text=cached_text,
+        cache=files,
     )
 
     tags = await items.tags_for(session, targets)

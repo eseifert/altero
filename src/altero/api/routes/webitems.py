@@ -1339,6 +1339,17 @@ async def merge_items(
         raise PreconditionRequiredError("If-Unmodified-Since-Version not provided")
     language = locales.normalise_language(locale or user.language) or locales.DEFAULT_LANGUAGE
 
+    # Every PDF parsed and file hashed before the lock, which on SQLite holds
+    # every other writer in the instance for as long as it is held.
+    async with request.app.state.database.session_factory() as ahead:
+        files = await merge_service.read_files_ahead(
+            ahead,
+            library,
+            [body.master, *body.others],
+            storage_root=request.app.state.settings.storage_path,
+            locale=language,
+        )
+
     library = await writes.lock_library(session, library)
     if library.version != expected:
         raise PreconditionFailedError("The library has changed; review the items before merging")
@@ -1359,6 +1370,7 @@ async def merge_items(
         locale=language,
         fields=body.fields,
         undo=inverse,
+        files=files,
     )
     await mergeundo.remember(session, library, user.id, inverse)
     rendered = await _rendered_all(session, changed, library, base_url)
