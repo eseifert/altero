@@ -14,13 +14,16 @@ test('an HTML attachment opened from the library runs nothing', async ({ page, c
   await expect(tab).not.toHaveTitle('ran')
 })
 
-test('an HTML attachment linked with a key in the query runs nothing', async ({ page }) => {
-  /* A link anybody holding a key can send to somebody signed in here. */
+test('an attachment link with a key in the query is refused and runs nothing', async ({ page }) => {
+  /* A link anybody holding a key can send to somebody signed in here. A file
+     URL may not carry a key at all, as on zotero.org, since such links get
+     published and hand out the key with the file. */
   const { page: key, key: apiKey } = state()
   await signIn(page)
 
-  await page.goto(`/users/1/items/${key}/file/view?key=${apiKey}`)
+  const response = await page.goto(`/users/1/items/${key}/file/view?key=${apiKey}`)
 
+  expect(response?.status()).toBe(400)
   await expect(page).not.toHaveTitle('ran')
 })
 
