@@ -185,8 +185,18 @@ def export_item(
     library: Library,
     base_url: str,
     tags: Sequence[tuple[str, int]] = (),
+    *,
+    published: bool = False,
 ) -> ExportItem:
-    """Return one stored item in the shape the export formats read."""
+    """Return one stored item in the shape the export formats read.
+
+    ``published`` leaves out what My Publications keeps to its owner -- the
+    tags and the two dates -- as the item's JSON there does.
+    """
+    if published:
+        return replace(
+            export_item(item, library, base_url), tags=(), date_added="", date_modified=""
+        )
     return ExportItem(
         item_type=item.item_type,
         key=item.key,
@@ -215,7 +225,12 @@ def export_items(
     library: Library,
     base_url: str,
     tags: Mapping[int, list[tuple[str, int]]] | None = None,
+    *,
+    published: bool = False,
 ) -> list[ExportItem]:
     """Return a page of stored items in the shape the export formats read."""
     tags = tags or {}
-    return [export_item(item, library, base_url, tags.get(item.id, [])) for item in items]
+    return [
+        export_item(item, library, base_url, tags.get(item.id, []), published=published)
+        for item in items
+    ]

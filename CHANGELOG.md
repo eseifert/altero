@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Leave private tags and dates out of My Publications in export formats such as RIS, BibTeX and CSV, as its JSON already did.
 - Refuse browser-restored archives whose entries inflate far past their size, damaged entries and malformed records with 4xx, not 500.
 - Hold a compressed request body, once inflated, to its route's size limit, and refuse compressed file uploads with 415.
 - Release the database connection while a file upload arrives, so slow uploads cannot stall every other request.

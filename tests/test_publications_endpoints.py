@@ -180,6 +180,37 @@ class TestWhatStaysPrivate:
             # The unpublished note under it is not counted either.
             assert entry["meta"]["numChildren"] == 0
 
+    @pytest.mark.parametrize(
+        "query",
+        [
+            "format=ris",
+            "format=bibtex",
+            "format=biblatex",
+            "format=csv",
+            "include=data,ris",
+            "include=bibtex",
+            "format=atom&content=ris",
+        ],
+    )
+    async def test_an_export_leaves_out_the_same(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library, query: str
+    ) -> None:
+        """Upstream exports from the publications JSON, so a format may not
+        carry what the JSON leaves out."""
+        item = await make_item(
+            session, library, key="SHWN2345", fields={"title": "Shown"}, in_publications=True
+        )
+        await tag_item(session, library, item, "private tag")
+        await session.commit()
+        added = item.date_added.strftime("%Y-%m-%d")
+
+        response = await client.get(f"/users/1/publications/items?{query}")
+
+        assert response.status_code == 200
+        assert "Shown" in response.text
+        assert "private tag" not in response.text
+        assert added not in response.text
+
     async def test_a_trashed_item_is_not_found(
         self, client: httpx2.AsyncClient, library: Library, secret: None
     ) -> None:

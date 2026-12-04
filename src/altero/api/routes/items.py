@@ -116,6 +116,8 @@ async def _with_included(
     base_url: str,
     query: ListQuery,
     tags: dict[int, list[tuple[str, int]]],
+    *,
+    published: bool = False,
 ) -> list[dict[str, Any]]:
     """Apply ``include`` to a page of serialized items.
 
@@ -160,7 +162,9 @@ async def _with_included(
         if wanted:
             # One item on its own, in each format asked for: a document per
             # entry rather than a file, which is what `include` means.
-            view = exportitem.export_item(item, library, base_url, tags.get(item.id, []))
+            view = exportitem.export_item(
+                item, library, base_url, tags.get(item.id, []), published=published
+            )
             for name in wanted:
                 envelope[name] = exportformats.render(Format(name), [view])
     return envelopes
@@ -210,7 +214,9 @@ async def render_items(
     ]
     if query is None:
         return envelopes
-    return await _with_included(envelopes, items, library, base_url, query, tags)
+    return await _with_included(
+        envelopes, items, library, base_url, query, tags, published=published
+    )
 
 
 async def render_item(
@@ -276,7 +282,12 @@ async def render_page(
         )
     elif query.response_format in EXPORT_FORMATS:
         exported = await export_items(
-            session, list(page.objects), library, base_url, query.response_format
+            session,
+            list(page.objects),
+            library,
+            base_url,
+            query.response_format,
+            published=published,
         )
 
     return listing_response(
@@ -300,6 +311,8 @@ async def export_items(
     library: Library,
     base_url: str,
     response_format: Format,
+    *,
+    published: bool = False,
 ) -> str:
     """Write items in one of the export formats.
 
@@ -310,7 +323,8 @@ async def export_items(
     """
     stored = await items_service.tags_for(session, items)
     return exportformats.render(
-        response_format, exportitem.export_items(list(items), library, base_url, stored)
+        response_format,
+        exportitem.export_items(list(items), library, base_url, stored, published=published),
     )
 
 
