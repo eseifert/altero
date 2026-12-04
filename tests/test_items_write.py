@@ -630,6 +630,67 @@ class TestReplaceAndUpdate:
         assert [i["key"] for i in trash] == ["AAAA2345"]
 
 
+UNCHANGED_OBJECTS: dict[str, tuple[dict[str, Any], dict[str, Any]]] = {
+    "items": ({"itemType": "book", "title": "Same"}, {"title": "Same"}),
+    "collections": ({"name": "Same"}, {"name": "Same"}),
+    "searches": (
+        {
+            "name": "Same",
+            "conditions": [{"condition": "title", "operator": "contains", "value": "S"}],
+        },
+        {"name": "Same"},
+    ),
+}
+
+
+class TestAnUnchangedSingleWrite:
+    """Re-sending an object as it is takes no version, as upstream's
+    `ApiController::handleObjectWrite` answers with the original one."""
+
+    @pytest.mark.parametrize("method", ["PUT", "PATCH"])
+    @pytest.mark.parametrize("kind", ["items", "collections", "searches"])
+    async def test_it_leaves_the_library_version_alone(
+        self, client: httpx2.AsyncClient, library: Library, kind: str, method: str
+    ) -> None:
+        created, patch = UNCHANGED_OBJECTS[kind]
+        posted = await client.post(
+            f"/users/1/{kind}", headers=JSON, json=[{"key": "SAME2345", **created}]
+        )
+        version = posted.headers["Last-Modified-Version"]
+        stored = (await client.get(f"/users/1/{kind}/SAME2345", headers=AUTH)).json()["data"]
+
+        response = await client.request(
+            method,
+            f"/users/1/{kind}/SAME2345",
+            headers=JSON | {"If-Unmodified-Since-Version": version},
+            json=stored if method == "PUT" else patch,
+        )
+
+        assert response.status_code == 204
+        assert response.headers["Last-Modified-Version"] == version
+        after = (await client.get(f"/users/1/{kind}/SAME2345", headers=AUTH)).json()
+        assert after["version"] == int(version)
+        assert after["data"] == stored
+        listing = await client.get(f"/users/1/{kind}?format=versions", headers=AUTH)
+        assert listing.headers["Last-Modified-Version"] == version
+
+    async def test_a_change_still_takes_one(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        posted = await client.post(
+            "/users/1/items", headers=JSON, json=[{"key": "SAME2345", "itemType": "book"}]
+        )
+        version = int(posted.headers["Last-Modified-Version"])
+
+        response = await client.patch(
+            "/users/1/items/SAME2345",
+            headers=JSON | {"If-Unmodified-Since-Version": str(version)},
+            json={"title": "Different"},
+        )
+
+        assert response.headers["Last-Modified-Version"] == str(version + 1)
+
+
 class TestThePatchLeavesTheTwoFlagsAlone:
     """``deleted`` and ``inPublications`` under a partial write.
 

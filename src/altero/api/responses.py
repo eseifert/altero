@@ -7,6 +7,7 @@ formats, so the logic lives here rather than in each route.
 from dataclasses import dataclass
 from typing import Any
 
+from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
 
@@ -53,6 +54,22 @@ def library_headers(version: int, total: int | None = None) -> dict[str, str]:
     if total is not None:
         headers["Total-Results"] = str(total)
     return headers
+
+
+async def finish_write(
+    session: AsyncSession, changed: bool, previous: int, version: int
+) -> Response:
+    """Commit a write answered 204, or undo it and keep the version if it changed nothing.
+
+    Upstream answers the library's original version when an object or setting
+    is sent as it already is (``ApiController::handleObjectWrite``), so a client
+    re-sending what it has does not send every other client into a sync.
+    """
+    if not changed:
+        await session.rollback()
+        return Response(status_code=204, headers=library_headers(previous))
+    await session.commit()
+    return Response(status_code=204, headers=library_headers(version))
 
 
 def not_modified(request: Request, version: int) -> Response | None:

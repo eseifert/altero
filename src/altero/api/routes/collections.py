@@ -23,6 +23,7 @@ from altero.api.jsonbody import read_json
 from altero.api.responses import (
     AtomFeed,
     entry_response,
+    finish_write,
     library_headers,
     listing_response,
     not_modified,
@@ -411,9 +412,11 @@ async def _write_single(
     if header_version is not None:
         payload = {"version": header_version, **payload}
 
+    library = await writes.lock_library(session, library)
     await collections_service.get_collection(session, library, collection_key, permit=access)
+    previous = library.version
     version = await writes.bump_library_version(session, library)
-    await object_writes.save_collection(
+    saved = await object_writes.save_collection(
         session,
         library,
         payload,
@@ -422,10 +425,9 @@ async def _write_single(
         replace=replace,
         require_version=True,
         permit=access,
+        detect_unchanged=True,
     )
-    await session.commit()
-
-    return Response(status_code=204, headers=library_headers(version))
+    return await finish_write(session, saved is not None, previous, version)
 
 
 @router.delete("/users/{user_id}/collections/{collection_key}")

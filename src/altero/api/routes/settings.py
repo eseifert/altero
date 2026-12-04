@@ -13,7 +13,7 @@ from starlette.responses import JSONResponse, Response
 
 from altero.api.deps import AccessDep, ReadableLibraryDep, SessionDep, WritableLibraryDep
 from altero.api.jsonbody import read_json
-from altero.api.responses import library_headers, not_modified
+from altero.api.responses import finish_write, library_headers, not_modified
 from altero.errors import ForbiddenError, InvalidInputError, RequestTooLargeError
 from altero.models import Library
 from altero.query import clamp_version
@@ -83,7 +83,7 @@ async def replace_settings(
             session, library, name, value, version, permit=access
         )
         changed = changed or saved is not None
-    finished = await _finish(session, changed, previous, version)
+    finished = await finish_write(session, changed, previous, version)
     if not refused:
         return finished
     failed = {
@@ -127,21 +127,7 @@ async def replace_setting(
     saved = await settings_service.save_setting(
         session, library, name, payload, version, permit=access
     )
-    return await _finish(session, saved is not None, previous, version)
-
-
-async def _finish(session: AsyncSession, changed: bool, previous: int, version: int) -> Response:
-    """Commit a settings write, or undo it and keep the version if it changed nothing.
-
-    Upstream rolls back and answers the library's original version when no
-    setting differed, so a client re-sending what it already sent does not
-    send every other client into a sync.
-    """
-    if not changed:
-        await session.rollback()
-        return Response(status_code=204, headers=library_headers(previous))
-    await session.commit()
-    return Response(status_code=204, headers=library_headers(version))
+    return await finish_write(session, saved is not None, previous, version)
 
 
 @router.delete("/users/{user_id}/settings/{name}")
