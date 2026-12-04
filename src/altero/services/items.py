@@ -255,6 +255,34 @@ def _confinement_filters(permit: Access | None) -> list[ColumnElement[bool]]:
     return [confined_to_collections(permit.collections)]
 
 
+def note_content() -> ColumnElement[bool]:
+    """True for what a credential without note access must not see.
+
+    The notes, and the images embedded in them, which are a note's children
+    and the only children a note can have. Upstream withholds the notes alone
+    (``itemTypeID != 1``), which left a note's images listed under its key and
+    downloadable with file access: the note's content, outside the note.
+    """
+    note = aliased(Item)
+    return or_(
+        Item.item_type == "note",
+        and_(
+            Item.parent_id.is_not(None),
+            Item.parent_id.in_(select(note.id).where(note.item_type == "note")),
+        ),
+    )
+
+
+async def is_note_content(session: AsyncSession, item: Item) -> bool:
+    """:func:`note_content` for an item already loaded."""
+    if item.item_type == "note":
+        return True
+    if item.parent_id is None or item.item_type != "attachment":
+        return False
+    parent = await session.scalar(select(Item.item_type).where(Item.id == item.parent_id))
+    return parent == "note"
+
+
 def _may_read_notes(permit: Access | None) -> bool:
     """Whether ``permit`` may read this library's notes.
 
@@ -622,7 +650,7 @@ async def build_item_query(
     filters += _confinement_filters(permit)
 
     if not _may_read_notes(permit):
-        filters.append(Item.item_type != "note")
+        filters.append(~note_content())
 
     # The trash is excluded everywhere except in the trash itself.
     if scope is not Scope.TRASH and not include_trashed:
@@ -670,7 +698,7 @@ async def build_item_query(
     outer: list[ColumnElement[bool]] = [Item.library_id == library.id, Item.id.in_(matched)]
     outer += _confinement_filters(permit)
     if not _may_read_notes(permit):
-        outer.append(Item.item_type != "note")
+        outer.append(~note_content())
     if published:
         # So is the scope itself: a published note under an unpublished item
         # would otherwise answer a search with that item, metadata and all.
@@ -832,7 +860,7 @@ async def get_item(
     item = await session.scalar(statement)
     if item is None:
         raise NotFoundError("Item does not exist")
-    if not _may_read_notes(permit) and item.item_type == "note":
+    if not _may_read_notes(permit) and await is_note_content(session, item):
         raise NotFoundError("Item does not exist")
     confined = permit.collections if permit is not None else None
     if confined is not None and not await in_collections(session, item, confined):
@@ -852,7 +880,7 @@ async def get_items(
     for chunk in chunked(list(keys)):
         statement = select(Item).where(Item.library_id == library.id, Item.key.in_(chunk))
         if not _may_read_notes(permit):
-            statement = statement.where(Item.item_type != "note")
+            statement = statement.where(~note_content())
         confined = permit.collections if permit is not None else None
         if confined is not None:
             statement = statement.where(confined_to_collections(confined))

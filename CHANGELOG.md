@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Hide images embedded in a note from keys without note access, which zotero.org lists and lets them download.
 - Compatibility checks pin Zotero 10.0.10, the release with the desktop fixes group libraries need.
 - Read and hash the PDFs a merge compares before locking the library, so other syncs no longer wait for them.
 - Check a SAML response's signature before using up the sign-in it names, so a forged one cannot cancel it.

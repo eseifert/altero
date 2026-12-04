@@ -334,7 +334,7 @@ read `/keys/current` and revoke itself.
 
 A credential says four things about a library: whether it may read it, write to it, read its notes, and download its files. An API key carries them as `library`, `write`, `notes` and `files`; an OAuth token as the scopes `library.read`, `library.write`, `notes.read` and `files.read`. Notes and files only ever narrow reading: without read access there are no notes or files either.
 
-**A hidden note is hidden completely.** Without note access, a note answers 404 by key and is missing from every listing, export, key list and version list. `numChildren` does not count it, and a tag carried only by hidden notes disappears from item-scoped tag lists. This is what zotero.org does. Serving the note with its text blanked would tell the caller it exists. A write naming a hidden note — in a batch, by key, or in a deletion — answers 404 the same way and changes nothing; zotero.org lets a batch through. New notes can still be created.
+**A hidden note is hidden completely**, with the images embedded in it. Without note access, a note answers 404 by key and is missing from every listing, export, key list and version list. `numChildren` does not count it, and a tag carried only by hidden notes disappears from item-scoped tag lists. This is what zotero.org does. Serving the note with its text blanked would tell the caller it exists. A write naming a hidden note — in a batch, by key, or in a deletion — answers 404 the same way and changes nothing; zotero.org lets a batch through. New notes can still be created.
 
 **Without file access, only the bytes are refused.** The download endpoints answer 403, but the attachment itself — with its `md5`, `filename` and `contentType` — is still served.
 
@@ -345,8 +345,11 @@ Two rules from zotero.org that are not guessable:
 
 **File access does not cover the full text.** A credential that may read the library may read an attachment's extracted text, even without file access — as on zotero.org. The consent screen's *Download your attachments* is about the files themselves.
 
-Two deliberate differences:
+Annotations are not notes: they are readable without note access, as on zotero.org.
 
+Three deliberate differences:
+
+- **Images embedded in a hidden note are hidden with it.** zotero.org withholds only the note, so its images stay listed under the note's key and can be downloaded with file access: the note's content outside the note.
 - **The restrictions apply to group libraries too.** zotero.org applies them only to the personal library. A consent screen that says *Read your notes* should mean it everywhere.
 - **Uploading depends on write access, not on file access.** At zotero.org one `files` permission covers both directions. Here it is named for downloading, and the consent screen says *Download your attachments*, so it does not also grant uploads. Write access and the group's file-editing setting decide who may upload.
 

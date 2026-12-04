@@ -44,6 +44,7 @@ from altero.services import shares
 from altero.services.auth import Access
 from altero.services.collections import get_collection, subtree
 from altero.services.deletions import forget_deletion, record_deletion
+from altero.services.items import note_content
 from altero.services.writes import check_object_version
 
 #: Longest a collection name may be: the width of upstream's column and this one.
@@ -639,7 +640,7 @@ async def rename_tag(
         on_notes = await session.scalar(
             select(Item.id)
             .join(ItemTag, ItemTag.item_id == Item.id)
-            .where(ItemTag.tag_id.in_(moved), Item.item_type == "note")
+            .where(ItemTag.tag_id.in_(moved), note_content())
             .limit(1)
         )
         if on_notes is not None:

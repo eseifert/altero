@@ -49,7 +49,14 @@ from altero.models import (
 from altero.services import itemdata
 from altero.services.auth import Access
 from altero.services.deletions import forget_deletion, record_deletions
-from altero.services.items import confined_to_collections, get_item, in_collections, tags_for
+from altero.services.items import (
+    confined_to_collections,
+    get_item,
+    in_collections,
+    is_note_content,
+    note_content,
+    tags_for,
+)
 from altero.services.objectwrites import MAX_TAG_LENGTH, parse_relations, resolve_tags
 from altero.services.writes import check_object_version
 
@@ -1264,7 +1271,12 @@ async def save_item(
             select(Item).where(Item.library_id == library.id, Item.key == str(target_key))
         )
 
-    if item is not None and permit is not None and not permit.notes and item.item_type == "note":
+    if (
+        item is not None
+        and permit is not None
+        and not permit.notes
+        and await is_note_content(session, item)
+    ):
         # A note withheld from this credential is not there for it, on the way
         # out or in: reading it is a 404, so writing it must be one too, and
         # before validation, whose messages would say what the item is.
@@ -1765,13 +1777,13 @@ async def delete_items(
     notes: set[str] = set()
     for chunk in chunked(named):
         rows = await session.execute(
-            select(Item.key, Item.id, Item.created_by_user_id, Item.item_type).where(
+            select(Item.key, Item.id, Item.created_by_user_id, note_content()).where(
                 Item.library_id == library.id, Item.key.in_(chunk)
             )
         )
-        for key, item_id, author, item_type in rows.tuples():
+        for key, item_id, author, of_a_note in rows.tuples():
             found[key] = (item_id, author)
-            if item_type == "note":
+            if of_a_note:
                 notes.add(key)
 
     if permit is not None:

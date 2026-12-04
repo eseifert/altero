@@ -23,6 +23,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.models import Item, Library, LibraryType
+from altero.services import storage
 from altero.services.auth import get_library
 from altero.settings import Settings
 from tests.factories import make_api_key, make_item, make_user, tag_item
@@ -239,6 +240,78 @@ class TestANoteIsHiddenWithoutNotesAccess:
 
         assert keys_in(listing) == {BOOK, NOTE, LOOSE, ATTACHMENT}
         assert single.json()["data"]["note"] == "<p>confidential</p>"
+
+
+IMAGE = "IMAG2345"
+IMAGE_BYTES = b"\x89PNG\r\n\x1a\n a picture pasted into a private note"
+FILES_ONLY = "F1lesButNoNot3sK3yF1les0"
+
+
+class TestWhatIsEmbeddedInAHiddenNoteIsHiddenToo:
+    """An image pasted into a note is its child and part of its content.
+
+    Upstream withholds only the notes, so their images stayed listed under the
+    hidden note's key, and a key with file access could download them.
+    """
+
+    @pytest.fixture
+    async def image(self, session: AsyncSession, library: Library, settings: Settings) -> None:
+        note = await session.scalar(select(Item).where(Item.key == NOTE))
+        assert note is not None
+        digest = hashlib.md5(IMAGE_BYTES, usedforsecurity=False).hexdigest()
+        storage.store_file(settings.storage_path, digest, IMAGE_BYTES)
+        await make_item(
+            session,
+            library,
+            key=IMAGE,
+            item_type="attachment",
+            parent=note,
+            fields={
+                "linkMode": "embedded_image",
+                "contentType": "image/png",
+                "md5": digest,
+                "mtime": "1",
+            },
+        )
+        await make_api_key(session, key=FILES_ONLY, user_id=1, name="Files", notes_read=False)
+
+    async def test_it_is_not_listed(self, client: httpx2.AsyncClient, image: None) -> None:
+        for path in ("/users/1/items", "/users/1/items?format=keys", "/users/1/items?since=0"):
+            response = await client.get(path, headers=WITHOUT)
+            assert IMAGE not in response.text, path
+            assert NOTE not in response.text, path
+
+    async def test_it_is_not_found_by_key_and_its_file_is_not_served(
+        self, client: httpx2.AsyncClient, image: None
+    ) -> None:
+        headers = {"Zotero-API-Key": FILES_ONLY}
+
+        assert (await client.get(f"/users/1/items/{IMAGE}", headers=headers)).status_code == 404
+        assert (await client.get(f"/users/1/items?itemKey={IMAGE}", headers=headers)).json() == []
+        for route in ("file", "file/view"):
+            response = await client.get(f"/users/1/items/{IMAGE}/{route}", headers=headers)
+            assert response.status_code == 404, route
+
+    async def test_it_cannot_be_written_or_deleted(
+        self, client: httpx2.AsyncClient, image: None
+    ) -> None:
+        written = await client.post(
+            "/users/1/items",
+            headers=WITHOUT | {"Content-Type": "application/json"},
+            json=[{"key": IMAGE, "version": 0, "title": "Mine now"}],
+        )
+        deleted = await client.delete(
+            f"/users/1/items/{IMAGE}", headers=WITHOUT | {"If-Unmodified-Since-Version": "10"}
+        )
+
+        assert written.json()["failed"]["0"]["code"] == 404
+        assert deleted.status_code == 404
+
+    async def test_a_full_key_still_sees_it(self, client: httpx2.AsyncClient, image: None) -> None:
+        response = await client.get(f"/users/1/items/{IMAGE}", headers=WITH)
+
+        assert response.status_code == 200
+        assert response.json()["data"]["parentItem"] == NOTE
 
 
 class TestAHiddenNoteCannotBeWritten:
