@@ -377,8 +377,12 @@ async def consume_assertion(
     except ForbiddenError:
         return RedirectResponse(_app_url(request, "/sign-in", error="refused"), 303)
 
-    pending = await authrequests.consume(session, request_id)
-    if pending is None or pending.provider_id != provider.id or pending.verified_saml is not None:
+    # Looked at, not spent: anybody who has seen a request's id -- the identity
+    # provider's logs, a browser's history -- could otherwise post an unsigned
+    # response naming it and cancel that sign-in. It is spent once the
+    # signature holds, which still lets only one response answer it.
+    waiting = await session.get(AuthRequest, request_id) if request_id else None
+    if waiting is None or waiting.provider_id != provider.id or waiting.verified_saml is not None:
         return RedirectResponse(_app_url(request, "/sign-in", error="expired"), 303)
 
     try:
@@ -397,6 +401,10 @@ async def consume_assertion(
         )
     except ForbiddenError, InvalidInputError:
         return RedirectResponse(_app_url(request, "/sign-in", error="refused"), 303)
+
+    pending = await authrequests.consume(session, request_id)
+    if pending is None or pending.provider_id != provider.id or pending.verified_saml is not None:
+        return RedirectResponse(_app_url(request, "/sign-in", error="expired"), 303)
 
     # A cross-site POST cannot present the SameSite=Lax browser binding.
     # Every purpose must finish on a top-level GET in the initiating browser.

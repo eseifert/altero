@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.models import AuthRequest, FederatedIdentity, IdentityProvider
 from altero.services import websessions
-from tests.test_saml import CERTIFICATE, IDP, authn_request, signed
+from tests.test_saml import CERTIFICATE, IDP, OTHER_KEY, authn_request, signed
 from tests.test_web_identity import add_provider
 from tests.test_web_identity import settings as settings
 from tests.test_web_routes import register
@@ -24,6 +24,7 @@ async def prepare(
     *,
     purpose: str = "link",
     authenticated: timedelta | None = timedelta(0),
+    forged_first: bool = False,
 ) -> str:
     assert (await register(client)).status_code == 201
     provider = await add_provider(
@@ -62,6 +63,18 @@ async def prepare(
         in_response_to=request_id,
         authenticated=authenticated,
     )
+    if forged_first:
+        # Signed by somebody else, naming a request id anybody could have seen.
+        forged = signed(
+            key=OTHER_KEY,
+            issuer=IDP,
+            audience=BASE,
+            recipient=f"{BASE}/web/auth/saml/campus/acs",
+            in_response_to=request_id,
+        )
+        acs = f"{BASE}/web/auth/saml/campus/acs"
+        refused = await client.send(httpx2.Request("POST", acs, data={"SAMLResponse": forged}))
+        assert "error=refused" in refused.headers["location"]
     # An actual cross-site POST has no existing session cookie. The browser
     # retains its jar and can send it on the subsequent top-level GET.
     response = await client.send(
@@ -89,6 +102,18 @@ async def test_a_saml_login_requires_the_starting_browser(
     completed = await client.get(location)
     assert completed.headers["location"] == f"{BASE}/app/settings/security"
     assert (await client.get("/web/auth/session")).json()["user"]["username"] == "grace-subject-id"
+
+
+async def test_a_forged_response_does_not_use_up_the_sign_in(
+    client: httpx2.AsyncClient, session: AsyncSession
+) -> None:
+    """Spending the request before the signature was checked let anybody who
+    had seen its id cancel the sign-in it belonged to."""
+    location = await prepare(client, session, purpose="login", forged_first=True)
+
+    completed = await client.get(location)
+
+    assert completed.headers["location"] == f"{BASE}/app/settings/security"
 
 
 @pytest.mark.parametrize("purpose", ["link", "reauth"])
