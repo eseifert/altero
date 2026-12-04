@@ -27,7 +27,7 @@ from altero.app import create_app
 from altero.errors import InvalidInputError
 from altero.models import LibraryType, TotpCredential, User, WebSession
 from altero.models.oauth import OAuthClient, OAuthCode, OAuthDeviceCode, OAuthToken
-from altero.services import admin, jws, oauthclients, oauthserver, webauth
+from altero.services import admin, jws, oauthclients, oauthserver, passwords, webauth
 from altero.services.auth import get_library
 from altero.settings import Settings
 from tests.factories import make_group, make_item, make_user
@@ -1322,6 +1322,67 @@ class TestConfidentialClients:
         assert secret is not None
         assert registered.secret_hash is not None
         assert secret not in registered.secret_hash
+
+    async def approved(self, client: httpx2.AsyncClient) -> tuple[str, str]:
+        """Walk consent; return the code and its verifier."""
+        verifier, challenge = pkce()
+        started = await authorize(client, challenge=challenge)
+        handle = started.headers["location"].split("request=")[1]
+        return code_from(await grant(client, handle)), verifier
+
+    async def exchange(
+        self, client: httpx2.AsyncClient, approved: tuple[str, str], secret: str | None
+    ) -> httpx2.Response:
+        code, verifier = approved
+        return await client.post(
+            "/oauth/token",
+            data={
+                "grant_type": "authorization_code",
+                "client_id": "notebook",
+                "client_secret": secret or "",
+                "code": code,
+                "code_verifier": verifier,
+                "redirect_uri": REDIRECT,
+            },
+        )
+
+    async def exchange_with(
+        self, client: httpx2.AsyncClient, secret: str | None
+    ) -> httpx2.Response:
+        return await self.exchange(client, await self.approved(client), secret)
+
+    async def test_checking_it_costs_no_password_hash(
+        self, client: httpx2.AsyncClient, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A secret is 256 random bits, which nobody guesses: Argon2 bought
+        nothing and gave every unauthenticated token request 64 MiB of work,
+        from the pool sign-in waits on."""
+        _, secret = await make_client(session, confidential=True)
+        await make_account(client)
+        first, second = await self.approved(client), await self.approved(client)
+
+        async def refused(*args: object) -> bool:
+            raise AssertionError("a client secret was checked as a password")
+
+        monkeypatch.setattr(passwords, "verify_password_async", refused)
+
+        assert (await self.exchange(client, first, "wrong")).status_code == 401
+        assert (await self.exchange(client, second, secret)).status_code == 200
+
+    async def test_a_secret_from_an_earlier_release_still_works_and_is_replaced(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        registered, secret = await make_client(session, confidential=True)
+        assert secret is not None
+        registered.secret_hash = passwords.hash_password(secret)
+        await session.commit()
+        await make_account(client)
+
+        assert (await self.exchange_with(client, "wrong")).status_code == 401
+        assert (await self.exchange_with(client, secret)).status_code == 200
+        await session.refresh(registered)
+        assert registered.secret_hash.startswith("sha256$")
+        assert (await self.exchange_with(client, secret)).status_code == 200
 
     async def test_the_secret_may_be_presented_as_http_basic(
         self, client: httpx2.AsyncClient, session: AsyncSession

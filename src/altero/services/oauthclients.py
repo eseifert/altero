@@ -12,8 +12,12 @@ use of it. An instance with no clients registered has an authorization server
 that will not issue anything, which is the correct resting state.
 """
 
+import asyncio
+import hashlib
+import hmac
 import re
 import secrets
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urlparse
 
 from sqlalchemy import select
@@ -196,7 +200,7 @@ async def create(
     secret_hash: str | None = None
     if confidential:
         raw_secret = secrets.token_urlsafe(32)
-        secret_hash = await passwords.hash_password_async(raw_secret)
+        secret_hash = _digest(raw_secret)
 
     client = OAuthClient(
         client_id=client_id,
@@ -213,17 +217,41 @@ async def create(
     return client, raw_secret
 
 
+#: How a client secret is stored: its SHA-256, behind this prefix. A secret is
+#: 256 random bits, which no guessing gets near, so a password hash's cost buys
+#: nothing -- and made every unauthenticated request to the token endpoint
+#: spend 64 MiB of Argon2, from the pool sign-in waits on.
+_SHA256 = "sha256$"
+
+#: Where a secret stored by an earlier release, as Argon2, is checked: one at
+#: a time and apart from sign-in, so a flood of them holds up only itself.
+_LEGACY = ThreadPoolExecutor(max_workers=1, thread_name_prefix="altero-client-secret")
+
+
+def _digest(secret: str) -> str:
+    return _SHA256 + hashlib.sha256(secret.encode("utf-8", "surrogatepass")).hexdigest()
+
+
 async def verify_secret(client: OAuthClient, secret: str | None) -> bool:
     """Return whether ``secret`` authenticates ``client``.
 
     A public client has no secret and authenticates by nothing at all, which is
-    what PKCE is for. A confidential one must present its own; a *missing*
-    secret for a confidential client is checked against a dummy hash rather than
-    short-circuited, so the answer takes the same time either way.
+    what PKCE is for. A confidential one must present its own, compared in
+    constant time whether or not one was sent. A secret an earlier release
+    stored as Argon2 is checked that way once, and its digest stored in its
+    place when it matches; the caller's commit keeps it.
     """
-    if client.secret_hash is None:
+    stored = client.secret_hash
+    if stored is None:
         return True
-    return await passwords.verify_password_async(client.secret_hash, secret or "")
+    presented = secret or ""
+    if stored.startswith(_SHA256):
+        return hmac.compare_digest(stored, _digest(presented))
+    loop = asyncio.get_running_loop()
+    if not await loop.run_in_executor(_LEGACY, passwords.verify_password, stored, presented):
+        return False
+    client.secret_hash = _digest(presented)
+    return True
 
 
 async def all_clients(session: AsyncSession) -> list[OAuthClient]:

@@ -70,8 +70,9 @@ class OAuthClient(Base):
     #: What the consent screen calls it. Shown to whoever is being asked to
     #: approve, so it is the name that has to be trustworthy, not the id.
     name: Mapped[str] = mapped_column(String(128), default="")
-    #: Argon2 hash of the client secret, for a confidential client. ``None``
-    #: means public: a browser or desktop application that cannot keep one, and
+    #: The client secret's SHA-256 behind ``sha256$`` -- or, from an earlier
+    #: release, its Argon2 hash, replaced at its next use -- for a confidential
+    #: client. ``None`` means public: a browser or desktop application that cannot keep one, and
     #: is therefore held up by PKCE alone.
     secret_hash: Mapped[str | None] = mapped_column(String(255), default=None)
     #: Permitted redirect URIs, one per line, matched exactly -- with the one

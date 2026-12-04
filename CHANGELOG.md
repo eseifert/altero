@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Check OAuth client secrets by SHA-256, not Argon2, so token requests cannot hold up sign-ins; older secrets are upgraded when used.
 - Answer a password reset request before looking the address up or mailing, so its timing no longer shows who has an account.
 - Stop streaming a library's changes to subscriptions that may no longer read it, such as a removed member or a group made private.
 - Limit invitation emails to 30 an hour per inviter and five a day per address, so a group cannot be used to flood a mailbox.
