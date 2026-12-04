@@ -517,6 +517,8 @@ async def update_group(
         # one of them would show two names for one group.
         library.name = values["name"]
 
+    if library.public != _is_public(group):
+        streaming.note_visibility_change(session.sync_session)
     library.public = _is_public(group)
     # Editing may have become an administrators' matter.
     await shares.revoke_unbacked(session, library)

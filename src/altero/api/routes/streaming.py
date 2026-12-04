@@ -348,29 +348,35 @@ class Connection:
         await self._resync(message)
 
     async def _recheck(self, topic: str) -> None:
-        """Drop the subscriptions to ``topic`` whose credential has stopped working.
+        """Drop what may no longer hear of ``topic``.
 
         A key deleted, a token revoked or an account suspended used to go on
         hearing of every change to the libraries it had subscribed to, for as
-        long as the socket stayed open. Asked of a subscription at most once a
-        minute, so a busy library does not cost a lookup per event.
+        long as the socket stayed open; so did a member removed from a group,
+        and a connection without a key watching a group made private. Asked of
+        a subscription at most once a minute, so a busy library does not cost
+        a lookup per event.
         """
         now = asyncio.get_running_loop().time()
         due = [
             entry
             for entry in self.subscriptions.values()
-            if entry.api_key is not None
-            and topic in entry.topics
-            and now - entry.checked >= RECHECK_SECONDS
+            if topic in entry.topics and now - entry.checked >= RECHECK_SECONDS
         ]
         if not due:
             return
         async with self._session() as session:
             for entry in due:
-                if await self._still_valid(session, entry):
-                    entry.checked = now
-                else:
-                    await self._withdraw(entry)
+                credential = None
+                if entry.api_key is not None:
+                    if not await self._still_valid(session, entry):
+                        await self._withdraw(entry)
+                        continue
+                    credential = await auth.authenticate(session, entry.api_key)
+                if topic not in await _readable_topics(session, credential):
+                    entry.topics.discard(topic)
+                    await self._announce("topicRemoved", entry, topic)
+                entry.checked = now
 
     async def _still_valid(self, session: AsyncSession, entry: Subscription) -> bool:
         try:
@@ -386,11 +392,12 @@ class Connection:
         self.subscriptions.pop(entry.api_key, None)
 
     async def _resync(self, message: AccessChanged) -> None:
-        """Re-resolve the automatic subscriptions and report what moved.
+        """Re-resolve the subscriptions the change concerns and report what moved.
 
-        Only the ones that named no topics: a client that listed its topics
-        chose them, and adding one it did not ask for would be this server
-        deciding what it watches.
+        An automatic one, which named no topics, follows what its credential
+        can reach both ways. One that listed its topics chose them, and adding
+        one it did not ask for would be this server deciding what it watches:
+        it only loses those it may no longer read.
         """
         # Every connection hears every change, so the ones that cannot concern
         # it are passed over before anything is opened or authenticated: a
@@ -398,7 +405,7 @@ class Connection:
         concerned = [
             entry
             for entry in self.subscriptions.values()
-            if entry.automatic and entry.user_id in (None, message.user_id)
+            if entry.user_id == message.user_id or (entry.automatic and entry.user_id is None)
         ]
         if not concerned:
             return
@@ -419,11 +426,12 @@ class Connection:
                     continue
 
                 current = await _readable_topics(session, api_key)
-                for topic in sorted(current - entry.topics):
-                    await self._announce("topicAdded", entry, topic)
+                if entry.automatic:
+                    for topic in sorted(current - entry.topics):
+                        await self._announce("topicAdded", entry, topic)
                 for topic in sorted(entry.topics - current):
                     await self._announce("topicRemoved", entry, topic)
-                entry.topics = current
+                entry.topics = current if entry.automatic else entry.topics & current
 
     async def _announce(self, event: str, entry: Subscription, topic: str) -> None:
         payload: dict[str, Any] = {"event": event, "topic": topic}

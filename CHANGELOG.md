@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Stop streaming a library's changes to subscriptions that may no longer read it, such as a removed member or a group made private.
 - Limit invitation emails to 30 an hour per inviter and five a day per address, so a group cannot be used to flood a mailbox.
 - Ask for the password before setting up an authenticator app, so a borrowed browser cannot lock its owner out.
 - View a zipped snapshot as the page inside it, as zotero.org does, and download it as the archive, rather than mislabelled bytes.

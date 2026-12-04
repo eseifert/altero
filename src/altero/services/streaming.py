@@ -59,9 +59,14 @@ class TopicUpdated:
 
 @dataclass(frozen=True, slots=True)
 class AccessChanged:
-    """What one user may reach has changed, so their topics need re-checking."""
+    """What one user may reach has changed, so their topics need re-checking.
 
-    user_id: int
+    ``user_id`` is ``None`` when what changed is what anybody may reach: a
+    group made public or private, which only connections without a key watch
+    for that reason.
+    """
+
+    user_id: int | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -179,6 +184,11 @@ def note_access_change(session: Session | Any, user_id: int) -> None:
     lost.
     """
     _pending(session)[f"access:{user_id}"] = AccessChanged(user_id=user_id)
+
+
+def note_visibility_change(session: Session | Any) -> None:
+    """Record that what a connection without a key may reach has changed."""
+    _pending(session)["access:public"] = AccessChanged(user_id=None)
 
 
 @event.listens_for(Session, "after_commit")

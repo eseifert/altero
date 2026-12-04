@@ -27,8 +27,8 @@ from altero.api.routes.streaming import (
     STREAM_PATH,
     TOO_MANY_SUBSCRIPTIONS,
 )
-from altero.models import ApiKey, User
-from altero.services import admin, auth
+from altero.models import ApiKey, Library, User
+from altero.services import admin, auth, groups
 from altero.services import login as login_service
 from altero.services.streaming import RETRY_MILLISECONDS, broker
 from tests import factories
@@ -610,6 +610,88 @@ class TestACredentialThatStopsWorking:
             (event,) = receive(socket)
 
         assert event == {"event": "topicRemoved", "apiKey": KEY, "topic": "/users/1"}
+
+
+class TestALibraryThatStopsBeingReadable:
+    """A subscription that named its topics kept hearing of a library its
+    credential could no longer read: a member's after leaving the group, a
+    stranger's after the group became private."""
+
+    async def public_group(self, session: AsyncSession) -> Library:
+        library = await factories.make_group(session, group_id=7, owner_id=1, public=True)
+        group = await groups.get_group(session, library)
+        group.type = "PublicOpen"
+        group.library_reading = "all"
+        await session.commit()
+        return library
+
+    def subscribe(self, socket, api_key: str | None) -> None:  # type: ignore[no-untyped-def]
+        entry: dict = {"topics": ["/groups/7"]}
+        if api_key is not None:
+            entry["apiKey"] = api_key
+        socket.send_text(json.dumps({"action": "createSubscriptions", "subscriptions": [entry]}))
+        receive(socket)
+
+    async def test_a_removed_member_stops_hearing_of_the_group(
+        self, account, session: AsyncSession, http: TestClient
+    ) -> None:
+        member = await factories.make_user(session, user_id=2, username="member")
+        key = "MemberKeyMemberKeyMember"
+        await factories.make_api_key(session, key=key, user_id=2, all_groups_read=True)
+        library = await factories.make_group(session, group_id=7, owner_id=1, members={2: "member"})
+
+        with http.websocket_connect(STREAM_PATH) as socket:
+            receive(socket)
+            self.subscribe(socket, key)
+            await groups.remove_member(session, library, member)
+            await session.commit()
+            (event,) = receive(socket)
+
+        assert event == {"event": "topicRemoved", "apiKey": key, "topic": "/groups/7"}
+
+    async def test_a_stranger_stops_hearing_of_a_group_made_private(
+        self, account, session: AsyncSession, http: TestClient
+    ) -> None:
+        library = await self.public_group(session)
+        owner = await session.get(User, 1)
+        assert owner is not None
+
+        with http.websocket_connect(STREAM_PATH) as socket:
+            receive(socket)
+            self.subscribe(socket, None)
+            group = await groups.get_group(session, library)
+            await groups.update_group(
+                session, library, group, {"type": "Private"}, actor=owner, replace=False
+            )
+            await session.commit()
+            (event,) = receive(socket)
+
+        assert event == {"event": "topicRemoved", "topic": "/groups/7"}
+
+    async def test_a_change_nobody_announced_is_noticed_in_time(
+        self, account, session: AsyncSession, http: TestClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Made private by another process, which tells nobody: the next
+        change to the group is not announced to the stranger, who is told it
+        lost the topic instead."""
+        monkeypatch.setattr(streaming_route, "RECHECK_SECONDS", 0.0)
+        library = await self.public_group(session)
+        await factories.make_api_key(
+            session, key="OwnerKeyOwnerKeyOwnerKey", all_groups_read=True, all_groups_write=True
+        )
+
+        with http.websocket_connect(STREAM_PATH) as socket:
+            receive(socket)
+            self.subscribe(socket, None)
+            group = await groups.get_group(session, library)
+            group.type = "Private"
+            library.public = False
+            await session.commit()
+            owner = {"Zotero-API-Key": "OwnerKeyOwnerKeyOwnerKey"}
+            http.post("/groups/7/items", json=ITEM, headers=owner)
+            (event,) = receive(socket)
+
+        assert event == {"event": "topicRemoved", "topic": "/groups/7"}
 
 
 class TestTheBroker:
