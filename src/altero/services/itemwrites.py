@@ -47,7 +47,7 @@ from altero.models import (
 )
 from altero.services import itemdata
 from altero.services.auth import Access
-from altero.services.deletions import record_deletions
+from altero.services.deletions import forget_deletion, record_deletions
 from altero.services.items import confined_to_collections, get_item, in_collections, tags_for
 from altero.services.objectwrites import MAX_TAG_LENGTH, parse_relations, resolve_tags
 from altero.services.writes import check_object_version
@@ -1304,6 +1304,13 @@ async def save_item(
             key=coerce_key(str(target_key) if target_key else None),
             version=version,
         )
+        if target_key:
+            # A key that comes back -- a desktop keeping its edit over a remote
+            # deletion, or replacing the online library -- leaves the deletion
+            # log, as upstream's `Zotero_Item::save` has it. A client that last
+            # synced before the deletion fetches the item first and applies
+            # `/deleted` after, and would otherwise erase what it just fetched.
+            await forget_deletion(session, library, DeletedObjectType.ITEM, item.key)
     else:
         if permit is not None:
             if permit.collections is not None and not await in_collections(

@@ -57,6 +57,52 @@ class TestCreate:
         assert response.headers["Last-Modified-Version"] == "10"
         assert (await client.get(f"/users/1/{kind}/MISSING2", headers=AUTH)).status_code == 404
 
+    @pytest.mark.parametrize("kind", ["items", "collections", "searches"])
+    async def test_a_recreated_object_leaves_the_deletion_log(
+        self, client: httpx2.AsyncClient, library: Library, kind: str
+    ) -> None:
+        # A client that last synced before the deletion fetches the object and
+        # then applies `/deleted`; were the key still listed, it would erase the
+        # copy it had just downloaded and never see it again.
+        data = {
+            "items": {"itemType": "book", "title": "Returning"},
+            "collections": {"name": "Returning"},
+            "searches": {
+                "name": "Returning",
+                "conditions": [{"condition": "title", "operator": "contains", "value": "R"}],
+            },
+        }[kind]
+        created = await client.post(
+            f"/users/1/{kind}", headers=JSON, json=[{"key": "BACK2345", **data}]
+        )
+        assert created.json()["successful"]["0"]["key"] == "BACK2345"
+        parameter = {"items": "itemKey", "collections": "collectionKey", "searches": "searchKey"}
+        deleted = await client.delete(
+            f"/users/1/{kind}?{parameter[kind]}=BACK2345",
+            headers=AUTH
+            | {"If-Unmodified-Since-Version": created.headers["Last-Modified-Version"]},
+        )
+        assert deleted.status_code == 204
+        log = (await client.get("/users/1/deleted?since=0", headers=AUTH)).json()
+        assert log[kind] == ["BACK2345"]
+
+        # A recreation that fails leaves the record where it was.
+        refused = await client.post(
+            f"/users/1/{kind}",
+            headers=JSON,
+            json=[{"key": "BACK2345", "version": 0, **data, "unknownProperty": 1}],
+        )
+        assert refused.json()["failed"]["0"]["code"] == 400
+        log = (await client.get("/users/1/deleted?since=0", headers=AUTH)).json()
+        assert log[kind] == ["BACK2345"]
+
+        recreated = await client.post(
+            f"/users/1/{kind}", headers=JSON, json=[{"key": "BACK2345", "version": 0, **data}]
+        )
+        assert recreated.json()["successful"]["0"]["key"] == "BACK2345"
+        log = (await client.get("/users/1/deleted?since=0", headers=AUTH)).json()
+        assert log[kind] == []
+
     async def test_an_item_is_created(self, client: httpx2.AsyncClient, library: Library) -> None:
         response = await client.post(
             "/users/1/items", headers=JSON, json=[{"itemType": "book", "title": "Moby-Dick"}]

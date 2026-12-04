@@ -7,6 +7,8 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Drop a recreated item, collection or search from `/deleted`, as zotero.org does, and resend those earlier releases left there.
+
 ## [1.0.0-rc.4] — 2026-11-30
 
 This release candidate fixes security issues found in a review before 1.0.0,

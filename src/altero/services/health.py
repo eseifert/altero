@@ -39,7 +39,7 @@ async def migration_revision(session: AsyncSession) -> str | None:
 #: The Alembic revision this release's models are written against. Kept here,
 #: and checked against the migrations by the test suite, because an installed
 #: wheel carries no migrations to read it from.
-SCHEMA_REVISION = "9f3a72c8d641"
+SCHEMA_REVISION = "7e2c3d84b07f"
 
 
 async def schema_problem(session: AsyncSession) -> str | None:

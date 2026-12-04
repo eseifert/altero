@@ -252,7 +252,12 @@ async def save_collection(
     if collection is None:
         if target_key:
             check_object_version(0, payload.get("version"), required=False)
-        collection = Collection(library_id=library.id, key=coerce_key(target_key), version=version)
+        new_key = coerce_key(target_key)
+        if target_key:
+            # A key that comes back leaves the deletion log; see `save_item`.
+            # Before the row is added, so the delete does not flush it early.
+            await forget_deletion(session, library, DeletedObjectType.COLLECTION, new_key)
+        collection = Collection(library_id=library.id, key=new_key, version=version)
         session.add(collection)
     else:
         check_object_version(collection.version, payload.get("version"), required=require_version)
@@ -401,7 +406,12 @@ async def save_search(
     if search is None:
         if target_key:
             check_object_version(0, payload.get("version"), required=False)
-        search = SavedSearch(library_id=library.id, key=coerce_key(target_key), version=version)
+        new_key = coerce_key(target_key)
+        if target_key:
+            # A key that comes back leaves the deletion log; see `save_item`.
+            # Before the row is added, so the delete does not flush it early.
+            await forget_deletion(session, library, DeletedObjectType.SEARCH, new_key)
+        search = SavedSearch(library_id=library.id, key=new_key, version=version)
         session.add(search)
     else:
         check_object_version(search.version, payload.get("version"), required=require_version)
