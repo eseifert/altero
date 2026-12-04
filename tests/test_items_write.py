@@ -103,6 +103,22 @@ class TestCreate:
         log = (await client.get("/users/1/deleted?since=0", headers=AUTH)).json()
         assert log[kind] == []
 
+    @pytest.mark.parametrize("kind", ["items", "collections"])
+    async def test_a_relation_given_twice_is_stored_once(
+        self, client: httpx2.AsyncClient, library: Library, kind: str
+    ) -> None:
+        related = "http://zotero.org/users/1/items/ABCD2345"
+        data = {"items": {"itemType": "book"}, "collections": {"name": "Related"}}[kind]
+        response = await client.post(
+            f"/users/1/{kind}",
+            headers=JSON,
+            json=[{**data, "relations": {"dc:relation": [related, related]}}],
+        )
+
+        assert response.status_code == 200, response.text
+        stored = response.json()["successful"]["0"]["data"]["relations"]
+        assert stored == {"dc:relation": related}
+
     async def test_an_item_is_created(self, client: httpx2.AsyncClient, library: Library) -> None:
         response = await client.post(
             "/users/1/items", headers=JSON, json=[{"itemType": "book", "title": "Moby-Dick"}]

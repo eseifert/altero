@@ -153,7 +153,10 @@ def parse_relations(payload: dict[str, Any]) -> list[tuple[str, str]]:
                     f"{MAX_RELATION_OBJECT_LENGTH} characters"
                 )
             pairs.append((str(predicate), str(obj)))
-    return pairs
+    # Once each: the pair is a row's key, so a repeat failed the whole batch on
+    # the database. Upstream stores relations with INSERT IGNORE and so keeps
+    # one; the desktop never sends a repeat, but other clients can.
+    return list(dict.fromkeys(pairs))
 
 
 def keeps(payload: dict[str, Any], name: str, *, partial: bool) -> bool:
