@@ -1,0 +1,71 @@
+"""Serving an attachment's stored bytes, as a page or as a download.
+
+One definition for the v3 ``file/view`` route and the browser's three file
+routes, so they cannot come to disagree about what a stored file is.
+
+Most attachments are stored as they are. A snapshot is stored as the ZIP its
+client uploaded, around the page and whatever the page needs, and the archive
+is not the page: served under the page's content type it is a page of
+``PK\\x03\\x04`` and binary. So, as upstream does (``getTemporaryURL`` asks its
+file proxy for the main file when ``zip`` is set), viewing one serves the
+attachment's file out of the archive, and downloading one serves the archive
+itself, as what it is.
+"""
+
+import asyncio
+import zipfile
+from collections.abc import AsyncIterator
+from pathlib import Path
+
+from starlette.responses import FileResponse, Response, StreamingResponse
+
+from altero.errors import NotFoundError
+from altero.models import Item
+from altero.services import storage
+
+#: How much of an archived file is inflated at a time.
+CHUNK = 1024 * 1024
+
+
+async def attachment_response(item: Item, root: Path, *, download: bool = False) -> Response:
+    """Return the bytes attached to ``item``, for viewing or for saving.
+
+    Raises:
+        NotFoundError: If the item has no stored file, or a snapshot's archive
+            does not hold the file the attachment names.
+    """
+    path, fields = await storage.stored_file(item, root)
+    if item.registered_zip:
+        if download:
+            return FileResponse(path, media_type="application/zip", filename=f"{item.key}.zip")
+        return await _archived(path, fields)
+    return FileResponse(
+        path,
+        media_type=storage.served_content_type(fields, charset=not download),
+        filename=(fields.get("filename") or item.key) if download else None,
+    )
+
+
+async def _archived(path: Path, fields: dict[str, str]) -> Response:
+    """Stream the attachment's own file out of its snapshot archive."""
+    name = fields.get("filename") or ""
+    bundle = await asyncio.to_thread(zipfile.ZipFile, path)
+    try:
+        member = bundle.getinfo(name)
+    except KeyError:
+        bundle.close()
+        raise NotFoundError("Not found") from None
+
+    async def body() -> AsyncIterator[bytes]:
+        try:
+            with bundle.open(member) as source:
+                while chunk := await asyncio.to_thread(source.read, CHUNK):
+                    yield chunk
+        finally:
+            bundle.close()
+
+    return StreamingResponse(
+        body(),
+        media_type=storage.served_content_type(fields),
+        headers={"Content-Length": str(member.file_size)},
+    )

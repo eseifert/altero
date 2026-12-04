@@ -302,6 +302,8 @@ The desktop zips a web snapshot before uploading it. If a download then says `Zo
 
 altero records which is which when the file is registered: an upload that came with a `zipMD5` is an archive around the attachment's file, and a `.docx` or `.epub` — a ZIP itself — uploaded without one is served as it is. An archive restored into a library is one when its own digest is not the name the archive filed it under and it starts like a ZIP, which is how earlier altero versions stored snapshots.
 
+Viewing an archived snapshot, through `file/view` or in the browser, shows the attachment's own file from inside the archive, as zotero.org does; the pages it links to inside the archive are not served. Downloading it gives the archive, named after the item's key.
+
 ## Authentication and client login
 
 ### Obtaining a key

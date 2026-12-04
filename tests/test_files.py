@@ -3,7 +3,9 @@
 import asyncio
 import errno
 import hashlib
+import io
 import os
+import zipfile
 from collections.abc import AsyncIterator
 from datetime import datetime
 from pathlib import Path
@@ -1429,3 +1431,83 @@ class TestRegistrationChecksTheStoredFile:
         assert "md5" not in item.json()["data"]
         # And the library version the failed write took is given back.
         assert item.headers["Last-Modified-Version"] == "10"
+
+
+PAGE = b"<!doctype html><title>Saved</title><link rel=stylesheet href=style.css>"
+
+
+def snapshot_zip() -> bytes:
+    """A snapshot as the desktop zips it: the page beside what it uses."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as bundle:
+        bundle.writestr("page.html", PAGE)
+        bundle.writestr("style.css", b"body { color: teal }")
+    return buffer.getvalue()
+
+
+async def upload_snapshot(client: httpx2.AsyncClient, key: str, archive: bytes) -> None:
+    """Run the three-step upload of a zipped snapshot."""
+    authorized = (
+        await client.post(
+            f"/users/1/items/{key}/file",
+            headers=AUTH | {"If-None-Match": "*"},
+            data={
+                "md5": hashlib.md5(PAGE, usedforsecurity=False).hexdigest(),
+                "filename": "page.html",
+                "filesize": str(len(archive)),
+                "mtime": "1700000000000",
+                "contentType": "text/html",
+                "charset": "utf-8",
+                "zipMD5": hashlib.md5(archive, usedforsecurity=False).hexdigest(),
+                "zipFilename": f"{key}.zip",
+            },
+        )
+    ).json()
+    assert (await client.post(authorized["url"], content=archive)).status_code == 201
+    registered = await client.post(
+        f"/users/1/items/{key}/file",
+        headers=AUTH | {"If-None-Match": "*"},
+        data={"upload": authorized["uploadKey"]},
+    )
+    assert registered.status_code == 204
+
+
+class TestASnapshotIsServedAsWhatItIs:
+    """Stored as the ZIP its client uploaded, which is not the page."""
+
+    async def test_viewing_it_shows_the_page_out_of_the_archive(
+        self, client: httpx2.AsyncClient, attachment: str
+    ) -> None:
+        await upload_snapshot(client, attachment, snapshot_zip())
+
+        response = await client.get(f"/users/1/items/{attachment}/file/view", headers=AUTH)
+
+        assert response.status_code == 200
+        assert response.content == PAGE
+        assert response.headers["content-type"].startswith("text/html")
+        assert "sandbox" in response.headers["content-security-policy"]
+
+    async def test_downloading_it_hands_over_the_archive(
+        self, client: httpx2.AsyncClient, attachment: str
+    ) -> None:
+        archive = snapshot_zip()
+        await upload_snapshot(client, attachment, archive)
+
+        response = await client.get(
+            f"/users/1/items/{attachment}/file", headers=AUTH, follow_redirects=True
+        )
+
+        assert response.content == archive
+        assert response.headers["content-type"] == "application/zip"
+
+    async def test_an_archive_without_the_page_has_nothing_to_show(
+        self, client: httpx2.AsyncClient, attachment: str
+    ) -> None:
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as bundle:
+            bundle.writestr("other.html", b"<p>not the one</p>")
+        await upload_snapshot(client, attachment, buffer.getvalue())
+
+        response = await client.get(f"/users/1/items/{attachment}/file/view", headers=AUTH)
+
+        assert response.status_code == 404

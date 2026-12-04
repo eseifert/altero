@@ -40,16 +40,17 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse, Response
+from starlette.responses import JSONResponse, Response
 
 from altero import cite, serializers
 from altero.api.deps import BaseUrlDep, SessionDep
+from altero.api.fileserving import attachment_response
 from altero.api.routes.web import CsrfDep, CurrentUserDep
 from altero.api.routes.weblibrary import render_items
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
 from altero.models import Collection, CollectionShare, Item, Library, User
 from altero.query import ITEM_SORT_FIELDS, Direction, ListQuery, QuickSearchMode, default_direction
-from altero.services import auth, items, shares, storage
+from altero.services import auth, items, shares
 from altero.services import collections as collections_service
 
 router = APIRouter(prefix="/web", tags=["web"])
@@ -512,12 +513,8 @@ async def download_shared_file(
         raise NotFoundError("Item does not exist")
 
     item = await _in_share(session, share, library, collection, item_key)
-    path, fields = await storage.stored_file(item, Path(request.app.state.settings.storage_path))
-
-    return FileResponse(
-        path,
-        media_type=storage.served_content_type(fields, charset=not download),
-        filename=(fields.get("filename") or item.key) if download else None,
+    return await attachment_response(
+        item, Path(request.app.state.settings.storage_path), download=download
     )
 
 

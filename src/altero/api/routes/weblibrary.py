@@ -25,6 +25,7 @@ from starlette.responses import FileResponse, JSONResponse, Response
 
 from altero import __version__, cite, serializers
 from altero.api.deps import BaseUrlDep, SessionDep, UploadLimitDep
+from altero.api.fileserving import attachment_response
 from altero.api.responses import CONTENT_TYPES
 from altero.api.routes.web import CurrentUserDep
 from altero.errors import NotFoundError
@@ -47,7 +48,6 @@ from altero.services import (
     itemexport,
     items,
     settings,
-    storage,
     tags,
 )
 
@@ -469,12 +469,8 @@ async def download_item_file(
     if not (await auth.user_access(session, library, user.id)).files:
         raise HTTPException(status_code=403, detail="You cannot read this library's files")
     item = await items.get_item(session, library, item_key)
-    path, fields = await storage.stored_file(item, Path(request.app.state.settings.storage_path))
-
-    return FileResponse(
-        path,
-        media_type=storage.served_content_type(fields, charset=not download),
-        filename=(fields.get("filename") or item.key) if download else None,
+    return await attachment_response(
+        item, Path(request.app.state.settings.storage_path), download=download
     )
 
 

@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- View a zipped snapshot as the page inside it, as zotero.org does, and download it as the archive, rather than mislabelled bytes.
 - Refuse renaming a tag on notes with a key that cannot read notes, rather than rewriting notes it cannot see.
 - Start the consent screen from an application's current restriction, so approving it again does not widen the grant.
 - Clear the open library and its links on signing out, so the next account to sign in on that tab never sees them.

@@ -10,6 +10,8 @@ upload would have left: the item at one new library version, its ``md5``,
 """
 
 import hashlib
+import io
+import zipfile
 from datetime import datetime
 from typing import Any
 
@@ -1164,3 +1166,45 @@ class TestRenamingAFile:
 
         assert response.status_code == 400
         assert name in response.json()["message"]
+
+
+class TestASnapshot:
+    async def test_it_is_shown_as_its_page_and_saved_as_its_archive(
+        self, ada: httpx2.AsyncClient, session: AsyncSession, settings: Settings
+    ) -> None:
+        page = b"<!doctype html><p>saved</p>"
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as bundle:
+            bundle.writestr("page.html", page)
+        archive = buffer.getvalue()
+        digest = hashlib.md5(archive).hexdigest()
+        library_id = await personal_library(ada)
+        library = await session.get(Library, library_id)
+        assert library is not None
+        item = await factories.make_item(
+            session,
+            library,
+            item_type="attachment",
+            registered=False,
+            fields={
+                "title": "Saved page",
+                "linkMode": "imported_url",
+                "filename": "page.html",
+                "contentType": "text/html",
+                "md5": hashlib.md5(page).hexdigest(),
+            },
+        )
+        storage.store_file(settings.storage_path, digest, archive)
+        item.registered_md5 = digest
+        item.registered_zip = True
+        await session.commit()
+        path = f"/web/libraries/{library_id}/items/{item.key}/file"
+
+        shown = await ada.get(path)
+        saved = await ada.get(f"{path}?download=true")
+
+        assert shown.content == page
+        assert shown.headers["content-type"].startswith("text/html")
+        assert saved.content == archive
+        assert saved.headers["content-type"] == "application/zip"
+        assert f"{item.key}.zip" in saved.headers["content-disposition"]

@@ -24,6 +24,7 @@ from altero.api.deps import (
     UploadLimitDep,
     refuse_key_in_url,
 )
+from altero.api.fileserving import attachment_response
 from altero.api.responses import library_headers
 from altero.errors import (
     InvalidInputError,
@@ -374,6 +375,4 @@ async def view_file(
 ) -> Response:
     """Return the file for display rather than download."""
     item = await items_service.get_item(session, library, item_key, permit=access)
-    path, fields = await storage.stored_file(item, _storage_root(request))
-
-    return FileResponse(path, media_type=storage.served_content_type(fields))
+    return await attachment_response(item, _storage_root(request))
