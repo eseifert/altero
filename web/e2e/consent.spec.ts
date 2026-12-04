@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
 
-import { accessibilityProblems, expect, OAUTH_CLIENT_ID, signIn, state, test } from './state'
+import { accessibilityProblems, expect, OAUTH_CLIENT_ID, PASSWORD, signIn, state, test } from './state'
 
 test.describe('consent resources', () => {
   test('confines library consent and fits long collection names on screen', async ({ page }, info) => {
@@ -48,6 +48,9 @@ test.describe('consent resources', () => {
         .toBeLessThanOrEqual(page.viewportSize()!.width)
       await expect(page.getByRole('button', { name: 'Allow', exact: true })).toBeDisabled()
       await page.getByRole('checkbox', { name: collectionName, exact: true }).check()
+      // A grant reaching a library asks the browser to prove itself, as an API key does.
+      await expect(page.getByRole('button', { name: 'Allow', exact: true })).toBeDisabled()
+      await page.getByLabel('Confirm your password').fill(PASSWORD)
       await expect(page.getByRole('button', { name: 'Allow', exact: true })).toBeEnabled()
       await page.screenshot({ path: info.outputPath('library-consent.png'), fullPage: true })
       expect(await accessibilityProblems(page)).toEqual([])
