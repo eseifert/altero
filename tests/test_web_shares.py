@@ -589,6 +589,66 @@ class TestWhenALinkStopsWorking:
         assert response.status_code == 400
 
 
+class TestWhenItsMakerLosesTheRight:
+    """A link is access somebody granted on their own authority, so it lasts as
+    long as that authority does: a member who could no longer make it takes it
+    with them. The owner's link is the control, and survives each change."""
+
+    async def links_in_graces_group(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> tuple[Library, User, User, str, str]:
+        assert (await register(client, "ada")).status_code == 201
+        grace = await sign_in_as(client, session, "grace")
+        library = await factories.make_group(session, group_id=100, owner_id=grace.id, members={})
+        collection = await factories.make_collection(session, library, key="CQLL2345")
+        graces = token_of(await share(client, library.id, collection.key))
+        ada = await session.get(User, 1)
+        assert ada is not None
+        await groups.add_member(session, library, ada, "member", MemberPermission.INHERIT.value)
+        await session.commit()
+        await client.post("/web/auth/logout", headers=csrf_headers(client))
+        await client.post("/web/auth/login", json={"username": "ada", "password": PASSWORD})
+        adas = token_of(await share(client, library.id, collection.key))
+        return library, grace, ada, graces, adas
+
+    async def answers(self, client: httpx2.AsyncClient, *tokens: str) -> list[int]:
+        return [(await client.get(f"/web/shared/{token}")).status_code for token in tokens]
+
+    @pytest.mark.parametrize(
+        "change",
+        ["removed", MemberPermission.READ.value, MemberPermission.OWN.value, "admins edit"],
+    )
+    async def test_their_links_stop_working(
+        self, client: httpx2.AsyncClient, session: AsyncSession, change: str
+    ) -> None:
+        library, grace, ada, graces, adas = await self.links_in_graces_group(client, session)
+        assert await self.answers(client, graces, adas) == [200, 200]
+
+        if change == "removed":
+            await groups.remove_member(session, library, ada)
+        elif change == "admins edit":
+            group = await groups.get_group(session, library)
+            await groups.update_group(
+                session, library, group, {"libraryEditing": "admins"}, actor=grace, replace=False
+            )
+        else:
+            await groups.set_permission(session, library, ada, change)
+        await session.commit()
+
+        assert await self.answers(client, graces, adas) == [200, 404]
+
+    async def test_a_member_who_may_still_make_one_keeps_theirs(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        library, _, ada, graces, adas = await self.links_in_graces_group(client, session)
+
+        await groups.set_permission(session, library, ada, MemberPermission.ADD.value)
+        await groups.set_role(session, library, ada, "admin")
+        await session.commit()
+
+        assert await self.answers(client, graces, adas) == [200, 200]
+
+
 class TestChangingOne:
     async def test_the_terms_can_be_narrowed(self, ada: httpx2.AsyncClient) -> None:
         library_id = await personal_library(ada)

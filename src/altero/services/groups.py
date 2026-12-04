@@ -38,7 +38,7 @@ from altero.models import (
     User,
     WriteToken,
 )
-from altero.services import streaming
+from altero.services import shares, streaming
 
 #: What a group may be. Zotero's own three: private, and two public kinds that
 #: differ in whether anyone may join or must be invited.
@@ -292,6 +292,7 @@ async def set_role(session: AsyncSession, library: Library, user: User, role: st
     member.role = role
     if role == "admin":
         member.permission = MemberPermission.INHERIT.value
+    await shares.revoke_unbacked(session, library)
     return member
 
 
@@ -310,6 +311,7 @@ async def set_permission(
 
     _check_permission(member.role, permission)
     member.permission = permission
+    await shares.revoke_unbacked(session, library)
     return member
 
 
@@ -332,6 +334,7 @@ async def remove_member(session: AsyncSession, library: Library, user: User) -> 
 
     await session.delete(member)
     streaming.note_access_change(session.sync_session, user.id)
+    await shares.revoke_unbacked(session, library)
 
 
 def _check_role(role: str) -> None:
@@ -515,6 +518,8 @@ async def update_group(
         library.name = values["name"]
 
     library.public = _is_public(group)
+    # Editing may have become an administrators' matter.
+    await shares.revoke_unbacked(session, library)
     return group
 
 

@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Revoke a group member's collection links when they leave the group or may no longer create links.
 - Allow the OAuth device grant only for applications registered with `--device`, and warn against codes sent by others.
 - Ask a person to confirm their identity before approving an application's access to a library, as for an API key.
 - Ask for Zotero 10.0.10 or later, which fixed desktop flaws a group member could exploit through synced notes and items.

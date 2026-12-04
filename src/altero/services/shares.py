@@ -153,6 +153,41 @@ async def revoke_for_collections(session: AsyncSession, collection_ids: list[int
     )
 
 
+async def revoke_unbacked(session: AsyncSession, library: Library) -> None:
+    """Revoke every link into ``library`` whose creator may no longer make one.
+
+    A link is anonymous access somebody granted on their own authority, so it
+    lasts only as long as that authority does: a member removed from the group,
+    held to reading or to their own items, or demoted where only administrators
+    edit, takes their links with them. An administrator can make them again.
+    Asked after every change to who may do what in a group, with the same rule
+    creating a link is held to, so the two cannot come to disagree.
+    """
+    # Here rather than at the top: auth reaches the group service, which calls
+    # this, so a module-level import would go round in a circle.
+    from altero.services import auth
+
+    creators = set(
+        await session.scalars(
+            select(CollectionShare.created_by_user_id)
+            .where(CollectionShare.library_id == library.id)
+            .distinct()
+        )
+    )
+    unbacked = [
+        user_id
+        for user_id in creators
+        if not (await auth.user_access(session, library, user_id)).may_change_structure()
+    ]
+    if unbacked:
+        await session.execute(
+            delete(CollectionShare).where(
+                CollectionShare.library_id == library.id,
+                CollectionShare.created_by_user_id.in_(unbacked),
+            )
+        )
+
+
 async def resolve(session: AsyncSession, token: str) -> tuple[CollectionShare, Library, Collection]:
     """Return what ``token`` names, or refuse.
 
