@@ -68,16 +68,29 @@ def collection_query(
 
 
 async def render_collections(
-    session: AsyncSession, collections: Sequence[Collection], library: Library, base_url: str
+    session: AsyncSession,
+    collections: Sequence[Collection],
+    library: Library,
+    base_url: str,
+    *,
+    permit: auth.Access | None = None,
 ) -> list[dict[str, Any]]:
     """Serialize collections, gathering the counts their envelopes report.
 
     Fetched once for the whole page rather than once per collection, for the
     reason given in :func:`altero.api.routes.items.render_items`.
+
+    ``permit`` reaches only the parent: a collection granted on its own, below
+    one that was not, is a top-level collection to that credential, as
+    ``/collections/top`` already has it, and names no parent it cannot fetch.
     """
     subcollections = await collections_service.count_subcollections(session, collections)
     items = await collections_service.count_items(session, collections)
     parent_keys = await collections_service.parent_keys_for(session, collections)
+    if permit is not None and permit.collections is not None:
+        parent_keys = {
+            parent: key for parent, key in parent_keys.items() if parent in permit.collections
+        }
 
     return [
         serializers.collection(
@@ -93,10 +106,15 @@ async def render_collections(
 
 
 async def render_collection(
-    session: AsyncSession, collection: Collection, library: Library, base_url: str
+    session: AsyncSession,
+    collection: Collection,
+    library: Library,
+    base_url: str,
+    *,
+    permit: auth.Access | None = None,
 ) -> dict[str, Any]:
     """Serialize one collection."""
-    (rendered,) = await render_collections(session, [collection], library, base_url)
+    (rendered,) = await render_collections(session, [collection], library, base_url, permit=permit)
     return rendered
 
 
@@ -108,14 +126,18 @@ async def _render_page(
     base_url: str,
     query: ListQuery,
     describes: str = "Collections",
+    *,
+    permit: auth.Access | None = None,
 ) -> Response:
     objects: list[Any] = []
     feed: AtomFeed | None = None
 
     if query.response_format is Format.JSON:
-        objects = await render_collections(session, page.objects, library, base_url)
+        objects = await render_collections(session, page.objects, library, base_url, permit=permit)
     elif query.response_format is Format.ATOM:
-        envelopes = await render_collections(session, page.objects, library, base_url)
+        envelopes = await render_collections(
+            session, page.objects, library, base_url, permit=permit
+        )
         feed = AtomFeed(
             describes=describes,
             author=atom.author_for(library, base_url),
@@ -161,7 +183,7 @@ async def list_collections(
         return response
 
     page = await collections_service.list_collections(session, library, query, permit=access)
-    return await _render_page(request, session, page, library, base_url, query)
+    return await _render_page(request, session, page, library, base_url, query, permit=access)
 
 
 @router.get("/users/{user_id}/collections/top")
@@ -177,7 +199,7 @@ async def list_top_collections(
     page = await collections_service.list_collections(
         session, library, query, top_only=True, permit=access
     )
-    return await _render_page(request, session, page, library, base_url, query)
+    return await _render_page(request, session, page, library, base_url, query, permit=access)
 
 
 @router.get("/users/{user_id}/collections/{collection_key}")
@@ -197,7 +219,7 @@ async def get_collection(
     collection = await collections_service.get_collection(
         session, library, collection_key, permit=access
     )
-    envelope = await render_collection(session, collection, library, base_url)
+    envelope = await render_collection(session, collection, library, base_url, permit=access)
 
     if query.response_format is Format.ATOM:
         return entry_response(
@@ -229,7 +251,9 @@ async def list_subcollections(
             session, library, collection_key, permit=access
         )
         describes = f"Child Collections of ‘{parent.name}’"  # noqa: RUF001
-    return await _render_page(request, session, page, library, base_url, query, describes)
+    return await _render_page(
+        request, session, page, library, base_url, query, describes, permit=access
+    )
 
 
 async def _collection_feed_title(
@@ -357,7 +381,7 @@ async def create_collections(
         )
         if collection is None:
             return None
-        return await render_collection(session, collection, library, base_url)
+        return await render_collection(session, collection, library, base_url, permit=access)
 
     return await batch_write(
         request,

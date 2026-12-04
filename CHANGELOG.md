@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Show a collection-confined OAuth token no parent collection outside its grant, as `/collections/top` already did.
 - Leave collections nested inside a trashed subcollection out of a shared collection's tree.
 - Report in an ID token's `auth_time` when the person last signed in or confirmed their identity, not when they approved.
 - Let a passkey answer the second factor after a password, which always failed because no challenge was issued for it.

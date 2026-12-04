@@ -447,6 +447,26 @@ class TestOneCollectionAndNotItsSiblings:
 
         assert keys(response.json()) == {library.nested.key}
 
+    async def test_it_names_no_parent_outside_the_grant(
+        self, client: httpx2.AsyncClient, library: Fixture
+    ) -> None:
+        """Naming one would point at a collection the credential cannot fetch
+        and hand out a key of the library the grant was drawn to hide."""
+        tokens = await token_for(
+            client, resources=[f"users/{library.user_id}/collections/{library.nested.key}"]
+        )
+        headers = bearer(tokens["access_token"])
+        prefix = f"/users/{library.user_id}/collections"
+
+        listed = (await client.get(prefix, headers=headers)).json()
+        single = (await client.get(f"{prefix}/{library.nested.key}", headers=headers)).json()
+        feed = (await client.get(f"{prefix}?format=atom", headers=headers)).text
+
+        for envelope in (*listed, single):
+            assert envelope["data"]["parentCollection"] is False
+            assert "up" not in envelope["links"]
+        assert library.granted.key not in feed
+
     async def test_a_sibling_collection_is_not_found_by_key(
         self, client: httpx2.AsyncClient, library: Fixture
     ) -> None:
