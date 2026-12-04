@@ -8,7 +8,7 @@ authorization step points back here.
 from collections.abc import AsyncIterator
 from pathlib import Path
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.datastructures import UploadFile
 from starlette.requests import Request
@@ -22,6 +22,7 @@ from altero.api.deps import (
     FileWritableLibraryDep,
     SessionDep,
     UploadLimitDep,
+    refuse_key_in_url,
 )
 from altero.api.responses import library_headers
 from altero.errors import (
@@ -40,12 +41,16 @@ router = APIRouter(tags=["files"])
 UPLOAD_CHUNK_BYTES = 1024 * 1024
 
 
+#: Every route here that takes an API key is a file URL; see `refuse_key_in_url`.
+NO_KEY_IN_URL = [Depends(refuse_key_in_url)]
+
+
 def _storage_root(request: Request) -> Path:
     return Path(request.app.state.settings.storage_path)
 
 
-@router.post("/users/{user_id}/items/{item_key}/file")
-@router.post("/groups/{group_id}/items/{item_key}/file")
+@router.post("/users/{user_id}/items/{item_key}/file", dependencies=NO_KEY_IN_URL)
+@router.post("/groups/{group_id}/items/{item_key}/file", dependencies=NO_KEY_IN_URL)
 async def upload_file(
     item_key: str,
     request: Request,
@@ -252,8 +257,8 @@ async def _file_response(item: Item, root: Path, *, expected_md5: str | None = N
     )
 
 
-@router.get("/users/{user_id}/items/{item_key}/file")
-@router.get("/groups/{group_id}/items/{item_key}/file")
+@router.get("/users/{user_id}/items/{item_key}/file", dependencies=NO_KEY_IN_URL)
+@router.get("/groups/{group_id}/items/{item_key}/file", dependencies=NO_KEY_IN_URL)
 async def download_file(
     item_key: str,
     request: Request,
@@ -307,8 +312,8 @@ async def download_file(
     )
 
 
-@router.get("/users/{user_id}/items/{item_key}/file/content")
-@router.get("/groups/{group_id}/items/{item_key}/file/content")
+@router.get("/users/{user_id}/items/{item_key}/file/content", dependencies=NO_KEY_IN_URL)
+@router.get("/groups/{group_id}/items/{item_key}/file/content", dependencies=NO_KEY_IN_URL)
 async def download_file_content(
     item_key: str,
     request: Request,
@@ -349,8 +354,8 @@ async def send_download(download_key: str, request: Request, session: SessionDep
     return await _file_response(item, _storage_root(request), expected_md5=permission.md5)
 
 
-@router.get("/users/{user_id}/items/{item_key}/file/view")
-@router.get("/groups/{group_id}/items/{item_key}/file/view")
+@router.get("/users/{user_id}/items/{item_key}/file/view", dependencies=NO_KEY_IN_URL)
+@router.get("/groups/{group_id}/items/{item_key}/file/view", dependencies=NO_KEY_IN_URL)
 async def view_file(
     item_key: str,
     request: Request,

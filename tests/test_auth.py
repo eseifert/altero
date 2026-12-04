@@ -53,12 +53,24 @@ async def test_the_key_query_parameter_authenticates(
     assert response.status_code == 200
 
 
-async def test_the_header_wins_over_the_query_parameter(
+async def test_a_header_and_query_parameter_that_differ_are_refused(
+    client: httpx2.AsyncClient, session: AsyncSession
+) -> None:
+    """Upstream's words: neither is taken over the other."""
+    await _setup(session)
+
+    response = await client.get("/users/1/groups?key=WRONG", headers={"Zotero-API-Key": KEY})
+
+    assert response.status_code == 400
+    assert response.text == "Zotero-API-Key header and 'key' parameter differ"
+
+
+async def test_a_header_and_query_parameter_may_agree(
     client: httpx2.AsyncClient, session: AsyncSession
 ) -> None:
     await _setup(session)
 
-    response = await client.get("/users/1/groups?key=WRONG", headers={"Zotero-API-Key": KEY})
+    response = await client.get(f"/users/1/groups?key={KEY}", headers={"Zotero-API-Key": KEY})
 
     assert response.status_code == 200
 

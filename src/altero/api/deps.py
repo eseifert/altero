@@ -11,7 +11,7 @@ from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
-from altero.errors import ForbiddenError, NotFoundError
+from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
 from altero.models import Library, LibraryType
 from altero.services import auth, keyusage
 
@@ -50,6 +50,21 @@ def get_credential(request: Request) -> str | None:
     return request.query_params.get(API_KEY_PARAM)
 
 
+def refuse_key_in_url(request: Request) -> None:
+    """Refuse an API key in a file request's URL, before looking at it.
+
+    A file URL is the one a person shares -- pasted into a page as a download
+    link -- and with the key in it, everybody who follows it holds the key's
+    whole access. Upstream refuses it even beside the header (dataserver
+    a30cfee), so a link that still carries one fails rather than working by
+    accident.
+    """
+    if API_KEY_PARAM in request.query_params:
+        raise InvalidInputError(
+            "API keys cannot be passed in the URL for file requests. Use the Zotero-API-Key header."
+        )
+
+
 async def get_api_key(request: Request, session: SessionDep) -> auth.Credential | None:
     """Return what this request proved, or ``None`` for an anonymous one.
 
@@ -57,6 +72,11 @@ async def get_api_key(request: Request, session: SessionDep) -> auth.Credential 
     :class:`~altero.services.auth.Credential`, so nothing downstream has to know
     which was presented -- see :func:`altero.services.auth.authenticate`.
     """
+    header = request.headers.get(API_KEY_HEADER)
+    query = request.query_params.get(API_KEY_PARAM)
+    if header and query is not None and query != header:
+        # Upstream's answer: neither is preferred over the other.
+        raise InvalidInputError("Zotero-API-Key header and 'key' parameter differ")
     presented = get_credential(request)
     credential = await auth.authenticate(session, presented)
     if credential is not None:

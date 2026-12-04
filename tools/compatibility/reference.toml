@@ -1,12 +1,12 @@
 # Reviewed source evidence; statuses are source comparisons, not live API tests.
 [dataserver]
-revision = "f1df956a7abf48fd6447ad3814a5249b8376afe7"
+revision = "a30cfeee27b28ca450fcfc39ebb9415c972f9329"
 
 [files]
 "controllers/KeysController.php" = "60c381c592c290776efe84c95083d43f2ce655e3c75b5ad94fc9024deddf3660"
 "model/Collection.inc.php" = "a5a0112d7484993d59b2494d264fc226f2ea65ae534cb5c8b04b24cad0256247"
 "model/Search.inc.php" = "ddcb263b4a5a0b196e275fe4cec0aa7594e3469eadcf38c6d54b114c07f2f914"
-"model/Item.inc.php" = "69956e3cb392d72b2723fda4672e1038d17a3b464c65386b49b3b067be1b77ec"
+"model/Item.inc.php" = "7b9aa65f0ef66757affc124a2719ddecf3b56da6fd5daa6d9a13428e0d5cbc53"
 "controllers/DeletedController.php" = "a97dec96d00cc76a20211425edb9621235af3badc4246fe494af5299929f558d"
 "controllers/GroupsController.php" = "fbb9fb4da3b79b5b058d9a4ad4010c44c0682385512d5f92a41a224ce63443de"
 "controllers/ItemsController.php" = "31cfcd121ebfb6f2a9dd45c1ca877799c37683b7185687e94f10e821c41ed871"
@@ -18,7 +18,7 @@ revision = "f1df956a7abf48fd6447ad3814a5249b8376afe7"
 "model/Results.inc.php" = "68d3cbca0d2375768aec09f11e8521bcc5ac3255225f71c97a0fa1971bf18b9e"
 "model/Storage.inc.php" = "ced5599e6be66f65768658bc54439432bea40176c2f96e941976706bf3b1abfb"
 "model/Items.inc.php" = "75098477e76a9d84df70be0097eb685217154a5afdd0155aa2dd2a4d993e2bbe"
-"controllers/ApiController.php" = "2554a9982b59e5360643a607004fbacc661412c884d108819a6442f133c9f043"
+"controllers/ApiController.php" = "384e7a5dad944450b4c2137bd1dde0ab04c1c34b0aabe2d3d01959cdf0bc1b41"
 
 [[checks]]
 name = "group-listing"
@@ -208,14 +208,22 @@ claim = "A full attachment write must carry linkMode; a partial update need not.
 name = "object-key-paths"
 status = "consistent"
 file = "controllers/ApiController.php"
-line = 491
-end_line = 499
+line = 495
+end_line = 503
 claim = "An invalid item, collection or search key, or any subpath after one except an item's children, is 404 rather than a library listing."
 
 [[checks]]
 name = "deep-start"
 status = "consistent"
 file = "controllers/ApiController.php"
-line = 960
-end_line = 982
+line = 964
+end_line = 986
 claim = "A listing GET with start above 50,000 is refused with 400 pointing to version-based syncing; one object is not a listing. The web-library Origin exemption has no counterpart because altero's browser interface does not list through v3."
+
+[[checks]]
+name = "key-in-url"
+status = "consistent"
+file = "controllers/ApiController.php"
+line = 239
+end_line = 251
+claim = "An API key in the query string is refused with 400 on every file endpoint, before it is looked up and even beside the header; elsewhere a query key differing from the header is refused with 400."

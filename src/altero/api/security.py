@@ -3,9 +3,9 @@
 One place runs script: the web interface under ``/app``, and only the script it
 was built with. Everything else this server says is data -- an attachment, a
 bibliography, the API's JSON -- and a browser can be sent to any of it as a
-page: ``/file/view`` takes its API key in the query string, a shared link hands
-out files with no key at all, and the web interface opens attachments in a
-tab. A page there would run on this origin, beside the session cookie of
+page: a shared link hands out files with no key at all, an API key in the query
+string still opens a bibliography, and the web interface opens attachments in
+a tab. A page there would run on this origin, beside the session cookie of
 whoever opened it, so an HTML file somebody synced into a group could act as
 every member who clicked on it.
 

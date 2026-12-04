@@ -103,10 +103,11 @@ class TestAFileIsNeverAPage:
     async def test_an_html_attachment_runs_nothing(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:
-        """`key` may be passed in the query, so this is a link anybody can send."""
+        """A shared collection's link hands out files with no key at all, so a
+        file may be opened as a page by anybody who is sent one."""
         await store(client, session, library, "HTML2345", PAGE, "text/html", "page.html")
 
-        response = await client.get(f"/users/1/items/HTML2345/file/view?key={KEY}")
+        response = await client.get("/users/1/items/HTML2345/file/view", headers=AUTH)
 
         assert response.status_code == 200
         assert response.headers["content-type"].startswith("text/html")
@@ -119,7 +120,7 @@ class TestAFileIsNeverAPage:
         svg = b'<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>'
         await store(client, session, library, "SVGG2345", svg, "image/svg+xml", "image.svg")
 
-        response = await client.get(f"/users/1/items/SVGG2345/file/view?key={KEY}")
+        response = await client.get("/users/1/items/SVGG2345/file/view", headers=AUTH)
 
         assert "sandbox" in policy(response)
 
@@ -142,7 +143,7 @@ class TestAFileIsNeverAPage:
         pdf = b"%PDF-1.4\n%%EOF\n"
         await store(client, session, library, "PDFF2345", pdf, "application/pdf", "paper.pdf")
 
-        response = await client.get(f"/users/1/items/PDFF2345/file/view?key={KEY}")
+        response = await client.get("/users/1/items/PDFF2345/file/view", headers=AUTH)
 
         assert response.status_code == 200
         assert "content-security-policy" not in response.headers
@@ -214,7 +215,7 @@ class TestAStoredTypeIsServedOnlyWellFormed:
         )
         assert written.status_code == 204, written.text
 
-        response = await client.get(f"/users/1/items/HTML2345/{route}?key={KEY}")
+        response = await client.get(f"/users/1/items/HTML2345/{route}", headers=AUTH)
         if route == "file":
             response = await client.get(response.headers["location"])
 

@@ -735,6 +735,62 @@ class TestUploadAndRegistration:
         assert after["version"] > before["version"]
 
 
+KEY_IN_URL = (
+    "API keys cannot be passed in the URL for file requests. Use the Zotero-API-Key header."
+)
+
+
+class TestTheKeyStaysOutOfFileUrls:
+    """A file URL is easily shared, so it may not carry a key (upstream a30cfee)."""
+
+    ROUTES = (("file", 302), ("file/view", 200), ("file/content", 200))
+
+    @pytest.mark.parametrize(("route", "status"), ROUTES)
+    async def test_a_key_in_the_url_is_refused(
+        self, client: httpx2.AsyncClient, attachment: str, route: str, status: int
+    ) -> None:
+        await upload(client, attachment)
+        url = f"/users/1/items/{attachment}/{route}"
+
+        alone = await client.get(f"{url}?key={KEY}")
+        beside_the_header = await client.get(f"{url}?key={KEY}", headers=AUTH)
+        # Refused before the key is looked up, as upstream refuses it.
+        unknown = await client.get(f"{url}?key={'X' * 24}")
+        header = await client.get(url, headers=AUTH)
+
+        for refused in (alone, beside_the_header, unknown):
+            assert refused.status_code == 400
+            assert refused.text == KEY_IN_URL
+            assert "location" not in refused.headers
+        assert header.status_code == status
+
+    async def test_an_upload_authorization_is_refused(
+        self, client: httpx2.AsyncClient, attachment: str
+    ) -> None:
+        response = await client.post(
+            f"/users/1/items/{attachment}/file?key={KEY}",
+            headers={"If-None-Match": "*"},
+            data=authorization(),
+        )
+
+        assert response.status_code == 400
+        assert response.text == KEY_IN_URL
+
+    async def test_a_group_file_is_refused(self, client: httpx2.AsyncClient) -> None:
+        response = await client.get(f"/groups/1/items/AAAA2345/file/view?key={KEY}")
+
+        assert response.status_code == 400
+        assert response.text == KEY_IN_URL
+
+    async def test_other_requests_still_take_it(
+        self, client: httpx2.AsyncClient, attachment: str
+    ) -> None:
+        item = await client.get(f"/users/1/items/{attachment}?key={KEY}")
+        listing = await client.get(f"/users/1/items?key={KEY}")
+
+        assert (item.status_code, listing.status_code) == (200, 200)
+
+
 class TestTheBytesOnTheWayIn:
     """A file is written as it arrives, and checked before the library is locked."""
 
@@ -1002,7 +1058,9 @@ class TestDownloadPermission:
 
         assert (await client.get("/users/1/items", params={"key": permission})).status_code == 403
         assert (
-            await client.get(f"/users/1/items/{attachment}/file", params={"key": permission})
+            await client.get(
+                f"/users/1/items/{attachment}/file", headers={"Zotero-API-Key": permission}
+            )
         ).status_code == 403
 
     async def test_it_can_be_spent_more_than_once(
