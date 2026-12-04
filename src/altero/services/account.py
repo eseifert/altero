@@ -192,9 +192,9 @@ async def request_email_change(
 async def begin_totp_enrolment(session: AsyncSession, user: User) -> TotpEnrolment:
     """Generate a secret and store it unconfirmed.
 
-    Unconfirmed means sign-in ignores it. Starting enrolment therefore cannot
-    lock anyone out, and starting it twice simply replaces the secret that was
-    never proved.
+    Unconfirmed means sign-in ignores it, and starting it twice simply replaces
+    the secret that was never proved. Confirming it does change sign-in, which
+    is why the route asks for proof of the account first.
     """
     secret = totp.generate_secret()
     insert = sqlite_insert if session.get_bind().dialect.name == "sqlite" else pg_insert

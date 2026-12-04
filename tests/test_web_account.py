@@ -4,9 +4,10 @@ from datetime import UTC, datetime
 
 import httpx2
 import pytest
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import User, WebSession
+from altero.models import TotpCredential, User, WebSession
 from altero.services import (
     account,
     admin,
@@ -122,7 +123,11 @@ class TestTheSecondFactor:
     ) -> None:
         await register(client)
 
-        started = await client.post("/web/account/totp", headers=csrf_headers(client))
+        started = await client.post(
+            "/web/account/totp",
+            json={"currentPassword": PASSWORD},
+            headers=csrf_headers(client),
+        )
         assert started.status_code == 201
         secret = started.json()["secret"]
         assert started.json()["uri"].startswith("otpauth://totp/altero:ada?")
@@ -138,11 +143,30 @@ class TestTheSecondFactor:
         assert confirmed.status_code == 204
         assert (await client.get("/web/account")).json()["totpEnabled"] is True
 
+    async def test_enrolment_starts_only_on_proof(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """Somebody at a borrowed browser could otherwise turn on an
+        authenticator of their own, which the owner would then be asked for."""
+        await register(client)
+
+        bare = await client.post("/web/account/totp", json={}, headers=csrf_headers(client))
+        wrong = await client.post(
+            "/web/account/totp", json={"currentPassword": "not it"}, headers=csrf_headers(client)
+        )
+
+        assert (bare.status_code, wrong.status_code) == (403, 403)
+        assert await session.scalar(select(TotpCredential)) is None
+
     async def test_a_wrong_confirmation_code_leaves_it_off(
         self, client: httpx2.AsyncClient
     ) -> None:
         await register(client)
-        await client.post("/web/account/totp", headers=csrf_headers(client))
+        await client.post(
+            "/web/account/totp",
+            json={"currentPassword": PASSWORD},
+            headers=csrf_headers(client),
+        )
 
         response = await client.post(
             "/web/account/totp/confirm", json={"code": "000000"}, headers=csrf_headers(client)
@@ -153,7 +177,11 @@ class TestTheSecondFactor:
 
     async def test_disabling_needs_the_password(self, client: httpx2.AsyncClient) -> None:
         await register(client)
-        started = await client.post("/web/account/totp", headers=csrf_headers(client))
+        started = await client.post(
+            "/web/account/totp",
+            json={"currentPassword": PASSWORD},
+            headers=csrf_headers(client),
+        )
         await client.post(
             "/web/account/totp/confirm",
             json={"code": totp.code_at(started.json()["secret"], _now())},
@@ -415,7 +443,11 @@ class TestTheV3ApiIsStillUntouched:
     async def test_a_cookie_does_not_reach_the_sync_api(self, client: httpx2.AsyncClient) -> None:
         """Repeated here because this file adds a lot of new cookie endpoints."""
         await register(client)
-        await client.post("/web/account/totp", headers=csrf_headers(client))
+        await client.post(
+            "/web/account/totp",
+            json={"currentPassword": PASSWORD},
+            headers=csrf_headers(client),
+        )
 
         assert (await client.get("/users/1/items")).status_code == 403
 

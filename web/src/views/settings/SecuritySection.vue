@@ -122,6 +122,7 @@ const disconnect = (id: number) =>
 const currentPassword = ref('')
 const newPassword = ref('')
 const disablePassword = ref('')
+const enrolPassword = ref('')
 const emailCodePassword = ref('')
 
 /** Set while enrolling, cleared once the code is confirmed. */
@@ -140,7 +141,11 @@ const savePassword = () =>
 
 const startEnrolment = () =>
   attempt(async () => {
-    enrolment.value = await request('/web/account/totp', { method: 'POST' })
+    enrolment.value = await request('/web/account/totp', {
+      method: 'POST',
+      body: { currentPassword: enrolPassword.value },
+    })
+    enrolPassword.value = ''
   }, t('Scan the code below, then enter a code from the app.'))
 
 const confirmEnrolment = () =>
@@ -245,6 +250,12 @@ function when(iso: string | null): string {
 
     <template v-else>
       <p class="settings__detail">{{ t('Not enabled.') }}</p>
+      <AppTextField
+        v-model="enrolPassword"
+        :label="t('Current password')"
+        type="password"
+        autocomplete="current-password"
+      />
       <AppButton variant="tonal" :loading="busy" @click="startEnrolment">
         {{ t('Set up an authenticator') }}
       </AppButton>

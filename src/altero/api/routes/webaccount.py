@@ -330,8 +330,20 @@ async def change_email(
 
 
 @router.post("/account/totp", status_code=201, dependencies=[Depends(require_local_auth)])
-async def begin_totp(session: SessionDep, user: CurrentUserDep, _csrf: CsrfDep) -> Response:
-    """Start enrolling an authenticator. Not yet required at sign-in."""
+async def begin_totp(
+    session: SessionDep,
+    user: CurrentUserDep,
+    record: AuthenticatedDep,
+    body: PasswordOnly,
+    _csrf: CsrfDep,
+) -> Response:
+    """Start enrolling an authenticator. Not yet required at sign-in.
+
+    Only on proof, as turning on codes by email is: an authenticator somebody
+    else enrolled at a borrowed browser would be the code the owner is asked
+    for at their next sign-in, and one they do not have.
+    """
+    await account.require_proof(session, user, record, password=body.current_password)
     enrolment = await account.begin_totp_enrolment(session, user)
     return JSONResponse({"secret": enrolment.secret, "uri": enrolment.uri}, status_code=201)
 
