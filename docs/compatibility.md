@@ -725,7 +725,7 @@ zotero.org has no such endpoint: renaming is left to the client, item by item, a
 - **Every affected item gets the new library version**, so other clients download it. Their `dateModified` stays as it was, because no client made that change.
 - **The old name is recorded as deleted**, as if it had been deleted, and any deletion record for the new name is cleared. Otherwise one sync could tell a client both "remove this tag" and "here are items with it".
 
-`If-Unmodified-Since-Version` is required. Renaming a tag to its own name changes nothing and does not advance the library version. An unknown tag is a 404; an empty name, or one longer than 255 characters, is a 400.
+`If-Unmodified-Since-Version` is required. Renaming a tag to its own name changes nothing and does not advance the library version. An unknown tag is a 404; an empty name, or one longer than 255 characters, is a 400. A key without note access cannot rename a tag that is on notes, which it would rewrite unseen, and gets 403.
 
 The browser uses the same operation; see [Tags](web/library.md#tags).
 

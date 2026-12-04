@@ -19,7 +19,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
 
 from altero.db import chunked
-from altero.errors import InvalidInputError, MissingObjectError, NotFoundError, ValueTooLongError
+from altero.errors import (
+    ForbiddenError,
+    InvalidInputError,
+    MissingObjectError,
+    NotFoundError,
+    ValueTooLongError,
+)
 from altero.keys import coerce_key, is_valid_key
 from altero.models import (
     Collection,
@@ -622,6 +628,22 @@ async def rename_tag(
     tags = list(await session.scalars(named))
     if not any(tag.name == old_name for tag in tags):
         raise NotFoundError("Tag not found")
+
+    if permit is not None and not permit.notes:
+        # Every carrier is rewritten, and a credential that cannot read notes
+        # must not change one: refused whole, rather than splitting the tag
+        # into the name it can see and the one it cannot.
+        moved = [
+            tag.id for tag in tags if not (tag.name == new_name and tag.type == int(TagType.MANUAL))
+        ]
+        on_notes = await session.scalar(
+            select(Item.id)
+            .join(ItemTag, ItemTag.item_id == Item.id)
+            .where(ItemTag.tag_id.in_(moved), Item.item_type == "note")
+            .limit(1)
+        )
+        if on_notes is not None:
+            raise ForbiddenError("This tag is on notes, which this key cannot change")
 
     # Resolved after the query above, so a tag this call creates is not read
     # back as one to absorb.

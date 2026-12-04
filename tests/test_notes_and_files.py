@@ -19,12 +19,13 @@ from pathlib import Path
 
 import httpx2
 import pytest
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import Library, LibraryType
+from altero.models import Item, Library, LibraryType
 from altero.services.auth import get_library
 from altero.settings import Settings
-from tests.factories import make_api_key, make_item, make_user
+from tests.factories import make_api_key, make_item, make_user, tag_item
 
 #: A key that gave up both permissions, and one that kept them.
 NARROW = "R3strict3dK3yNoNot3sNoFil"
@@ -300,6 +301,28 @@ class TestAHiddenNoteCannotBeWritten:
 
         assert response.status_code == 404
         assert await self.stored(client) == "<p>private</p>"
+
+    async def test_a_tag_rename_does_not_reach_it(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """Renaming rewrites every item carrying the tag, the hidden note too."""
+        note = await session.scalar(select(Item).where(Item.key == NOTE))
+        book = await session.scalar(select(Item).where(Item.key == BOOK))
+        assert note is not None
+        assert book is not None
+        for item in (note, book):
+            await tag_item(session, library, item, "shared")
+        await session.commit()
+
+        refused = await client.patch(
+            "/users/1/tags/shared",
+            headers=WITHOUT | {"If-Unmodified-Since-Version": "10"},
+            json={"tag": "renamed"},
+        )
+
+        assert refused.status_code == 403
+        tags = (await client.get(f"/users/1/items/{NOTE}/tags", headers=WITH)).json()
+        assert [entry["tag"] for entry in tags] == ["shared"]
 
     async def test_a_new_note_can_still_be_written(
         self, client: httpx2.AsyncClient, library: Library
