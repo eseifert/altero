@@ -234,6 +234,10 @@ Tokens use RS256. Verify them with `/oauth/jwks.json` and the issuer from
 discovery. Claims include `iss`, `sub`, `aud`, `iat`, `exp`, `auth_time` and
 `at_hash`, plus a requested `nonce` and granted identity claims.
 
+`auth_time` is when the person last signed in or confirmed their identity, not
+when they approved. altero does not act on `prompt=login` or `max_age`: to
+require a recent sign-in, compare `auth_time` yourself and refuse an old one.
+
 Use `sub` as the stable account identifier. Email and group names are not
 identifiers; group names are not unique. The `groups` claim is an empty list
 when no groups apply. Resource restrictions also narrow that list.

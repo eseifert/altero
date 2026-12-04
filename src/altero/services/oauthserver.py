@@ -516,6 +516,8 @@ async def approve(
     handle: str,
     user: User,
     resources: list[str] | None = None,
+    *,
+    authenticated_at: datetime | None = None,
 ) -> Redirect:
     """Record consent and hand the browser back to the application with a code.
 
@@ -525,7 +527,13 @@ async def approve(
             ``None`` -- and an empty list -- means they narrowed nothing, which
             is the default and is what every approval meant before this
             existed. See :func:`set_grant_resources`.
+        authenticated_at: When the person last proved who they are, which the
+            ID token's ``auth_time`` reports. A relying party compares it with
+            the ``max_age`` it wanted, so it must be the sign-in or the last
+            re-authentication, never the moment consent was clicked. Defaults
+            to now for a caller whose approval is itself the proof.
     """
+    authenticated_at = authenticated_at or _now()
     request = await _consume_request(session, handle)
 
     client = await session.get(OAuthClient, request.client_id)
@@ -548,7 +556,7 @@ async def approve(
     await set_grant_resources(session, user, grant, resources)
 
     if request.device_code_id is not None:
-        return await _approve_device(session, request, grant)
+        return await _approve_device(session, request, grant, authenticated_at)
 
     # Read out before the row goes, since the redirect is built from it.
     redirect_uri, state = request.redirect_uri, request.state
@@ -564,7 +572,7 @@ async def approve(
             code_challenge=request.code_challenge,
             nonce=request.nonce,
             family=secrets.token_urlsafe(16),
-            authenticated_at=_now(),
+            authenticated_at=authenticated_at,
             expires=_now() + CODE_LIFETIME,
         )
     )
@@ -644,7 +652,10 @@ async def _reachable_libraries(session: AsyncSession, user: User) -> list[Librar
 
 
 async def _approve_device(
-    session: AsyncSession, request: OAuthAuthorizationRequest, grant: OAuthGrant
+    session: AsyncSession,
+    request: OAuthAuthorizationRequest,
+    grant: OAuthGrant,
+    authenticated_at: datetime,
 ) -> Redirect:
     """Record consent for a device, which has nowhere to be sent back to.
 
@@ -662,7 +673,7 @@ async def _approve_device(
             OAuthDeviceCode.denied_at.is_(None),
             OAuthDeviceCode.consumed_at.is_(None),
         )
-        .values(grant_id=grant.id, approved_at=now, authenticated_at=now)
+        .values(grant_id=grant.id, approved_at=now, authenticated_at=authenticated_at)
         .returning(OAuthDeviceCode.id)
     )
     if claimed is None:

@@ -25,7 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.app import create_app
 from altero.errors import InvalidInputError
-from altero.models import LibraryType, TotpCredential, User
+from altero.models import LibraryType, TotpCredential, User, WebSession
 from altero.models.oauth import OAuthClient, OAuthCode, OAuthDeviceCode, OAuthToken
 from altero.services import admin, jws, oauthclients, oauthserver, webauth
 from altero.services.auth import get_library
@@ -1111,6 +1111,27 @@ class TestTheIdToken:
         assert claims["nonce"] == "n-0S6_WzA2Mj"
         assert claims["exp"] > claims["iat"]
         assert "auth_time" in claims
+
+    async def test_auth_time_is_when_the_browser_proved_itself(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """Not when consent was clicked: a relying party compares it with the
+        ``max_age`` it wanted, and altero's own federation trusts it as proof
+        of a fresh sign-in."""
+        await make_client(session)
+        await make_account(client)
+        signed_in = datetime.now(UTC).replace(tzinfo=None, microsecond=0) - timedelta(days=365)
+        browser = await session.scalar(select(WebSession))
+        assert browser is not None
+        browser.created = signed_in
+        await session.commit()
+
+        stale = claims_of((await walk_flow(client, scope="openid"))["id_token"])
+        # Approving a library asks for the password, which is a proof just now.
+        fresh = claims_of((await walk_flow(client, scope="openid library.read"))["id_token"])
+
+        assert stale["auth_time"] == int(signed_in.replace(tzinfo=UTC).timestamp())
+        assert fresh["auth_time"] >= int(datetime.now(UTC).timestamp()) - 60
 
     async def test_the_at_hash_ties_it_to_the_access_token(
         self, client: httpx2.AsyncClient, session: AsyncSession

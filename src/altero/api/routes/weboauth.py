@@ -138,8 +138,13 @@ async def decide(
         await account.require_proof(
             session, user, browser, password=decision.current_password, sso_only=sso_only
         )
+    # When this browser last proved who it is: its sign-in, or a proof given
+    # since -- just now, if one was asked for above.
+    authenticated_at = max(browser.created, browser.reauthenticated or browser.created)
     redirect = (
-        await oauthserver.approve(session, handle, user, decision.resources)
+        await oauthserver.approve(
+            session, handle, user, decision.resources, authenticated_at=authenticated_at
+        )
         if decision.approve
         else await oauthserver.deny(session, handle)
     )
