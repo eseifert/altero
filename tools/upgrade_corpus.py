@@ -138,7 +138,17 @@ async def populate(client: httpx2.AsyncClient, *, legacy_child_memberships: bool
             if authorised.get("exists"):
                 continue
             await request(client, "POST", authorised["url"], 201, content=content)
-            await request(client, "POST", path, 204, data={"upload": authorised["uploadKey"]})
+            # The precondition again, as the desktop sends it: registration
+            # checks it as well as authorization (current servers answer 428
+            # without it; older ones ignore it).
+            await request(
+                client,
+                "POST",
+                path,
+                204,
+                headers={"If-None-Match": "*"},
+                data={"upload": authorised["uploadKey"]},
+            )
         await request(
             client,
             "PUT",
