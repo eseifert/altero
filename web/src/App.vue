@@ -11,7 +11,9 @@ import ToastHost from '@/components/ToastHost.vue'
 import { sidebarIcon } from '@/items/sidebaricons'
 import { useAuthStore } from '@/stores/auth'
 import { useGroupStore } from '@/stores/groups'
+import { useLibraryStore } from '@/stores/library'
 import { useNotificationStore } from '@/stores/notifications'
+import { useShareStore } from '@/stores/shares'
 import { useLocaleStore } from '@/stores/locale'
 import { useThemeStore } from '@/stores/theme'
 import { useTouchPress } from '@/touchpress'
@@ -23,6 +25,8 @@ const theme = useThemeStore()
 const locale = useLocaleStore()
 const notifications = useNotificationStore()
 const groups = useGroupStore()
+const library = useLibraryStore()
+const shares = useShareStore()
 const router = useRouter()
 const route = useRoute()
 useTouchPress()
@@ -62,6 +66,10 @@ watch(
     } else {
       notifications.reset()
       groups.reset()
+      // The open library too -- its items, notes and selection -- or whoever
+      // signs in next in this tab sees the last account's until they switch.
+      library.reset()
+      shares.reset()
     }
   },
   { immediate: true },

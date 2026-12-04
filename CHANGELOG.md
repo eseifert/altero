@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Clear the open library and its links on signing out, so the next account to sign in on that tab never sees them.
 - Encode the attachment key a note names its images by, so a note cannot point a reader's browser at another address.
 - Log an unexpected failure of a migration from zotero.org for the operator, not only report it to the browser.
 - Run PostgreSQL sessions in UTC, so digests and the upload sweep keep time on servers set to another time zone.
