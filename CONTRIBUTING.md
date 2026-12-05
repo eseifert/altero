@@ -269,6 +269,10 @@ Show an image as a light and dark `<img>` pair with `#gh-light-mode-only` and
 matching variant. Give each the `width` the run will maintain. The README uses
 absolute URLs in a `<picture>` element because it is also the package description.
 
+A complete run records a digest of the interface, server and scenes in
+`web/screenshots/digest.json`. `tools/release.py --tag` refuses a release when
+those have changed since, so retake the screenshots before every release.
+
 ### One English
 
 Use American English and copy interface labels exactly from `en-US.ts`.
@@ -357,6 +361,8 @@ from project metadata; the maintainer signs the release tag.
 
    ```sh
    release_tag=...  # Replace with the full intended tag, including its v prefix.
+   npm --prefix web run build
+   npm --prefix web run screenshots  # Commit changed images and digest.json.
    uv run python tools/release.py --tag "$release_tag"
    uv run ruff format --check .
    uv run ruff check .

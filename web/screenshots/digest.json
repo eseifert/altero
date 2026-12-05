@@ -1,0 +1,13 @@
+{
+  "inputs": [
+    "src/altero",
+    "web/index.html",
+    "web/package-lock.json",
+    "web/playwright.screenshots.config.ts",
+    "web/public",
+    "web/screenshots",
+    "web/src",
+    "web/vite.config.ts"
+  ],
+  "digest": "acf71a114778ea7d144bc318c2675888f5340ff36a008c6c3d0a6f7849629df3"
+}

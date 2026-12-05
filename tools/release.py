@@ -1,8 +1,10 @@
 """Check release metadata before tagging or publishing; uses only the standard library."""
 
 import argparse
+import hashlib
 import json
 import re
+import subprocess
 import tarfile
 import zipfile
 from datetime import date
@@ -47,6 +49,7 @@ SDIST_PRIVATE_PATHS = {
     "web/screenshots/.state.json",
     "web/screenshot-results",
 }
+SCREENSHOT_DIGEST = "web/screenshots/digest.json"
 
 
 def check_release(root: Path, tag: str | None = None) -> str:
@@ -91,6 +94,35 @@ def check_release(root: Path, tag: str | None = None) -> str:
     if link not in changelog.splitlines():
         raise ValueError(f"CHANGELOG.md needs the release link for {expected_tag}")
     return expected_tag
+
+
+def check_screenshots(root: Path) -> None:
+    """Refuse a release whose documentation screenshots predate the code they show.
+
+    `npm run screenshots` records a digest of everything that can change the
+    pictures; recompute it the same way and require a match, so a change since
+    the last complete capture blocks the tag until the images are retaken.
+    """
+    record = json.loads((root / SCREENSHOT_DIGEST).read_text())
+    listed = subprocess.run(
+        ["git", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--"]
+        + record["inputs"],
+        cwd=root,
+        check=True,
+        capture_output=True,
+        text=True,
+    ).stdout
+    files = sorted({path for path in listed.split("\0") if path} - {SCREENSHOT_DIGEST})
+    whole = hashlib.sha256()
+    for path in files:
+        if (root / path).exists():
+            content = hashlib.sha256((root / path).read_bytes()).hexdigest()
+            whole.update(f"{path}\0{content}\n".encode())
+    if whole.hexdigest() != record["digest"]:
+        raise ValueError(
+            "Documentation screenshots are older than the interface or server; "
+            "run `npm --prefix web run screenshots` and commit the result"
+        )
 
 
 def check_artifacts(directory: Path, tag: str) -> None:
@@ -161,9 +193,11 @@ def main() -> None:
     args = parser.parse_args()
     try:
         tag = check_release(ROOT, args.tag)
+        if args.tag is not None:
+            check_screenshots(ROOT)
         if args.artifacts is not None:
             check_artifacts(args.artifacts, tag)
-    except (ValueError, KeyError, OSError) as exc:
+    except (ValueError, KeyError, OSError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"Release check failed: {exc}\n")
     print(f"Release metadata consistent: {tag}")
 

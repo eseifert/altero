@@ -7,7 +7,9 @@
  * captured, or an image no page names, fails the run: the first is a broken
  * picture on the site, the second dead weight in the repository.
  */
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 
 import { OUTPUT } from './state'
@@ -53,4 +55,55 @@ export function syncReferences(): void {
     ...unused.map((name) => `Captured but referenced nowhere: ${name}`),
   ]
   if (problems.length) throw new Error(problems.join('\n'))
+}
+
+/**
+ * Everything whose change can change a picture: the interface, the server
+ * behind it, and this capture itself. `tools/release.py --tag` recomputes the
+ * digest from the same list, read back from `DIGEST_FILE`, and refuses a
+ * release the images are older than.
+ */
+const INPUTS = [
+  'src/altero',
+  'web/index.html',
+  'web/package-lock.json',
+  'web/playwright.screenshots.config.ts',
+  'web/public',
+  'web/screenshots',
+  'web/src',
+  'web/vite.config.ts',
+]
+export const DIGEST_FILE = 'web/screenshots/digest.json'
+
+/**
+ * The inputs' digest: each file's path and SHA-256, sorted by path. Files
+ * are those git tracks or would track, so ignored build output never counts.
+ */
+function digest(): string {
+  const listed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--', ...INPUTS], {
+    cwd: ROOT,
+    encoding: 'utf8',
+  })
+  const files = [...new Set(listed.split('\0'))]
+    .filter((path) => path && path !== DIGEST_FILE && existsSync(join(ROOT, path)))
+    .sort()
+  const whole = createHash('sha256')
+  for (const path of files) {
+    whole.update(`${path}\0${createHash('sha256').update(readFileSync(join(ROOT, path))).digest('hex')}\n`)
+  }
+  return whole.digest('hex')
+}
+
+/**
+ * Record what a complete run captured, and only a complete one: every image
+ * must have been written since `started`, so a filtered run or a failed scene
+ * leaves the previous record, and with it the release check, as it was.
+ */
+export function recordDigest(started: number): void {
+  const stale = readdirSync(OUTPUT).filter((name) => statSync(join(OUTPUT, name)).mtimeMs < started)
+  if (stale.length) {
+    console.log(`Not every screenshot was taken in this run; ${DIGEST_FILE} is unchanged.`)
+    return
+  }
+  writeFileSync(join(ROOT, DIGEST_FILE), `${JSON.stringify({ inputs: INPUTS, digest: digest() }, null, 2)}\n`)
 }
