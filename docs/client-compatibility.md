@@ -414,11 +414,11 @@ a catalogue entry and is normally unset.
 
 ## Successfully tested matrix
 
-These are historical local runs, not results for the current checkout. The
-original release-candidate run and later additions are identified below.
+These are local runs of the commits named below, not results for later
+checkouts. Earlier runs are kept as history further down.
 
 <!-- desktop-matrix -->
-Zotero 10.0.7 Linux x86-64; actual desktop profiles.
+Zotero 10.0.10 Linux x86-64; actual desktop profiles.
 
 | Scenario | SQLite | PostgreSQL |
 |---|---|---|
@@ -446,6 +446,7 @@ Zotero 10.0.7 Linux x86-64; actual desktop profiles.
 | `parent-rejection` | Passed (8 phases) | Passed (8 phases) |
 | `missing-parent` | Passed (8 phases) | Passed (8 phases) |
 | `child-promotion` | Passed (6 phases) | Passed (6 phases) |
+| `child-demotion` | Passed (6 phases) | Passed (6 phases) |
 | `type-change` | Passed (6 phases) | Passed (6 phases) |
 | `reader-rendering` | Passed (12 phases) | Passed (12 phases) |
 | `zipped-digest-race` | Passed (13 phases) | Passed (13 phases) |
@@ -464,15 +465,22 @@ Zotero 10.0.7 Linux x86-64; actual desktop profiles.
 
 <!-- /desktop-matrix -->
 
-Results above are local executions with the Linux x86-64 Zotero 10.0.7
-archive, pinned at the time, on Python 3.14.10. The original 36 scenarios ran on each database on 2026-10-30
-against the beta.7 release candidate, including the 15-phase schema baseline.
-PostgreSQL uses the existing 18.4 container, with a fresh database per scenario.
-**Not run** means there is no successful result recorded for that combination;
-executable inventory entries and scheduled CI jobs do not count as passes.
+Results above are local executions with the pinned Linux x86-64 Zotero 10.0.10
+archive on Python 3.14.10, all 40 scenarios with the schema corpus: 80
+combinations and 930 phases. SQLite ran on 2026-12-04 against `e99cab8`;
+PostgreSQL ran on 2026-12-05 against `265df87`, which adds hiding the images
+embedded in hidden notes. PostgreSQL uses the existing 18.4 container, with a
+fresh database per scenario. **Not run** means there is no successful result
+recorded for that combination; executable inventory entries and scheduled CI
+jobs do not count as passes.
 
-The additional `web-undo` scenario passed on both databases on 2026-11-02,
-with 15 phases each against the current checkout. Both desktops downloaded
+The previous matrix used Zotero 10.0.7, pinned at the time: the original 36
+scenarios on each database on 2026-10-30 against the beta.7 release candidate,
+and the undo scenarios below. Its evidence summary is
+[`compatibility-10.0.7.json`](assets/compatibility-10.0.7.json).
+
+With Zotero 10.0.7, the additional `web-undo` scenario passed on both
+databases on 2026-11-02, with 15 phases each against that day's checkout. Both desktops downloaded
 filing and trash changes before undo, then converged on the restored state;
 a subsequent desktop edit made an old undo fail with 412. Its separate
 [evidence summary](assets/compatibility-web-undo-10.0.7.json) records report and
@@ -498,16 +506,16 @@ report and phase-snapshot hashes. These are local Linux checks; the scenario is
 also included in the scheduled/manual PostgreSQL CI matrix. No hosted run or
 non-Linux execution is claimed for this addition.
 
-The machine-readable evidence summary is
-[`compatibility-10.0.7.json`](assets/compatibility-10.0.7.json). It records
+The machine-readable evidence summary for the current matrix is
+[`compatibility-10.0.10.json`](assets/compatibility-10.0.10.json). It records
 phase counts and SHA-256 hashes of each report and its phase snapshots. Retained
 reports, profiles, files and failed attempts live in ignored local run
 directories. Regenerate the matrix from them with:
 
 ```sh
-uv run python -m tools.compatibility matrix --desktop-version 10.0.7 \
-  --report .compatibility/beta7-10.0.7-sqlite-1/acceptance.json \
-  --report .compatibility/beta7-10.0.7-pg-1/acceptance.json \
+uv run python -m tools.compatibility matrix --desktop-version 10.0.10 \
+  --report .compatibility/rc5-10.0.10-sqlite/acceptance.json \
+  --report .compatibility/rc5-10.0.10-pg/acceptance.json \
   --output .compatibility/results.json --markdown .compatibility/matrix.md
 ```
 
@@ -517,8 +525,8 @@ or mismatched evidence. Interrupted phases retain their process exit status;
 completed phases identify their running binary. Summary hashes are evidence
 identifiers, not signatures or a certification of the whole desktop surface.
 
-The original 2026-10-30 run recorded 72 database/scenario combinations and 838
-phases across 36 scenarios. Later undo scenarios are recorded separately above.
+The original 10.0.7 run on 2026-10-30 recorded 72 database/scenario
+combinations and 838 phases across 36 scenarios. Later undo scenarios are recorded separately above.
 The baseline includes all 40 schema types.
 The 2026-10-30 source-replay run passed 333 tests with no skips against the
 10.0.7 sources pinned at the time, with Node 24.22.1; its network-consumer review gate had
