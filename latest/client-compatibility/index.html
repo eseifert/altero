@@ -2548,10 +2548,10 @@ that ignores them; the others alter responses. They establish assertion strength
 not a mutation score for production source. <code>ALTERO_COMPAT_MUTATION</code> selects only
 a catalogue entry and is normally unset.</p>
 <h2 id="successfully-tested-matrix">Successfully tested matrix<a class="headerlink" href="#successfully-tested-matrix" title="Permanent link">&para;</a></h2>
-<p>These are historical local runs, not results for the current checkout. The
-original release-candidate run and later additions are identified below.</p>
+<p>These are local runs of the commits named below, not results for later
+checkouts. Earlier runs are kept as history further down.</p>
 <!-- desktop-matrix -->
-<p>Zotero 10.0.7 Linux x86-64; actual desktop profiles.</p>
+<p>Zotero 10.0.10 Linux x86-64; actual desktop profiles.</p>
 <table>
 <thead>
 <tr>
@@ -2682,6 +2682,11 @@ original release-candidate run and later additions are identified below.</p>
 <td>Passed (6 phases)</td>
 </tr>
 <tr>
+<td><code>child-demotion</code></td>
+<td>Passed (6 phases)</td>
+<td>Passed (6 phases)</td>
+</tr>
+<tr>
 <td><code>type-change</code></td>
 <td>Passed (6 phases)</td>
 <td>Passed (6 phases)</td>
@@ -2760,14 +2765,20 @@ original release-candidate run and later additions are identified below.</p>
 </table>
 <!-- /desktop-matrix -->
 
-<p>Results above are local executions with the Linux x86-64 Zotero 10.0.7
-archive, pinned at the time, on Python 3.14.10. The original 36 scenarios ran on each database on 2026-10-30
-against the beta.7 release candidate, including the 15-phase schema baseline.
-PostgreSQL uses the existing 18.4 container, with a fresh database per scenario.
-<strong>Not run</strong> means there is no successful result recorded for that combination;
-executable inventory entries and scheduled CI jobs do not count as passes.</p>
-<p>The additional <code>web-undo</code> scenario passed on both databases on 2026-11-02,
-with 15 phases each against the current checkout. Both desktops downloaded
+<p>Results above are local executions with the pinned Linux x86-64 Zotero 10.0.10
+archive on Python 3.14.10, all 40 scenarios with the schema corpus: 80
+combinations and 930 phases. SQLite ran on 2026-12-04 against <code>e99cab8</code>;
+PostgreSQL ran on 2026-12-05 against <code>265df87</code>, which adds hiding the images
+embedded in hidden notes. PostgreSQL uses the existing 18.4 container, with a
+fresh database per scenario. <strong>Not run</strong> means there is no successful result
+recorded for that combination; executable inventory entries and scheduled CI
+jobs do not count as passes.</p>
+<p>The previous matrix used Zotero 10.0.7, pinned at the time: the original 36
+scenarios on each database on 2026-10-30 against the beta.7 release candidate,
+and the undo scenarios below. Its evidence summary is
+<a href="../assets/compatibility-10.0.7.json"><code>compatibility-10.0.7.json</code></a>.</p>
+<p>With Zotero 10.0.7, the additional <code>web-undo</code> scenario passed on both
+databases on 2026-11-02, with 15 phases each against that day's checkout. Both desktops downloaded
 filing and trash changes before undo, then converged on the restored state;
 a subsequent desktop edit made an old undo fail with 412. Its separate
 <a href="../assets/compatibility-web-undo-10.0.7.json">evidence summary</a> records report and
@@ -2790,14 +2801,14 @@ The <a href="../assets/compatibility-web-merge-undo-10.0.7.json">evidence summar
 report and phase-snapshot hashes. These are local Linux checks; the scenario is
 also included in the scheduled/manual PostgreSQL CI matrix. No hosted run or
 non-Linux execution is claimed for this addition.</p>
-<p>The machine-readable evidence summary is
-<a href="../assets/compatibility-10.0.7.json"><code>compatibility-10.0.7.json</code></a>. It records
+<p>The machine-readable evidence summary for the current matrix is
+<a href="../assets/compatibility-10.0.10.json"><code>compatibility-10.0.10.json</code></a>. It records
 phase counts and SHA-256 hashes of each report and its phase snapshots. Retained
 reports, profiles, files and failed attempts live in ignored local run
 directories. Regenerate the matrix from them with:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tools.compatibility<span class="w"> </span>matrix<span class="w"> </span>--desktop-version<span class="w"> </span><span class="m">10</span>.0.7<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span>--report<span class="w"> </span>.compatibility/beta7-10.0.7-sqlite-1/acceptance.json<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span>--report<span class="w"> </span>.compatibility/beta7-10.0.7-pg-1/acceptance.json<span class="w"> </span><span class="se">\</span>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-11-1"><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tools.compatibility<span class="w"> </span>matrix<span class="w"> </span>--desktop-version<span class="w"> </span><span class="m">10</span>.0.10<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-11-2"><a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="w">  </span>--report<span class="w"> </span>.compatibility/rc5-10.0.10-sqlite/acceptance.json<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-11-3"><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="w">  </span>--report<span class="w"> </span>.compatibility/rc5-10.0.10-pg/acceptance.json<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-11-4"><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">  </span>--output<span class="w"> </span>.compatibility/results.json<span class="w"> </span>--markdown<span class="w"> </span>.compatibility/matrix.md
 </span></code></pre></div>
 <p>The command verifies scenario completion, nonempty phases, snapshot existence,
@@ -2805,8 +2816,8 @@ the requested desktop version and recorded database backend. It rejects missing
 or mismatched evidence. Interrupted phases retain their process exit status;
 completed phases identify their running binary. Summary hashes are evidence
 identifiers, not signatures or a certification of the whole desktop surface.</p>
-<p>The original 2026-10-30 run recorded 72 database/scenario combinations and 838
-phases across 36 scenarios. Later undo scenarios are recorded separately above.
+<p>The original 10.0.7 run on 2026-10-30 recorded 72 database/scenario
+combinations and 838 phases across 36 scenarios. Later undo scenarios are recorded separately above.
 The baseline includes all 40 schema types.
 The 2026-10-30 source-replay run passed 333 tests with no skips against the
 10.0.7 sources pinned at the time, with Node 24.22.1; its network-consumer review gate had
