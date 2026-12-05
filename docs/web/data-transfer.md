@@ -47,6 +47,9 @@ API keys and instance configuration, follow [Backups](../deployment.md#backups).
 Under **Settings → Import and export**, choose a library and export its archive.
 For a group, an administrator may export; only its owner may restore.
 
+<img src="../assets/screenshots/import-export-light.png#gh-light-mode-only" width="1025" alt="Import and export settings with archive downloads and the restore form">
+<img src="../assets/screenshots/import-export-dark.png#gh-dark-mode-only" width="1025" alt="Import and export settings with archive downloads and the restore form">
+
 > [!WARNING]
 > Replacement discards the target library's existing contents, including files. Keep a backup and pause client edits first. Restoring an older archive does not automatically rewind already-synchronized desktop copies. Follow the [recovery procedure](../administration.md#after-recreating-the-database) before resuming sync.
 

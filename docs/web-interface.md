@@ -18,6 +18,12 @@ application using [its own setup guide](clients.md).
 | Join or manage a group | [Groups, invitations and activity](web/groups.md) |
 | Manage the server and its accounts | [Administration](administration.md) |
 
+The header buttons open, from left: notifications, groups, administration
+(administrators only), settings and the color theme menu.
+
+<img src="assets/screenshots/header-buttons-light.png#gh-light-mode-only" width="284" alt="Header buttons for notifications, groups, administration, settings and color theme">
+<img src="assets/screenshots/header-buttons-dark.png#gh-dark-mode-only" width="284" alt="Header buttons for notifications, groups, administration, settings and color theme">
+
 Registration may be closed. Ask the administrator for an account or use a group
 invitation. If your organization requires institutional sign-in, use the provider
 button on the sign-in page. If you already use altero and your organization is

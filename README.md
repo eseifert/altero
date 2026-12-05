@@ -18,6 +18,11 @@ Zotero Desktop application to keep personal and group libraries on infrastructur
 you control. A browser interface lets you manage references, notes, attachments,
 collections and accounts alongside it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/eseifert/altero/master/docs/assets/screenshots/library-dark.png">
+  <img src="https://raw.githubusercontent.com/eseifert/altero/master/docs/assets/screenshots/library-light.png" alt="altero's browser interface: collections and tags on the left, the item list in the middle, an item's details on the right">
+</picture>
+
 - Synchronize library data and files, including notes and annotations.
 - Use SQLite for a small installation or PostgreSQL for concurrent users.
 - Share collections by link and manage group membership and permissions.

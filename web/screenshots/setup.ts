@@ -13,6 +13,7 @@ import { existsSync, mkdtempSync, openSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
+import { syncReferences } from './references'
 import { DEMO, PASSWORD, PORT, STATE_FILE, type State, USERNAME } from './state'
 
 const ROOT = resolve(import.meta.dirname, '..', '..')
@@ -418,5 +419,6 @@ export default async function setup(): Promise<() => void> {
     server.kill()
     rmSync(directory, { recursive: true, force: true })
     rmSync(STATE_FILE, { force: true })
+    syncReferences()
   }
 }

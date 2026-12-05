@@ -104,6 +104,9 @@ Removing unreferenced files is an explicit administrator action, not a timed ret
 
 The Accounts screen can create an account, reset access, suspend it, revoke credentials or delete it.
 
+<img src="assets/screenshots/admin-accounts-light.png#gh-light-mode-only" width="1025" alt="The Accounts screen with one account's management actions">
+<img src="assets/screenshots/admin-accounts-dark.png#gh-dark-mode-only" width="1025" alt="The Accounts screen with one account's management actions">
+
 ### Create an account
 
 An administrator can create an account with a username and password. The initial password is shown once and should be handed to the user securely; the user can then change it.

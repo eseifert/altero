@@ -15,6 +15,9 @@ add and edit without removing. These restrictions cannot grant more access
 than the group's policy. Some desktop operations may produce sync errors
 when a member's restriction forbids them.
 
+<img src="../assets/screenshots/group-members-light.png#gh-light-mode-only" width="977" alt="Group members with their roles, per-member restrictions and management buttons">
+<img src="../assets/screenshots/group-members-dark.png#gh-dark-mode-only" width="977" alt="Group members with their roles, per-member restrictions and management buttons">
+
 Public metadata does not make a group's attachment files public. Files remain
 available to members, subject to their permissions.
 

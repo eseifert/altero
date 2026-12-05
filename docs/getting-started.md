@@ -64,6 +64,9 @@ before connecting it.
 Open **Settings → Sync → Link Account** in Zotero. Sign in to altero in the
 browser window that opens and approve the connection.
 
+<img src="assets/screenshots/link-account-light.png#gh-light-mode-only" width="433" alt="The approval page asking to connect Zotero to the account">
+<img src="assets/screenshots/link-account-dark.png#gh-dark-mode-only" width="433" alt="The approval page asking to connect Zotero to the account">
+
 Create an item, a collection and an attachment in Zotero. Sync, then open
 altero's browser interface to check that they arrived.
 

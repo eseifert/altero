@@ -15,6 +15,9 @@ The publishing dialog asks you to:
 2. Confirm that the work is yours and that you may distribute any included files.
 3. Choose rights for shared files, or keep the existing **Rights** field.
 
+<img src="../assets/screenshots/publications-wizard-light.png#gh-light-mode-only" width="545" alt="The publishing dialog asking whether others may share the work">
+<img src="../assets/screenshots/publications-wizard-dark.png#gh-dark-mode-only" width="545" alt="The publishing dialog asking whether others may share the work">
+
 Linked files cannot be published because their bytes are not on the server.
 Group libraries do not have My Publications.
 
@@ -60,6 +63,9 @@ Choose:
 Create the link and copy it immediately. It is shown only once. If copying
 fails, select the displayed URL and copy it manually. Replace a lost link
 with a new one.
+
+<img src="../assets/screenshots/share-collection-light.png#gh-light-mode-only" width="417" alt="The share dialog with a new link, its Copy button and the collection's existing links">
+<img src="../assets/screenshots/share-collection-dark.png#gh-dark-mode-only" width="417" alt="The share dialog with a new link, its Copy button and the collection's existing links">
 
 Anyone holding a working link can read the shared collection without an
 account. The view follows changes to that collection, but does not provide

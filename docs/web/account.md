@@ -79,6 +79,9 @@ second factors with your identity provider.
 Open **Settings → API keys** to create, review or revoke keys used by Zotero
 Desktop and other tools. Each entry shows its permissions and recent use.
 
+<img src="../assets/screenshots/api-keys-light.png#gh-light-mode-only" width="1025" alt="API key settings listing a key and the form for creating one">
+<img src="../assets/screenshots/api-keys-dark.png#gh-dark-mode-only" width="1025" alt="API key settings listing a key and the form for creating one">
+
 Copy a new key immediately: it is shown in full only once. Treat it like a
 password. Revoke a key you no longer recognize or need; any client using it
 will lose access immediately.

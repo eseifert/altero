@@ -45,6 +45,9 @@ In Zotero, open **Settings → Sync → Link Account**.
 Use the browser window Zotero opens to sign in and approve the connection.
 Zotero receives an API key that covers the account's personal and group libraries.
 
+<img src="assets/screenshots/link-account-light.png#gh-light-mode-only" width="433" alt="The approval page asking to connect Zotero to the account">
+<img src="assets/screenshots/link-account-dark.png#gh-dark-mode-only" width="433" alt="The approval page asking to connect Zotero to the account">
+
 Approval requires fresh identity confirmation. Enter your password when asked,
 or use **Confirm with &lt;provider&gt;** for a provider-linked account without a
 password. Complete the approval within five minutes of provider confirmation.

@@ -4,6 +4,9 @@ Choose **My Library** or a group in the sidebar. Select a collection or view on
 the left, an item in the middle, and use its details on the right. Browser
 changes synchronize with Zotero Desktop.
 
+<img src="../assets/screenshots/library-light.png#gh-light-mode-only" width="1440" alt="The library: collections and tags on the left, the item list in the middle, the selected item's details on the right">
+<img src="../assets/screenshots/library-dark.png#gh-dark-mode-only" width="1440" alt="The library: collections and tags on the left, the item list in the middle, the selected item's details on the right">
+
 ## Browsing a library
 
 Select the library name to show its top-level items. Expand collections with
@@ -29,6 +32,9 @@ renders a reference in the style you choose.
 - **Relate items:** use **+** under **Related**, search, and select a result. **−** removes the relationship from both items.
 - **Set rights:** use the license chooser beside **Rights**, or enter other rights text.
 
+<img src="../assets/screenshots/item-detail-light.png#gh-light-mode-only" width="420" alt="An item's detail pane with its type menu, editable fields and creator controls">
+<img src="../assets/screenshots/item-detail-dark.png#gh-dark-mode-only" width="420" alt="An item's detail pane with its type menu, editable fields and creator controls">
+
 An item in Trash must be restored before editing. In a read-only library,
 editing controls are unavailable.
 
@@ -45,6 +51,9 @@ Select text for formatting tools. On a phone or tablet, the tools sit above
 the keyboard. Type `/` at the start of a line or after a space to choose a
 block type. Common shortcuts and Markdown-style headings and lists also work.
 The full-screen button gives you more room to write.
+
+<img src="../assets/screenshots/note-editor-light.png#gh-light-mode-only" width="560" alt="A child note open in the editor, with the formatting toolbar over selected text">
+<img src="../assets/screenshots/note-editor-dark.png#gh-dark-mode-only" width="560" alt="A child note open in the editor, with the formatting toolbar over selected text">
 
 Notes save after you stop typing; **Saved.** confirms completion. If the note
 changed elsewhere, choose between the local and remote versions.
@@ -76,6 +85,9 @@ yours was uploading, reload before trying again.
 Use **+** on a library row to create a top-level collection, or on a collection
 to create a subcollection. Open a collection's settings to rename, move or
 delete it. You can also drag it onto another collection or the library row.
+
+<img src="../assets/screenshots/collection-tree-light.png#gh-light-mode-only" width="336" alt="The collection tree, with the new-subcollection and settings buttons beside a collection">
+<img src="../assets/screenshots/collection-tree-dark.png#gh-dark-mode-only" width="336" alt="The collection tree, with the new-subcollection and settings buttons beside a collection">
 
 Deleting a collection leaves its items in the library and promotes its
 subcollections. It does not delete the references or files.
@@ -154,6 +166,9 @@ Choose **Export…** above the list or in the detail or selection pane. Select
 the current selection, filtered view or whole library, then an export format.
 Export includes all matching references, beyond the loaded page.
 
+<img src="../assets/screenshots/export-dialog-light.png#gh-light-mode-only" width="417" alt="The export dialog: what to export, and the format">
+<img src="../assets/screenshots/export-dialog-dark.png#gh-dark-mode-only" width="417" alt="The export dialog: what to export, and the format">
+
 Formats include BibTeX, BibLaTeX, CSL JSON, RIS, CSV and the other supported
 Zotero export formats. These files contain references, without attachment
 bytes or standalone notes and annotations. For complete backups, use a
@@ -165,6 +180,9 @@ Tap **Select** to work with several items using checkboxes. Hold a row briefly
 before dragging; moving immediately scrolls instead. Accepted destinations
 are highlighted. Use **Move or copy…** for operations that otherwise require
 keyboard modifiers.
+
+<img src="../assets/screenshots/phone-selection-light.png#gh-light-mode-only" width="412" alt="The library on a phone, with two items checked in Select mode">
+<img src="../assets/screenshots/phone-selection-dark.png#gh-dark-mode-only" width="412" alt="The library on a phone, with two items checked in Select mode">
 
 ## Tags
 

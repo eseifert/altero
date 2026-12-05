@@ -3,6 +3,9 @@
 altero lets you synchronize Zotero libraries on a server you control. Use
 Zotero Desktop, the browser interface, or both.
 
+<img src="assets/screenshots/library-light.png#gh-light-mode-only" width="1440" alt="altero's browser interface: collections and tags on the left, the item list in the middle, an item's details on the right">
+<img src="assets/screenshots/library-dark.png#gh-dark-mode-only" width="1440" alt="altero's browser interface: collections and tags on the left, the item list in the middle, an item's details on the right">
+
 See the
 [release validation record](release-history.md#recorded-release-checks)
 for the checks completed and their limits.

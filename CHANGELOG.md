@@ -7,6 +7,8 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Show the browser interface in light and dark screenshots in the guides, retaken by `npm run screenshots` before each release.
+
 ## [1.0.0-rc.5] — 2026-12-05
 
 This release candidate fixes what a review before 1.0.0 found. Three sync

@@ -247,6 +247,28 @@ Use GitHub callouts such as `> [!WARNING]` so pages render on both GitHub and
 the site. Every site page belongs to one of the six navigation categories in
 `zensical.toml`. Check links and anchors after moving or renaming sections.
 
+### Screenshots
+
+Screenshots of the browser interface are generated, never taken by hand. Build
+the interface, then capture every image in a light and a dark variant:
+
+```sh
+npm --prefix web run build
+npm --prefix web run screenshots
+```
+
+The run seeds a demo library on a throwaway server and writes
+`docs/assets/screenshots/`. It updates each page's image widths and fails when
+a page names an image that was not captured, or an image is used nowhere.
+Unchanged screens produce identical files, so review the image diff and commit
+what changed. Scenes live in `web/screenshots/capture.spec.ts`; their demo data
+in `web/screenshots/setup.ts`.
+
+Show an image as a light and dark `<img>` pair with `#gh-light-mode-only` and
+`#gh-dark-mode-only`, so GitHub and the site's palette switcher pick the
+matching variant. Give each the `width` the run will maintain. The README uses
+absolute URLs in a `<picture>` element because it is also the package description.
+
 ### One English
 
 Use American English and copy interface labels exactly from `en-US.ts`.
