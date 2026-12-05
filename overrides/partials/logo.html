@@ -1,0 +1,9 @@
+{#-
+  altero's mark, as the browser interface shows it in its tab: drawn for a
+  light background and for a dark one. The theme hides `#only-light` and
+  `#only-dark` images by the palette in force, so the header follows the
+  palette switcher as the screenshots do (with docs/stylesheets/logo.css). The files are copies of
+  web/src/assets/favicon-*.svg; tests/test_docs_logo.py keeps them equal.
+-#}
+<img src="{{ 'assets/logo/favicon-light.svg' | url }}#only-light" alt="">
+<img src="{{ 'assets/logo/favicon-dark.svg' | url }}#only-dark" alt="">

@@ -118,6 +118,7 @@ include = [
     "/src", "/migrations", "/web", "/tools", "/tests", "/compatibility_tests",
     "/docs", "/docker", "/.github", "/.pre-commit-config.yaml", "/alembic.ini",
     "/config.example.py", "/CONTRIBUTING.md", "/CHANGELOG.md", "/zensical.toml", "/uv.lock",
+    "/overrides",
 ]
 # Broad public directories can contain ignored local outputs. Exclude them
 # explicitly rather than relying on nested VCS ignore files during packaging.

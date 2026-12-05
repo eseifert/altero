@@ -33,6 +33,7 @@ SDIST_ROOTS = {
     "CONTRIBUTING.md",
     "CHANGELOG.md",
     "zensical.toml",
+    "overrides",
     "uv.lock",
     "pyproject.toml",
     "README.md",

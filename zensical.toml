@@ -11,6 +11,8 @@ copyright = "Copyright &copy; 2026 Erich Seifert &middot; AGPL-3.0-or-later"
 docs_dir = "docs"
 site_dir = "site"
 
+extra_css = ["stylesheets/logo.css"]
+
 repo_url = "https://github.com/eseifert/altero"
 repo_name = "eseifert/altero"
 edit_uri = "edit/master/docs/"
@@ -62,6 +64,10 @@ nav = [
 
 [project.theme]
 language = "en"
+# altero's mark: the tab shows the interface's default, and the header both
+# variants through overrides/partials/logo.html, which follow the palette.
+favicon = "assets/logo/favicon-light.svg"
+custom_dir = "overrides"
 # No Google Fonts: the application self-hosts every face it uses and fetches
 # nothing from a CDN, and its documentation has no business doing otherwise.
 font = false

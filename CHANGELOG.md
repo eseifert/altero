@@ -8,6 +8,7 @@ gained a capability worth naming.
 ## [Unreleased]
 
 - Show the browser interface in light and dark screenshots in the guides, retaken by `npm run screenshots` before each release.
+- Show altero's mark as the documentation's logo and tab icon, in place of the theme's generic book.
 
 ## [1.0.0-rc.5] — 2026-12-05
 
