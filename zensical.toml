@@ -11,7 +11,7 @@ copyright = "Copyright &copy; 2026 Erich Seifert &middot; AGPL-3.0-or-later"
 docs_dir = "docs"
 site_dir = "site"
 
-extra_css = ["stylesheets/logo.css"]
+extra_css = ["stylesheets/logo.css", "stylesheets/screenshots.css"]
 
 repo_url = "https://github.com/eseifert/altero"
 repo_name = "eseifert/altero"

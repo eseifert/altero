@@ -1,0 +1,10 @@
+/*
+ * Frame screenshots as the theme frames tables, so an image of a light or
+ * dark interface does not bleed into a page of the same color. The border is
+ * inside the width a page gives the image, so it never outgrows its column.
+ */
+.md-typeset img[src*="assets/screenshots/"] {
+  box-sizing: border-box;
+  border: 0.05rem solid var(--md-typeset-table-color);
+  border-radius: 0.1rem;
+}
