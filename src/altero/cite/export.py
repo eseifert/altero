@@ -6,9 +6,8 @@ the CSL JSON conversion the citation formats already use, and CSL is a superset
 of what these three formats carry -- so the export is a mapping exercise from
 there rather than a second reading of the item.
 
-The serialising is left to `bibtexparser` and `rispy`: brace balancing, tag
-widths and line folding are exactly the sort of thing that looks simple and is
-not.
+The serialising is left to `bibtexparser` and `rispy`: tag widths and line
+folding are exactly the sort of thing that looks simple and is not.
 """
 
 import re
@@ -276,23 +275,30 @@ def bibtex(
             passes one set through all of them, because a citation key is unique
             within a file and not within a call.
     """
-    from bibtexparser.bibdatabase import BibDatabase
-    from bibtexparser.bwriter import BibTexWriter
+    import bibtexparser
+    from bibtexparser.model import Entry, Field
 
     taken = set() if taken is None else taken
-    database = BibDatabase()
-    database.entries = [
-        _bibtex_entry(csl, (keywords or [])[index] if keywords else (), taken, biblatex=biblatex)
-        for index, csl in enumerate(items)
-    ]
+    # Written in the order asked for, which is the order the request sorted by,
+    # with each entry's fields in name order and every value in braces.
+    entries = []
+    for index, csl in enumerate(items):
+        fields = _bibtex_entry(
+            csl, (keywords or [])[index] if keywords else (), taken, biblatex=biblatex
+        )
+        entry_type, key = fields.pop("ENTRYTYPE"), fields.pop("ID")
+        entries.append(
+            Entry(entry_type, key, [Field(name, f"{{{fields[name]}}}") for name in sorted(fields)])
+        )
 
-    writer = BibTexWriter()
-    writer.indent = "  "
-    # Written in the order asked for, which is the order the request sorted by.
-    # bibtexparser types this as a tuple of field names; None is its own
-    # documented way of saying "do not reorder".
-    writer.order_entries_by = None  # ty: ignore[invalid-assignment]
-    return str(writer.write(database))
+    layout = bibtexparser.BibtexFormat()
+    layout.indent = "  "
+    # Each entry ends in a newline already; this makes the blank line between two.
+    layout.block_separator = "\n"
+    # No middleware: the values are written as they are given.
+    return bibtexparser.write_string(
+        bibtexparser.Library(entries), unparse_stack=[], bibtex_format=layout
+    )
 
 
 def _ris_entry(csl: dict[str, Any], keywords: Sequence[str]) -> dict[str, Any]:

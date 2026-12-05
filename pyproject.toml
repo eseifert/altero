@@ -35,8 +35,7 @@ dependencies = [
     "citeproc-py>=0.13.0",
     "citeproc-py-styles>=0.1.6",
     "dateparser>=1.4.1",
-    # The 2.x writer API is incompatible with our BibTeX/BibLaTeX exporter.
-    "bibtexparser>=1.4.4,<2",
+    "bibtexparser>=2.1.0",
     "rispy>=0.10.0",
     # The outbound conversations this server has: reading a library out of
     # api.zotero.org when somebody migrates one in (services/zoteroapi.py), and

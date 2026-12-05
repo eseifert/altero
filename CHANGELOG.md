@@ -10,6 +10,7 @@ gained a capability worth naming.
 - Show the browser interface in light and dark screenshots in the guides, retaken by `npm run screenshots` before each release.
 - Show altero's logo in the documentation's header and its mark as the tab icon, in place of the theme's generic book.
 - Fix pyzotero attachment uploads by sending the `key` form field that it requires. Reported by [@Dukko] in [Issue#81].
+- Upgrade bibtexparser to 2.1, which pyzotero also needs; BibTeX and BibLaTeX exports are unchanged.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

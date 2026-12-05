@@ -536,6 +536,60 @@ class TestExportFormats:
 
         assert "@misc{page2020," in written
 
+    def test_bibtex_is_written_field_by_field_in_name_order(self) -> None:
+        """The exact text, so that a change of BibTeX writer cannot reshape it."""
+        article = {
+            "id": "1/AAAA2345",
+            "type": "article-journal",
+            "title": "Of {DNA} and whales",
+            "container-title": "Journal of Tests",
+            "author": [{"family": "Doe", "given": "Jane"}],
+            "issued": {"date-parts": [[2019, 3]]},
+            "page": "1-10",
+            "abstract": "Line one\nLine two",
+            "note": "50% Ümlaut 漢字",
+        }
+        book = {
+            "id": "1/BBBB2345",
+            "type": "book",
+            "title": "Moby-Dick",
+            "author": [{"family": "Melville", "given": "Herman"}],
+            "publisher": "Harper & Brothers",
+            "issued": {"date-parts": [[1851]]},
+        }
+
+        written = bibtex([article, book], keywords=[["whales", "sea"], []])
+
+        assert written == (
+            "@article{doe2019dna,\n"
+            "  abstract = {Line one\nLine two},\n"
+            "  author = {Doe, Jane},\n"
+            "  journal = {Journal of Tests},\n"
+            "  keywords = {whales, sea},\n"
+            "  month = {3},\n"
+            "  note = {50% Ümlaut 漢字},\n"
+            "  pages = {1--10},\n"
+            "  title = {Of {DNA} and whales},\n"
+            "  year = {2019}\n"
+            "}\n"
+            "\n"
+            "@book{melville1851moby,\n"
+            "  author = {Melville, Herman},\n"
+            "  publisher = {Harper & Brothers},\n"
+            "  title = {Moby-Dick},\n"
+            "  year = {1851}\n"
+            "}\n"
+        )
+        # A file written in batches puts the blank line between them itself.
+        taken: set[str] = set()
+        batches = (
+            bibtex([article], keywords=[["whales", "sea"]], taken=taken)
+            + "\n"
+            + bibtex([book], taken=taken)
+        )
+        assert batches == written
+        assert bibtex([]) == ""
+
     async def test_biblatex_uses_its_own_entry_types(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:
