@@ -180,7 +180,7 @@ def check_library_version(library: Library, expected: int | None, *, required: b
     Args:
         expected: The value of ``If-Unmodified-Since-Version``, if supplied.
         required: Whether its absence is itself an error, which it is for
-            deletes.
+            most deletes.
     """
     if expected is None:
         if required:

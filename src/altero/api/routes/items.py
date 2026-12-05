@@ -660,7 +660,9 @@ async def delete_items(
     """Remove up to fifty items named by the ``itemKey`` parameter."""
     library = await writes.lock_library(session, library)
     expected = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
-    writes.check_library_version(library, expected, required=True)
+    # Checked if sent, as upstream does for several objects; one object's
+    # delete, and a tag's, must send it.
+    writes.check_library_version(library, expected, required=False)
 
     keys = [key for key in (request.query_params.get("itemKey") or "").split(",") if key]
     if not keys:

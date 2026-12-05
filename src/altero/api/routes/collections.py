@@ -497,7 +497,9 @@ async def delete_collections(
     """Remove up to fifty collections named by ``collectionKey``."""
     library = await writes.lock_library(session, library)
     expected = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
-    writes.check_library_version(library, expected, required=True)
+    # Checked if sent, as upstream does for several objects; one object's
+    # delete, and a tag's, must send it.
+    writes.check_library_version(library, expected, required=False)
 
     keys = [k for k in (request.query_params.get("collectionKey") or "").split(",") if k]
     if not keys:

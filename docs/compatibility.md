@@ -592,6 +592,10 @@ The current dataserver advances the library version for each object in a batch, 
 
 Two places skip this check, as on zotero.org: a single-object `PUT` or `PATCH`, which has no report to put the answer in, and the full-text batch.
 
+### Deleting without a version
+
+Deleting several items, collections or saved searches by key checks `If-Unmodified-Since-Version` only if the client sends it, as on zotero.org. pyzotero deletes saved searches without it. Deleting one object, or tags, still requires the header and answers 428 without it.
+
 ### An object that depends on one the server lacks
 
 An item naming a parent item or a collection that does not exist, or a collection naming a parent collection that does not exist, fails with 409, as on zotero.org. In a batch, the failure names the missing object in `data`:

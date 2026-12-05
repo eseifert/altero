@@ -1,5 +1,7 @@
 """Writing collections, saved searches and tags, and the delete log."""
 
+from typing import Any
+
 import httpx2
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -522,6 +524,48 @@ class TestSearchWrites:
 
         assert response.status_code == 204
         assert (await client.get("/users/1/searches", headers=AUTH)).json() == []
+
+
+class TestDeletingSeveralObjects:
+    """Upstream checks a multi-object delete's library version only if one is sent.
+
+    Tags are the exception, and a single object always needs its version.
+    pyzotero's `delete_saved_search` sends none.
+    """
+
+    @pytest.mark.parametrize(
+        ("query", "make"),
+        [
+            ("items?itemKey", make_item),
+            ("collections?collectionKey", make_collection),
+            ("searches?searchKey", make_search),
+        ],
+    )
+    async def test_no_version_is_needed(
+        self,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        library: Library,
+        query: str,
+        make: Any,
+    ) -> None:
+        await make(session, library, key="AAAA2345")
+
+        response = await client.delete(f"/users/1/{query}=AAAA2345", headers=AUTH)
+
+        assert response.status_code == 204
+        listing = query.split("?")[0]
+        assert (await client.get(f"/users/1/{listing}", headers=AUTH)).json() == []
+
+    async def test_tags_still_need_one(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        item = await make_item(session, library, key="AAAA2345")
+        await tag_item(session, library, item, "fiction")
+
+        response = await client.delete("/users/1/tags?tag=fiction", headers=AUTH)
+
+        assert response.status_code == 428
 
 
 class TestTagWrites:
