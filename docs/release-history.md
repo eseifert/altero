@@ -59,13 +59,14 @@ Local checks on 2026-12-05 targeted `1.0.0-rc.5` on Linux with SQLite and
 PostgreSQL 18.4, except where noted. CI requires PostgreSQL 18.7; the hosted
 run is the maintainer's after pushing.
 
-- All 4,514 backend tests passed with PostgreSQL, Keycloak and SimpleSAMLphp
-  enabled, with no skips.
+- All 4,519 backend tests passed with PostgreSQL, Keycloak and SimpleSAMLphp
+  enabled, with no skips, after the upgrade to citeproc-py 0.13.0.
 - All 1,482 frontend unit tests, template types, Ruff, Ty and the strict
   documentation build passed. The catalog validator checked 59 catalogs with
   zero errors or warnings.
 - All 294 Chromium desktop and phone cases passed. Ten separate registration
-  cases also passed with a local SMTP sink.
+  cases also passed with a local SMTP sink. After the citeproc-py upgrade, the
+  28 library cases, which include a server-rendered citation, passed again.
 - All 333 desktop source-replay checks passed against the pinned Zotero 10.0.10
   sources. Verification covered 31 original client functions and the
   dataserver source pinned at `a30cfee`. The network consumer review check
@@ -73,15 +74,17 @@ run is the maintainer's after pushing.
 - Two real profiles of the official Zotero 10.0.10 Linux build passed all 40
   acceptance scenarios, 465 phases, on each database: SQLite against
   `e99cab8`, PostgreSQL against `265df87`. After `265df87` only the version
-  number changed in server code; see the
+  number and the citeproc-py version changed in server code; desktop sync
+  requests no citations. See the
   [matrix](client-compatibility.md#successfully-tested-matrix).
 - All 24 populated upgrade cells passed, from beta.1 through rc.4 on both
   databases, preserving the library and attachment bytes through subsequent
   writes and a restart. The runner now replays release candidates as well.
 - Empty-database Alembic upgrades and schema checks passed on both databases.
-  The source archive and wheel passed inventory checks. The isolated wheel
-  served `/health`, the app shell, JavaScript, CSS and a font over HTTP, and
-  accepted an authenticated library write that could be read back.
+  The source archive and wheel passed inventory checks. The wheel, installed
+  alone into a fresh environment with citeproc-py 0.13.0, served `/health`,
+  the app shell, JavaScript, CSS and a font over HTTP, accepted an
+  authenticated library write and rendered it as a disambiguated bibliography.
 
 ### Release candidate 4 validation
 
