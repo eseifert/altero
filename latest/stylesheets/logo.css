@@ -1,0 +1,9 @@
+/*
+ * The theme hides `#only-light` and `#only-dark` images by palette, but its
+ * own `.md-logo img { display: block }` is as specific and comes later, so in
+ * the logo both of overrides/partials/logo.html's variants would show.
+ */
+[data-md-color-scheme="default"] .md-logo img[src$="#only-dark"],
+[data-md-color-scheme="slate"] .md-logo img[src$="#only-light"] {
+  display: none;
+}

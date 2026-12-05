@@ -28,7 +28,7 @@
         
       
       
-      <link rel="icon" href="../../assets/images/favicon.png">
+      <link rel="icon" href="../../assets/logo/favicon-light.svg">
       <meta name="generator" content="zensical-0.1.3">
     
     
@@ -58,6 +58,8 @@
     
       
     
+    
+      <link rel="stylesheet" href="../../stylesheets/logo.css">
     
     <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
@@ -100,10 +102,8 @@
 <header class="md-header" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="../.." title="altero" class="md-header__button md-logo" aria-label="altero" data-md-component="logo">
-      
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
-
+      <img src="../../assets/logo/favicon-light.svg#only-light" alt="">
+<img src="../../assets/logo/favicon-dark.svg#only-dark" alt="">
     </a>
     <label class="md-header__button md-icon" for="__drawer">
       
@@ -434,10 +434,8 @@
 <nav class="md-nav md-nav--primary md-nav--lifted" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
     <a href="../.." title="altero" class="md-nav__button md-logo" aria-label="altero" data-md-component="logo">
-      
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 5v16M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></svg>
-
+      <img src="../../assets/logo/favicon-light.svg#only-light" alt="">
+<img src="../../assets/logo/favicon-dark.svg#only-dark" alt="">
     </a>
     altero
   </label>
@@ -2002,6 +2000,8 @@
 <p>Choose <strong>My Library</strong> or a group in the sidebar. Select a collection or view on
 the left, an item in the middle, and use its details on the right. Browser
 changes synchronize with Zotero Desktop.</p>
+<p><img src="../../assets/screenshots/library-light.png#gh-light-mode-only" width="1440" alt="The library: collections and tags on the left, the item list in the middle, the selected item's details on the right">
+<img src="../../assets/screenshots/library-dark.png#gh-dark-mode-only" width="1440" alt="The library: collections and tags on the left, the item list in the middle, the selected item's details on the right"></p>
 <h2 id="browsing-a-library">Browsing a library<a class="headerlink" href="#browsing-a-library" title="Permanent link">&para;</a></h2>
 <p>Select the library name to show its top-level items. Expand collections with
 their arrows. <strong>Recently Read</strong>, <strong>Duplicate Items</strong>, <strong>Unfiled Items</strong> and
@@ -2023,6 +2023,8 @@ renders a reference in the style you choose.</p>
 <li><strong>Relate items:</strong> use <strong>+</strong> under <strong>Related</strong>, search, and select a result. <strong>−</strong> removes the relationship from both items.</li>
 <li><strong>Set rights:</strong> use the license chooser beside <strong>Rights</strong>, or enter other rights text.</li>
 </ul>
+<p><img src="../../assets/screenshots/item-detail-light.png#gh-light-mode-only" width="420" alt="An item's detail pane with its type menu, editable fields and creator controls">
+<img src="../../assets/screenshots/item-detail-dark.png#gh-dark-mode-only" width="420" alt="An item's detail pane with its type menu, editable fields and creator controls"></p>
 <p>An item in Trash must be restored before editing. In a read-only library,
 editing controls are unavailable.</p>
 <p>Changes made elsewhere appear while the page is open. If someone changes the
@@ -2035,6 +2037,8 @@ choose which to keep. Tags are applied on top of current tags.</p>
 the keyboard. Type <code>/</code> at the start of a line or after a space to choose a
 block type. Common shortcuts and Markdown-style headings and lists also work.
 The full-screen button gives you more room to write.</p>
+<p><img src="../../assets/screenshots/note-editor-light.png#gh-light-mode-only" width="560" alt="A child note open in the editor, with the formatting toolbar over selected text">
+<img src="../../assets/screenshots/note-editor-dark.png#gh-dark-mode-only" width="560" alt="A child note open in the editor, with the formatting toolbar over selected text"></p>
 <p>Notes save after you stop typing; <strong>Saved.</strong> confirms completion. If the note
 changed elsewhere, choose between the local and remote versions.</p>
 <p>Existing Zotero citations, annotations and embedded images are preserved but
@@ -2081,6 +2085,8 @@ yours was uploading, reload before trying again.</p>
 <p>Use <strong>+</strong> on a library row to create a top-level collection, or on a collection
 to create a subcollection. Open a collection's settings to rename, move or
 delete it. You can also drag it onto another collection or the library row.</p>
+<p><img src="../../assets/screenshots/collection-tree-light.png#gh-light-mode-only" width="336" alt="The collection tree, with the new-subcollection and settings buttons beside a collection">
+<img src="../../assets/screenshots/collection-tree-dark.png#gh-dark-mode-only" width="336" alt="The collection tree, with the new-subcollection and settings buttons beside a collection"></p>
 <p>Deleting a collection leaves its items in the library and promotes its
 subcollections. It does not delete the references or files.</p>
 <p>To give others a read-only link, open <strong>Share a link…</strong> in the collection settings.
@@ -2164,6 +2170,8 @@ section, choose a style and select <strong>Render</strong>.</p>
 <p>Choose <strong>Export…</strong> above the list or in the detail or selection pane. Select
 the current selection, filtered view or whole library, then an export format.
 Export includes all matching references, beyond the loaded page.</p>
+<p><img src="../../assets/screenshots/export-dialog-light.png#gh-light-mode-only" width="417" alt="The export dialog: what to export, and the format">
+<img src="../../assets/screenshots/export-dialog-dark.png#gh-dark-mode-only" width="417" alt="The export dialog: what to export, and the format"></p>
 <p>Formats include BibTeX, BibLaTeX, CSL JSON, RIS, CSV and the other supported
 Zotero export formats. These files contain references, without attachment
 bytes or standalone notes and annotations. For complete backups, use a
@@ -2173,6 +2181,8 @@ bytes or standalone notes and annotations. For complete backups, use a
 before dragging; moving immediately scrolls instead. Accepted destinations
 are highlighted. Use <strong>Move or copy…</strong> for operations that otherwise require
 keyboard modifiers.</p>
+<p><img src="../../assets/screenshots/phone-selection-light.png#gh-light-mode-only" width="412" alt="The library on a phone, with two items checked in Select mode">
+<img src="../../assets/screenshots/phone-selection-dark.png#gh-dark-mode-only" width="412" alt="The library on a phone, with two items checked in Select mode"></p>
 <h2 id="tags">Tags<a class="headerlink" href="#tags" title="Permanent link">&para;</a></h2>
 <p>Selecting a sidebar tag filters the list. Its pencil renames it <strong>throughout
 the library</strong>, including items outside the current view. Renaming onto an
