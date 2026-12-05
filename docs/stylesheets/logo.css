@@ -19,9 +19,11 @@
 /*
  * Where the header shows its logo, the logo names the site, so the title
  * beside it does not; the page title still takes its place on scrolling.
+ * Only the name goes: the theme appends the version switcher to the same
+ * topic, which has to stay.
  */
 @media screen and (min-width: 76.25em) {
-  .md-header__title .md-header__topic:first-child {
-    visibility: hidden;
+  .md-header__title .md-header__topic:first-child > .md-ellipsis {
+    display: none;
   }
 }
