@@ -64,8 +64,9 @@ nav = [
 
 [project.theme]
 language = "en"
-# altero's mark: the tab shows the interface's default, and the header both
-# variants through overrides/partials/logo.html, which follow the palette.
+# altero's logo and mark: the tab shows the interface's default icon, and the
+# header and drawer the variants overrides/partials/logo.html renders, which
+# follow the palette.
 favicon = "assets/logo/favicon-light.svg"
 custom_dir = "overrides"
 # No Google Fonts: the application self-hosts every face it uses and fetches
