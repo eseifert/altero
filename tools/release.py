@@ -44,6 +44,8 @@ SDIST_PRIVATE_PATHS = {
     "web/playwright-report",
     "web/dist",
     "web/e2e/.state.json",
+    "web/screenshots/.state.json",
+    "web/screenshot-results",
 }
 
 

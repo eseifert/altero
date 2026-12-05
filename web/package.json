@@ -16,6 +16,7 @@
     "typecheck": "vue-tsc --build",
     "e2e": "playwright test",
     "e2e:registration": "playwright test --config playwright.registration.config.ts",
+    "screenshots": "playwright test --config playwright.screenshots.config.ts",
     "i18n:check": "node scripts/check-locales.test.ts && node scripts/check-locales.ts"
   },
   "dependencies": {

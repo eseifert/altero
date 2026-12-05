@@ -5,3 +5,5 @@ test-results/
 registration-results/
 playwright-report/
 e2e/.state.json
+screenshots/.state.json
+screenshot-results/

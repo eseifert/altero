@@ -124,6 +124,7 @@ include = [
 exclude = [
     "/web/node_modules/**", "/web/test-results/**", "/web/registration-results/**",
     "/web/playwright-report/**", "/web/dist/**", "/web/e2e/.state.json",
+    "/web/screenshots/.state.json", "/web/screenshot-results/**",
     "/web/.env*", "/web/*.tsbuildinfo",
 ]
 artifacts = ["src/altero/web/static/**"]
