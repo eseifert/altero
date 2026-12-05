@@ -2631,7 +2631,7 @@ it is unset, those URLs use the request's address instead.</p>
 <p>Configure your proxy to:</p>
 <ul>
 <li>Accept attachment uploads at least as large as <code>ALTERO_MAX_UPLOAD_MB</code> (1 GiB by default). A smaller proxy limit produces <code>413</code> errors.
-  altero holds every other request body to what its route needs (8 MiB for the browser interface, 64 KiB for OAuth, 128 MiB for the API) and answers <code>413</code> beyond it; a library archive being restored is not limited. Limit request header size at the proxy, which altero does not do.</li>
+  altero holds every other request body to what its route needs (8 MiB for the browser interface, 64 KiB for OAuth, 128 MiB for the API), compressed or inflated, and answers <code>413</code> beyond it; a library archive being restored is not limited, though what it unpacks to is. Limit request header size at the proxy, which altero does not do.</li>
 <li>Pass WebSocket upgrades for <code>/stream</code>, used by Zotero Desktop.</li>
 <li>Stream <code>/web/libraries/&lt;id&gt;/events</code> without buffering, used for live browser updates. Allow idle connections for at least a minute.</li>
 <li>Preserve altero's security headers and cache directives. Dynamic responses use <code>Cache-Control: no-store</code> by default because the same URL can return different accounts' data. Allow revalidation of <code>/app/sw.js</code> and <code>/app/manifest.webmanifest</code> on each visit.</li>

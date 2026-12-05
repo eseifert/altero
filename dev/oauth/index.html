@@ -2146,7 +2146,8 @@ read saved searches, settings or deletion logs, or change library structure.
 Items inside the grant remain writable when scopes permit; new items must
 be filed within it.</p>
 <p>Restrictions persist when tokens are refreshed. Approving again replaces the
-grant rather than accumulating access. Deleting its last selected collection
+grant rather than accumulating access; the consent screen then starts from the
+current selection, so widening it is always a choice. Deleting its last selected collection
 does not turn a restricted grant into unrestricted access. API keys are unaffected.
 See <a href="../compatibility/#confining-a-grant-to-particular-resources">resource restrictions</a>
 for endpoint behavior.</p>
@@ -2252,6 +2253,9 @@ Revoking an access token leaves its refresh token usable; revoking a refresh
 token invalidates its family. Unknown tokens receive a successful response;
 clients cannot revoke another application's tokens.</p>
 <h2 id="a-device-with-no-browser">A device with no browser<a class="headerlink" href="#a-device-with-no-browser" title="Permanent link">&para;</a></h2>
+<p>The application must be registered with <code>--device</code>; otherwise the request is
+refused with <code>unauthorized_client</code>. The browser pages warn the user to enter
+only a code from a device they are using.</p>
 <p>Post <code>client_id</code> and <code>scope</code> to <code>/oauth/device_authorization</code>. Show the returned
 <code>user_code</code> and <code>verification_uri</code>, or open <code>verification_uri_complete</code> on
 another device. Keep <code>device_code</code> private.</p>
@@ -2305,6 +2309,9 @@ Settings or revoke its tokens.</p>
 <p>Tokens use RS256. Verify them with <code>/oauth/jwks.json</code> and the issuer from
 discovery. Claims include <code>iss</code>, <code>sub</code>, <code>aud</code>, <code>iat</code>, <code>exp</code>, <code>auth_time</code> and
 <code>at_hash</code>, plus a requested <code>nonce</code> and granted identity claims.</p>
+<p><code>auth_time</code> is when the person last signed in or confirmed their identity, not
+when they approved. altero does not act on <code>prompt=login</code> or <code>max_age</code>: to
+require a recent sign-in, compare <code>auth_time</code> yourself and refuse an old one.</p>
 <p>Use <code>sub</code> as the stable account identifier. Email and group names are not
 identifiers; group names are not unique. The <code>groups</code> claim is an empty list
 when no groups apply. Resource restrictions also narrow that list.</p>
@@ -2313,7 +2320,9 @@ operate without it. Signing keys persist in the database.</p>
 <h2 id="what-a-person-sees">What a person sees<a class="headerlink" href="#what-a-person-sees" title="Permanent link">&para;</a></h2>
 <p>The consent page names the application, explains its permissions, highlights
 new permissions, and offers library or collection restrictions. Users sign in
-through their usual password, passkey or institutional provider first.</p>
+through their usual password, passkey or institutional provider first.
+Approving access to a library also asks them to confirm their identity, as
+linking Zotero Desktop does, unless they did so in the last five minutes.</p>
 <p><strong>Settings → Connected applications</strong> shows permissions and restrictions.
 Disconnecting revokes access immediately.</p>
 <h2 id="interoperability-checks">Interoperability checks<a class="headerlink" href="#interoperability-checks" title="Permanent link">&para;</a></h2>

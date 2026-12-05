@@ -3795,6 +3795,7 @@ hold a key can also fetch bytes directly at <code>&lt;prefix&gt;/items/&lt;key&g
 <h4 id="telling-an-archive-from-a-file">Telling an archive from a file<a class="headerlink" href="#telling-an-archive-from-a-file" title="Permanent link">&para;</a></h4>
 <p>The desktop zips a web snapshot before uploading it. If a download then says <code>Zotero-File-Compressed: No</code>, the client saves the ZIP itself under the attachment's name, and the snapshot is quietly lost.</p>
 <p>altero records which is which when the file is registered: an upload that came with a <code>zipMD5</code> is an archive around the attachment's file, and a <code>.docx</code> or <code>.epub</code> — a ZIP itself — uploaded without one is served as it is. An archive restored into a library is one when its own digest is not the name the archive filed it under and it starts like a ZIP, which is how earlier altero versions stored snapshots.</p>
+<p>Viewing an archived snapshot, through <code>file/view</code> or in the browser, shows the attachment's own file from inside the archive, as zotero.org does; the pages it links to inside the archive are not served. Downloading it gives the archive, named after the item's key.</p>
 <h2 id="authentication-and-client-login">Authentication and client login<a class="headerlink" href="#authentication-and-client-login" title="Permanent link">&para;</a></h2>
 <h3 id="obtaining-a-key">Obtaining a key<a class="headerlink" href="#obtaining-a-key" title="Permanent link">&para;</a></h3>
 <p>The desktop creates a login session with <code>POST /keys/sessions</code>, opens its
@@ -3816,7 +3817,7 @@ in Settings and the CLI, rather than through <code>/users/&lt;id&gt;/keys</code>
 read <code>/keys/current</code> and revoke itself.</p>
 <h3 id="a-credential-that-gave-up-notes-or-files">A credential that gave up notes or files<a class="headerlink" href="#a-credential-that-gave-up-notes-or-files" title="Permanent link">&para;</a></h3>
 <p>A credential says four things about a library: whether it may read it, write to it, read its notes, and download its files. An API key carries them as <code>library</code>, <code>write</code>, <code>notes</code> and <code>files</code>; an OAuth token as the scopes <code>library.read</code>, <code>library.write</code>, <code>notes.read</code> and <code>files.read</code>. Notes and files only ever narrow reading: without read access there are no notes or files either.</p>
-<p><strong>A hidden note is hidden completely.</strong> Without note access, a note answers 404 by key and is missing from every listing, export, key list and version list. <code>numChildren</code> does not count it, and a tag carried only by hidden notes disappears from item-scoped tag lists. This is what zotero.org does. Serving the note with its text blanked would tell the caller it exists. A write naming a hidden note — in a batch, by key, or in a deletion — answers 404 the same way and changes nothing; zotero.org lets a batch through. New notes can still be created.</p>
+<p><strong>A hidden note is hidden completely</strong>, with the images embedded in it. Without note access, a note answers 404 by key and is missing from every listing, export, key list and version list. <code>numChildren</code> does not count it, and a tag carried only by hidden notes disappears from item-scoped tag lists. This is what zotero.org does. Serving the note with its text blanked would tell the caller it exists. A write naming a hidden note — in a batch, by key, or in a deletion — answers 404 the same way and changes nothing; zotero.org lets a batch through. New notes can still be created.</p>
 <p><strong>Without file access, only the bytes are refused.</strong> The download endpoints answer 403, but the attachment itself — with its <code>md5</code>, <code>filename</code> and <code>contentType</code> — is still served.</p>
 <p>Two rules from zotero.org that are not guessable:</p>
 <ul>
@@ -3824,8 +3825,10 @@ read <code>/keys/current</code> and revoke itself.</p>
 <li><strong>A credential never sees less of a public library than a visitor with no credential at all.</strong> Notes in a public library are readable whatever the credential says. Files are not, for the reason above.</li>
 </ul>
 <p><strong>File access does not cover the full text.</strong> A credential that may read the library may read an attachment's extracted text, even without file access — as on zotero.org. The consent screen's <em>Download your attachments</em> is about the files themselves.</p>
-<p>Two deliberate differences:</p>
+<p>Annotations are not notes: they are readable without note access, as on zotero.org.</p>
+<p>Three deliberate differences:</p>
 <ul>
+<li><strong>Images embedded in a hidden note are hidden with it.</strong> zotero.org withholds only the note, so its images stay listed under the note's key and can be downloaded with file access: the note's content outside the note.</li>
 <li><strong>The restrictions apply to group libraries too.</strong> zotero.org applies them only to the personal library. A consent screen that says <em>Read your notes</em> should mean it everywhere.</li>
 <li><strong>Uploading depends on write access, not on file access.</strong> At zotero.org one <code>files</code> permission covers both directions. Here it is named for downloading, and the consent screen says <em>Download your attachments</em>, so it does not also grant uploads. Write access and the group's file-editing setting decide who may upload.</li>
 </ul>
@@ -3835,9 +3838,9 @@ read <code>/keys/current</code> and revoke itself.</p>
 <ul>
 <li><code>mtime</code> is a numeric millisecond timestamp and requires 64-bit storage.</li>
 <li>Full text is uploaded as a <code>POST &lt;prefix&gt;/fulltext</code> batch with <code>If-Unmodified-Since-Version</code>. Result entries are objects containing <code>key</code>.</li>
-<li>Recreating a setting clears its deletion record, so deletion processing does not erase the new value.</li>
+<li>Recreating an item, collection, search or setting clears its deletion record, so deletion processing does not erase the new object.</li>
 <li>A bare <code>DELETE &lt;prefix&gt;/tags</code> answers 204 without deleting anything. The client can drop the query naming the tags; it accepts only 204 or 412. An explicit <code>tags=a||b</code> is also supported.</li>
-<li>Gzipped bodies are accepted. Compressed and expanded bodies are each limited to 128 MiB; invalid compression returns 400 and excess size returns 413.</li>
+<li>Gzipped bodies are accepted. Compressed and expanded bodies are each held to the route's limit, 128 MiB for the API; invalid compression returns 400 and excess size returns 413. File uploads are never compressed, and a compressed one returns 415.</li>
 <li>Snapshots carry <code>md5</code> for the main file and <code>zipMD5</code> for the archive. Transfer validation uses the archive digest.</li>
 <li>Upload addresses must be absolute URLs.</li>
 <li>Batch uploads contain partial changes after the first sync; see <a href="#a-posted-batch-is-a-batch-of-patches">patch semantics</a>.</li>
@@ -3852,6 +3855,13 @@ The client logs the error and continues syncing.</p>
 <p>The streaming URL is independent of the API URL. Configure both, or disable
 streaming explicitly, to avoid sending the altero key to Zotero's default
 streaming service. See <a href="../clients/">client setup</a>.</p>
+<p><strong>Item data reaches every client as stored.</strong> Zotero 10.0.10 fixed flaws
+through which a synced title, creator or note could run code or open local
+files on the desktop. zotero.org evidently alters what it sends older versions
+to defuse such content: Zotero 10.0.10 removes the markers it inserted when it
+starts. altero does not, because that server code is not public and guessing it
+risks data the client cannot clean up. Group members need Zotero 10.0.10 or
+later; see <a href="../clients/">client setup</a>.</p>
 <h3 id="the-streaming-api">The streaming API<a class="headerlink" href="#the-streaming-api" title="Permanent link">&para;</a></h3>
 <p>Served at <code>/stream</code>, not on a separate host, and the client is pointed at it with <code>extensions.zotero.streaming.url</code>. It follows the <a href="https://www.zotero.org/support/dev/web_api/v3/streaming_api">published protocol</a>. Both ways of subscribing work: an API key in the handshake, and <code>createSubscriptions</code> naming a key and no topics, which is what the desktop sends.</p>
 <p><strong>Three topics that are not libraries</strong> are accepted, because the client asks for them on every connection:</p>
@@ -3865,8 +3875,9 @@ streaming service. See <a href="../clients/">client setup</a>.</p>
 <ul>
 <li>Close code <strong>4400</strong> for a message that is not JSON or asks for something unknown, continuing the documented 4403, 4409 and 4413.</li>
 <li>At most <strong>50 subscriptions per connection</strong>. The documentation says a limit exists but not what it is; the desktop holds one.</li>
-<li><strong><code>topicAdded</code> and <code>topicRemoved</code></strong> go only to subscriptions that named no topics. A client that chose its topics is not given new ones.</li>
+<li><strong><code>topicAdded</code></strong> goes only to subscriptions that named no topics. A client that chose its topics is not given new ones.</li>
 <li><strong>A credential that stops working loses its subscriptions.</strong> When a key is deleted, a token revoked or an account suspended, each of its topics is sent <code>topicRemoved</code> and the subscription ends: at once when this server made the change, otherwise within a minute, as the credential is looked up again before the next event.</li>
+<li><strong>A library that stops being readable is removed</strong> from every subscription naming it, with <code>topicRemoved</code>: a group a member leaves, and for a connection without a key a group made private. The same timing applies.</li>
 </ul>
 <p><strong>An event is sent only once its write is committed.</strong> A client told about a version that was then rolled back would ask for it and find the library older — indistinguishable from a server that went backwards.</p>
 <p><strong>One process only.</strong> Events are passed around in memory. With several worker processes, a client hears only about writes handled by its own worker; the others fall back on polling, as before.</p>
@@ -4230,7 +4241,7 @@ the hosted service; altero deliberately keeps this behavior
 <p>Four decisions shape it:</p>
 <ul>
 <li><strong>It only ever restricts.</strong> It is applied last, after the key's permissions, membership and the group's own editing setting. A member marked <code>add</code> in a group where only administrators edit still cannot edit.</li>
-<li><strong>Moving to the trash counts as removing</strong>, because that is how the desktop deletes. Otherwise a member who may not delete could still empty the library. Restoring from the trash is allowed.</li>
+<li><strong>Moving to the trash counts as removing</strong>, because that is how the desktop deletes. Otherwise a member who may not delete could still empty the library. Restoring from the trash is allowed. Deleting an item deletes the notes and attachments under it, so <code>own</code> may delete one only when they are its own as well.</li>
 <li><strong>The shared structure belongs to nobody.</strong> Nothing records who made a collection, saved search or setting, so <code>own</code> treats all of them as somebody else's. Filing your own item into a collection is a change to the item and is allowed: contributors put their work where the group's structure says, but cannot restructure it.</li>
 <li><strong>Administrators cannot be restricted.</strong> They can edit any membership, including their own, so a restriction would be shown but not enforced. Making somebody an administrator clears theirs.</li>
 </ul>
@@ -4260,7 +4271,7 @@ the hosted service; altero deliberately keeps this behavior
 <li><strong>Every affected item gets the new library version</strong>, so other clients download it. Their <code>dateModified</code> stays as it was, because no client made that change.</li>
 <li><strong>The old name is recorded as deleted</strong>, as if it had been deleted, and any deletion record for the new name is cleared. Otherwise one sync could tell a client both "remove this tag" and "here are items with it".</li>
 </ul>
-<p><code>If-Unmodified-Since-Version</code> is required. Renaming a tag to its own name changes nothing and does not advance the library version. An unknown tag is a 404; an empty name, or one longer than 255 characters, is a 400.</p>
+<p><code>If-Unmodified-Since-Version</code> is required. Renaming a tag to its own name changes nothing and does not advance the library version. An unknown tag is a 404; an empty name, or one longer than 255 characters, is a 400. A key without note access cannot rename a tag that is on notes, which it would rewrite unseen, and gets 403.</p>
 <p>The browser uses the same operation; see <a href="../web/library/#tags">Tags</a>.</p>
 <h3 id="the-desktop-clients-three-extra-views">The desktop client's three extra views<a class="headerlink" href="#the-desktop-clients-three-extra-views" title="Permanent link">&para;</a></h3>
 <p>Altero exposes these views in its browser interface. Zotero Desktop computes

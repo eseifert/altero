@@ -2724,7 +2724,7 @@
 </span><span id="__span-1-10"><a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>uv<span class="w"> </span>run<span class="w"> </span>altero<span class="w"> </span>key<span class="w"> </span>list
 </span><span id="__span-1-11"><a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>uv<span class="w"> </span>run<span class="w"> </span>altero<span class="w"> </span>key<span class="w"> </span>revoke<span class="w"> </span>&lt;key&gt;
 </span><span id="__span-1-12"><a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>
-</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>uv<span class="w"> </span>run<span class="w"> </span>altero<span class="w"> </span>oauth<span class="w"> </span>add<span class="w"> </span>&lt;client-id&gt;<span class="w"> </span>--redirect-uri<span class="w"> </span>URL<span class="w"> </span><span class="o">[</span>--scope<span class="w"> </span>SCOPE<span class="o">]</span><span class="w"> </span><span class="o">[</span>--confidential<span class="o">]</span>
+</span><span id="__span-1-13"><a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>uv<span class="w"> </span>run<span class="w"> </span>altero<span class="w"> </span>oauth<span class="w"> </span>add<span class="w"> </span>&lt;client-id&gt;<span class="w"> </span>--redirect-uri<span class="w"> </span>URL<span class="w"> </span><span class="o">[</span>--scope<span class="w"> </span>SCOPE<span class="o">]</span><span class="w"> </span><span class="o">[</span>--confidential<span class="o">]</span><span class="w"> </span><span class="o">[</span>--device<span class="o">]</span>
 </span><span id="__span-1-14"><a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a>uv<span class="w"> </span>run<span class="w"> </span>altero<span class="w"> </span>oauth<span class="w"> </span>list
 </span><span id="__span-1-15"><a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a>uv<span class="w"> </span>run<span class="w"> </span>altero<span class="w"> </span>oauth<span class="w"> </span>disable<span class="w"> </span>&lt;client-id&gt;
 </span><span id="__span-1-16"><a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a>uv<span class="w"> </span>run<span class="w"> </span>altero<span class="w"> </span>oauth<span class="w"> </span>rotate-key
@@ -3143,6 +3143,10 @@ Set <code>ALTERO_PUBLIC_URL</code> first, then use:</p>
 </span><span id="__span-9-5"><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>uv<span class="w"> </span>run<span class="w"> </span>altero<span class="w"> </span>oauth<span class="w"> </span>list
 </span><span id="__span-9-6"><a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>uv<span class="w"> </span>run<span class="w"> </span>altero<span class="w"> </span>oauth<span class="w"> </span>disable<span class="w"> </span>notebook
 </span></code></pre></div>
+<p>Add <code>--device</code> only for an application that runs on a device without a
+browser. Without a redirect URI to check, anybody can start that grant under
+the application's name and send someone the link. Applications registered
+before this option existed keep the device grant.</p>
 <p>Account holders approve access in their browsers and can disconnect an
 application under <strong>Settings → Connected applications</strong>. See
 <a href="../oauth/">Connecting other applications</a> for scopes, registration and developer details.</p>

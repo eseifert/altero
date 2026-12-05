@@ -1928,6 +1928,13 @@
 community basic-sync report, with broader coverage still unverified; see
 <a href="../status/">platform status</a> and <a href="../testing-two-clients/#windows-and-macos-reports">testing instructions</a>.</p>
 <p><strong>Before you begin:</strong> use a test profile or a library you can recreate.</p>
+<div class="admonition important">
+<p class="admonition-title">Important</p>
+<p>Use Zotero 10.0.10 or later, especially for group libraries. Earlier versions
+can run code or open local files from a note or item that another group
+member synced. zotero.org alters what it sends those versions to protect
+them; altero sends every library exactly as it is stored.</p>
+</div>
 <h2 id="configure-zotero-desktop">Configure Zotero Desktop<a class="headerlink" href="#configure-zotero-desktop" title="Permanent link">&para;</a></h2>
 <p>Open <strong>Settings → Advanced → Config Editor</strong> and set both preferences:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>extensions.zotero.api.url = http://localhost:8000/
