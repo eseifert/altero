@@ -1826,6 +1826,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#deleting-without-a-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Deleting without a version
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#an-object-that-depends-on-one-the-server-lacks" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3104,6 +3115,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#deleting-without-a-version" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Deleting without a version
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#an-object-that-depends-on-one-the-server-lacks" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3757,7 +3779,7 @@ item lacks an author, a <a href="https://github.com/citeproc-py/citeproc-py/issu
 <h3 id="the-file-protocol">The file protocol<a class="headerlink" href="#the-file-protocol" title="Permanent link">&para;</a></h3>
 <p>Uploading a file takes three requests — authorize, send the bytes, register — exactly as with zotero.org, including the <code>uploadKey</code> passed between them and the <code>{"exists": 1}</code> answer when the server already holds those bytes.</p>
 <p>The middle step differs. zotero.org hands the client an Amazon S3 address plus a <code>prefix</code> and <code>suffix</code> to wrap around the file. altero points back at itself and leaves both empty, so the client sends the file as it is. A client that wraps the file as documented still sends exactly the file.</p>
-<p><strong>The mobile apps ask for a form.</strong> The iOS and Android apps add <code>params=1</code> and then send the file as a form upload. altero answers that request shape too, with empty form fields, and accepts the file from a form or as a plain body.</p>
+<p><strong>The mobile apps ask for a form.</strong> The iOS and Android apps add <code>params=1</code> and then send the file as a form upload. altero answers that request shape too. Its form carries only <code>key</code>, the file's digest, which pyzotero requires, and altero accepts the file from a form or as a plain body.</p>
 <p><strong>Stale uploads are refused.</strong> Bytes are checked against the declared MD5 and length, and <code>If-Match</code> or <code>If-None-Match</code> is required, so a client working from outdated information cannot overwrite a newer file. A conflicting upload answers 412 with <code>Last-Modified-Version</code> set to the attachment's own version; the desktop uses that header to open its file-conflict dialog. Without it, two desktops racing to upload kept retrying instead of resolving the conflict.</p>
 <p><strong>A file is stored whole or not at all.</strong> An upload that stops part way — a full disk, a dropped network mount — leaves no file rather than a short one. That matters because files are stored by content: a damaged file would be reported as <code>{"exists": 1}</code> to every later client holding the same bytes, and each would mark its attachment as synced for good.</p>
 <p>Registration therefore checks the stored file against its digest before attaching it. A file that is not what was sent is removed and the registration refused; the client treats that as a file-sync error and sends the file again on its next sync. Every stored file is named by the digest of its own bytes, so a mismatch is always damage.</p>
@@ -4075,6 +4097,8 @@ the supplied version.</p>
 <p>Settings follow the same rule: a setting is changed only if its value differs, so <code>3</code> and <code>3.0</code> differ but <code>3</code> and <code>3</code> do not. A request that changes no setting answers 204 with the library version unchanged; in a batch, only the settings that changed get the new version.</p>
 <p>The current dataserver advances the library version for each object in a batch, even an unchanged one. altero advances it once per request that changes something. Object versions and the reported results still agree; only the library's version number can differ between the two servers.</p>
 <p>Two places skip this check, as on zotero.org: a single-object <code>PUT</code> or <code>PATCH</code>, which has no report to put the answer in, and the full-text batch.</p>
+<h3 id="deleting-without-a-version">Deleting without a version<a class="headerlink" href="#deleting-without-a-version" title="Permanent link">&para;</a></h3>
+<p>Deleting several items, collections or saved searches by key checks <code>If-Unmodified-Since-Version</code> only if the client sends it, as on zotero.org. pyzotero deletes saved searches without it. Deleting one object, or tags, still requires the header and answers 428 without it.</p>
 <h3 id="an-object-that-depends-on-one-the-server-lacks">An object that depends on one the server lacks<a class="headerlink" href="#an-object-that-depends-on-one-the-server-lacks" title="Permanent link">&para;</a></h3>
 <p>An item naming a parent item or a collection that does not exist, or a collection naming a parent collection that does not exist, fails with 409, as on zotero.org. In a batch, the failure names the missing object in <code>data</code>:</p>
 <table>
