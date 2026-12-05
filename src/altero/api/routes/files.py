@@ -168,6 +168,11 @@ FORM_FIELDS = 16
 #: The most one of those fields may hold.
 FORM_FIELD_BYTES = 64 * 1024
 
+#: File parts a form may carry: the file, and `key` from the authorization's
+#: `params`, which pyzotero sends as a file part rather than a field. The body
+#: limit caps them together.
+FORM_FILES = 2
+
 
 @router.post("/storage/upload/{upload_key}")
 async def receive_upload(
@@ -196,11 +201,11 @@ async def receive_upload(
         raise RequestTooLargeError("File is too large")
 
     if multipart:
-        # One file and the few fields beside it. `max_part_size` bounds what a
+        # The file and the few fields beside it. `max_part_size` bounds what a
         # field other than the file may hold in memory; it was the upload
         # limit, so a field could take a gigabyte.
         async with request.form(
-            max_files=1, max_fields=FORM_FIELDS, max_part_size=FORM_FIELD_BYTES
+            max_files=FORM_FILES, max_fields=FORM_FIELDS, max_part_size=FORM_FIELD_BYTES
         ) as form:
             file = form.get("file")
             if not isinstance(file, UploadFile):

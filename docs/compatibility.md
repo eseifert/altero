@@ -258,7 +258,7 @@ Uploading a file takes three requests â€” authorize, send the bytes, register â€
 
 The middle step differs. zotero.org hands the client an Amazon S3 address plus a `prefix` and `suffix` to wrap around the file. altero points back at itself and leaves both empty, so the client sends the file as it is. A client that wraps the file as documented still sends exactly the file.
 
-**The mobile apps ask for a form.** The iOS and Android apps add `params=1` and then send the file as a form upload. altero answers that request shape too, with empty form fields, and accepts the file from a form or as a plain body.
+**The mobile apps ask for a form.** The iOS and Android apps add `params=1` and then send the file as a form upload. altero answers that request shape too. Its form carries only `key`, the file's digest, which pyzotero requires, and altero accepts the file from a form or as a plain body.
 
 **Stale uploads are refused.** Bytes are checked against the declared MD5 and length, and `If-Match` or `If-None-Match` is required, so a client working from outdated information cannot overwrite a newer file. A conflicting upload answers 412 with `Last-Modified-Version` set to the attachment's own version; the desktop uses that header to open its file-conflict dialog. Without it, two desktops racing to upload kept retrying instead of resolving the conflict.
 

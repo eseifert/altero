@@ -579,9 +579,10 @@ async def authorize(
     url = f"{base_url}/storage/upload/{upload.key}"
 
     if as_form:
-        # Upstream fills `params` with the S3 policy fields. There are none
-        # here, so the form carries the file alone.
-        return {"url": url, "params": {}, "uploadKey": upload.key}
+        # Upstream fills `params` with the S3 policy fields. Only `key` has
+        # a meaning without S3, and pyzotero needs it: it names the object,
+        # the digest the bytes are stored under. The receiver ignores it.
+        return {"url": url, "params": {"key": stored_digest(upload)}, "uploadKey": upload.key}
 
     return {
         "url": url,

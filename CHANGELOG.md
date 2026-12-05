@@ -9,6 +9,7 @@ gained a capability worth naming.
 
 - Show the browser interface in light and dark screenshots in the guides, retaken by `npm run screenshots` before each release.
 - Show altero's logo in the documentation's header and its mark as the tab icon, in place of the theme's generic book.
+- Fix pyzotero attachment uploads by sending the `key` form field that it requires. Reported by [@Dukko] in [Issue#81].
 
 ## [1.0.0-rc.5] — 2026-12-05
 
@@ -764,3 +765,5 @@ The first release meant to be used by somebody other than its author.
 [@fullnamehere]: https://github.com/fullnamehere
 [Issue#77]: https://github.com/eseifert/altero/issues/77
 [Issue#78]: https://github.com/eseifert/altero/issues/78
+[@Dukko]: https://github.com/Dukko
+[Issue#81]: https://github.com/eseifert/altero/issues/81

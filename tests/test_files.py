@@ -438,10 +438,10 @@ class TestFormUpload:
     ) -> None:
         body = await self.authorize(client, attachment)
 
-        # Upstream's keys, in upstream's order. The form is empty because
-        # there is no storage service here asking for fields of its own.
+        # Upstream's keys, in upstream's order. Of the S3 policy fields only
+        # `key`, the stored digest, means anything without S3.
         assert list(body) == ["url", "params", "uploadKey"]
-        assert body["params"] == {}
+        assert body["params"] == {"key": MD5}
 
     async def test_a_known_file_still_needs_no_upload(
         self, client: httpx2.AsyncClient, attachment: str, session: AsyncSession, library: Library
@@ -478,14 +478,39 @@ class TestFormUpload:
         body = await self.authorize(client, attachment)
 
         # The clients post every field of `params` before the file, as S3
-        # requires. There are none today, but a field is not the file.
+        # requires. A field is not the file.
         sent = await client.post(
             body["url"],
-            data={"key": "ignored"},
+            data=body["params"],
             files={"file": ("moby.txt", CONTENT, "text/plain")},
         )
 
         assert sent.status_code == 201
+
+    async def test_pyzotero_s_upload_round_trips(
+        self, client: httpx2.AsyncClient, attachment: str
+    ) -> None:
+        """pyzotero takes ``key`` out of `params` and sends every field as a file part.
+
+        Its `_upload_file` failed with a `KeyError` on empty `params` (#81).
+        """
+        body = await self.authorize(client, attachment)
+
+        fields = dict(body["params"])
+        parts = [("key", fields.pop("key")), *fields.items(), ("file", CONTENT)]
+        sent = await client.post(body["url"], files=tuple(parts))
+        assert sent.status_code == 201
+        registered = await client.post(
+            f"/users/1/items/{attachment}/file",
+            headers=AUTH | {"If-None-Match": "*"},
+            data={"upload": body["uploadKey"]},
+        )
+        assert registered.status_code == 204
+
+        response = await client.get(
+            f"/users/1/items/{attachment}/file", headers=AUTH, follow_redirects=True
+        )
+        assert response.content == CONTENT
 
     async def test_a_multipart_upload_is_checked_like_any_other(
         self, client: httpx2.AsyncClient, attachment: str
@@ -523,7 +548,7 @@ class TestFormUpload:
 
         assert sent.status_code == 400
 
-    async def test_one_form_carries_one_file(
+    async def test_one_form_carries_the_file_and_key_alone(
         self, client: httpx2.AsyncClient, attachment: str
     ) -> None:
         body = await self.authorize(client, attachment)
@@ -531,6 +556,7 @@ class TestFormUpload:
         sent = await client.post(
             body["url"],
             files=[
+                ("key", ("upload", MD5.encode(), "application/octet-stream")),
                 ("file", ("moby.txt", CONTENT, "text/plain")),
                 ("extra", ("more.txt", CONTENT, "text/plain")),
             ],
