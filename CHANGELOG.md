@@ -7,6 +7,32 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+## [1.0.0-rc.5] — 2026-12-05
+
+This release candidate fixes what a review before 1.0.0 found. Three sync
+defects could lose data without an error: a recreated item could be erased
+from other clients, a competing file upload could replace another unseen, and
+re-sending an unchanged object made every client sync. It also closes several
+security issues, among them private data in My Publications exports, archive
+and request bodies that could exhaust memory, and grants made from a borrowed
+browser, and it follows zotero.org in refusing API keys in file URLs.
+
+Use Zotero 10.0.10 or later, especially for group libraries: earlier versions
+can run code or open local files from a note or item another member synced.
+
+This upgrade adds two database migrations. One removes deletion records of
+objects that exist again and gives those objects a new library version, so
+clients download them once more. Back up the database and attachment storage
+together before following the [upgrade instructions][upgrade]; source
+installations must run `alembic upgrade head` first.
+
+Some requests now answer differently. A file URL carrying `?key=`, or a `key`
+parameter that differs from the header, gets `400`; send the
+`Zotero-API-Key` header instead. A compressed file upload gets `415`.
+Approving an application's access to a library, and setting up an
+authenticator app, ask for the password. New OAuth applications need
+`altero oauth add --device` for the device grant; existing ones keep it.
+
 - Hide images embedded in a note from keys without note access, which zotero.org lists and lets them download.
 - Compatibility checks pin Zotero 10.0.10, the release with the desktop fixes group libraries need.
 - Read and hash the PDFs a merge compares before locking the library, so other syncs no longer wait for them.
@@ -656,6 +682,7 @@ The first release meant to be used by somebody other than its author.
 [config]: docs/configuration.md
 [@orshih6]: https://github.com/orshih6
 [GHSA-75xw-v7vm-5v6r]: https://github.com/eseifert/altero/security/advisories/GHSA-75xw-v7vm-5v6r
+[1.0.0-rc.5]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.5
 [1.0.0-rc.4]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.4
 [1.0.0-rc.3]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.3
 [1.0.0-rc.2]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.2

@@ -20,6 +20,7 @@ These notes retain requirements that may matter when upgrading an older instance
 | beta.8 child-item repair | Child notes and attachments incorrectly filed in collections are repaired and receive new versions. Sync every desktop afterwards. Parents and attachment bytes remain intact. |
 | rc.1 registration | Existing accounts remain admitted. Approval-based registration is opt-in and requires SMTP/public URL; new-password policy applies without changing existing passwords. See [Accounts](configuration.md#accounts). |
 | rc.2 | Database migrations preserve long item sort values and add an opt-in OIDC email-verification setting. Browser migration now accepts only zotero.org. See [Provider settings](administration.md#provider-recipes). |
+| rc.5 | A migration removes deletion records of items, collections and searches that exist again and gives those objects a new library version, so every desktop downloads them once more. Existing OAuth applications keep the device grant; new ones need `--device`. |
 | OIDC issuer saved under beta.7 | If its trailing slash was removed, re-save the exact issuer from provider discovery after upgrading. Existing values cannot be repaired automatically. |
 
 An old password-reset message with an incorrect host is not revoked by upgrading.
@@ -51,6 +52,36 @@ compatibility, downgrade safety or a full desktop acceptance run.
 
 
 ## Recorded release checks
+
+### Release candidate 5 validation
+
+Local checks on 2026-12-05 targeted `1.0.0-rc.5` on Linux with SQLite and
+PostgreSQL 18.4, except where noted. CI requires PostgreSQL 18.7; the hosted
+run is the maintainer's after pushing.
+
+- All 4,514 backend tests passed with PostgreSQL, Keycloak and SimpleSAMLphp
+  enabled, with no skips.
+- All 1,482 frontend unit tests, template types, Ruff, Ty and the strict
+  documentation build passed. The catalog validator checked 59 catalogs with
+  zero errors or warnings.
+- All 294 Chromium desktop and phone cases passed. Ten separate registration
+  cases also passed with a local SMTP sink.
+- All 333 desktop source-replay checks passed against the pinned Zotero 10.0.10
+  sources. Verification covered 31 original client functions and the
+  dataserver source pinned at `a30cfee`. The network consumer review check
+  also passed.
+- Two real profiles of the official Zotero 10.0.10 Linux build passed all 40
+  acceptance scenarios, 465 phases, on each database: SQLite against
+  `e99cab8`, PostgreSQL against `265df87`. After `265df87` only the version
+  number changed in server code; see the
+  [matrix](client-compatibility.md#successfully-tested-matrix).
+- All 24 populated upgrade cells passed, from beta.1 through rc.4 on both
+  databases, preserving the library and attachment bytes through subsequent
+  writes and a restart. The runner now replays release candidates as well.
+- Empty-database Alembic upgrades and schema checks passed on both databases.
+  The source archive and wheel passed inventory checks. The isolated wheel
+  served `/health`, the app shell, JavaScript, CSS and a font over HTTP, and
+  accepted an authenticated library write that could be read back.
 
 ### Release candidate 4 validation
 
