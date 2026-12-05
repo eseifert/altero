@@ -83,7 +83,7 @@ requires-dist = [
     { name = "argon2-cffi", specifier = ">=25.1.0" },
     { name = "asyncpg", marker = "extra == 'postgres'", specifier = ">=0.31.0" },
     { name = "bibtexparser", specifier = ">=1.4.4,<2" },
-    { name = "citeproc-py", specifier = ">=0.12.1" },
+    { name = "citeproc-py", specifier = ">=0.13.0" },
     { name = "citeproc-py-styles", specifier = ">=0.1.6" },
     { name = "dateparser", specifier = ">=1.4.1" },
     { name = "fastapi", specifier = ">=0.118" },
@@ -389,14 +389,14 @@ wheels = [
 
 [[package]]
 name = "citeproc-py"
-version = "0.12.3"
+version = "0.13.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "lxml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/57/af/7e8999fedcd17c24d2386987f28bf4a1efd081ff3d3d9d24599cc0314c09/citeproc_py-0.12.3.tar.gz", hash = "sha256:3036a4f3f7d14cee83bf2b17ab84c1cbddd8f945ab5ce104bd627b15f7badb96", size = 295493, upload-time = "2026-11-12T23:10:17.409Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e8/1a/ead992f5b23650ad44bd955f7df5b9f1e0640d10565797c0c683c1ab1bbc/citeproc_py-0.13.0.tar.gz", hash = "sha256:f89bcb7366f63d3eebcab66667be81be75d62b6e6e050e585040fe39da7e2a97", size = 313165, upload-time = "2026-12-05T00:10:51.506Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/99/40/6ed79c14d5b006a7802dc9641243bf23367eb0879d2b7a321235cc93bc6f/citeproc_py-0.12.3-py3-none-any.whl", hash = "sha256:60eb6e93def7fb29480577b4a4ca6b600ab1937f28f8ca19a39f59d00a8c4e67", size = 388530, upload-time = "2026-11-12T23:10:16.193Z" },
+    { url = "https://files.pythonhosted.org/packages/a1/59/219e309eb1fb2e0051f0c123dab9963b8e6fbb92e1c31fa35dfd75c172e9/citeproc_py-0.13.0-py3-none-any.whl", hash = "sha256:ec7f5f463c09245ce4e779327849e6e6850a873b8f2dd06fb79adfc629b967d8", size = 397339, upload-time = "2026-12-05T00:10:50.524Z" },
 ]
 
 [[package]]

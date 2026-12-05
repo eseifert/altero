@@ -33,6 +33,7 @@ Approving an application's access to a library, and setting up an
 authenticator app, ask for the password. New OAuth applications need
 `altero oauth add --device` for the device grant; existing ones keep it.
 
+- Disambiguate citations and bibliographies as zotero.org does, such as 2020a and 2020b, with citeproc-py 0.13.
 - Hide images embedded in a note from keys without note access, which zotero.org lists and lets them download.
 - Compatibility checks pin Zotero 10.0.10, the release with the desktop fixes group libraries need.
 - Read and hash the PDFs a merge compares before locking the library, so other syncs no longer wait for them.

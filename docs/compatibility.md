@@ -236,7 +236,9 @@ Deliberate output differences:
 - Duplicate TEI IDs receive suffixes as they are streamed.
 
 Formatted citations preserve hanging indents and line spacing but do not
-reproduce numbered-style `second-field-align`. APA may repeat a title when an
+reproduce numbered-style `second-field-align`. They disambiguate as citeproc-js
+does: year suffixes such as 2020a and 2020b, given names for a shared surname,
+and style conditions such as MLA adding a title only to tell works apart. APA may repeat a title when an
 item lacks an author, a [known processor limitation](https://github.com/citeproc-py/citeproc-py/issues/91).
 
 ### Item type schema

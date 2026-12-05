@@ -184,6 +184,41 @@ class TestRendering:
         assert html.endswith("</span>")
         assert "Doe" in html
 
+    def test_works_of_one_author_and_year_are_told_apart_by_suffix(self) -> None:
+        """As citeproc-js, which upstream renders with, does: 2019a and 2019b."""
+        first = self._csl(id="1/AAAA2345", title="First")
+        second = self._csl(id="1/BBBB2345", title="Second")
+
+        html = bibliography([first, second], style="apa")
+
+        assert "(2019a)" in html
+        assert "(2019b)" in html
+
+    def test_disambiguation_does_not_follow_a_style_into_the_next_render(self) -> None:
+        """Parsed styles are cached and reused; a suffix one bibliography
+        needed must not appear in another that has nothing to tell apart."""
+        first = self._csl(id="1/AAAA2345", title="First")
+        second = self._csl(id="1/BBBB2345", title="Second")
+        bibliography([first, second], style="apa")
+
+        alone = bibliography([first], style="apa")
+
+        assert "(2019)" in alone
+        assert "2019a" not in alone
+
+    def test_mla_cites_by_author_alone_unless_the_title_is_needed(self) -> None:
+        """MLA adds the title only to tell works apart (`<if disambiguate>`)."""
+        assert citation(self._csl(), style="modern-language-association") == "<span>(Doe)</span>"
+
+    def test_a_shared_surname_is_told_apart_by_given_name(self) -> None:
+        jane = self._csl(id="1/AAAA2345")
+        john = self._csl(id="1/BBBB2345", author=[{"family": "Doe", "given": "John"}])
+
+        html = bibliography([jane, john], style="modern-language-association")
+
+        assert "Doe, Jane" in html
+        assert "Doe, John" in html
+
     def test_a_retired_style_name_still_resolves(self) -> None:
         """`chicago-note-bibliography` is the API's default and was renamed by
         the CSL project years ago. Clients still ask for it."""

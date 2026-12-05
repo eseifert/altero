@@ -32,7 +32,7 @@ dependencies = [
     "argon2-cffi>=25.1.0",
     # 0.12.1 suppresses labels for missing values, fixing the stray edition
     # label in the default style's in-text citations.
-    "citeproc-py>=0.12.1",
+    "citeproc-py>=0.13.0",
     "citeproc-py-styles>=0.1.6",
     "dateparser>=1.4.1",
     # The 2.x writer API is incompatible with our BibTeX/BibLaTeX exporter.
