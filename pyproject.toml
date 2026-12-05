@@ -87,6 +87,8 @@ dev = [
     "pytest>=8.4",
     "pytest-asyncio>=1.0",
     "pytest-cov>=6.2",
+    # A client compatibility_tests/test_pyzotero.py runs against a live server.
+    "pyzotero>=1.18.0",
     "ruff>=0.13",
     "ty>=0.0.1a20",
 ]

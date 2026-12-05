@@ -95,6 +95,22 @@ contract is documented in [implementation notes](web/implementation.md#duplicate
 Source replay and real desktop scenarios are separate inventory entries; neither
 should stand in for the other.
 
+## Check pyzotero
+
+`compatibility_tests/test_pyzotero.py` runs [pyzotero](https://github.com/urschrei/pyzotero),
+the Python client many scripts and tools use, against a live server in personal
+and group libraries. It covers item, collection, tag, saved search and full-text
+writes, paging, exports, and attachment upload, replacement and download. It
+needs no desktop checkout:
+
+```sh
+uv run pytest -q compatibility_tests/test_pyzotero.py
+```
+
+pyzotero is a development dependency, locked in `uv.lock`. It is a consumer, not
+a reference: where it relies on behavior zotero.org lacks, the dataserver still
+decides.
+
 ## Discover contracts from source
 
 The network inventory scans all JavaScript and modules under the pinned desktop's
