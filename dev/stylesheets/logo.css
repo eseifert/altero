@@ -1,9 +1,27 @@
 /*
- * The theme hides `#only-light` and `#only-dark` images by palette, but its
- * own `.md-logo img { display: block }` is as specific and comes later, so in
- * the logo both of overrides/partials/logo.html's variants would show.
+ * overrides/partials/logo.html renders four images; show one. Each rule has
+ * to outweigh the theme's `.md-logo img { display: block }` rules, the
+ * drawer's included.
  */
-[data-md-color-scheme="default"] .md-logo img[src$="#only-dark"],
-[data-md-color-scheme="slate"] .md-logo img[src$="#only-light"] {
+
+/* The variant for the other palette. */
+[data-md-color-scheme="default"] a.md-logo img.altero-logo[src$="#only-dark"],
+[data-md-color-scheme="slate"] a.md-logo img.altero-logo[src$="#only-light"] {
   display: none;
+}
+
+/* The full logo in the header, the mark beside the drawer's site name. */
+.md-header .md-header__button.md-logo img.altero-logo--mark,
+.md-nav .md-nav__title[for="__drawer"] .md-logo img.altero-logo--full {
+  display: none;
+}
+
+/*
+ * Where the header shows its logo, the logo names the site, so the title
+ * beside it does not; the page title still takes its place on scrolling.
+ */
+@media screen and (min-width: 76.25em) {
+  .md-header__title .md-header__topic:first-child {
+    visibility: hidden;
+  }
 }
