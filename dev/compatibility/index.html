@@ -3737,7 +3737,9 @@ collision suffixes; an explicit <code>citationKey</code> takes precedence.</p>
 <li>Duplicate TEI IDs receive suffixes as they are streamed.</li>
 </ul>
 <p>Formatted citations preserve hanging indents and line spacing but do not
-reproduce numbered-style <code>second-field-align</code>. APA may repeat a title when an
+reproduce numbered-style <code>second-field-align</code>. They disambiguate as citeproc-js
+does: year suffixes such as 2020a and 2020b, given names for a shared surname,
+and style conditions such as MLA adding a title only to tell works apart. APA may repeat a title when an
 item lacks an author, a <a href="https://github.com/citeproc-py/citeproc-py/issues/91">known processor limitation</a>.</p>
 <h3 id="item-type-schema">Item type schema<a class="headerlink" href="#item-type-schema" title="Permanent link">&para;</a></h3>
 <p>These came from comparing all 163 schema responses with the live API.</p>
