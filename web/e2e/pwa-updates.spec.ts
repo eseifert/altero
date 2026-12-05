@@ -50,6 +50,11 @@ async function deployment() {
   }
 }
 
+/** How long a new worker may take to take over: it precaches every asset first,
+ * which on a loaded CI runner, late in the run, has taken longer than the
+ * default five seconds. */
+const TAKEOVER = { timeout: 20_000 }
+
 async function controlledBuild(page: Page) {
   return page.evaluate(async () => {
     const worker = navigator.serviceWorker.controller
@@ -90,7 +95,7 @@ test('an open page polls for an upgrade once; a fresh tab activates it quietly a
     await observeOffers(page)
     await page.clock.install()
     await page.goto(deployed.url)
-    await expect.poll(() => controlledBuild(page)).toBe(deployed.build)
+    await expect.poll(() => controlledBuild(page), TAKEOVER).toBe(deployed.build)
     expect(await offers(page)).toBe(0)
     deployed.upgrade()
     await page.clock.fastForward(5 * 60 * 1000)
@@ -107,10 +112,10 @@ test('an open page polls for an upgrade once; a fresh tab activates it quietly a
     const fresh = await context.newPage()
     await observeOffers(fresh)
     await fresh.goto(deployed.url)
-    await expect.poll(() => controlledBuild(fresh)).toBe(deployed.next)
+    await expect.poll(() => controlledBuild(fresh), TAKEOVER).toBe(deployed.next)
     expect(await offers(fresh)).toBe(0)
     await expect(fresh.locator('.toast')).toHaveCount(0)
-    await expect.poll(() => controlledBuild(page)).toBe(deployed.next)
+    await expect.poll(() => controlledBuild(page), TAKEOVER).toBe(deployed.next)
     expect(await offers(page)).toBe(1)
     expect(await accessibilityProblems(fresh)).toEqual([])
     await fresh.close()
@@ -119,7 +124,7 @@ test('an open page polls for an upgrade once; a fresh tab activates it quietly a
       page.waitForEvent('load'), toast.getByRole('button', { name: 'Reload', exact: true }).click(),
     ])
     await expect(page.locator('meta[name="altero-build"]')).toHaveAttribute('content', deployed.next)
-    await expect.poll(() => controlledBuild(page)).toBe(deployed.next)
+    await expect.poll(() => controlledBuild(page), TAKEOVER).toBe(deployed.next)
     expect(await offers(page)).toBe(0)
   } finally {
     await deployed.close()
@@ -131,11 +136,11 @@ test('manually reloading after deployment loads the current interface without an
   try {
     await observeOffers(page)
     await page.goto(deployed.url)
-    await expect.poll(() => controlledBuild(page)).toBe(deployed.build)
+    await expect.poll(() => controlledBuild(page), TAKEOVER).toBe(deployed.build)
     deployed.upgrade()
     await page.reload()
     await expect(page.locator('meta[name="altero-build"]')).toHaveAttribute('content', deployed.next)
-    await expect.poll(() => controlledBuild(page)).toBe(deployed.next)
+    await expect.poll(() => controlledBuild(page), TAKEOVER).toBe(deployed.next)
     await expect(page.locator('.toast')).toHaveCount(0)
     expect(await offers(page)).toBe(0)
     expect(await accessibilityProblems(page)).toEqual([])
