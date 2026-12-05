@@ -283,7 +283,7 @@ jobs:
           ALTERO_DATABASE_URL: sqlite+aiosqlite:///ci.sqlite
         run: uv run alembic check
 
-      - name: Upgrade populated databases from every beta
+      - name: Upgrade populated databases from every beta and release candidate
         run: >-
           uv run --no-sync --with httpx==0.28.1 python -m tools.upgrade_paths
           --state-dir .compatibility/upgrades

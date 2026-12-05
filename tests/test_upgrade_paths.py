@@ -8,7 +8,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.services import admin
 from tools.upgrade_corpus import NOTE, PREFIXES, check_preserved, populate
-from tools.upgrade_paths import KEY, beta_tags, environment, fresh_postgres, matrix
+from tools.upgrade_paths import (
+    KEY,
+    environment,
+    fresh_postgres,
+    matrix,
+    predates_child_repair,
+    python_version,
+    release_tags,
+)
 
 
 async def test_upgrade_corpus_can_seed_valid_children_on_current_servers(
@@ -73,7 +81,9 @@ def test_preservation_refuses_lost_data_and_unexpected_versions() -> None:
             check_preserved(before, broken)
 
 
-def test_beta_tags_are_complete_ordered_and_exclude_other_releases(tmp_path: Path) -> None:
+def test_prerelease_tags_are_complete_ordered_and_exclude_other_releases(
+    tmp_path: Path,
+) -> None:
     import subprocess
 
     subprocess.run(["git", "init", str(tmp_path)], check=True, capture_output=True)
@@ -94,9 +104,32 @@ def test_beta_tags_are_complete_ordered_and_exclude_other_releases(tmp_path: Pat
         check=True,
         capture_output=True,
     )
-    for tag in ("v1.0.0-beta.10", "v1.0.0-beta.2", "v1.0.0-beta.1", "v1.0.0-rc.1", "v0.9.0"):
+    for tag in (
+        "v1.0.0-beta.10",
+        "v1.0.0-rc.2",
+        "v1.0.0-beta.2",
+        "v1.0.0-beta.1",
+        "v1.0.0-rc.1",
+        "v1.0.0",
+        "v0.9.0",
+    ):
         subprocess.run(["git", "-C", str(tmp_path), "tag", "--no-sign", tag], check=True)
-    assert beta_tags(tmp_path) == ["v1.0.0-beta.1", "v1.0.0-beta.2", "v1.0.0-beta.10"]
+    assert release_tags(tmp_path) == [
+        "v1.0.0-beta.1",
+        "v1.0.0-beta.2",
+        "v1.0.0-beta.10",
+        "v1.0.0-rc.1",
+        "v1.0.0-rc.2",
+    ]
+
+
+def test_a_release_s_reported_version_and_seeding_follow_its_tag() -> None:
+    assert python_version("v1.0.0-beta.3") == "1.0.0b3"
+    assert python_version("v1.0.0-rc.4") == "1.0.0rc4"
+    # Child memberships were refused from beta.8 on, release candidates included.
+    assert predates_child_repair("v1.0.0-beta.7")
+    assert not predates_child_repair("v1.0.0-beta.8")
+    assert not predates_child_repair("v1.0.0-rc.4")
 
 
 def test_upgrade_cannot_inherit_an_operators_configuration(

@@ -204,7 +204,8 @@ server refuses to start on a database stamped with any other revision, and
 
 ### Beta upgrade validation
 
-The upgrade runner replays the historical beta tags available locally:
+The upgrade runner replays the historical beta and release-candidate tags
+available locally:
 
 ```sh
 git fetch --tags

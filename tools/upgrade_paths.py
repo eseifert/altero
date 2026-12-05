@@ -1,4 +1,4 @@
-"""Replay upgrades from local beta tags with disposable databases and live HTTP.
+"""Replay upgrades from local prerelease tags with disposable databases and live HTTP.
 
 Run with ``python -m tools.upgrade_paths --state-dir /tmp/altero-upgrades``.
 The installed Python dependencies are shared; historical application code and
@@ -29,12 +29,39 @@ KEY = "UpgradeCheckKey23456789abc"
 READER_KEY = "UpgradeReaderKey23456789a"
 
 
-def beta_tags(root: Path) -> list[str]:
-    tags = subprocess.check_output(["git", "tag", "--list", "v1.0.0-beta.*"], cwd=root, text=True)
-    return sorted(
-        (tag for tag in tags.splitlines() if re.fullmatch(r"v1\.0\.0-beta\.\d+", tag)),
-        key=lambda tag: int(tag.rsplit(".", 1)[1]),
-    )
+#: The prereleases replayed, in release order. Release candidates are what
+#: 1.0.0 is upgraded from in practice, so they are replayed beside the betas.
+_PRERELEASE = re.compile(r"v1\.0\.0-(beta|rc)\.(\d+)")
+_STAGES = {"beta": ("b", 0), "rc": ("rc", 1)}
+
+
+def release_tags(root: Path) -> list[str]:
+    tags = subprocess.check_output(["git", "tag", "--list", "v1.0.0-*"], cwd=root, text=True)
+
+    def order(tag: str) -> tuple[int, int]:
+        match = _PRERELEASE.fullmatch(tag)
+        assert match is not None
+        return _STAGES[match[1]][1], int(match[2])
+
+    return sorted((tag for tag in tags.splitlines() if _PRERELEASE.fullmatch(tag)), key=order)
+
+
+def python_version(tag: str) -> str:
+    """Return the version a release's ``/health`` reports, as PEP 440 spells it."""
+    match = _PRERELEASE.fullmatch(tag)
+    assert match is not None
+    return f"1.0.0{_STAGES[match[1]][0]}{match[2]}"
+
+
+def predates_child_repair(tag: str) -> bool:
+    """Whether a release still accepted collection memberships on child items.
+
+    Beta.8 introduced both the repair migration and their refusal; seeding them
+    on the older releases keeps exercising that repair.
+    """
+    match = _PRERELEASE.fullmatch(tag)
+    assert match is not None
+    return match[1] == "beta" and int(match[2]) < 8
 
 
 def environment(source: Path, state: Path, database_url: str) -> dict[str, str]:
@@ -220,15 +247,8 @@ async def matrix(state: Path, tags: list[str], postgres_url: str | None) -> None
                         cell / "source", old_env, cell, "before", seed=True
                     ) as client:
                         result["before"] = (await client.get("/health")).json()
-                        assert result["before"]["version"] == tag.replace("v", "").replace(
-                            "-beta.", "b"
-                        )
-                        # Beta.8 introduced both the repair migration and
-                        # rejection of collection memberships on child items.
-                        # Keep exercising that repair on the older releases.
-                        await populate(
-                            client, legacy_child_memberships=int(tag.rsplit(".", 1)[1]) < 8
-                        )
+                        assert result["before"]["version"] == python_version(tag)
+                        await populate(client, legacy_child_memberships=predates_child_repair(tag))
                         before = await snapshot(client)
                         (cell / "before.json").write_text(json.dumps(before, indent=2) + "\n")
                     await migrate(ROOT, current_env, cell, "after")
@@ -259,7 +279,7 @@ def main() -> None:
     parser.add_argument(
         "--postgres-url", help="Create disposable databases using this admin connection"
     )
-    parser.add_argument("--tag", action="append", help="Limit to a beta tag (repeatable)")
+    parser.add_argument("--tag", action="append", help="Limit to a beta or rc tag (repeatable)")
     parser.add_argument("--worker", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--seed", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
@@ -268,9 +288,9 @@ def main() -> None:
         return
     if args.state_dir is None:
         parser.error("--state-dir is required and must not exist")
-    tags = beta_tags(ROOT)
+    tags = release_tags(ROOT)
     if not tags or (args.tag and not set(args.tag) <= set(tags)):
-        parser.error("Fetch the beta tags first; --tag must name a local beta release")
+        parser.error("Fetch the release tags first; --tag must name a local beta or rc")
     asyncio.run(matrix(args.state_dir.resolve(), args.tag or tags, args.postgres_url))
 
 
