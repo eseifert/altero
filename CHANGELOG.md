@@ -11,6 +11,7 @@ gained a capability worth naming.
 - Show altero's logo in the documentation's header and its mark as the tab icon, in place of the theme's generic book.
 - Fix pyzotero attachment uploads by sending the `key` form field that it requires. Reported by [@Dukko] in [Issue#81].
 - Upgrade bibtexparser to 2.1, which pyzotero also needs; BibTeX and BibLaTeX exports are unchanged.
+- Keep name particles such as "van den" whole and expand shortened page ranges in bibliographies, with citeproc-py 0.13.2.
 - Allow deleting several items, collections or saved searches without `If-Unmodified-Since-Version`, as zotero.org does.
 - Check pyzotero against a live server in the compatibility suite; its lock raises httpx2 to 2.18.
 

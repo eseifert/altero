@@ -274,6 +274,24 @@ class TestRendering:
         assert "NYC" in html
         assert "&#60;" not in html
 
+    def test_a_particle_in_a_given_name_is_not_initialled(self) -> None:
+        """A Dutch name typed as "Esther van den" + "Berg" keeps its particle
+        whole, as citeproc-js does, rather than becoming "van . den ."."""
+        html = bibliography(
+            [self._csl(author=[{"family": "Berg", "given": "Esther van den"}])], style="apa"
+        )
+
+        assert "Berg, E. van den" in html
+
+    @pytest.mark.parametrize(
+        ("style", "expected"), [("apa", "1536\u20131538"), ("chicago-author-date", "1536\u201338")]
+    )
+    def test_an_abbreviated_page_range_follows_the_style(self, style: str, expected: str) -> None:
+        """A range already shortened in the data is first read as its full pages."""
+        html = bibliography([self._csl(page="1536-538")], style=style)
+
+        assert expected in html
+
 
 class TestFormats:
     async def test_csljson_wraps_the_items(
