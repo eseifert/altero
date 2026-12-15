@@ -642,6 +642,15 @@ async def _write_single(
     payload = writes.with_stated_version(writes.editable(payload), header_version)
 
     library = await writes.lock_library(session, library)
+    await writes.check_missing_object(
+        session,
+        library,
+        Item,
+        item_key,
+        payload.get("version"),
+        patch=not replace,
+        object_type="item",
+    )
     previous = library.version
     version = await writes.bump_library_version(session, library)
     saved = await item_writes.save_item(

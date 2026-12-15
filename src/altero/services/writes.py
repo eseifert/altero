@@ -22,7 +22,7 @@ from altero.errors import (
     PreconditionRequiredError,
     RequestTooLargeError,
 )
-from altero.models import Library, WriteToken
+from altero.models import Collection, Item, Library, SavedSearch, WriteToken
 from altero.services import streaming
 
 #: Largest number of objects one write request may carry.
@@ -283,6 +283,45 @@ def check_object_version(
             f"(expected {supplied}, found {current})",
             version=current,
         )
+
+
+async def check_missing_object(
+    session: AsyncSession,
+    library: Library,
+    model: type[Item | Collection | SavedSearch],
+    key: str,
+    stated: Any,
+    *,
+    patch: bool,
+    object_type: str,
+) -> None:
+    """Refuse a write addressed to a key that names nothing, unless it creates.
+
+    Upstream's ``checkSingleObjectWriteVersion`` for a missing object: a
+    version above 0 expected the object to be there, which is a 412, and a
+    ``PATCH`` stating no version does not say it means to create, which is a
+    404. Version 0, or a ``PUT`` without one, goes on to create the object.
+    A batch says the same with a 404 per object, in its own words.
+
+    Args:
+        stated: The version the write states, from the header or the body.
+        patch: Whether the write is a ``PATCH``.
+        object_type: What the refusal calls the object: ``item``,
+            ``collection`` or ``search``.
+    """
+    found = await session.scalar(
+        select(model.id).where(model.library_id == library.id, model.key == key)
+    )
+    if found is not None:
+        return
+    name = object_type.capitalize()
+    if patch and stated is None:
+        raise NotFoundError(
+            f"{name} not found (to create, use If-Unmodified-Since-Version: 0, "
+            "JSON 'version' 0, or PUT method)"
+        )
+    if isinstance(stated, int) and not isinstance(stated, bool) and stated > 0:
+        raise PreconditionFailedError(f"{name} not found (expected version {stated})")
 
 
 async def claim_write_token(

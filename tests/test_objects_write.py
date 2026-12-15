@@ -222,6 +222,82 @@ class TestAKeyedObjectStatesItsVersion:
         assert response.json()["failed"] == {}
 
 
+class TestAWriteByKeyToAMissingObject:
+    """Upstream's `checkSingleObjectWriteVersion` when the key names nothing.
+
+    A version above 0 expected the object to exist, so it is refused with 412
+    (version.test.js "should reject patch missing object with version header");
+    a `PATCH` stating no version at all is a 404, as it does not say it means to
+    create. Version 0, or a `PUT` without one, creates the object.
+    """
+
+    BODIES = TestAKeyedObjectStatesItsVersion.BODIES
+    NAMES: ClassVar[dict[str, str]] = {
+        "items": "Item",
+        "collections": "Collection",
+        "searches": "Search",
+    }
+
+    @pytest.mark.parametrize("method", ["PUT", "PATCH"])
+    @pytest.mark.parametrize("kind", ["items", "collections", "searches"])
+    @pytest.mark.parametrize("where", ["header", "body"])
+    async def test_a_version_above_0_is_412(
+        self, client: httpx2.AsyncClient, library: Library, method: str, kind: str, where: str
+    ) -> None:
+        stated = (
+            ({"If-Unmodified-Since-Version": "123"}, self.BODIES[kind])
+            if where == "header"
+            else ({}, {**self.BODIES[kind], "version": 123})
+        )
+
+        response = await client.request(
+            method, f"/users/1/{kind}/AAAA2345", headers=JSON | stated[0], json=stated[1]
+        )
+
+        assert response.status_code == 412
+        assert response.text == f"{self.NAMES[kind]} not found (expected version 123)"
+        assert (await client.get(f"/users/1/{kind}/AAAA2345", headers=AUTH)).status_code == 404
+
+    @pytest.mark.parametrize("kind", ["items", "collections", "searches"])
+    async def test_a_patch_without_a_version_is_404(
+        self, client: httpx2.AsyncClient, library: Library, kind: str
+    ) -> None:
+        response = await client.patch(
+            f"/users/1/{kind}/AAAA2345", headers=JSON, json=self.BODIES[kind]
+        )
+
+        assert response.status_code == 404
+        assert response.text == (
+            f"{self.NAMES[kind]} not found (to create, use If-Unmodified-Since-Version: 0, "
+            "JSON 'version' 0, or PUT method)"
+        )
+        assert (await client.get(f"/users/1/{kind}/AAAA2345", headers=AUTH)).status_code == 404
+
+    @pytest.mark.parametrize(
+        ("method", "headers"),
+        [
+            ("PUT", {}),
+            ("PUT", {"If-Unmodified-Since-Version": "0"}),
+            ("PATCH", {"If-Unmodified-Since-Version": "0"}),
+        ],
+    )
+    @pytest.mark.parametrize("kind", ["items", "collections", "searches"])
+    async def test_version_0_or_a_put_without_one_creates_it(
+        self,
+        client: httpx2.AsyncClient,
+        library: Library,
+        method: str,
+        headers: dict[str, str],
+        kind: str,
+    ) -> None:
+        response = await client.request(
+            method, f"/users/1/{kind}/AAAA2345", headers=JSON | headers, json=self.BODIES[kind]
+        )
+
+        assert response.status_code == 204, response.text
+        assert (await client.get(f"/users/1/{kind}/AAAA2345", headers=AUTH)).status_code == 200
+
+
 class TestCollectionWrites:
     async def test_a_collection_is_created(
         self, client: httpx2.AsyncClient, library: Library
@@ -253,17 +329,6 @@ class TestCollectionWrites:
         assert response.headers["Last-Modified-Version"] == "11"
         created = (await client.get("/users/1/collections/AAAA2345", headers=AUTH)).json()
         assert created["data"]["name"] == "Fiction"
-
-    async def test_one_named_by_key_at_a_later_version_is_404(
-        self, client: httpx2.AsyncClient, library: Library
-    ) -> None:
-        response = await client.patch(
-            "/users/1/collections/AAAA2345",
-            headers=JSON | {"If-Unmodified-Since-Version": "5"},
-            json={"name": "Fiction"},
-        )
-
-        assert response.status_code == 404
 
     async def test_a_nested_collection_is_created(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
