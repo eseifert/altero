@@ -92,6 +92,7 @@ Basic OP. altero is not OpenID-certified; see [results and limits](oidc-conforma
 - In My Publications, the attachment files (`publications/items/<key>/file`, `file/view`, `file/view/url`) and the tag listing (`publications/items/tags`); the items and their children are served.
 - `<prefix>/items/<key>/file/view/url`, which tells where zotero.org would redirect a reader; `file/view` answers with the file itself, as [described in the file protocol](compatibility.md#the-location-has-to-be-a-credential).
 - `GET <prefix>/fulltext/index` and the `Zotero-Full-Text-Reindexing` header, which report zotero.org's search-index rebuilds; altero searches the database directly and has no index to rebuild.
+- Atom for groups (`format=atom` on `/groups/<id>` and `/users/<id>/groups`); groups are served as JSON, as [described with Atom](compatibility.md#atom).
 
 ## Client requests without a reference server implementation
 
