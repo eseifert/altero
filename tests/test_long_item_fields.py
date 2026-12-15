@@ -10,11 +10,11 @@ import httpx2
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from altero.app import create_app
 from altero.db import Base, Database
-from altero.models import Item, LibraryType
+from altero.models import Item, Library, LibraryType
 from altero.services import transfer
 from altero.services.auth import get_library
 from altero.services.zoteroimport import fetch_archive
@@ -67,7 +67,19 @@ async def target(
         else:
             await database.create_all()
         async with database.session_factory() as session:
-            await make_user(session)
+            if request.param == "upgraded":
+                # Into the table as that revision made it: the model's later
+                # columns are not there yet.
+                await session.execute(
+                    text(
+                        "INSERT INTO users (id, username, display_name, profile_visibility, "
+                        "administrator) VALUES (1, 'octocat', 'Mona Lisa', 'PUBLIC', false)"
+                    )
+                )
+                session.add(Library(type=LibraryType.USER, owner_id=1, name="Mona Lisa"))
+                await session.commit()
+            else:
+                await make_user(session)
             await make_api_key(session)
             library = await get_library(session, LibraryType.USER, 1)
             await make_item(session, library, key="EXIST234", fields={"title": "Existing"})
