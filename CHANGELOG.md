@@ -27,9 +27,8 @@ gained a capability worth naming.
 - Shorten an export's file name to what a file system can hold, so a name of emoji no longer fails the export with 500.
 - Refuse a login session whose `userID` is not a user id with 400, instead of failing with 500.
 - Answer an id in a path past what the database can hold with 404, instead of 500, in the browser and group rosters.
-- Refuse `"userID": true` when adding a group member, which added user 1, and answer an id past the database with 404.
-- Invite group members by email through `POST /groups/<id>/users`; nobody joins a group without accepting an invitation.
-- Answer an upload with `{"exists": 1}` only for bytes the caller can already read in the same library; elsewhere ask for them.
+- Invite group members through `POST /groups/<id>/users` by email, username or user id; nobody joins without accepting.
+- Answer an upload with `{"exists": 1}` only for bytes the caller can already read in one of its libraries; otherwise ask for them.
 - Stop filtering My Publications by tags or ordering it by dates its items are served without; order by version instead.
 - Store only a digest of each collection share link's token, as for invitations; existing links keep working.
 - Stop collection share links made by a suspended account from working until the account is re-enabled.
@@ -38,18 +37,18 @@ gained a capability worth naming.
 - Start connecting a sign-in service account only from a CSRF-checked request, and email a notice when one is connected.
 - Warn on the desktop link page against links sent by others, and show when, from where and by what the request was made.
 - Email a notice when a passkey, API key, linked Zotero client or newly approved application gains access to an account.
-- Offer to remove API keys, passkeys and connections on a password change or reset, and say in the notice what still works.
+- Offer to remove API keys, passkeys and connections on a password change, ticked on a reset, and say in the notice what still works.
 - Stop a write with a `Zotero-Write-Token` from waiting for writes to unrelated libraries on PostgreSQL.
 - Create an item's new tags together: 5,000 new tags on one item take about 2 s rather than 40 s.
 - Answer pages of items with many creators about four times faster, rendering them without holding up other requests.
-- Limit streaming connections overall and per address, and share credential rechecks between connections.
+- Limit streaming connections to 1,000 at once, and per address if configured, and share credential rechecks between connections.
 - Answer `404` rather than `500` when a snapshot registered with `zipMD5` is no archive or its page cannot be read out.
 - Refuse to view a snapshot whose archive lists more than 1 MiB of contents, which every view had to read in full.
 - Keep a stored file that an upload is reusing from being removed as unreferenced while that upload is still finishing.
 - Hold all compressed request bodies inflated at once to 512 MiB, answering `503` with `Retry-After` past it.
 - Let other writes proceed while a library archive is exported, which reads one consistent snapshot instead of locking.
 - Remove the attachment files a failed library restore had already stored, unless an upload has reused them since.
-- Hold browser restores to 256 MiB per data file, 384 MiB for all, and 100 times the archive's compressed size overall.
+- Hold browser restores to 256 MiB per data file and 384 MiB for all, both configurable, and to 100 times their compressed size.
 - Escape LaTeX's special characters and balance braces in BibTeX and BibLaTeX exports, as Zotero's translators do.
 - Keep only inline images in a displayed note or bibliography, so showing one makes the reader's browser fetch nothing.
 - Drop data attributes from a displayed note other than those Zotero's note editor writes, so a note cannot act as a drop target.
@@ -117,11 +116,6 @@ gained a capability worth naming.
 - Sort items by the date read from their date field, so `May 2, 2014` follows `2013-12-01`, as zotero.org does.
 - Compatibility checks pin dataserver c767845; its storage hash fix and read-aloud header need no change here.
 - Read and write JSON with esjson, a faster drop-in for Python's json module; responses and stored data are byte for byte unchanged.
-- Leave streaming connections per client address unlimited unless configured, so clients behind one proxy or NAT keep live updates.
-- Skip re-sending a file copied between two libraries whose files the uploader may read, while still asking strangers for the bytes.
-- Let operators raise the browser restore's data file limits with `ALTERO_RESTORE_DOCUMENT_MB` and `ALTERO_RESTORE_DOCUMENTS_MB`.
-- Tick removing API keys, passkeys and connections by default when resetting a forgotten password; it can be unticked.
-- Invite a group member by `username` or `userID` as well as by email; the answer does not reveal whether the account exists.
 - Refresh Python dependencies, among them FastAPI 0.168, uvicorn 0.57, SQLAlchemy 2.0.59, cryptography 51 and pypdf 7.4.
 - Refresh the browser interface's dependencies, among them Vue 3.5.47, Vite 8.4, Tiptap 3.35.2 and DOMPurify 3.5.1.
 
