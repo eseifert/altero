@@ -5,6 +5,8 @@ suite. They are collected here because they share a cause — the client does
 things the published documentation does not mention.
 """
 
+import asyncio
+import contextlib
 import gzip
 import hashlib
 import io
@@ -19,6 +21,8 @@ from typing import Any
 import httpx2
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.responses import PlainTextResponse
+from starlette.types import Receive, Scope, Send
 
 from altero.api import bodylimit, compression
 from altero.models import Library, LibraryType
@@ -188,6 +192,22 @@ class TestTheDecompressor:
 
         assert compression._decompress(gzip.compress(body), "gzip", 10**7) == body
 
+    def test_a_member_inflating_to_many_pieces_comes_out_whole(self) -> None:
+        body = b"\0" * (5 * 1024 * 1024) + b"end"
+
+        assert compression._decompress(gzip.compress(body), "gzip", 10**7) == body
+
+    @pytest.mark.parametrize(
+        "compressed", [gzip.compress(b"x" * 5000), gzip.compress(b"x" * 500)[:-4]]
+    )
+    def test_a_refused_body_gives_back_what_it_took(self, compressed: bytes) -> None:
+        budget = compression._Budget()
+
+        with contextlib.suppress(compression._TooLarge):
+            assert compression._decompress(compressed, "gzip", 1000, budget) is None
+
+        assert budget.used == 0
+
     def test_padding_between_members_is_skipped(self) -> None:
         compressed = gzip.compress(b"one ") + b"\0" * 1_000_000 + gzip.compress(b"two")
 
@@ -295,6 +315,50 @@ class TestCompressedBodyLimits:
         )
 
         assert response.status_code == 200
+
+
+class TestInflatedBodiesTogether:
+    """Each compressed body is held to its route's limit, before anybody is
+    authenticated; forty of them at once were ten gigabytes. So what they
+    inflate to is held to one budget for the whole process, for as long as the
+    application has them, and a body past what is left is asked to come back."""
+
+    async def test_a_body_past_what_is_left_is_asked_to_come_back(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(compression, "MAX_INFLATED_BYTES", 1500, raising=False)
+        entered = asyncio.Event()
+        release = asyncio.Event()
+
+        async def application(scope: Scope, receive: Receive, send: Send) -> None:
+            message = await receive()
+            entered.set()
+            await release.wait()
+            await PlainTextResponse(str(len(message["body"])))(scope, receive, send)
+
+        middleware = compression.DecompressionMiddleware(application, upload_bytes=0)
+        transport = httpx2.ASGITransport(app=middleware)
+        async with httpx2.AsyncClient(transport=transport, base_url="http://testserver") as client:
+
+            def post() -> Any:
+                body = gzip.compress(b" " * 1000)
+                return client.post(
+                    "/users/1/items", headers={"Content-Encoding": "gzip"}, content=body
+                )
+
+            first = asyncio.create_task(post())
+            await entered.wait()
+
+            # Bounded, so that a second body let through fails rather than hangs.
+            second = await asyncio.wait_for(post(), 5)
+
+            assert second.status_code == 503
+            assert second.headers["Retry-After"].isdigit()
+            release.set()
+            assert (await first).text == "1000"
+            # Given back once the application is done with it.
+            assert (await post()).text == "1000"
+            assert compression._inflated.used == 0
 
 
 class TestUploadUrl:

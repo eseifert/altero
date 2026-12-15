@@ -46,6 +46,7 @@ gained a capability worth naming.
 - Answer `404` rather than `500` when a snapshot registered with `zipMD5` is no archive or its page cannot be read out.
 - Refuse to view a snapshot whose archive lists more than 1 MiB of contents, which every view had to read in full.
 - Keep a stored file that an upload is reusing from being removed as unreferenced while that upload is still finishing.
+- Hold all compressed request bodies inflated at once to 512 MiB, answering `503` with `Retry-After` past it.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

@@ -10,7 +10,9 @@ gigabytes in memory at the request of anybody who can reach the port.
 """
 
 import asyncio
+import io
 import re
+import threading
 import zlib
 
 from starlette.datastructures import Headers
@@ -27,6 +29,20 @@ SUPPORTED = {"gzip", "deflate"}
 #: batch of 50 notes at upstream's 500,000 characters each -- about 100 MB at
 #: four bytes a character. Read at call time, so a test can lower it.
 MAX_BODY_BYTES = 128 * 1024 * 1024
+
+#: The most that compressed bodies may inflate to, all of them together. Each is
+#: held to its route's limit, but before anybody is authenticated: forty at once
+#: were ten gigabytes. A body inflated past what is left is answered 503 with a
+#: ``Retry-After``, which the desktop waits out and retries. Read at call time,
+#: so a test can lower it.
+MAX_INFLATED_BYTES = 512 * 1024 * 1024
+
+#: How long a body refused for want of room is asked to wait, in seconds.
+RETRY_AFTER = 5
+
+#: The most of a body inflated at once. Bounds how far one body can pass the
+#: budget before it is refused; a 64 KB read inflates to as much as 64 MB.
+_OUTPUT = 1024 * 1024
 
 #: ``wbits`` for a gzip stream; plain zlib's default reads ``deflate``.
 _WBITS = {"gzip": 16 + zlib.MAX_WBITS, "deflate": zlib.MAX_WBITS}
@@ -48,17 +64,69 @@ class _TooLarge(Exception):
     """The body inflates past :data:`MAX_BODY_BYTES`."""
 
 
-def _decompress(body: bytes, encoding: str, limit: int) -> bytes | None:
+class _Busy(Exception):
+    """The bodies being inflated have taken :data:`MAX_INFLATED_BYTES`."""
+
+
+class _Budget:
+    """What the bodies inflated at the moment hold, together.
+
+    Taken from a thread, as a body inflates, and given back on the event loop
+    once the application is done with it.
+    """
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self.used = 0
+
+    def take(self, size: int) -> None:
+        """Count ``size`` more bytes, or raise :class:`_Busy` past the budget."""
+        with self._lock:
+            if self.used + size > MAX_INFLATED_BYTES:
+                raise _Busy
+            self.used += size
+
+    def give(self, size: int) -> None:
+        with self._lock:
+            self.used -= size
+
+
+_inflated = _Budget()
+
+
+def _decompress(
+    body: bytes, encoding: str, limit: int, budget: _Budget | None = None
+) -> bytes | None:
     """Return the decompressed body, or ``None`` if it does not decompress.
+
+    With ``budget``, what it inflates to is taken from it as it inflates; the
+    caller gives back the length of what is returned, and anything else has
+    been given back already.
 
     Raises:
         _TooLarge: If the body inflates to more than ``limit`` bytes. It stops
             there rather than inflating the rest to find out how much more.
+        _Busy: If ``budget`` has no room left for it.
     """
     if not body and encoding == "gzip":
         return b""  # as `gzip.decompress` reads it
 
-    chunks: list[bytes] = []
+    # Written to one buffer that becomes the body, rather than gathered in
+    # pieces and joined, which held the body twice.
+    inflated = io.BytesIO()
+    result = None
+    try:
+        result = _inflate(body, encoding, limit, budget, inflated)
+        return result
+    finally:
+        if result is None and budget is not None:
+            budget.give(inflated.tell())
+
+
+def _inflate(
+    body: bytes, encoding: str, limit: int, budget: _Budget | None, inflated: io.BytesIO
+) -> bytes | None:
+    """:func:`_decompress`, writing into ``inflated`` and taking from ``budget`` as it goes."""
     size = 0
     view = memoryview(body)
     offset = 0
@@ -74,12 +142,18 @@ def _decompress(body: bytes, encoding: str, limit: int) -> bytes | None:
                 if not piece:
                     return None  # truncated
                 # One byte past the limit is enough to know it was passed.
-                chunk = decompressor.decompress(piece, limit - size + 1)
+                chunk = decompressor.decompress(piece, min(limit - size + 1, _OUTPUT))
                 size += len(chunk)
                 if size > limit:
                     raise _TooLarge
-                chunks.append(chunk)
-                offset += len(piece) - len(decompressor.unused_data)
+                if budget is not None:
+                    budget.take(len(chunk))
+                inflated.write(chunk)
+                # Input not yet inflated waits in `unconsumed_tail`, input past
+                # the member's end in `unused_data`; both are read again.
+                offset += (
+                    len(piece) - len(decompressor.unconsumed_tail) - len(decompressor.unused_data)
+                )
             # What `gzip.decompress` and `zlib.decompress` accept, these accept:
             # concatenated gzip members are one stream and zero bytes after one
             # are padding, while whatever follows a zlib stream is ignored.
@@ -92,7 +166,7 @@ def _decompress(body: bytes, encoding: str, limit: int) -> bytes | None:
                 break
     except zlib.error:
         return None
-    return b"".join(chunks)
+    return inflated.getvalue()
 
 
 async def _refuse(scope: Scope, receive: Receive, send: Send, status: int, text: str) -> None:
@@ -162,9 +236,18 @@ class DecompressionMiddleware:
         try:
             # Off the event loop: inflating a large body takes long enough to
             # hold up every other request this process is serving.
-            body = await asyncio.to_thread(_decompress, b"".join(chunks), encoding, limit)
+            body = await asyncio.to_thread(
+                _decompress, b"".join(chunks), encoding, limit, _inflated
+            )
         except _TooLarge:
             await _refuse(scope, receive, send, 413, too_large)
+            return
+        except _Busy:
+            await PlainTextResponse(
+                "Too many compressed requests at once. Try again shortly.",
+                status_code=503,
+                headers={"Retry-After": str(RETRY_AFTER)},
+            )(scope, receive, send)
             return
         if body is None:
             await _refuse(scope, receive, send, 400, f"Request body is not valid {encoding} data")
@@ -186,4 +269,7 @@ class DecompressionMiddleware:
             sent = True
             return {"type": "http.request", "body": body, "more_body": False}
 
-        await self.app(scope, replay, send)
+        try:
+            await self.app(scope, replay, send)
+        finally:
+            _inflated.give(len(body))
