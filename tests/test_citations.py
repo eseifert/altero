@@ -621,6 +621,57 @@ class TestExportFormats:
         assert "  note = {Foo: bar\nOther line},\n" in written
         assert "Citation Key" not in written
 
+    @pytest.mark.parametrize("biblatex", [False, True])
+    def test_identifiers_in_extra_get_fields_of_their_own(self, biblatex: bool) -> None:
+        """As BibTeX.js and BibLaTeX.js write them: a line labelled ``DOI``,
+        ``PMID``, ``PMCID``, ``LCCN``, ``MR`` or ``Zbl`` -- in that case -- and
+        in BibLaTeX one labelled ``arXiv``, ``JSTOR``, ``HDL`` or
+        ``GoogleBooksID``, out of the note. The translators write a field once
+        more for each, after the item's own DOI, and BibTeX reads only the
+        first; that one is written."""
+        extra = (
+            "DOI: 10.1/extra\nPMID: 123\npmid: 456\nPMCID: PMC9\nLCCN: 2001-1\n"
+            "MR: MR123\nZbl: 0001\narXiv: 2101.00001\nJSTOR: 4242\nHDL: 1/2\n"
+            "GoogleBooksID: abc\nPMID:\nOther: x\nCitation Key: ck"
+        )
+        written = bibtex(
+            [
+                {
+                    "id": "1/AAAA2345",
+                    "type": "article-journal",
+                    "title": "A",
+                    "DOI": "10.1/real",
+                    "note": extra,
+                },
+                {"id": "1/BBBB2345", "type": "book", "title": "B", "note": "PMID: {12}, x"},
+            ],
+            biblatex=biblatex,
+        )
+
+        eprints = "  eprint = {2101.00001},\n  eprinttype = {arxiv},\n" if biblatex else ""
+        note = (
+            "pmid: 456\n{PMID}:\nOther: x"
+            if biblatex
+            else "pmid: 456\narXiv: 2101.00001\nJSTOR: 4242\nHDL: 1/2\nGoogleBooksID: abc\n"
+            "PMID:\nOther: x"
+        )
+        assert written == (
+            "@article{ck,\n"
+            "  doi = {10.1/real},\n" + eprints + "  lccn = {2001-1},\n"
+            "  mrnumber = {MR123},\n"
+            f"  note = {{{note}}},\n"
+            "  pmcid = {PMC9},\n"
+            "  pmid = {123},\n"
+            "  title = {A},\n"
+            "  zmnumber = {0001}\n"
+            "}\n"
+            "\n"
+            "@book{b,\n"
+            "  pmid = {%7B12%7D, x},\n"
+            "  title = {B}\n"
+            "}\n"
+        )
+
     def test_an_items_own_citation_key_cannot_end_its_entry(self) -> None:
         """Written as it is, a key holding a comma, a brace or a space would
         end the key or the entry, so those are left out of it."""
@@ -772,6 +823,7 @@ class TestExportFormats:
                     "author": [{"family": smuggled, "given": "{"}],
                     "URL": f"https://example.org/{smuggled}",
                     "DOI": f"10.1/{smuggled}",
+                    "note": f"PMID: {smuggled}\narXiv: {smuggled}",
                 }
             ],
             biblatex=biblatex,
@@ -780,7 +832,11 @@ class TestExportFormats:
         library = bibtexparser.parse_string(written)
         [entry] = library.entries
         assert len(library.blocks) == 1
-        assert sorted(entry.fields_dict) == ["author", "doi", "title", "url"]
+        assert sorted(entry.fields_dict) == (
+            ["author", "doi", "eprint", "eprinttype", "pmid", "title", "url"]
+            if biblatex
+            else ["author", "doi", "note", "pmid", "title", "url"]
+        )
         for value in entry.fields_dict.values():
             assert value.value.count("{") == value.value.count("}")
 

@@ -67,6 +67,7 @@ gained a capability worth naming.
 - Play audio and video attachments opened from the library, at an hour-long address of their own that ends with signing out.
 - Use an item's own citation key, from Extra's `Citation Key:` line or its `citationKey` field, in BibTeX and BibLaTeX.
 - Speed up TEI exports of many items whose ids collide, keeping the same ids.
+- Write identifiers from Extra, such as `PMID:` lines, as BibTeX and BibLaTeX fields of their own, as Zotero's translators do.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

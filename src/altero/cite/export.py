@@ -183,22 +183,45 @@ def _names(csl: dict[str, Any], variable: str) -> list[str]:
 _KEY_UNSAFE = re.compile(r"[\s\"#%'(),={}~\\]+")
 
 
-def _extra(csl: dict[str, Any]) -> tuple[str, str]:
-    """Return the ``Citation Key:`` an item's Extra names, and Extra without it.
+#: The identifiers both translators take out of Extra, by the label of their
+#: line, and the field each is written in. The label's case must match.
+_EXTRA_IDENTIFIERS = {
+    "LCCN": "lccn",
+    "MR": "mrnumber",
+    "Zbl": "zmnumber",
+    "PMCID": "pmcid",
+    "PMID": "pmid",
+    "DOI": "doi",
+}
+
+#: The identifiers BibLaTeX.js alone takes out of Extra, each written as an
+#: ``eprint`` of this ``eprinttype``.
+_EXTRA_EPRINTS = {"arXiv": "arxiv", "JSTOR": "jstor", "HDL": "hdl", "GoogleBooksID": "googlebooks"}
+
+
+def _extra(csl: dict[str, Any], *, biblatex: bool) -> tuple[str, list[tuple[str, str]], str]:
+    """Return what the translators take out of an item's Extra, and the rest.
 
     Read as BibTeX.js and BibLaTeX.js read Extra: line by line, blank lines
-    dropped, the first line labelled ``Citation Key`` in any case giving the
-    key and being left out of what is written as the note.
+    dropped. The first line labelled ``Citation Key`` in any case gives the
+    key, and each line labelled with an identifier gives that identifier;
+    neither is written in the note.
+
+    Returns:
+        The citation key, the identifiers as ``(label, value)`` pairs in the
+        order Extra has them, and the note.
     """
-    key, kept = "", []
+    key, identifiers, kept = "", [], []
     for line in re.split(r"[\r\n]+", str(csl.get("note") or "")):
         label, _, value = line.strip().partition(":")
-        named = not key and len(label) > 1 and label.strip().lower() == "citation key"
-        if named and (key := value.strip()):
-            continue
-        if line:
+        label, value = (label.strip(), value.strip()) if len(label) > 1 else ("", "")
+        if value and not key and label.lower() == "citation key":
+            key = value
+        elif value and (label in _EXTRA_IDENTIFIERS or (biblatex and label in _EXTRA_EPRINTS)):
+            identifiers.append((label, value))
+        elif line:
             kept.append(line)
-    return key, "\n".join(kept)
+    return key, identifiers, "\n".join(kept)
 
 
 def _suffix(index: int) -> str:
@@ -287,9 +310,10 @@ _PAIRED = re.compile(
 #: Fields BibTeX.js protects capitals in; BibLaTeX.js protects them in all.
 _CASE_PROTECTED = frozenset({"title", "type", "shorttitle", "booktitle", "series"})
 
-#: Fields written as they are. Braces, which no URL holds unencoded, are
-#: encoded, so that a value cannot end its field.
-_VERBATIM = frozenset({"url", "doi"})
+#: Fields written as they are, as are the identifiers taken out of Extra.
+#: Braces, which no URL or identifier holds unencoded, are encoded, so that a
+#: value cannot end its field.
+_VERBATIM = frozenset({"url", "doi", "eprint"} | set(_EXTRA_IDENTIFIERS.values()))
 
 #: The rich text a Zotero field may hold, and the TeX each is written as.
 _MARKUP = (
@@ -415,7 +439,7 @@ def _bibtex_entry(
 
     # An item's own key, from Extra or else from its field, is used as it is,
     # as the translators use it: neither made unique nor counted as taken.
-    explicit, note = _extra(csl)
+    explicit, identifiers, note = _extra(csl, biblatex=biblatex)
     explicit = _KEY_UNSAFE.sub("", explicit or str(csl.get("citation-key") or ""))
     entry: dict[str, str] = {
         "ENTRYTYPE": entry_type,
@@ -464,6 +488,15 @@ def _bibtex_entry(
     for variable, field in simple.items():
         if value := csl.get(variable):
             entry.setdefault(field, str(value))
+
+    # The translators write a field again for each identifier, after the
+    # item's own DOI. BibTeX reads the first and ignores the rest, warning, so
+    # only the first is written.
+    for label, value in identifiers:
+        if label in _EXTRA_IDENTIFIERS:
+            entry.setdefault(_EXTRA_IDENTIFIERS[label], value)
+        elif "eprint" not in entry:
+            entry["eprinttype"], entry["eprint"] = _EXTRA_EPRINTS[label], value
 
     if page := csl.get("page"):
         # BibTeX's range is an en dash written as two hyphens.
