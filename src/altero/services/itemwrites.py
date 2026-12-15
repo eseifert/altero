@@ -384,6 +384,12 @@ async def _check_sort_index(session: AsyncSession, parent_id: int, sort_index: s
         raise InvalidInputError(f"Invalid sortIndex '{sort_index}'{kind}")
 
 
+#: A stored file's name that is really a path, as upstream recognises one: a
+#: forward slash anywhere, or a Windows drive letter or UNC prefix. A backslash
+#: alone may belong to the name, as in a title quoting LaTeX.
+_DIRECTORY_PATH = re.compile(r"/|^[a-zA-Z]:[\\/]|^\\\\")
+
+
 def _check_attachment_properties(payload: dict[str, Any], link_mode: str) -> None:
     """Refuse file properties a link mode has no use for, as upstream does.
 
@@ -718,6 +724,15 @@ def validate_item(
         ):
             raise InvalidInputError("Linked files can only be added to user libraries")
         _check_attachment_properties(payload, link_mode)
+        # Asked only of a name being changed, so an attachment a laxer server
+        # stored keeps syncing.
+        filename = fields.get("filename", "")
+        if _DIRECTORY_PATH.search(filename) and (
+            existing is None or existing.field_values().get("filename") != filename
+        ):
+            raise InvalidInputError(
+                f"Stored-file filename '{filename}' cannot contain a directory path"
+            )
 
     if existing is not None and existing.item_type == item_type:
         _check_unchangeable(fields, existing)

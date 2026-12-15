@@ -88,6 +88,7 @@ gained a capability worth naming.
 - Store a `dateAdded` or `dateModified` given with a UTC offset in UTC instead of dropping the offset.
 - Refuse an embedded image without a parent or an image type, or moved to another parent, as zotero.org does.
 - Serve the `/items/new` template for `linkMode=embedded_image` instead of refusing it.
+- Refuse an attachment `filename` that holds a directory path, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

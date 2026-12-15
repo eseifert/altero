@@ -304,6 +304,53 @@ async def test_last_read_is_cleared_by_null_as_by_an_empty_value(
     assert "lastRead" not in body["successful"]["0"]["data"]
 
 
+@pytest.mark.parametrize(
+    "filename",
+    ["D:/Foo/Bar/test.pdf", "C:\\Users\\matth\\test.pdf", "\\\\server\\share\\test.pdf", "a/b.pdf"],
+)
+async def test_a_stored_file_name_cannot_hold_a_directory(
+    client: httpx2.AsyncClient, library: Library, filename: str
+) -> None:
+    """A path leaked by a plugin, which upstream refuses."""
+    body = await post(
+        client, {"itemType": "attachment", "linkMode": "imported_file", "filename": filename}
+    )
+
+    assert body["failed"]["0"]["message"] == (
+        f"Stored-file filename '{filename}' cannot contain a directory path"
+    )
+
+
+async def test_a_directory_already_stored_keeps_syncing(
+    client: httpx2.AsyncClient, session: AsyncSession, library: Library
+) -> None:
+    await make_item(
+        session,
+        library,
+        key="PATH2345",
+        item_type="attachment",
+        fields={"linkMode": "imported_file", "filename": "a/b.pdf"},
+    )
+
+    body = await post(
+        client,
+        {"key": "PATH2345", "version": 1, "filename": "a/b.pdf", "title": "Renamed"},
+    )
+
+    assert body["successful"]["0"]["data"]["title"] == "Renamed"
+
+
+@pytest.mark.parametrize("filename", ["Sutton - 2.4 \\AA resolution.pdf", "foo\\bar.pdf"])
+async def test_a_backslash_alone_is_part_of_a_name(
+    client: httpx2.AsyncClient, library: Library, filename: str
+) -> None:
+    body = await post(
+        client, {"itemType": "attachment", "linkMode": "imported_file", "filename": filename}
+    )
+
+    assert body["successful"]["0"]["data"]["filename"] == filename
+
+
 @pytest.mark.parametrize("deleted", ["false", "0", 2, None])
 async def test_deleted_must_be_a_boolean(
     client: httpx2.AsyncClient, library: Library, deleted: Any
