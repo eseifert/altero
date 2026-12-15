@@ -25,6 +25,19 @@ from altero.services import writes
 router = APIRouter(tags=["fulltext"])
 
 
+def _require_json(request: Request) -> None:
+    """Refuse a body not declared as JSON, as upstream does for full text alone.
+
+    Its check is literal: the type, or the type with the charset Firefox once
+    added to it.
+    """
+    if request.headers.get("Content-Type") not in (
+        "application/json",
+        "application/json; charset=UTF-8",
+    ):
+        raise InvalidInputError("Content-Type must be application/json")
+
+
 @router.get("/users/{user_id}/fulltext")
 @router.get("/groups/{group_id}/fulltext")
 async def list_fulltext_versions(
@@ -66,6 +79,7 @@ async def upload_fulltext(
             session, library, payload, version, permit=access
         )
 
+    _require_json(request)
     return await batch_write(request, session, library, save, require_version=True)
 
 
@@ -91,6 +105,7 @@ async def put_fulltext(
     access: AccessDep,
 ) -> Response:
     """Store the text of one attachment."""
+    _require_json(request)
     payload = await read_json(request)
 
     library = await writes.lock_library(session, library)

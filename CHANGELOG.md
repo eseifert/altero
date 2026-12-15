@@ -91,6 +91,7 @@ gained a capability worth naming.
 - Refuse an attachment `filename` that holds a directory path, as zotero.org does.
 - Mark annotations that clients on schema 28 or older cannot show with `invalidProp`, so they ask to upgrade.
 - Replace an attachment's full-text counts on each upload instead of keeping ones the upload left out.
+- Refuse a full-text upload not sent as `Content-Type: application/json`, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

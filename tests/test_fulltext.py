@@ -93,6 +93,46 @@ class TestStoringContent:
         body = (await client.get("/users/1/items/AAAA2345/fulltext", headers=AUTH)).json()
         assert body == {"content": "second", "indexedChars": 6, "totalChars": 6}
 
+    @pytest.mark.parametrize(
+        "content_type", [None, "text/plain", "application/json; charset=ascii"]
+    )
+    async def test_the_body_must_be_declared_json(
+        self,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        library: Library,
+        content_type: str | None,
+    ) -> None:
+        """Upstream's ``requireContentType``, which only the full-text writes ask."""
+        await make_item(session, library, key="AAAA2345", item_type="attachment")
+        headers = AUTH | ({"Content-Type": content_type} if content_type else {})
+
+        put = await client.put(
+            "/users/1/items/AAAA2345/fulltext", headers=headers, content=b'{"content": "t"}'
+        )
+        post = await client.post(
+            "/users/1/fulltext",
+            headers=headers | {"If-Unmodified-Since-Version": "10"},
+            content=b'[{"key": "AAAA2345", "content": "t"}]',
+        )
+
+        for response in (put, post):
+            assert response.status_code == 400
+            assert response.text == "Content-Type must be application/json"
+
+    async def test_json_may_name_its_charset(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        await make_item(session, library, key="AAAA2345", item_type="attachment")
+
+        response = await client.put(
+            "/users/1/items/AAAA2345/fulltext",
+            headers=AUTH | {"Content-Type": "application/json; charset=UTF-8"},
+            content=b'{"content": "t"}',
+        )
+
+        assert response.status_code == 204
+
     async def test_storing_advances_the_library_version(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:

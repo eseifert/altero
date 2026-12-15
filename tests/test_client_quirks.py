@@ -33,6 +33,7 @@ from tests.factories import make_api_key, make_group, make_item, make_user
 
 KEY = "P9NiFoyLeZu2bZNvvuQPDWsd"
 AUTH = {"Zotero-API-Key": KEY}
+JSON = {"Content-Type": "application/json"}
 
 
 @pytest.fixture
@@ -132,7 +133,7 @@ class TestGzippedRequests:
 
         response = await client.post(
             "/users/1/fulltext",
-            headers=AUTH | {"Content-Encoding": "gzip", "If-Unmodified-Since-Version": "10"},
+            headers=AUTH | JSON | {"Content-Encoding": "gzip", "If-Unmodified-Since-Version": "10"},
             content=b"not actually gzipped",
         )
 
@@ -146,7 +147,7 @@ class TestGzippedRequests:
 
         response = await client.post(
             "/users/1/fulltext",
-            headers=AUTH | {"Content-Encoding": "gzip", "If-Unmodified-Since-Version": "10"},
+            headers=AUTH | JSON | {"Content-Encoding": "gzip", "If-Unmodified-Since-Version": "10"},
             content=gzip.compress(body)[:-12],
         )
 
@@ -160,7 +161,9 @@ class TestGzippedRequests:
 
         response = await client.post(
             "/users/1/fulltext",
-            headers=AUTH | {"Content-Encoding": "deflate", "If-Unmodified-Since-Version": "10"},
+            headers=AUTH
+            | JSON
+            | {"Content-Encoding": "deflate", "If-Unmodified-Since-Version": "10"},
             content=zlib.compress(body),
         )
 
@@ -176,7 +179,7 @@ class TestGzippedRequests:
 
         response = await client.post(
             "/users/1/fulltext",
-            headers=AUTH | {"Content-Encoding": "gzip", "If-Unmodified-Since-Version": "10"},
+            headers=AUTH | JSON | {"Content-Encoding": "gzip", "If-Unmodified-Since-Version": "10"},
             content=gzip.compress(body[:10]) + gzip.compress(body[10:]),
         )
 
@@ -310,7 +313,7 @@ class TestCompressedBodyLimits:
 
         response = await client.post(
             "/users/1/fulltext",
-            headers=AUTH | {"Content-Encoding": "gzip", "If-Unmodified-Since-Version": "10"},
+            headers=AUTH | JSON | {"Content-Encoding": "gzip", "If-Unmodified-Since-Version": "10"},
             content=gzip.compress(body),
         )
 
@@ -1095,7 +1098,7 @@ class TestErrorBodies:
         # user's debug output and in bug reports.
         response = await client.post(
             "/users/1/fulltext",
-            headers=AUTH | {"Content-Encoding": "gzip", "If-Unmodified-Since-Version": "10"},
+            headers=AUTH | JSON | {"Content-Encoding": "gzip", "If-Unmodified-Since-Version": "10"},
             content=b"\x1f\x8b broken",
         )
 

@@ -409,7 +409,7 @@ None of this changes what the desktop sees: the keys it receives, and every key 
 The desktop relies on behavior beyond the published request examples:
 
 - `mtime` is a numeric millisecond timestamp and requires 64-bit storage.
-- Full text is uploaded as a `POST <prefix>/fulltext` batch with `If-Unmodified-Since-Version`. Result entries are objects containing `key`.
+- Full text is uploaded as a `POST <prefix>/fulltext` batch with `If-Unmodified-Since-Version`. Result entries are objects containing `key`. As on zotero.org, full-text writes alone require `Content-Type: application/json`, and each replaces what was stored, counts included.
 - Recreating an item, collection, search or setting clears its deletion record, so deletion processing does not erase the new object.
 - A bare `DELETE <prefix>/tags` answers 204 without deleting anything. The client can drop the query naming the tags; it accepts only 204 or 412. An explicit `tags=a||b` is also supported.
 - Deleting a tag gives every item that carried it the request's version, as on zotero.org; the client ignores `deleted.tags` and learns of the deletion only from the changed items. Their `dateModified` stays as it was.
