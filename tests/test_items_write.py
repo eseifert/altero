@@ -236,6 +236,27 @@ class TestCreate:
         stored = response.json()["successful"]["0"]["data"]["tags"]
         assert sorted((t["tag"], t.get("type", 0)) for t in stored) == [("a", 0), ("a", 1)]
 
+    async def test_a_deleted_tag_put_back_stops_being_deleted(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        item = await make_item(session, library, key="AAAA2345")
+        await tag_item(session, library, item, "fiction")
+        await tag_item(session, library, item, "poetry")
+        await client.delete(
+            "/users/1/tags?tag=fiction || poetry",
+            headers=AUTH | {"If-Unmodified-Since-Version": "10"},
+        )
+
+        response = await client.post(
+            "/users/1/items",
+            headers=JSON,
+            json=[{"itemType": "book", "tags": [{"tag": "fiction", "type": 1}, {"tag": "new"}]}],
+        )
+
+        assert response.json()["failed"] == {}
+        body = (await client.get("/users/1/deleted?since=10", headers=AUTH)).json()
+        assert body["tags"] == ["poetry"]
+
     async def test_a_single_field_creator_is_stored(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:

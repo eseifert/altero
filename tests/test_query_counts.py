@@ -458,6 +458,28 @@ class TestFilingAndTagging:
         assert (len(tag_lookups), len(filing_lookups)) == (1, 1), "\n\n".join(statements)
         assert not [s for s in statements if s.startswith("DELETE")]
 
+    async def test_more_new_tags_cost_no_more_statements(
+        self, app: FastAPI, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        """New tags are inserted together, not one savepoint and flush each.
+
+        Thousands of them on one item held the library's lock for half a minute.
+        """
+
+        async def create(count: int) -> list[str]:
+            tags = [{"tag": f"{count} {index}", "type": index % 2} for index in range(count)]
+            with capture_sql(app) as statements:
+                response = await client.post(
+                    "/users/1/items", headers=AUTH, json=[{"itemType": "book", "tags": tags}]
+                )
+            assert len(response.json()["successful"]["0"]["data"]["tags"]) == count
+            return statements
+
+        few = await create(2)
+        many = await create(40)
+
+        assert len(many) == len(few), "\n\n".join(many)
+
     async def test_changing_one_tag_rewrites_one_link(
         self, app: FastAPI, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:

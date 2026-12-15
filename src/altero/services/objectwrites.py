@@ -9,11 +9,13 @@ to tell their own from anybody else's -- filing one of their items into a
 collection somebody else made is a write to the item and stays allowed.
 """
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy import delete, insert, literal, select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
+from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import aliased
@@ -43,7 +45,7 @@ from altero.models import (
 from altero.services import shares
 from altero.services.auth import Access
 from altero.services.collections import get_collection, subtree
-from altero.services.deletions import forget_deletion, record_deletion
+from altero.services.deletions import forget_deletion, forget_deletions, record_deletion
 from altero.services.items import note_content
 from altero.services.writes import check_object_version
 
@@ -543,17 +545,49 @@ async def resolve_tags(
     """:func:`resolve_tag` for several ``(name, type)`` pairs at once.
 
     The ones that exist are found by one statement per chunk of names rather
-    than one per tag; only those that do not are created one at a time.
+    than one per tag, and the rest are inserted together: a savepoint and a
+    flush for each, as :func:`resolve_tag` takes, held the library's lock for
+    half a minute over an item with thousands of new tags.
     """
+    found = await _find_tags(session, library, {name for name, _type in wanted})
+    missing = [pair for pair in dict.fromkeys(wanted) if pair not in found]
+    if not missing:
+        return found
+
+    # A tag another request has just created is skipped rather than failing
+    # the statement, and the lookup after it finds whichever row won.
+    insert_ = sqlite_insert if session.get_bind().dialect.name == "sqlite" else pg_insert
+    await session.execute(
+        insert_(Tag).on_conflict_do_nothing(),
+        [
+            {"library_id": library.id, "key": coerce_key(None), "name": name, "type": type_}
+            for name, type_ in missing
+        ],
+    )
+    names = sorted({name for name, _type in missing})
+    found.update(await _find_tags(session, library, names))
+    # The names exist again, so the delete log must stop saying they went.
+    await forget_deletions(session, library, DeletedObjectType.TAG, names)
+
+    # What is still missing was not stored under the name asked for -- a NUL
+    # that PostgreSQL removed, so the row is another name's -- or drew a key
+    # already taken. One at a time settles both.
+    for name, type_ in missing:
+        if (name, type_) not in found:
+            found[(name, type_)] = await _create_tag(session, library, name, type_)
+    return found
+
+
+async def _find_tags(
+    session: AsyncSession, library: Library, names: Iterable[str]
+) -> dict[tuple[str, int], Tag]:
+    """Return the library's tags with any of ``names``, by name and type."""
     found: dict[tuple[str, int], Tag] = {}
-    for chunk in chunked(sorted({name for name, _type in wanted})):
+    for chunk in chunked(sorted(names)):
         existing = await session.scalars(
             select(Tag).where(Tag.library_id == library.id, Tag.name.in_(chunk))
         )
         found.update(((tag.name, tag.type), tag) for tag in existing)
-    for name, type_ in wanted:
-        if (name, type_) not in found:
-            found[(name, type_)] = await _create_tag(session, library, name, type_)
     return found
 
 

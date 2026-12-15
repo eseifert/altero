@@ -118,6 +118,23 @@ async def forget_deletion(
     )
 
 
+async def forget_deletions(
+    session: AsyncSession,
+    library: Library,
+    object_type: DeletedObjectType,
+    keys: Sequence[str],
+) -> None:
+    """:func:`forget_deletion` for many keys, in a statement per chunk rather than per key."""
+    for chunk in chunked(keys):
+        await session.execute(
+            delete(DeletedObject).where(
+                DeletedObject.library_id == library.id,
+                DeletedObject.object_type == object_type,
+                DeletedObject.key.in_(chunk),
+            )
+        )
+
+
 async def list_deletions(
     session: AsyncSession,
     library: Library,

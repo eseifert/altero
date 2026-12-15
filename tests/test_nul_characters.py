@@ -101,6 +101,25 @@ async def test_an_item_with_a_nul_is_kept_with_the_rest_of_its_batch(
     assert data["tags"][0]["tag"] == stored(settings, "ta\x00g")
 
 
+async def test_tags_with_one_are_created_together_and_found_again(
+    client: httpx2.AsyncClient, settings: Settings
+) -> None:
+    """On PostgreSQL the stored name is not the one asked for, so lookups miss it."""
+    tags = [{"tag": "ta\x00g"}, {"tag": "au\x00to", "type": 1}, {"tag": "plain"}]
+    body = await post(
+        client, "items", {"itemType": "book", "tags": tags}, {"itemType": "book", "tags": tags}
+    )
+
+    for index in ("0", "1"):
+        item = await client.get(f"/users/1/items/{body['success'][index]}", headers=JSON)
+        names = sorted((tag["tag"], tag.get("type", 0)) for tag in item.json()["data"]["tags"])
+        assert names == sorted(
+            [(stored(settings, "ta\x00g"), 0), (stored(settings, "au\x00to"), 1), ("plain", 0)]
+        )
+    listing = (await client.get("/users/1/tags", headers=JSON)).json()
+    assert len(listing) == 3
+
+
 async def test_notes_collections_and_searches_take_one_too(
     client: httpx2.AsyncClient, settings: Settings
 ) -> None:
