@@ -34,6 +34,7 @@ import re
 import secrets
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from typing import TYPE_CHECKING
 from urllib.parse import urlencode, urlparse
 
 from sqlalchemy import delete, select, update
@@ -55,6 +56,9 @@ from altero.models.oauth import (
     OAuthToken,
 )
 from altero.services import groups, jws, oauthclients, oauthscopes
+
+if TYPE_CHECKING:
+    from altero.services import webauth
 
 #: How long an unanswered authorization may sit on the consent screen. Long
 #: enough to read it and to go through a second factor, short enough that a
@@ -518,6 +522,7 @@ async def approve(
     resources: list[str] | None = None,
     *,
     authenticated_at: datetime | None = None,
+    notify: webauth.Notifier | None = None,
 ) -> Redirect:
     """Record consent and hand the browser back to the application with a code.
 
@@ -543,6 +548,7 @@ async def approve(
         raise NotFoundError("No such client")
 
     grant = await _grant_for(session, user.id, client.id)
+    before = None if grant is None else await _reach(session, grant)
     if grant is None:
         grant = OAuthGrant(user_id=user.id, client_id=client.id, scopes=request.scopes)
         session.add(grant)
@@ -560,9 +566,13 @@ async def approve(
     # standing confinement as it found it rather than lift it unasked.
     if oauthscopes.reaches_libraries(request.scopes):
         await set_grant_resources(session, user, grant, resources)
+    widened = _widens(before, await _reach(session, grant))
 
     if request.device_code_id is not None:
-        return await _approve_device(session, request, grant, authenticated_at)
+        redirect = await _approve_device(session, request, grant, authenticated_at)
+        if widened:
+            await _tell_owner(user, client, notify)
+        return redirect
 
     # Read out before the row goes, since the redirect is built from it.
     redirect_uri, state = request.redirect_uri, request.state
@@ -585,8 +595,62 @@ async def approve(
     # The request is spent whether or not the exchange succeeds, so a handle
     # cannot be approved twice.
     await session.commit()
+    if widened:
+        await _tell_owner(user, client, notify)
 
     return Redirect(_redirect_with(redirect_uri, code=raw_code, state=state))
+
+
+#: What a grant reaches: its scopes, whether it is confined, and to what.
+_Reach = tuple[frozenset[str], bool, frozenset[tuple[int, int | None]]]
+
+
+async def _reach(session: AsyncSession, grant: OAuthGrant) -> _Reach:
+    rows = await session.execute(
+        select(OAuthGrantResource.library_id, OAuthGrantResource.collection_id).where(
+            OAuthGrantResource.grant_id == grant.id
+        )
+    )
+    return (
+        frozenset(grant.scopes.split()),
+        grant.restricted,
+        frozenset((library_id, collection_id) for library_id, collection_id in rows),
+    )
+
+
+def _widens(before: _Reach | None, after: _Reach) -> bool:
+    """Whether an approval let the application reach anything it could not.
+
+    What decides whether the owner is told: an application somebody signs in
+    to every day is approved every day, and a notice each time would teach
+    them to ignore it.
+    """
+    if before is None:
+        return True
+    scopes, restricted, resources = before
+    return bool(
+        after[0] - scopes or (restricted and not after[1]) or (restricted and after[2] - resources)
+    )
+
+
+async def _tell_owner(user: User, client: OAuthClient, notify: webauth.Notifier | None) -> None:
+    """Tell the account an application can now reach more of it."""
+    # Here rather than at the top: webauth imports, through admin, transfer and
+    # storage, the auth module that imports this one.
+    from altero.services import webauth
+
+    await webauth.notify_security(
+        user,
+        notify,
+        subject="An application was connected to your altero account",
+        body=(
+            f"The application '{client.name}' was given access to the altero account "
+            f"'{user.username}', or more access than before. It keeps that access "
+            "until it is disconnected, also after a password change.\n\n"
+            "If this was not you, disconnect it under Settings, Connected "
+            "applications, and change your password.\n"
+        ),
+    )
 
 
 async def set_grant_resources(

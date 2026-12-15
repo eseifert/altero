@@ -122,6 +122,7 @@ async def read_link_request(
 
 @router.post("/link/{token}/approve", status_code=204)
 async def approve_link_request(
+    request: Request,
     sso_only: SsoOnlyDep,
     session: SessionDep,
     user: CurrentUserDep,
@@ -155,7 +156,9 @@ async def approve_link_request(
         all_groups_read=True,
         all_groups_write=True,
     )
-    await login_service.approve_session(session, token, api_key)
+    await login_service.approve_session(
+        session, token, api_key, notify=request.app.state.mailer.send
+    )
     return Response(status_code=204)
 
 

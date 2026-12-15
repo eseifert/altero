@@ -52,6 +52,11 @@ methods and sign out individual browser sessions. Sensitive changes may ask
 you to confirm your identity again; that confirmation lasts five minutes.
 On an instance that requires institutional sign-in, use your provider to confirm.
 
+If your email address is confirmed, altero emails you when your password or
+second factor changes, and when something gains lasting access to the
+account: a passkey, a connected account, an API key, a linked Zotero client or
+an application approved for more than it had.
+
 ### Passkeys
 
 A passkey lets you sign in using your device's fingerprint, face recognition

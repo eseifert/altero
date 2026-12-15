@@ -43,6 +43,7 @@ from webauthn.helpers import structs
 
 from altero.errors import ForbiddenError, InvalidInputError
 from altero.models import PasskeyCredential, User, WebAuthnChallenge
+from altero.services import webauth
 
 logger = logging.getLogger("altero.passkeys")
 
@@ -203,8 +204,13 @@ async def finish_registration(
     *,
     party: RelyingParty,
     name: str = "",
+    notify: webauth.Notifier | None = None,
 ) -> PasskeyCredential:
-    """Check what the authenticator produced and store the passkey."""
+    """Check what the authenticator produced and store the passkey.
+
+    The owner is told: a passkey is a way in on its own, and it keeps working
+    after the password is changed.
+    """
     challenge = _client_challenge(credential)
     request = await _spend(session, challenge, purpose="register")
     # Proof is required when the ceremony starts. Letting another account
@@ -244,6 +250,19 @@ async def finish_registration(
     )
     session.add(stored)
     await session.commit()
+
+    await webauth.notify_security(
+        user,
+        notify,
+        subject="A passkey was added to your altero account",
+        body=(
+            f"A passkey named '{label}' can now sign in to the altero account "
+            f"'{user.username}' without the password, and keeps working after a "
+            "password change.\n\n"
+            "If this was not you, remove it under Settings, Sign-in and security, "
+            "and change your password.\n"
+        ),
+    )
     return stored
 
 

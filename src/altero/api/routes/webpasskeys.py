@@ -242,7 +242,12 @@ async def enrol(
 ) -> Response:
     """Store the passkey the authenticator just made."""
     stored = await passkeys.finish_registration(
-        session, user, body.credential, party=_party(request), name=body.name
+        session,
+        user,
+        body.credential,
+        party=_party(request),
+        name=body.name,
+        notify=request.app.state.mailer.send,
     )
     return JSONResponse({"passkey": _serialise_passkey(stored)}, status_code=201)
 

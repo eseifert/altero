@@ -457,6 +457,7 @@ async def list_keys(session: SessionDep, user: CurrentUserDep) -> Response:
 
 @router.post("/account/keys", status_code=201)
 async def create_key(
+    request: Request,
     sso_only: SsoOnlyDep,
     session: SessionDep,
     user: CurrentUserDep,
@@ -478,6 +479,7 @@ async def create_key(
         write=body.write,
         groups=body.groups,
         sso_only=sso_only,
+        notify=request.app.state.mailer.send,
     )
     return JSONResponse({"key": created.key, "created": _serialise_key(created)}, status_code=201)
 

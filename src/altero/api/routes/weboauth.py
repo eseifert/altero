@@ -27,6 +27,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Body
 from pydantic import BaseModel, Field
+from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from altero.api.deps import PathId, SessionDep
@@ -116,6 +117,7 @@ def _resource(entry: oauthserver.GrantedResource) -> dict[str, str | None]:
 
 @router.post("/pending/{handle}")
 async def decide(
+    request: Request,
     handle: str,
     sso_only: SsoOnlyDep,
     session: SessionDep,
@@ -146,7 +148,12 @@ async def decide(
     authenticated_at = max(browser.created, browser.reauthenticated or browser.created)
     redirect = (
         await oauthserver.approve(
-            session, handle, user, decision.resources, authenticated_at=authenticated_at
+            session,
+            handle,
+            user,
+            decision.resources,
+            authenticated_at=authenticated_at,
+            notify=request.app.state.mailer.send,
         )
         if decision.approve
         else await oauthserver.deny(session, handle)

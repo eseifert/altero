@@ -37,6 +37,7 @@ gained a capability worth naming.
 - Keep an OAuth grant's collection or library confinement when the application is approved again for a request that reaches no library.
 - Start connecting a sign-in service account only from a CSRF-checked request, and email a notice when one is connected.
 - Warn on the desktop link page against links sent by others, and show when, from where and by what the request was made.
+- Email a notice when a passkey, API key, linked Zotero client or newly approved application gains access to an account.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

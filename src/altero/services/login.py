@@ -20,6 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from altero.errors import ConflictError, InvalidInputError, NotFoundError
 from altero.models import ApiKey, LoginSession, User
 from altero.services import streaming
+from altero.services.webauth import Notifier, notify_security
 
 #: How long a client may take to complete a login before the session expires.
 SESSION_LIFETIME_MINUTES = 30
@@ -114,8 +115,19 @@ def _announce(token: str, event: str, payload: dict[str, object]) -> None:
     )
 
 
-async def approve_session(session: AsyncSession, token: str, api_key: ApiKey) -> LoginSession:
-    """Complete a session, handing the client ``api_key``."""
+async def approve_session(
+    session: AsyncSession,
+    token: str,
+    api_key: ApiKey,
+    *,
+    notify: Notifier | None = None,
+) -> LoginSession:
+    """Complete a session, handing the client ``api_key``.
+
+    The key's owner is told, with where the request came from: the key keeps
+    working after the password is changed, and the request may have been
+    somebody else's.
+    """
     login = await get_session(session, token)
     if login.status != PENDING:
         raise InvalidInputError(f"Login session is already {login.status}")
@@ -144,6 +156,23 @@ async def approve_session(session: AsyncSession, token: str, api_key: ApiKey) ->
     login.api_key_id = api_key.id
     await session.commit()
     _announce(login.token, "loginComplete", await render(session, login))
+
+    owner = await session.get(User, api_key.user_id)
+    if owner is not None:
+        await notify_security(
+            owner,
+            notify,
+            subject="A Zotero client was connected to your altero account",
+            body=(
+                f"A Zotero client was given a key to the altero account '{owner.username}'. "
+                f"It asked from {login.address or 'an unknown address'}"
+                + (f", as '{login.user_agent}'" if login.user_agent else "")
+                + ". The key keeps working until it is revoked, also after a "
+                "password change.\n\n"
+                "If this was not you, revoke the key under Settings, API keys, and "
+                "change your password.\n"
+            ),
+        )
     return login
 
 

@@ -498,6 +498,7 @@ async def create_key(
     write: bool = True,
     groups: bool = True,
     sso_only: bool = False,
+    notify: Notifier | None = None,
 ) -> ApiKey:
     """Issue a key for this account and return it, once.
 
@@ -518,7 +519,7 @@ async def create_key(
     if len(label) > MAX_KEY_NAME:
         raise InvalidInputError("That name is too long")
 
-    return await admin.create_api_key(
+    created = await admin.create_api_key(
         session,
         username=user.username,
         name=label,
@@ -529,6 +530,21 @@ async def create_key(
         all_groups_read=groups,
         all_groups_write=groups and write,
     )
+    # A key outlives the browser that made it and a change of password, so
+    # the owner hears of it as of any other lasting way in.
+    await webauth.notify_security(
+        user,
+        notify,
+        subject="An API key was created for your altero account",
+        body=(
+            f"An API key named '{label}' was created for the altero account "
+            f"'{user.username}'. It keeps working until it is revoked, also after "
+            "a password change.\n\n"
+            "If this was not you, revoke it under Settings, API keys, and change "
+            "your password.\n"
+        ),
+    )
+    return created
 
 
 async def revoke_key(session: AsyncSession, user: User, key_id: int) -> None:
