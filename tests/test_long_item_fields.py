@@ -112,7 +112,7 @@ async def test_migration_and_writes_preserve_long_titles_and_dates(
     seeded = await seed(
         zotero,
         [
-            {"itemType": "webpage", "key": key, "title": title, "date": date}
+            {"itemType": "webpage", "key": key, "version": 0, "title": title, "date": date}
             for key, title in values
         ],
     )
@@ -142,7 +142,13 @@ async def test_migration_and_writes_preserve_long_titles_and_dates(
                 "/users/1/items",
                 headers={"Zotero-API-Key": "P9NiFoyLeZu2bZNvvuQPDWsd"},
                 json=[
-                    {"itemType": "webpage", "key": key, "title": prefix + suffix, "date": date}
+                    {
+                        "itemType": "webpage",
+                        "key": key,
+                        "version": 0,
+                        "title": prefix + suffix,
+                        "date": date,
+                    }
                     for key, suffix in [("AAAA2345", "z"), ("ZZZZ2345", "a")]
                 ],
             )

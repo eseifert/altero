@@ -47,6 +47,9 @@ async def group(session: AsyncSession) -> Library:
 
 async def create(client: httpx2.AsyncClient, headers: dict[str, str], **fields: object) -> dict:
     payload = {"itemType": "book", "title": "One", **fields}
+    if "key" in fields:
+        # A new item under a key of the test's choosing says so.
+        payload.setdefault("version", 0)
     response = await client.post("/groups/100/items", headers=headers | JSON, json=[payload])
     assert response.status_code == 200, response.text
     return response.json()["successful"]["0"]

@@ -55,7 +55,7 @@ async def source(tmp_path: Path) -> AsyncIterator[FastAPI]:
         response = await client.post(
             "/users/4711/items",
             headers={"Zotero-API-Key": SOURCE_KEY, "Content-Type": "application/json"},
-            json=[{"itemType": "book", "title": "Moby-Dick", "key": "AAAA2345"}],
+            json=[{"itemType": "book", "title": "Moby-Dick", "key": "AAAA2345", "version": 0}],
         )
         assert response.status_code == 200, response.text
 

@@ -32,6 +32,9 @@ async def request(client: httpx2.AsyncClient, method: str, path: str, status=200
 
 
 async def batch(client: httpx2.AsyncClient, path: str, entries: list[dict]) -> None:
+    # Every entry is new: version 0 says so, as zotero.org requires of a keyed
+    # entry sent without If-Unmodified-Since-Version, and every release accepts.
+    entries = [{"version": 0, **entry} for entry in entries]
     body = (await request(client, "POST", path, json=entries)).json()
     assert body["failed"] == {}, body["failed"]
     assert len(body["successful"]) == len(entries)

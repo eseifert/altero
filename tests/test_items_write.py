@@ -73,7 +73,7 @@ class TestCreate:
             },
         }[kind]
         created = await client.post(
-            f"/users/1/{kind}", headers=JSON, json=[{"key": "BACK2345", **data}]
+            f"/users/1/{kind}", headers=JSON, json=[{"key": "BACK2345", "version": 0, **data}]
         )
         assert created.json()["successful"]["0"]["key"] == "BACK2345"
         parameter = {"items": "itemKey", "collections": "collectionKey", "searches": "searchKey"}
@@ -168,7 +168,7 @@ class TestCreate:
             await client.post(
                 "/users/1/items",
                 headers=JSON,
-                json=[{"key": "AAAA2345", "itemType": "book"}],
+                json=[{"key": "AAAA2345", "version": 0, "itemType": "book"}],
             )
         ).json()
 
@@ -181,7 +181,7 @@ class TestCreate:
             "/users/1/items",
             headers=JSON,
             json=[
-                {"key": "AAAA2345", "itemType": "book"},
+                {"key": "AAAA2345", "version": 0, "itemType": "book"},
                 {"itemType": "note", "note": "A note", "parentItem": "AAAA2345"},
             ],
         )
@@ -691,7 +691,7 @@ class TestAnUnchangedSingleWrite:
     ) -> None:
         created, patch = UNCHANGED_OBJECTS[kind]
         posted = await client.post(
-            f"/users/1/{kind}", headers=JSON, json=[{"key": "SAME2345", **created}]
+            f"/users/1/{kind}", headers=JSON, json=[{"key": "SAME2345", "version": 0, **created}]
         )
         version = posted.headers["Last-Modified-Version"]
         stored = (await client.get(f"/users/1/{kind}/SAME2345", headers=AUTH)).json()["data"]
@@ -715,7 +715,9 @@ class TestAnUnchangedSingleWrite:
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:
         posted = await client.post(
-            "/users/1/items", headers=JSON, json=[{"key": "SAME2345", "itemType": "book"}]
+            "/users/1/items",
+            headers=JSON,
+            json=[{"key": "SAME2345", "version": 0, "itemType": "book"}],
         )
         version = int(posted.headers["Last-Modified-Version"])
 

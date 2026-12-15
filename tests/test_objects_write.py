@@ -1,6 +1,6 @@
 """Writing collections, saved searches and tags, and the delete log."""
 
-from typing import Any
+from typing import Any, ClassVar
 
 import httpx2
 import pytest
@@ -109,7 +109,9 @@ class TestAPostedBatchIsPatches:
     ) -> None:
         """Only an object that exists may leave things out."""
         body = (
-            await client.post("/users/1/collections", headers=JSON, json=[{"key": "AAAA2345"}])
+            await client.post(
+                "/users/1/collections", headers=JSON, json=[{"key": "AAAA2345", "version": 0}]
+            )
         ).json()
 
         assert body["failed"]["0"]["code"] == 400
@@ -144,6 +146,80 @@ class TestAPostedBatchIsPatches:
         body = (await client.get("/users/1/searches/AAAA2345", headers=AUTH)).json()
         assert body["data"]["name"] == "Cetaceans"
         assert body["data"]["conditions"][0]["value"] == "whale"
+
+
+class TestAKeyedObjectStatesItsVersion:
+    """A batch without `If-Unmodified-Since-Version` needs one per keyed object.
+
+    Upstream's `checkJSONObjectVersion` with `$requireVersion = 1`: an object
+    naming a key, existing or not, must carry `version` unless the request
+    sent the header, and fails alone with 428 (version.test.js "should require
+    version for patching existing object" and "... missing object"). The
+    desktop always sends the header.
+    """
+
+    BODIES: ClassVar[dict[str, dict[str, Any]]] = {
+        "items": {"itemType": "book", "title": "Changed"},
+        "collections": {"name": "Changed"},
+        "searches": {
+            "name": "Changed",
+            "conditions": [{"condition": "title", "operator": "contains", "value": "x"}],
+        },
+    }
+    MAKE: ClassVar[dict[str, Any]] = {
+        "items": make_item,
+        "collections": make_collection,
+        "searches": make_search,
+    }
+
+    @pytest.mark.parametrize("kind", ["items", "collections", "searches"])
+    async def test_an_existing_object_without_one_is_428(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library, kind: str
+    ) -> None:
+        await self.MAKE[kind](session, library, key="AAAA2345")
+
+        response = await client.post(
+            f"/users/1/{kind}", headers=JSON, json=[{"key": "AAAA2345", **self.BODIES[kind]}]
+        )
+
+        assert response.json()["failed"]["0"]["code"] == 428
+        assert response.headers["Last-Modified-Version"] == "10"
+
+    @pytest.mark.parametrize("kind", ["items", "collections", "searches"])
+    async def test_a_new_object_named_by_key_without_one_is_428(
+        self, client: httpx2.AsyncClient, library: Library, kind: str
+    ) -> None:
+        response = await client.post(
+            f"/users/1/{kind}", headers=JSON, json=[{"key": "AAAA2345", **self.BODIES[kind]}]
+        )
+
+        assert response.json()["failed"]["0"]["code"] == 428
+
+    @pytest.mark.parametrize("kind", ["items", "collections", "searches"])
+    async def test_the_header_stands_in_for_it(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library, kind: str
+    ) -> None:
+        await self.MAKE[kind](session, library, key="AAAA2345")
+
+        response = await client.post(
+            f"/users/1/{kind}",
+            headers=JSON | {"If-Unmodified-Since-Version": "10"},
+            json=[
+                {"key": "AAAA2345", **self.BODIES[kind]},
+                {"key": "BBBB2345", **self.BODIES[kind]},
+            ],
+        )
+
+        assert response.json()["failed"] == {}
+        assert len(response.json()["successful"]) == 2
+
+    @pytest.mark.parametrize("kind", ["items", "collections", "searches"])
+    async def test_an_object_without_a_key_needs_neither(
+        self, client: httpx2.AsyncClient, library: Library, kind: str
+    ) -> None:
+        response = await client.post(f"/users/1/{kind}", headers=JSON, json=[self.BODIES[kind]])
+
+        assert response.json()["failed"] == {}
 
 
 class TestCollectionWrites:

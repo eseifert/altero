@@ -76,7 +76,13 @@ def api(remote: httpx2.AsyncClient) -> ZoteroApi:
 
 
 async def seed(zotero: httpx2.AsyncClient, items: list[dict]) -> httpx2.Response:
-    response = await zotero.post("/users/4711/items", headers=JSON, json=items)
+    # New objects under keys of the test's choosing, which a request without
+    # If-Unmodified-Since-Version has to say are new.
+    response = await zotero.post(
+        "/users/4711/items",
+        headers=JSON,
+        json=[{"version": 0, **item} if "key" in item else item for item in items],
+    )
     assert response.status_code == 200, response.text
     return response
 
@@ -131,12 +137,19 @@ class TestReadingALibrary:
         await zotero.post(
             "/users/4711/collections",
             headers=JSON,
-            json=[{"name": "Whales", "key": "CCCC2345"}],
+            json=[{"name": "Whales", "key": "CCCC2345", "version": 0}],
         )
         await zotero.post(
             "/users/4711/collections",
             headers=JSON,
-            json=[{"name": "Humpbacks", "key": "DDDD2345", "parentCollection": "CCCC2345"}],
+            json=[
+                {
+                    "name": "Humpbacks",
+                    "key": "DDDD2345",
+                    "version": 0,
+                    "parentCollection": "CCCC2345",
+                }
+            ],
         )
         await seed(
             zotero,
@@ -234,6 +247,7 @@ class TestReadingALibrary:
                 {
                     "name": "Whales",
                     "key": "EEEE2345",
+                    "version": 0,
                     "conditions": [
                         {"condition": "title", "operator": "contains", "value": "whale"}
                     ],
@@ -587,7 +601,9 @@ class TestRestoringWhatWasRead:
         tmp_path: Path,
     ) -> None:
         await zotero.post(
-            "/users/4711/collections", headers=JSON, json=[{"name": "Whales", "key": "CCCC2345"}]
+            "/users/4711/collections",
+            headers=JSON,
+            json=[{"name": "Whales", "key": "CCCC2345", "version": 0}],
         )
         await seed(
             zotero,

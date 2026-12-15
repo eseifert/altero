@@ -17,7 +17,7 @@ async def test_committed_object_survives_killed_worker(tmp_path):
                 client.post(
                     "/users/1/items",
                     headers=headers,
-                    json=[dict(key="CRASH234", itemType="book", title="Durable")],
+                    json=[dict(key="CRASH234", version=0, itemType="book", title="Durable")],
                 )
             )
             try:

@@ -75,6 +75,7 @@ gained a capability worth naming.
 - Keep an item's `dateModified` and last editor when only its collections, relations or `inPublications` change, as zotero.org does.
 - Keep who created a deleted group item when it is created again under its key, as zotero.org does.
 - Delete an attachment's `lastPageIndex` page position with it, for every member of a group, as zotero.org does.
+- Answer 428 for a batch entry that names a key without a version when the request sends no `If-Unmodified-Since-Version`, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

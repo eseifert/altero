@@ -523,7 +523,12 @@ async def create_items(
 
     A new item is still a new item and must carry its type; ``save_item``
     reads an object as partial only when it names one that exists.
+
+    Without ``If-Unmodified-Since-Version``, an object naming a key must carry
+    its own ``version``, whether or not the item exists; upstream's
+    ``checkJSONObjectVersion`` refuses it alone with 428 otherwise.
     """
+    unversioned = request.headers.get("If-Unmodified-Since-Version") is None
 
     async def save(
         session: AsyncSession, library: Library, payload: dict[str, Any], version: int
@@ -535,6 +540,7 @@ async def create_items(
             version,
             detect_unchanged=True,
             replace=False,
+            require_version=unversioned,
             actor_id=api_key.user_id if api_key else None,
             permit=access,
         )

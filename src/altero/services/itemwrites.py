@@ -1327,7 +1327,10 @@ async def save_item(
         # before validation, whose messages would say what the item is.
         raise NotFoundError("Item does not exist")
     if item is None and target_key:
-        check_object_version(0, payload.get("version"), required=False)
+        # A batch entry naming a key states its version whether or not the
+        # item exists, upstream's `$requireVersion = 1`; a write addressed by
+        # its URL may create the item without one.
+        check_object_version(0, payload.get("version"), required=require_version and key is None)
     parsed = validate_item(
         payload,
         item,

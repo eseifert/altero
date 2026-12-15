@@ -364,8 +364,10 @@ async def create_collections(
     the trash arrives as ``{key, version, deleted}`` and nothing else. A new
     collection is still a new collection and must carry a name --
     ``save_collection`` reads an object as partial only when it names one that
-    exists, which is upstream's ``$partialUpdate && $exists``.
+    exists, which is upstream's ``$partialUpdate && $exists``. A keyed object
+    states its version when the request does not, as for items.
     """
+    unversioned = request.headers.get("If-Unmodified-Since-Version") is None
 
     async def save(
         session: AsyncSession, library: Library, payload: dict[str, Any], version: int
@@ -377,6 +379,7 @@ async def create_collections(
             version,
             detect_unchanged=True,
             replace=False,
+            require_version=unversioned,
             permit=access,
         )
         if collection is None:

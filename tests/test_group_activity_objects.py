@@ -57,8 +57,8 @@ class TestRecordingWhat:
             "/groups/100/items",
             headers=JSON,
             json=[
-                {"itemType": "book", "key": "AAAA2345", "title": "Moby-Dick"},
-                {"itemType": "book", "key": "BBBB2345", "title": "Omoo"},
+                {"itemType": "book", "key": "AAAA2345", "version": 0, "title": "Moby-Dick"},
+                {"itemType": "book", "key": "BBBB2345", "version": 0, "title": "Omoo"},
             ],
         )
 
@@ -76,7 +76,14 @@ class TestRecordingWhat:
         await client.post(
             "/groups/100/items",
             headers=JSON,
-            json=[{"itemType": "note", "key": "NNNN2345", "note": "<p>Call me Ishmael.</p>"}],
+            json=[
+                {
+                    "itemType": "note",
+                    "key": "NNNN2345",
+                    "version": 0,
+                    "note": "<p>Call me Ishmael.</p>",
+                }
+            ],
         )
 
         (activity,) = await rows(session)
@@ -93,7 +100,7 @@ class TestRecordingWhat:
         response = await client.post(
             "/groups/100/items",
             headers=JSON,
-            json=[{"itemType": "book", "key": "AAAA2345", "title": title}],
+            json=[{"itemType": "book", "key": "AAAA2345", "version": 0, "title": title}],
         )
 
         assert response.json()["successful"]["0"]["data"]["title"] == title
@@ -108,7 +115,7 @@ class TestRecordingWhat:
         await client.post(
             "/groups/100/collections",
             headers=JSON,
-            json=[{"key": "CCCC2345", "name": "Whaling"}],
+            json=[{"key": "CCCC2345", "version": 0, "name": "Whaling"}],
         )
 
         (activity,) = await rows(session)
@@ -120,7 +127,7 @@ class TestRecordingWhat:
         created = await client.post(
             "/groups/100/items",
             headers=JSON,
-            json=[{"itemType": "book", "key": "AAAA2345", "title": "Moby-Dick"}],
+            json=[{"itemType": "book", "key": "AAAA2345", "version": 0, "title": "Moby-Dick"}],
         )
         item = created.json()["successful"]["0"]["data"]
 
@@ -140,7 +147,7 @@ class TestRecordingWhat:
         created = await client.post(
             "/groups/100/items",
             headers=JSON,
-            json=[{"itemType": "book", "key": "AAAA2345", "title": "Moby-Dick"}],
+            json=[{"itemType": "book", "key": "AAAA2345", "version": 0, "title": "Moby-Dick"}],
         )
         item = created.json()["successful"]["0"]["data"]
         await client.post("/groups/100/items", headers=JSON, json=[{**item, "title": "Renamed"}])
@@ -156,7 +163,7 @@ class TestDeletions:
         created = await client.post(
             "/groups/100/items",
             headers=JSON,
-            json=[{"itemType": "book", "key": "AAAA2345", "title": "Moby-Dick"}],
+            json=[{"itemType": "book", "key": "AAAA2345", "version": 0, "title": "Moby-Dick"}],
         )
         item = created.json()["successful"]["0"]["data"]
 
@@ -174,7 +181,7 @@ class TestDeletions:
         created = await client.post(
             "/groups/100/items",
             headers=JSON,
-            json=[{"itemType": "book", "key": "AAAA2345", "title": "Moby-Dick"}],
+            json=[{"itemType": "book", "key": "AAAA2345", "version": 0, "title": "Moby-Dick"}],
         )
         version = created.headers["Last-Modified-Version"]
 
@@ -195,8 +202,8 @@ class TestDeletions:
             "/groups/100/items",
             headers=JSON,
             json=[
-                {"itemType": "book", "key": "AAAA2345", "title": "Moby-Dick"},
-                {"itemType": "book", "key": "BBBB2345", "title": "Omoo"},
+                {"itemType": "book", "key": "AAAA2345", "version": 0, "title": "Moby-Dick"},
+                {"itemType": "book", "key": "BBBB2345", "version": 0, "title": "Omoo"},
             ],
         )
         version = created.headers["Last-Modified-Version"]
@@ -219,8 +226,8 @@ class TestDeletions:
             "/groups/100/items",
             headers=JSON,
             json=[
-                {"itemType": "book", "key": "AAAA2345", "title": "Moby-Dick"},
-                {"itemType": "book", "key": "BBBB2345", "title": "Omoo"},
+                {"itemType": "book", "key": "AAAA2345", "version": 0, "title": "Moby-Dick"},
+                {"itemType": "book", "key": "BBBB2345", "version": 0, "title": "Omoo"},
             ],
         )
         first, second = (created.json()["successful"][index]["data"] for index in ("0", "1"))

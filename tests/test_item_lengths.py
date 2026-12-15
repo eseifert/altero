@@ -36,7 +36,9 @@ async def post(client: httpx2.AsyncClient, item: dict) -> dict:
 async def test_a_field_value_past_the_limit_is_refused_as_desktop_reads_it(
     client: httpx2.AsyncClient, library: Library
 ) -> None:
-    body = await post(client, {"key": "ABCD2345", "itemType": "book", "title": "a" * 65536})
+    body = await post(
+        client, {"key": "ABCD2345", "version": 0, "itemType": "book", "title": "a" * 65536}
+    )
 
     failure = body["failed"]["0"]
     assert failure["code"] == 413
@@ -67,7 +69,7 @@ async def test_a_note_past_the_limit_is_refused_as_desktop_reads_it(
     """The desktop recognises the message by `Note '…' too long for item`."""
     note = "<p>The minutes</p>" + "x" * 500_000
 
-    body = await post(client, {"key": "NXTE2345", "itemType": "note", "note": note})
+    body = await post(client, {"key": "NXTE2345", "version": 0, "itemType": "note", "note": note})
 
     failure = body["failed"]["0"]
     assert failure["code"] == 413, failure["message"][:200]

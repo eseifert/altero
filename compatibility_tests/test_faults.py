@@ -18,7 +18,8 @@ async def test_transient_response_distinguishes_uncommitted_and_committed_writes
             base_url=server.url, headers={"Zotero-API-Key": server.key}
         ) as client:
             failed = await client.post(
-                "/users/1/items", json=[dict(key="FAULT234", itemType="book", title="Durable")]
+                "/users/1/items",
+                json=[dict(key="FAULT234", version=0, itemType="book", title="Durable")],
             )
             assert failed.status_code == 503
             assert barrier.reached.is_set()

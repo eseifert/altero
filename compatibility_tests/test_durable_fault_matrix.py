@@ -33,6 +33,7 @@ async def check_write_boundary(tmp_path, family, point, *, corrupt_watermark=Fal
             json=[
                 dict(
                     key="ATTACH23",
+                    version=0,
                     itemType="attachment",
                     linkMode="imported_file",
                     filename="research.txt",

@@ -170,7 +170,7 @@ class TestChildCollections:
             response = await client.post(
                 "/users/1/collections",
                 headers=JSON,
-                json=[{"key": "AAAA2345", "name": "Papers"}],
+                json=[{"key": "AAAA2345", "version": 0, "name": "Papers"}],
             )
             assert response.json()["failed"] == {}
         data: dict[str, Any] = {"itemType": item_type, "parentItem": parent}
@@ -192,7 +192,9 @@ class TestWhatMayHaveAParent:
     async def test_an_item_cannot_be_its_own_parent(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:
-        body = await post(client, {"key": "AAAA2345", "itemType": "note", "parentItem": "AAAA2345"})
+        body = await post(
+            client, {"key": "AAAA2345", "version": 0, "itemType": "note", "parentItem": "AAAA2345"}
+        )
 
         refused = failure(body)
         assert refused["code"] == 400

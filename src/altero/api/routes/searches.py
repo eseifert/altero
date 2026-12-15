@@ -156,8 +156,10 @@ async def create_searches(
     Each object is a diff against what is stored, for the reason the collection
     batch gives: the client uploads only what it changed, so a search sent to
     the trash arrives as ``{key, version, deleted}``. A new search still has to
-    carry its name and its conditions.
+    carry its name and its conditions. A keyed object states its version when
+    the request does not, as for items.
     """
+    unversioned = request.headers.get("If-Unmodified-Since-Version") is None
 
     async def save(
         session: AsyncSession, library: Library, payload: dict[str, Any], version: int
@@ -169,6 +171,7 @@ async def create_searches(
             version,
             detect_unchanged=True,
             replace=False,
+            require_version=unversioned,
             permit=access,
         )
         if search is None:

@@ -160,7 +160,9 @@ class TestAuthorization:
         await upload(client, attachment)
         item = (await client.get(f"/users/1/items/{attachment}", headers=AUTH)).json()["data"]
         changed = await client.post(
-            "/users/1/items", headers=AUTH, json=[{"key": "BKKK2345", "itemType": "book"}]
+            "/users/1/items",
+            headers=AUTH,
+            json=[{"key": "BKKK2345", "version": 0, "itemType": "book"}],
         )
         assert int(changed.headers["Last-Modified-Version"]) > item["version"]
         response = await client.post(

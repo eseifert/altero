@@ -263,7 +263,10 @@ async def save_collection(
     partial = not replace and collection is not None
     if collection is None:
         if target_key:
-            check_object_version(0, payload.get("version"), required=False)
+            # As in `save_item`: a batch entry naming a key states its version.
+            check_object_version(
+                0, payload.get("version"), required=require_version and key is None
+            )
         new_key = coerce_key(target_key)
         if target_key:
             # A key that comes back leaves the deletion log; see `save_item`.
@@ -420,7 +423,10 @@ async def save_search(
     partial = not replace and search is not None
     if search is None:
         if target_key:
-            check_object_version(0, payload.get("version"), required=False)
+            # As in `save_item`: a batch entry naming a key states its version.
+            check_object_version(
+                0, payload.get("version"), required=require_version and key is None
+            )
         new_key = coerce_key(target_key)
         if target_key:
             # A key that comes back leaves the deletion log; see `save_item`.

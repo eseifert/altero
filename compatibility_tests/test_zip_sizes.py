@@ -34,6 +34,7 @@ async def test_unequal_archives_of_one_page_are_each_kept(tmp_path):
             json=[
                 dict(
                     key=key,
+                    version=0,
                     itemType="attachment",
                     linkMode="imported_file",
                     filename="page.html",

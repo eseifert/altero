@@ -18,14 +18,15 @@ async def test_server_validates_corrupted_parent_and_rejects_dependent_child(tmp
                 await client.post(
                     "/users/1/items",
                     json=[
-                        dict(key="PARENT23", itemType="book", title="Parent"),
+                        dict(key="PARENT23", version=0, itemType="book", title="Parent"),
                         dict(
                             key="CHILD234",
+                            version=0,
                             itemType="note",
                             parentItem="PARENT23",
                             note="<p>child</p>",
                         ),
-                        dict(key="SUCCESS2", itemType="book", title="Unrelated"),
+                        dict(key="SUCCESS2", version=0, itemType="book", title="Unrelated"),
                     ],
                 )
             ).json()
