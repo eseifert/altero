@@ -77,6 +77,9 @@ _ATTACHMENT_TEMPLATES: dict[str, tuple[str, ...]] = {
         "contentType",
         "charset",
     ),
+    # An image pasted into a note, which upstream strips of everything it
+    # does not take: a title, a note, tags, collections and relations.
+    "embedded_image": ("parentItem", "contentType", "filename", "md5", "mtime"),
 }
 
 #: Attachment template keys that default to null rather than an empty string.

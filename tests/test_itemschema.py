@@ -235,6 +235,12 @@ class TestTemplates:
                 ["itemType", "linkMode", "title", "accessDate", "url", "note", "tags",
                  "collections", "relations", "contentType", "charset"],
             ),
+            # An image in a note: no title, tags or note of its own, and a parent.
+            (
+                "embedded_image",
+                ["itemType", "linkMode", "parentItem", "contentType", "filename", "md5",
+                 "mtime"],
+            ),
         ],
     )  # fmt: skip
     async def test_attachment_templates_match_the_live_api(
