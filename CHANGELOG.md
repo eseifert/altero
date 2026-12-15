@@ -20,6 +20,7 @@ gained a capability worth naming.
 - Refuse a username that differs from another only in letter case; existing pairs keep signing in by their exact spelling.
 - Stop sign-in backoff from revealing which email address belongs to which username.
 - Refuse `NaN` and `Infinity` in request bodies, as zotero.org does, instead of storing values every later listing fails on.
+- Remove control characters but tab and line feed from request bodies, as zotero.org does, so Atom output stays valid XML.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

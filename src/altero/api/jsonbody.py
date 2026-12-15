@@ -13,6 +13,13 @@ are not JSON -- PHP's ``json_decode`` calls them a syntax error -- and which no
 response can carry once stored, so that one in a setting failed every later
 listing of the settings.
 
+Once read, every string value has its control characters removed, as
+upstream's ``jsonDecode`` passes what it decoded to ``cleanStringRecursive``:
+C0 controls but tab and line feed -- so carriage return and NUL too -- and DEL.
+This is the one place it happens, for every write a client can send. Kept, they
+made the Atom feed and ``content=bib`` malformed XML. Property names are left
+as sent, as upstream leaves them.
+
 The browser's routes read their bodies by the same rules: they declare them as
 models, which FastAPI parses with ``request.json()``, and :class:`JsonRoute`
 hands them a request whose ``json()`` is :func:`decode`.
@@ -33,7 +40,12 @@ from altero.errors import InvalidInputError
 MAX_DEPTH = 20
 
 
-def _check(value: Any, depth: int) -> None:
+#: What upstream's ``cleanString`` removes: C0 but tab and line feed, and DEL.
+_CONTROL_CHARACTERS = dict.fromkeys([*range(0x09), *range(0x0B, 0x20), 0x7F])
+
+
+def _check(value: Any, depth: int) -> Any:
+    """Return ``value`` with its strings cleaned, or refuse it."""
     if depth > MAX_DEPTH:
         raise InvalidInputError("JSON Error: Maximum stack depth exceeded")
     if isinstance(value, str):
@@ -44,13 +56,15 @@ def _check(value: Any, depth: int) -> None:
                 raise InvalidInputError(
                     "JSON Error: Single unpaired UTF-16 surrogate in unicode escape"
                 ) from None
-    elif isinstance(value, list):
-        for entry in value:
-            _check(entry, depth + 1)
+        return value.translate(_CONTROL_CHARACTERS)
+    if isinstance(value, list):
+        for index, entry in enumerate(value):
+            value[index] = _check(entry, depth + 1)
     elif isinstance(value, dict):
         for name, entry in value.items():
             _check(name, depth + 1)
-            _check(entry, depth + 1)
+            value[name] = _check(entry, depth + 1)
+    return value
 
 
 def _refuse_constant(name: str) -> NoReturn:
@@ -67,8 +81,7 @@ def decode(body: bytes) -> Any:
         raise InvalidInputError("JSON Error: Malformed UTF-8 characters") from None
     except ValueError:
         raise InvalidInputError("JSON Error: Syntax error, malformed JSON") from None
-    _check(value, 1)
-    return value
+    return _check(value, 1)
 
 
 async def read_json(request: Request) -> Any:

@@ -9,6 +9,7 @@ them with ``400 "JSON Error: ..."``.
 
 import importlib
 import pkgutil
+from xml.etree import ElementTree
 
 import httpx2
 import pytest
@@ -154,3 +155,34 @@ def test_every_route_with_a_json_body_reads_it_by_those_rules() -> None:
     ]
 
     assert plain == []
+
+
+async def test_control_characters_are_removed_from_every_string(
+    client: httpx2.AsyncClient, library: Library
+) -> None:
+    """As upstream's ``cleanStringRecursive`` removes them (general.test.js).
+
+    Kept, they made the Atom feed and ``content=bib`` malformed XML. Tab and
+    line feed stay; carriage return and DEL go with the rest.
+    """
+    response = await client.post(
+        "/users/1/items",
+        headers=JSON,
+        json=[
+            {
+                "itemType": "book",
+                "title": "A\x00A",
+                "abstractNote": "one\ttwo\r\nthree\x7f\x1f",
+                "creators": [{"creatorType": "author", "name": "B\x01B"}],
+                "tags": [{"tag": "C\x02C"}],
+            }
+        ],
+    )
+
+    data = response.json()["successful"]["0"]["data"]
+    assert data["title"] == "AA"
+    assert data["abstractNote"] == "one\ttwo\nthree"
+    assert data["creators"][0]["name"] == "BB"
+    assert data["tags"][0]["tag"] == "CC"
+    feed = await client.get(f"/users/1/items/{data['key']}?format=atom", headers=JSON)
+    ElementTree.fromstring(feed.content)

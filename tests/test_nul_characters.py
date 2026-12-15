@@ -1,10 +1,11 @@
 """NUL characters in synced text.
 
-zotero.org stores them, on MySQL, and so does SQLite. PostgreSQL refuses a NUL
-in text and the whole statement with it, so one stray character -- full text
-extracted from a PDF is the likeliest source -- failed every object in a batch
-with a 500, and the desktop sent the same batch again on each sync. On
-PostgreSQL the character is removed instead; nothing else changes.
+A request body has them removed before anything reads it, as on zotero.org,
+with the other control characters (``test_json_bodies.py``). PostgreSQL refuses
+a NUL in text and the whole statement with it, so one stray character failed
+every object in a batch with a 500, and the desktop sent the same batch again on
+each sync; what does not come from a body -- a query, text altero extracts from
+a file -- has it removed there, on PostgreSQL alone.
 
 Run on SQLite always and on PostgreSQL with ``ALTERO_TEST_POSTGRES_URL``, which
 must name a database of its own: its tables are dropped.
@@ -66,8 +67,8 @@ async def app(settings: Settings) -> AsyncIterator[FastAPI]:
 
 
 def stored(settings: Settings, text: str) -> str:
-    """What a backend keeps of ``text``."""
-    return text.replace("\x00", "") if settings.database_url.startswith("postgresql") else text
+    """What a backend keeps of ``text`` sent in a body: on any, none of its NULs."""
+    return text.replace("\x00", "")
 
 
 async def post(client: httpx2.AsyncClient, kind: str, *objects: dict[str, Any]) -> dict[str, Any]:

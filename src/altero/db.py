@@ -247,11 +247,11 @@ def _configure_postgresql(engine: AsyncEngine) -> None:
     PostgreSQL cannot store a NUL in text and refuses the whole statement
     (``invalid byte sequence for encoding "UTF8": 0x00``), which failed every
     object in a batch with a 500 and left the desktop sending the same batch on
-    each sync. zotero.org, on MySQL, stores the character, as SQLite does, so a
-    library that syncs there must sync here too. Removing it from every bound
-    parameter covers what is written and what is searched for alike -- a field,
-    a note, full text from a PDF, a tag in a query string -- and on the one
-    backend that needs it.
+    each sync. A request body has lost its NULs already, as on zotero.org (see
+    :mod:`altero.api.jsonbody`), but not everything written comes from one.
+    Removing it from every bound parameter covers what is written and what is
+    searched for alike -- a restored archive, a file name from an upload
+    form, a tag in a query string -- and on the one backend that needs it.
     """
     if engine.dialect.name != "postgresql":
         return

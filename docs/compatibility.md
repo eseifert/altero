@@ -60,12 +60,16 @@ and keeps syncing the rest of the library.
 A search condition longer than 50 bytes or an operator longer than 25 bytes
 fails its search with `400`, matching zotero.org's limits.
 
-### NUL characters
+### Control characters
 
-zotero.org stores a NUL character in text, and so does altero on SQLite.
-PostgreSQL cannot store one, so on PostgreSQL altero removes NUL characters
-from everything it writes or searches for: an item, a note or full text that
-contains one is saved without it rather than refused.
+As on zotero.org, control characters are removed from every string in a JSON
+request body before it is saved: `A\u0000A` is saved as `AA`. Tab and line
+feed are kept; carriage return, NUL, the other C0 characters and DEL are not.
+Property names are left as sent.
+
+PostgreSQL cannot store a NUL character at all, so on PostgreSQL altero also
+removes NUL characters from text that does not come from a JSON body, such as a
+restored archive or a query parameter, rather than refusing it.
 
 ### Racing ZIP archives of different sizes
 

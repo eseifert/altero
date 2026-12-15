@@ -108,13 +108,14 @@ async def test_closed_registration_acknowledges_without_sending_mail_or_reservin
 @pytest.mark.parametrize(
     ("field", "value"), [("username", "ada\x00"), ("email", "ada\x00@example.org")]
 )
-async def test_invalid_text_is_refused_before_sql_lookup(
+async def test_a_nul_never_reaches_the_sql_lookup(
     client: httpx2.AsyncClient,
     field: str,
     value: str,
 ) -> None:
+    """A body loses its control characters as it is read (``api/jsonbody.py``)."""
     body = {"username": "Ada", "email": "ada@example.org", field: value}
-    assert (await client.post("/web/registration/apply", json=body)).status_code == 400
+    assert (await client.post("/web/registration/apply", json=body)).status_code == 202
 
 
 async def test_links_use_public_url_and_https_cookies_have_the_right_scope(
