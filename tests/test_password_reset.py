@@ -79,7 +79,7 @@ class TestAskingForOne:
 
         assert response.status_code == 202
         assert len(outbox.sent) == 1
-        assert "/app/reset?token=" in outbox.sent[0].body
+        assert "/app/reset#token=" in outbox.sent[0].body
         assert outbox.sent[0].to == "grace@example.org"
 
     async def test_the_link_it_sends_actually_works(
@@ -278,7 +278,7 @@ class TestWithoutAPublicUrl:
 
         assert response.status_code == 202
         assert len(outbox.sent) == 1
-        assert "https://library.example.org/app/reset?token=" in outbox.sent[0].body
+        assert "https://library.example.org/app/reset#token=" in outbox.sent[0].body
         assert "attacker.example" not in outbox.sent[0].body
 
 

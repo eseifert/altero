@@ -132,7 +132,7 @@ Set `ALTERO_PUBLIC_URL` to the external address users can open, for example:
 https://altero.example.org
 ```
 
-This is required when `ALTERO_SMTP_URL` is set; altero refuses to start without it. Password-reset, email-confirmation and invitation links never use the request's `Host` or forwarded host headers. Self-service reset also requires this setting before it issues a token or offers the form.
+This is required when `ALTERO_SMTP_URL` is set; altero refuses to start without it. Password-reset, email-confirmation and invitation links never use the request's `Host` or forwarded host headers. They carry their token after `#`, which browsers do not send, so it stays out of web server and proxy access logs. Self-service reset also requires this setting before it issues a token or offers the form.
 
 `ALTERO_PUBLIC_URL` is separate from `ALTERO_FORWARDED_ALLOW_IPS`: the first controls generated public links and callback addresses, while the second names the proxies whose forwarded client address and scheme altero believes.
 

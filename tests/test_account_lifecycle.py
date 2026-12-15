@@ -362,7 +362,7 @@ class TestAPasswordResetLink:
         )
 
         assert response.status_code == 200
-        assert "/app/reset?token=" in response.json()["link"]
+        assert "/app/reset#token=" in response.json()["link"]
 
     async def test_the_link_says_whose_password_it_sets(
         self, client: httpx2.AsyncClient, session: AsyncSession
@@ -371,7 +371,7 @@ class TestAPasswordResetLink:
         grace = await second_account(session)
         token = await passwordreset.issue(session, grace)
 
-        body = (await client.get(f"/web/auth/reset/{token}")).json()
+        body = (await client.post("/web/auth/reset/lookup", json={"token": token})).json()
 
         assert body["username"] == "grace"
 

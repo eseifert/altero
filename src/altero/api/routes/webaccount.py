@@ -598,7 +598,7 @@ async def invite_to_library(
 
     base = request.app.state.settings.public_url.rstrip("/")
     await request.app.state.mailer.send(
-        _invitation_message(record, library, user, f"{base}/app/invitations?token={token}")
+        _invitation_message(record, library, user, f"{base}/app/invitations#token={token}")
     )
     return JSONResponse(
         {"invitation": await _serialise_invitation(session, record)}, status_code=201

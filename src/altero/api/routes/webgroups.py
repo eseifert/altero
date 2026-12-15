@@ -478,8 +478,20 @@ async def revoke_invitation(
     return Response(status_code=204)
 
 
-@router.get("/invitations/token/{token}")
-async def read_invitation(session: SessionDep, token: str) -> Response:
+class InvitationToken(BaseModel):
+    """The token from an emailed link, sent in a body to keep it out of logs."""
+
+    token: str
+
+
+class InvitationAnswer(InvitationToken):
+    decision: str
+
+
+@router.post("/invitations/token")
+async def read_invitation(
+    session: SessionDep, body: Annotated[InvitationToken, Body()]
+) -> Response:
     """Describe the invitation an emailed link identifies.
 
     Deliberately needs no session: the link is followed in whichever browser is
@@ -488,7 +500,7 @@ async def read_invitation(session: SessionDep, token: str) -> Response:
     which group, at what role, and whether the address already has an account
     here -- and nothing that would tell a guesser anything about the instance.
     """
-    record = await invitations.by_token(session, token)
+    record = await invitations.by_token(session, body.token)
     library = await session.get(Library, record.library_id)
     inviter = await session.get(User, record.invited_by)
     registered = await session.scalar(select(User).where(User.email == record.email))
@@ -509,9 +521,12 @@ async def read_invitation(session: SessionDep, token: str) -> Response:
     )
 
 
-@router.post("/invitations/token/{token}/{decision}")
+@router.post("/invitations/token/answer")
 async def answer_invitation(
-    session: SessionDep, user: CurrentUserDep, token: str, decision: str, _csrf: CsrfDep
+    session: SessionDep,
+    user: CurrentUserDep,
+    body: Annotated[InvitationAnswer, Body()],
+    _csrf: CsrfDep,
 ) -> Response:
     """Accept or decline from the emailed link, once signed in.
 
@@ -519,14 +534,14 @@ async def answer_invitation(
     the address it was sent to, in :mod:`altero.services.invitations`. Holding
     the link is not the same as being the person it was offered to.
     """
-    if decision not in ("accept", "decline"):
+    if body.decision not in ("accept", "decline"):
         raise InvalidInputError("A decision must be accept or decline")
 
-    record = await invitations.by_token(session, token)
-    if decision == "accept":
-        await invitations.accept(session, record, user, token=token)
+    record = await invitations.by_token(session, body.token)
+    if body.decision == "accept":
+        await invitations.accept(session, record, user, token=body.token)
     else:
-        await invitations.decline(session, record, user, token=token)
+        await invitations.decline(session, record, user, token=body.token)
 
     return JSONResponse({"status": record.status, "libraryId": record.library_id})
 

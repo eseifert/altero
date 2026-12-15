@@ -74,7 +74,7 @@ async def test_existing_local_sessions_and_reset_tokens_cannot_bypass_the_policy
     token = await passwordreset.issue(session, user, issued_by=user)
     enable(app)
     assert (await client.get("/web/auth/session")).status_code == 401
-    assert (await client.get(f"/web/auth/reset/{token}")).status_code == 403
+    assert (await client.post("/web/auth/reset/lookup", json={"token": token})).status_code == 403
     assert (
         await client.post("/web/auth/reset", json={"token": token, "password": PASSWORD + "new"})
     ).status_code == 403

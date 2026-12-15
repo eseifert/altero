@@ -29,7 +29,7 @@ EXPECTED = [
     # setting one from a link. Both answer without a cookie, like the
     # confirmation link: the token is the whole credential.
     ("/web/auth/forgot", "POST"),
-    ("/web/auth/reset/{token}", "GET"),
+    ("/web/auth/reset/lookup", "POST"),
     ("/web/auth/reset", "POST"),
     # Signing in against somebody else's directory. Both answer without a
     # cookie: they are navigations, and the state parameter resolving to a row
@@ -127,8 +127,8 @@ EXPECTED = [
     ("/web/libraries/{library_id}/invitations", "GET"),
     ("/web/libraries/{library_id}/invitations", "POST"),
     ("/web/invitations/{invitation_id}", "DELETE"),
-    ("/web/invitations/token/{token}", "GET"),
-    ("/web/invitations/token/{token}/{decision}", "POST"),
+    ("/web/invitations/token", "POST"),
+    ("/web/invitations/token/answer", "POST"),
     ("/web/groups", "GET"),
     ("/web/groups", "POST"),
     ("/web/groups/{library_id}", "GET"),

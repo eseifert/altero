@@ -1,21 +1,23 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import AppButton from '@/components/AppButton.vue'
+import { takeLinkToken } from '@/linktoken'
 import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
 
 const auth = useAuthStore()
 const route = useRoute()
+const router = useRouter()
 
 const state = ref<'working' | 'done' | 'failed'>('working')
 
 onMounted(async () => {
-  const token = route.query.token
-  if (typeof token !== 'string' || !token) {
+  const token = await takeLinkToken(route, router)
+  if (!token) {
     state.value = 'failed'
     return
   }

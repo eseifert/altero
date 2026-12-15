@@ -15,6 +15,7 @@ beforeAll(() => loadLocale('en-US'))
 beforeEach(() => {
   setActivePinia(createPinia())
   requestMock.mockReset().mockResolvedValue({})
+  sessionStorage.clear()
 })
 
 async function open(query: Record<string, string> = {}) {
@@ -54,7 +55,8 @@ it('keeps the first-owner bootstrap form password-based', async () => {
 it('hands on the token of the invitation that brought the visitor', async () => {
   // Where registration is closed, the server admits an invited address only
   // with the invitation's token: knowing who was invited is not enough.
-  const wrapper = await open({ next: '/invitation?token=s3cret-token' })
+  sessionStorage.setItem('altero.invitation', 's3cret-token')
+  const wrapper = await open({ next: '/invitations' })
   await wrapper.find('input[autocomplete=username]').setValue('ada')
   await wrapper.find('input[type=email]').setValue('ada@example.org')
   for (const field of wrapper.findAll('input[type=password]')) {

@@ -27,7 +27,7 @@ async function flush(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve))
 }
 
-async function open(query = '?token=abc') {
+async function open(query = '#token=abc') {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -40,7 +40,7 @@ async function open(query = '?token=abc') {
 
   const wrapper = mount(ResetPasswordView, { global: { plugins: [i18n, router] } })
   await flush()
-  return wrapper
+  return Object.assign(wrapper, { router })
 }
 
 describe('setting a password from a link', () => {
@@ -50,6 +50,27 @@ describe('setting a password from a link', () => {
 
     expect(wrapper.text()).toContain('grace')
     expect(wrapper.find('input[type="password"]').exists()).toBe(true)
+  })
+
+  it('sends the token from the fragment in a body and clears the address', async () => {
+    /* Never in a requested address, where access logs would keep it. */
+    const wrapper = await open()
+
+    expect(requestMock).toHaveBeenCalledWith('/web/auth/reset/lookup', {
+      method: 'POST',
+      body: { token: 'abc' },
+    })
+    expect(wrapper.router.currentRoute.value.fullPath).toBe('/reset')
+  })
+
+  it('still reads a link mailed with the token in the query', async () => {
+    const wrapper = await open('?token=abc')
+
+    expect(requestMock).toHaveBeenCalledWith('/web/auth/reset/lookup', {
+      method: 'POST',
+      body: { token: 'abc' },
+    })
+    expect(wrapper.router.currentRoute.value.fullPath).toBe('/reset')
   })
 
   it('says so when the link has expired, without taking a password first', async () => {

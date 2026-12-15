@@ -56,8 +56,8 @@ async def test_account_links_ignore_request_hosts(
         )
         assert response.status_code == 200
         link = response.json()["link"]
-        assert link.startswith(f"{public_url.rstrip('/')}/app/reset?token=")
-        token = parse_qs(urlsplit(link).query)["token"][0]
+        assert link.startswith(f"{public_url.rstrip('/')}/app/reset#token=")
+        token = parse_qs(urlsplit(link).fragment)["token"][0]
         # A poisoned origin would expose a working password-setting token.
         reset = await client.post(
             "/web/auth/reset", json={"token": token, "password": "a new password for ada"}
@@ -76,5 +76,7 @@ async def test_account_links_ignore_request_hosts(
 
     assert len(outbox.sent) == 1
     body = outbox.sent[0].body
-    assert f"    {public_url.rstrip('/')}{path}?token=" in body
+    # In the fragment, which the browser does not send, so that no access log
+    # along the way records a credential.
+    assert f"    {public_url.rstrip('/')}{path}#token=" in body
     assert "attacker.example" not in body

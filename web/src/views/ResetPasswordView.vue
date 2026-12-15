@@ -17,6 +17,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ApiError, request } from '@/api/client'
 import AppButton from '@/components/AppButton.vue'
 import AppTextField from '@/components/AppTextField.vue'
+import { takeLinkToken } from '@/linktoken'
 import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
@@ -31,19 +32,23 @@ const password = ref('')
 const busy = ref(false)
 const failure = ref<string | null>(null)
 
-const token = () => (typeof route.query.token === 'string' ? route.query.token : '')
+const token = ref('')
 
 function message(thrown: unknown): string {
   return thrown instanceof ApiError ? thrown.message : String(thrown)
 }
 
 onMounted(async () => {
-  if (!token()) {
+  token.value = await takeLinkToken(route, router)
+  if (!token.value) {
     state.value = 'failed'
     return
   }
   try {
-    account.value = await request(`/web/auth/reset/${encodeURIComponent(token())}`)
+    account.value = await request('/web/auth/reset/lookup', {
+      method: 'POST',
+      body: { token: token.value },
+    })
     state.value = 'ready'
   } catch (thrown) {
     failure.value = message(thrown)
@@ -57,7 +62,7 @@ async function submit(): Promise<void> {
   try {
     await request('/web/auth/reset', {
       method: 'POST',
-      body: { token: token(), password: password.value },
+      body: { token: token.value, password: password.value },
     })
     state.value = 'done'
   } catch (thrown) {

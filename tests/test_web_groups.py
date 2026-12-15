@@ -295,14 +295,39 @@ class TestInvitations:
         # A client of its own, carrying no session cookie at all.
         transport = httpx2.ASGITransport(app=app)
         async with httpx2.AsyncClient(transport=transport, base_url="http://testserver") as guest:
-            response = await guest.get(f"/web/invitations/token/{token}")
+            response = await guest.post("/web/invitations/token", json={"token": token})
 
         assert response.status_code == 200
         assert response.json()["libraryName"] == "Engine"
         assert response.json()["hasAccount"] is False
 
     async def test_an_unknown_token_is_not_found(self, ada: httpx2.AsyncClient) -> None:
-        assert (await ada.get("/web/invitations/token/nonsense")).status_code == 404
+        response = await ada.post("/web/invitations/token", json={"token": "nonsense"})
+        assert response.status_code == 404
+
+    async def test_the_emailed_link_is_answered_with_its_token_in_the_body(
+        self, ada: httpx2.AsyncClient, session: AsyncSession, app: FastAPI
+    ) -> None:
+        """Out of the address, so that it stays out of access logs."""
+        group = (await ada.post("/web/groups", json={"name": "Engine"}, headers=csrf(ada))).json()
+        library = await session.get(Library, group["id"])
+        inviter = await session.get(User, 1)
+        assert library is not None
+        assert inviter is not None
+        _, token = await invitations.invite_with_token(
+            session, library=library, inviter=inviter, email="grace@example.org"
+        )
+        await ada.post("/web/auth/logout", headers=csrf(ada))
+        assert (await sign_up(ada, "grace", invitation=token)).status_code == 201
+
+        response = await ada.post(
+            "/web/invitations/token/answer",
+            json={"token": token, "decision": "accept"},
+            headers=csrf(ada),
+        )
+
+        assert response.status_code == 200, response.text
+        assert response.json() == {"status": "accepted", "libraryId": group["id"]}
 
 
 class TestRegistration:

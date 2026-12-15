@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import { ApiError, request } from '@/api/client'
 import AppButton from '@/components/AppButton.vue'
+import { forgetInvitation, rememberedInvitation, rememberInvitation, takeLinkToken } from '@/linktoken'
 import { useAuthStore } from '@/stores/auth'
 import { useNotificationStore } from '@/stores/notifications'
 import { formatDate } from '@/formats'
@@ -38,7 +39,7 @@ const notifications = useNotificationStore()
 const route = useRoute()
 const router = useRouter()
 
-const token = computed(() => String(route.query.token ?? ''))
+const token = ref('')
 const invitation = ref<Invitation | null>(null)
 const failure = ref<string | null>(null)
 const done = ref<string | null>(null)
@@ -47,14 +48,18 @@ const busy = ref(false)
 onMounted(load)
 
 async function load(): Promise<void> {
+  const taken = await takeLinkToken(route, router)
+  if (taken) rememberInvitation(taken)
+  token.value = taken || rememberedInvitation() || ''
   if (!token.value) {
     failure.value = t('That link is missing its token.')
     return
   }
   try {
-    invitation.value = await request<Invitation>(
-      `/web/invitations/token/${encodeURIComponent(token.value)}`,
-    )
+    invitation.value = await request<Invitation>('/web/invitations/token', {
+      method: 'POST',
+      body: { token: token.value },
+    })
   } catch (thrown) {
     failure.value = thrown instanceof ApiError ? thrown.message : String(thrown)
   }
@@ -64,9 +69,11 @@ async function answer(decision: 'accept' | 'decline'): Promise<void> {
   busy.value = true
   failure.value = null
   try {
-    await request(`/web/invitations/token/${encodeURIComponent(token.value)}/${decision}`, {
+    await request('/web/invitations/token/answer', {
       method: 'POST',
+      body: { token: token.value, decision },
     })
+    forgetInvitation()
     done.value = decision === 'accept' ? t('You have joined the group.') : t('Invitation declined.')
     // The badge counts this invitation until it is answered.
     await notifications.load()

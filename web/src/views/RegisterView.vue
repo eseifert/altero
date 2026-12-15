@@ -6,6 +6,7 @@ import { useRoute, useRouter } from 'vue-router'
 import AppButton from '@/components/AppButton.vue'
 import AppTextField from '@/components/AppTextField.vue'
 import { ApiError, request } from '@/api/client'
+import { rememberedInvitation } from '@/linktoken'
 import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
@@ -24,13 +25,13 @@ const route = useRoute()
    the next thing they see rather than something to find again in an inbox. */
 const next = computed(() => (route.query.next as string) || { name: 'library' })
 
-/* The invitation's own token, read from the page it sent them back to. Where
+/* The invitation's own token, kept by the page it sends them back to. Where
    registration is otherwise closed the server admits the invited address only
    with it, as proof the mail was received rather than the address guessed. */
 const invitation = computed(() => {
   const target = route.query.next
-  if (typeof target !== 'string' || !target.includes('?')) return undefined
-  return new URLSearchParams(target.slice(target.indexOf('?') + 1)).get('token') ?? undefined
+  if (typeof target !== 'string' || !target.startsWith('/invitations')) return undefined
+  return rememberedInvitation()
 })
 
 /* Three ways to be looking at this form, and they are three different

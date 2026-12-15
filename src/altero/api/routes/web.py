@@ -118,19 +118,22 @@ def reset_link(request: Request, token: str) -> str:
     `api/routes/webadmin.py`.
     """
     # Never trust Host for a credential-bearing link. Without SMTP, a local
-    # administrator can open this relative path on the instance itself.
+    # administrator can open this relative path on the instance itself. The
+    # token goes in the fragment, which no browser sends, so that it reaches
+    # the server only in a request body and never an access log.
     base = request.app.state.settings.public_url.rstrip("/")
-    return f"{base}/app/reset?token={quote(token)}"
+    return f"{base}/app/reset#token={quote(token)}"
 
 
 def _verification_link(request: Request, token: str) -> str:
     """Return the configured URL, or a local path, for a confirmation link.
 
     Uses only the configured public URL. Without SMTP this is a relative path
-    in the local log; outgoing mail requires a public URL at startup.
+    in the local log; outgoing mail requires a public URL at startup. The token
+    is in the fragment, as in :func:`reset_link`.
     """
     base = request.app.state.settings.public_url.rstrip("/")
-    return f"{base}/app/verify?token={quote(token)}"
+    return f"{base}/app/verify#token={quote(token)}"
 
 
 async def _send_verification(
@@ -631,16 +634,17 @@ async def _send_reset(request: Request, email: str) -> None:
     )
 
 
-@router.get("/auth/reset/{token}", dependencies=[Depends(require_local_auth)])
-async def read_reset(session: SessionDep, token: str) -> Response:
+@router.post("/auth/reset/lookup", dependencies=[Depends(require_local_auth)])
+async def read_reset(session: SessionDep, body: Annotated[Token, Body()]) -> Response:
     """Say whose password a link is about to set, before asking for one.
 
     Needs no session and no CSRF token, like the confirmation link: it is
     followed in whatever browser is open, and the token is the whole
     credential. What it discloses is the username the link was issued for,
-    which whoever holds the link was told anyway.
+    which whoever holds the link was told anyway. A POST only so that the
+    token travels in the body rather than in a logged address.
     """
-    user = await passwordreset.resolve(session, token)
+    user = await passwordreset.resolve(session, body.token)
     return JSONResponse({"username": user.username, "displayName": user.display_name})
 
 

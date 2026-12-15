@@ -353,7 +353,7 @@ async def test_applicant_credentials_cannot_authorize_accounts_or_library_operat
         ("GET", "/web/account/keys", None),
         ("POST", "/web/account/keys", {"name": "pending"}),
         ("POST", "/web/groups", {"name": "pending"}),
-        ("POST", "/web/invitations/token/unknown/accept", {}),
+        ("POST", "/web/invitations/token/answer", {"token": "unknown", "decision": "accept"}),
         ("POST", "/web/oauth/pending/unknown", {"approve": True}),
         ("POST", "/web/link/unknown/approve", {}),
         ("POST", "/web/libraries/1/items", {"itemType": "book"}),
