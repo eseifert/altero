@@ -331,7 +331,7 @@ async def receive_bytes(root: Path, chunks: AsyncIterator[bytes], *, limit: int)
             await asyncio.to_thread(_absorb, handle, digest, b"".join(pending))
         md5 = digest.hexdigest()
         path = file_path(root, md5)
-        if path.is_file():
+        if await asyncio.to_thread(_reuse, path):
             _abandon(handle, staged)
         else:
             await asyncio.to_thread(path.parent.mkdir, parents=True, exist_ok=True)
@@ -612,9 +612,26 @@ def _already_held(root: Path, declared: dict[str, Any]) -> bool:
     """
     path = file_path(root, declared.get("zip_md5") or declared["md5"])
     try:
-        return path.stat().st_size == declared["filesize"]
+        if path.stat().st_size != declared["filesize"]:
+            return False
     except OSError:
         return False
+    return _reuse(path)
+
+
+def _reuse(path: Path) -> bool:
+    """Whether the stored file at ``path`` is there to be reused, keeping it if so.
+
+    Until the request reusing it commits, nothing references the file, and an
+    old one looks like an orphan to `storagestats.purge_orphans`: touched, it
+    is a file that has just arrived, which the purge leaves alone. One gone
+    since it was asked about is not held, and is sent or stored again.
+    """
+    try:
+        os.utime(path)
+    except OSError:
+        return False
+    return True
 
 
 async def _readable_here(

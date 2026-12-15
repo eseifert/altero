@@ -204,7 +204,9 @@ async def purge_orphans(session: AsyncSession, root: Path, *, grace: timedelta) 
 
     The references are read *after* the candidates are listed, so a file that
     became referenced in between is spared rather than deleted: the check that
-    matters is the later one.
+    matters is the later one. A file reused for a reference not yet committed
+    is touched when it is reused, so its age is looked at once more just
+    before it goes.
 
     Files left half written are swept here too, under the same grace period.
     They are the only other thing in the store that nothing else accounts for.
@@ -227,18 +229,32 @@ async def purge_orphans(session: AsyncSession, root: Path, *, grace: timedelta) 
     }
 
     gone, size = await asyncio.to_thread(
-        _remove, root, {digest: size for digest, size in old.items() if digest not in referenced}
+        _remove,
+        root,
+        {digest: size for digest, size in old.items() if digest not in referenced},
+        cutoff,
     )
     return removed + gone, freed + size
 
 
-def _remove(root: Path, doomed: dict[str, int]) -> tuple[int, int]:
-    """Delete the stored files ``doomed`` names, by digest; return how many and how big."""
+def _remove(root: Path, doomed: dict[str, int], cutoff: float) -> tuple[int, int]:
+    """Delete the stored files ``doomed`` names, by digest; return how many and how big.
+
+    Each is moved aside before its age is looked at again. A request reusing
+    it touches it first, and it is put back; or finds it gone, and sends or
+    stores its bytes again. Judged in place, it could be touched between the
+    look and the deletion.
+    """
     removed = freed = 0
     for digest, size in doomed.items():
         path = file_path(root, digest)
+        aside = path.with_name(f"{STAGING_PREFIX}{digest}")
         try:
-            path.unlink()
+            os.rename(path, aside)
+            if aside.stat().st_mtime >= cutoff:
+                os.replace(aside, path)
+                continue
+            aside.unlink()
         except OSError:  # pragma: no cover - a file somebody else removed
             logger.warning("Could not remove %s", path)
             continue

@@ -7,6 +7,7 @@ what the instance is paying, and an operator asked to plan for disk needs both.
 """
 
 import os
+from collections.abc import AsyncIterator
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
@@ -228,6 +229,74 @@ class TestPurgingOrphans:
         files, _ = await storagestats.purge_orphans(session, store, grace=timedelta(hours=24))
 
         assert files == 0
+
+
+async def reuse(root: Path, body: bytes, how: str) -> None:
+    """Hand bytes the store already holds to a new attachment, as a client would."""
+    if how == "exists":
+        # `authorize`, answering `{"exists": 1}` to an upload declaring them.
+        declared = {"md5": storage.file_digest(body), "filesize": len(body)}
+        assert storage._already_held(root, declared)
+    else:
+        # A browser upload of the same bytes, which keeps the copy already held.
+
+        async def chunks() -> AsyncIterator[bytes]:
+            yield body
+
+        await storage.receive_bytes(root, chunks(), limit=len(body))
+
+
+class TestReusedBytes:
+    """Bytes already held are attached to a new item without being written again.
+
+    The reference is committed only once the request ends, so until then the
+    file still looks like an old orphan: reusing it makes it young again, and
+    the purge looks at its age once more before deleting it.
+    """
+
+    BODY = b"z" * 300
+
+    @pytest.mark.parametrize("how", ["exists", "upload"])
+    async def test_reused_bytes_are_not_an_old_orphan(
+        self, session: AsyncSession, store: Path, how: str
+    ) -> None:
+        await personal_library(session)
+        digest = storage.file_digest(self.BODY)
+        put_file(store, digest, self.BODY)
+        age(store, digest, hours=48)
+
+        await reuse(store, self.BODY, how)
+        files, _ = await storagestats.purge_orphans(session, store, grace=timedelta(hours=24))
+
+        assert files == 0
+        assert storage.file_path(store, digest).exists()
+
+    @pytest.mark.parametrize("how", ["exists", "upload"])
+    async def test_bytes_reused_while_the_purge_runs_are_spared(
+        self,
+        session: AsyncSession,
+        store: Path,
+        monkeypatch: pytest.MonkeyPatch,
+        how: str,
+    ) -> None:
+        """Reused after the purge listed its candidates, and referenced only
+        after it read the references."""
+        await personal_library(session)
+        digest = storage.file_digest(self.BODY)
+        put_file(store, digest, self.BODY)
+        age(store, digest, hours=48)
+        references = storagestats._digests_by_library
+
+        async def reused_meanwhile(session: AsyncSession) -> dict[int, set[str]]:
+            await reuse(store, self.BODY, how)
+            return await references(session)
+
+        monkeypatch.setattr(storagestats, "_digests_by_library", reused_meanwhile)
+
+        files, _ = await storagestats.purge_orphans(session, store, grace=timedelta(hours=24))
+
+        assert files == 0
+        assert storage.file_path(store, digest).read_bytes() == self.BODY
 
 
 def stage(root: Path, digest: str, body: bytes) -> Path:
