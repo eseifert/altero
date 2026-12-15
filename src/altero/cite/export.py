@@ -564,13 +564,21 @@ def ris(items: Sequence[dict[str, Any]], *, keywords: Sequence[Sequence[str]] | 
     from rispy.writer import RisWriter
 
     class _Writer(RisWriter):
-        """RIS without rispy's record numbers, which are not part of the format."""
+        """RIS as RIS.js writes it: without rispy's record numbers, which are
+        not part of the format, and with each line ended in CR LF, as the
+        format's specification has it."""
+
+        NEWLINE = "\r\n"
 
         def set_header(self, count: int) -> str:
             return ""
 
+    if not items:
+        return ""
     entries = [
         _ris_entry(csl, (keywords or [])[index] if keywords else ())
         for index, csl in enumerate(items)
     ]
-    return str(rispy.dumps(entries, implementation=_Writer))
+    # rispy leaves a blank line between two records; RIS.js leaves one after
+    # each, the last as well.
+    return str(rispy.dumps(entries, implementation=_Writer)) + _Writer.NEWLINE

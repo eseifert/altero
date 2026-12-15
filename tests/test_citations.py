@@ -7,7 +7,7 @@ import httpx2
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.cite import bibliography, bibtex, citation, csl_date, csl_item
+from altero.cite import bibliography, bibtex, citation, csl_date, csl_item, ris
 from altero.models import Item, Library, LibraryType
 from altero.services.auth import get_library
 from tests.factories import make_api_key, make_item, make_user
@@ -768,6 +768,45 @@ class TestExportFormats:
         assert "TY  - JOUR" in response.text
         assert "AU  - Doe, Jane" in response.text
         assert "ER  -" in response.text
+
+    def test_ris_is_written_as_ris_js_writes_it(self) -> None:
+        """Each line ended in CR LF, as the format's specification has it, and
+        a blank line after every record; a line break inside a value stays as
+        it is. A file written in batches is the file written at once."""
+        from altero.cite.exportitem import ExportItem
+        from altero.cite.formats.bibliographic import Ris
+
+        article = {
+            "id": "1/AAAA2345",
+            "type": "article-journal",
+            "title": "Whales",
+            "author": [{"family": "Doe", "given": "Jane"}],
+            "abstract": "Line one\nLine two",
+        }
+        book = {"id": "1/BBBB2345", "type": "book", "title": "Moby-Dick"}
+
+        written = ris([article, book], keywords=[["sea"], []])
+
+        assert written == (
+            "TY  - JOUR\r\n"
+            "TI  - Whales\r\n"
+            "AU  - Doe, Jane\r\n"
+            "AB  - Line one\nLine two\r\n"
+            "KW  - sea\r\n"
+            "ER  - \r\n"
+            "\r\n"
+            "TY  - BOOK\r\n"
+            "TI  - Moby-Dick\r\n"
+            "ER  - \r\n"
+            "\r\n"
+        )
+        writer = Ris()
+        batches = [
+            [ExportItem("journalArticle", "AAAA2345", "", {}, tags=(("sea", 0),), cited=article)],
+            [ExportItem("book", "BBBB2345", "", {}, cited=book)],
+        ]
+        assert "".join(writer.write(batch) for batch in batches) == written
+        assert ris([]) == ""
 
     async def test_ris_carries_no_record_numbers(
         self, client: httpx2.AsyncClient, library: Library, article: Item

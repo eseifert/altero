@@ -59,6 +59,7 @@ gained a capability worth naming.
 - Have browsers check for a new interface page on every visit, so an update to the browser interface reaches them at once.
 - Write a name stored as one field, such as an institution's, in braces in BibTeX and BibLaTeX, so it stays one name.
 - Write BibTeX's month as a macro such as `mar` and BibLaTeX's date as one ISO `date` field, as Zotero's translators do.
+- End RIS lines with CR LF and follow every record with a blank line, as Zotero's RIS translator does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

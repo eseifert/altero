@@ -48,21 +48,10 @@ class BibLaTeX(BibTeX):
 
 
 class Ris(TextWriter):
-    """RIS."""
-
-    def __init__(self) -> None:
-        self.written = 0
+    """RIS, each record followed by a blank line, so batches simply follow on."""
 
     def entries(self, items: Sequence[ExportItem]) -> str:
-        if not items:
-            return ""
-        # As in :class:`BibTeX`: rispy separates two entries with a blank line,
-        # and the one between two batches belongs here.
-        separator = "\n" if self.written else ""
-        self.written += len(items)
-        return separator + ris(
-            [item.cited for item in items], keywords=[item.tag_names for item in items]
-        )
+        return ris([item.cited for item in items], keywords=[item.tag_names for item in items])
 
 
 class CslJson(TextWriter):
