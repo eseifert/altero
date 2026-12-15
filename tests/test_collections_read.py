@@ -345,6 +345,29 @@ class TestScopedTags:
             response = await client.get(f"/users/1/items/{scope}/tags", headers=AUTH)
             assert response.status_code == 200, scope
 
+    async def test_items_are_chosen_by_their_own_parameters(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """Upstream's tag.test.js: ``itemQ``, ``itemQMode`` and ``itemTag``
+        choose the items; ``q`` and ``tag`` choose among their tags."""
+        foo = await make_item(session, library, key="AAAA2345", fields={"title": "Foo"})
+        bar = await make_item(session, library, key="BBBB2345", fields={"title": "Bar"})
+        for name in ("a", "c", "g"):
+            await tag_item(session, library, foo, name)
+        for name in ("b", "d"):
+            await tag_item(session, library, bar, name)
+
+        async def tags(query: str) -> list[str]:
+            response = await client.get(f"/users/1/items/tags?{query}", headers=AUTH)
+            assert response.status_code == 200, response.text
+            return sorted(t["tag"] for t in response.json())
+
+        assert await tags("itemQ=foo") == ["a", "c", "g"]
+        assert await tags("itemQ=ba&itemQMode=titleCreatorYear") == ["b", "d"]
+        assert await tags("itemTag=a&itemTag=g") == ["a", "c", "g"]
+        assert await tags("itemTag=a&itemTag=d") == []
+        assert await tags("q=foo") == []
+
     async def test_a_scoped_listing_counts_only_its_items(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:

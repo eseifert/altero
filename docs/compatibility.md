@@ -139,6 +139,10 @@ Use `/items/tags` for live-item counts or `/items/trash/tags` for Trash.
 `includeTrashed=1` widens the former. Collection scopes and restricted OAuth
 grants still limit which items are counted. The browser uses item-scoped counts.
 
+In these item-scoped listings, `itemQ`, `itemQMode`, `itemTag`, `itemKey` and
+`itemType` choose the items, as on zotero.org, while `q`, `qmode` and `tag`
+choose among the tags those items carry.
+
 ### Who added an item, and who last changed it
 
 In group libraries, an item's `meta` names who created it and who last changed it. Both behaviors below are copied, including the parts that look like oversights.

@@ -30,6 +30,7 @@ from altero.api.responses import (
 from altero.errors import InvalidInputError, RequestTooLargeError
 from altero.models import Item, Library
 from altero.query import (
+    ITEM_SORT_FIELDS,
     OBJECT_FORMATS,
     SINGLE_NAMED_FORMATS,
     TAG_SORT_FIELDS,
@@ -220,6 +221,31 @@ async def rename_tag(
     return Response(status_code=204, headers=library_headers(version))
 
 
+#: The parameters a scoped tag listing hands to the item search, and the names
+#: the search knows them by: upstream's ``$validItemParams``. ``q``, ``qmode``
+#: and ``tag`` are left to the tags themselves.
+ITEM_PARAMETERS = {
+    "itemQ": "q",
+    "itemQMode": "qmode",
+    "itemKey": "itemKey",
+    "itemType": "itemType",
+    "itemTag": "tag",
+    "includeTrashed": "includeTrashed",
+}
+
+
+def _item_parameters(request: Request) -> ListQuery:
+    """Return the item search a scoped tag listing runs, from its own parameters."""
+    return parse_list_query(
+        [
+            (ITEM_PARAMETERS[name], value)
+            for name, value in request.query_params.multi_items()
+            if name in ITEM_PARAMETERS
+        ],
+        sort_fields=ITEM_SORT_FIELDS,
+    )
+
+
 async def _scoped_tags(
     request: Request,
     session: SessionDep,
@@ -238,13 +264,11 @@ async def _scoped_tags(
     carried by nothing but a hidden note therefore stops being reachable, and so
     does one carried by nothing outside a resource-scoped grant.
     """
-    from altero.api.routes.items import item_query
-
     query = tag_query(request)
     # The item scope is filtered by the item parameters, the tags by the tag
     # ones, which is why two queries are parsed from one request.
     item_scope = await items_service.item_ids_in_scope(
-        session, library, item_query(request), scope, key, permit=permit
+        session, library, _item_parameters(request), scope, key, permit=permit
     )
     page = await tags_service.list_tags(session, library, query, item_scope=item_scope)
 
