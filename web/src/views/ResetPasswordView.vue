@@ -29,8 +29,12 @@ const router = useRouter()
 const state = ref<'checking' | 'ready' | 'done' | 'failed'>('checking')
 const account = ref<{ username: string; displayName: string } | null>(null)
 const password = ref('')
-/** Off by default: a forgotten password is not a stolen one. */
-const revoke = ref(false)
+/**
+ * On by default: a reset is how somebody locked out of their account gets back
+ * in, and whoever took the password may have added a way in of their own. The
+ * note below says what unticking keeps, so nobody loses their clients unawares.
+ */
+const revoke = ref(true)
 const busy = ref(false)
 const failure = ref<string | null>(null)
 

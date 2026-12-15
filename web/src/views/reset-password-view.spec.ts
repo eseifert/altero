@@ -89,31 +89,32 @@ describe('setting a password from a link', () => {
     expect(wrapper.find('[role="alert"]').exists()).toBe(true)
   })
 
-  it('sets the password and offers the way in', async () => {
+  it('sets the password, removes every other way in, and offers the way back', async () => {
     const wrapper = await open()
 
+    expect(wrapper.text()).toContain('have to be connected again')
     await wrapper.get('input[type="password"]').setValue('a password of my own')
-    await wrapper.get('form').trigger('submit')
-    await flush()
-
-    expect(requestMock).toHaveBeenCalledWith('/web/auth/reset', {
-      method: 'POST',
-      body: { token: 'abc', password: 'a password of my own', revokeCredentials: false },
-    })
-    expect(wrapper.text()).toContain('Password set')
-  })
-
-  it('can also remove every other way in', async () => {
-    const wrapper = await open()
-
-    await wrapper.get('input[type="password"]').setValue('a password of my own')
-    await wrapper.get('input[type="checkbox"]').setValue(true)
     await wrapper.get('form').trigger('submit')
     await flush()
 
     expect(requestMock).toHaveBeenCalledWith('/web/auth/reset', {
       method: 'POST',
       body: { token: 'abc', password: 'a password of my own', revokeCredentials: true },
+    })
+    expect(wrapper.text()).toContain('Password set')
+  })
+
+  it('can keep the keys and connections', async () => {
+    const wrapper = await open()
+
+    await wrapper.get('input[type="password"]').setValue('a password of my own')
+    await wrapper.get('input[type="checkbox"]').setValue(false)
+    await wrapper.get('form').trigger('submit')
+    await flush()
+
+    expect(requestMock).toHaveBeenCalledWith('/web/auth/reset', {
+      method: 'POST',
+      body: { token: 'abc', password: 'a password of my own', revokeCredentials: false },
     })
   })
 
