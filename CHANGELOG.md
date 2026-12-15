@@ -84,6 +84,7 @@ gained a capability worth naming.
 - Sort items with an empty value last, or first when descending, and break ties by version, as zotero.org does.
 - Mark trashed collections and saved searches `deleted: true` rather than `1`, as zotero.org does.
 - Read dates such as `Sept 18, 2012` and `5/2/2014` into `meta.parsedDate`, as zotero.org does.
+- Clear an attachment's `lastRead` when a write sets it to `null`, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

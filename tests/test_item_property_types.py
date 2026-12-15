@@ -279,6 +279,22 @@ async def test_last_read_is_kept_as_the_desktop_sends_it(
     assert body["successful"]["0"]["data"]["lastRead"] == 1700000000
 
 
+@pytest.mark.parametrize("cleared", [None, "", False])
+async def test_last_read_is_cleared_by_null_as_by_an_empty_value(
+    client: httpx2.AsyncClient, library: Library, cleared: Any
+) -> None:
+    """Upstream stores `null` for each; the desktop omits the property instead."""
+    created = await post(
+        client,
+        {"itemType": "attachment", "linkMode": "imported_file", "lastRead": 1700000000},
+    )
+    stored = created["successful"]["0"]["data"]
+
+    body = await post(client, {**stored, "lastRead": cleared})
+
+    assert "lastRead" not in body["successful"]["0"]["data"]
+
+
 @pytest.mark.parametrize("deleted", ["false", "0", 2, None])
 async def test_deleted_must_be_a_boolean(
     client: httpx2.AsyncClient, library: Library, deleted: Any
