@@ -13,10 +13,10 @@ from starlette.responses import (
 )
 
 from altero import serializers
-from altero.api.deps import ApiKeyDep, BaseUrlDep, SessionDep
+from altero.api.deps import MAX_ID, ApiKeyDep, BaseUrlDep, SessionDep
 from altero.api.jsonbody import read_json
 from altero.api.spa import MOUNT_PATH, is_built
-from altero.errors import ForbiddenError
+from altero.errors import ForbiddenError, InvalidInputError
 from altero.models import ApiKey, Library
 from altero.services import auth, streaming
 from altero.services import login as login_service
@@ -93,9 +93,14 @@ async def start_login_session(
         body = await read_json(request)
 
     user_id = body.get("userID") if isinstance(body, dict) else None
-    login = await login_service.start_session(
-        session, int(user_id) if user_id is not None else None
-    )
+    # The desktop sends the number it synced as, if any. Anything else -- text,
+    # a float, a boolean, past what an id column holds -- names nobody, and the
+    # request is anyone's to make, so it stops here rather than at the database.
+    if user_id is not None and (
+        isinstance(user_id, bool) or not isinstance(user_id, int) or not 0 < user_id <= MAX_ID
+    ):
+        raise InvalidInputError("Invalid 'userID'")
+    login = await login_service.start_session(session, user_id)
 
     return JSONResponse(
         {

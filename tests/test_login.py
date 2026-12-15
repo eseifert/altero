@@ -213,6 +213,16 @@ class TestLoginSession:
         with pytest.raises(InvalidInputError, match="--id 7654321"):
             await login.approve_session(session, token, api_key)
 
+    @pytest.mark.parametrize("user_id", ["abc", 1e30, 10**20, 2**31, True, 0, [1]])
+    async def test_a_user_id_that_is_no_id_is_refused(
+        self, client: httpx2.AsyncClient, user: None, user_id: object
+    ) -> None:
+        """Anyone may start a session, so what it names must not reach the database."""
+        response = await client.post("/keys/sessions", json={"userID": user_id})
+
+        assert response.status_code == 400
+        assert response.text == "Invalid 'userID'"
+
     async def test_a_session_cannot_be_approved_twice(
         self, client: httpx2.AsyncClient, session: AsyncSession, user: None
     ) -> None:
