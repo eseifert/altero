@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute, aliased, lazyload
 from sqlalchemy.orm.attributes import set_committed_value
 
-from altero.db import CHUNK, all_of, chunked, id_list, ilike
+from altero.db import CHUNK, UNICODE_LOWER, all_of, chunked, id_list, ilike
 from altero.errors import InvalidInputError, NotFoundError
 from altero.itemschema import get_schema
 from altero.models import (
@@ -338,7 +338,18 @@ def _may_read_notes(permit: Access | None) -> bool:
 SUBQUERY_TAG_EXPRESSIONS = 8
 
 
-def _carries_any(library_id: int, expression: SearchExpression) -> ColumnElement[bool]:
+def _folded(name: Any, dialect: str) -> ColumnElement[str]:
+    """A tag name in lower case, in every alphabet on either backend.
+
+    Upstream matches ``tag`` in ``utf8mb4_unicode_ci``, so ``tag=B`` finds an
+    item tagged ``b``. That collation also ignores accents, which this does not.
+    """
+    return getattr(func, UNICODE_LOWER)(name) if dialect == "sqlite" else func.lower(name)
+
+
+def _carries_any(
+    library_id: int, expression: SearchExpression, dialect: str
+) -> ColumnElement[bool]:
     """Whether an item carries one of the expression's tags, or none if negated.
 
     A list of item ids rather than a correlated EXISTS: SQLite runs the EXISTS
@@ -351,7 +362,10 @@ def _carries_any(library_id: int, expression: SearchExpression) -> ColumnElement
     carriers = (
         select(ItemTag.item_id)
         .join(Tag, Tag.id == ItemTag.tag_id)
-        .where(Tag.library_id == library_id, Tag.name.in_(sorted(set(expression.values))))
+        .where(
+            Tag.library_id == library_id,
+            _folded(Tag.name, dialect).in_(sorted({value.lower() for value in expression.values})),
+        )
     )
     return Item.id.not_in(carriers) if expression.negated else Item.id.in_(carriers)
 
@@ -359,7 +373,7 @@ def _carries_any(library_id: int, expression: SearchExpression) -> ColumnElement
 async def _tag_filters(
     session: AsyncSession, library_id: int, expressions: Sequence[SearchExpression]
 ) -> list[ColumnElement[bool]]:
-    """Return the predicates for the ``tag`` parameters.
+    """Return the predicates for the ``tag`` parameters, ignoring case.
 
     A few parameters are a subquery each, which is the cheapest way to page
     through a tag carried by most of a library. Many of them are combined the
@@ -370,16 +384,17 @@ async def _tag_filters(
     request: SQLite refuses one nested a thousand deep, and PostgreSQL spent
     seconds planning a few hundred before reading a row.
     """
-    names = sorted({name for expression in expressions for name in expression.values})
+    dialect = session.get_bind().dialect.name
+    names = sorted({name.lower() for expression in expressions for name in expression.values})
     if len(expressions) <= SUBQUERY_TAG_EXPRESSIONS and len(names) <= CHUNK:
-        return [_carries_any(library_id, expression) for expression in expressions]
+        return [_carries_any(library_id, expression, dialect) for expression in expressions]
 
     carriers: dict[str, set[int]] = {}
     for chunk in chunked(names):
         found = await session.execute(
-            select(Tag.name, ItemTag.item_id)
+            select(_folded(Tag.name, dialect), ItemTag.item_id)
             .join(ItemTag, ItemTag.tag_id == Tag.id)
-            .where(Tag.library_id == library_id, Tag.name.in_(chunk))
+            .where(Tag.library_id == library_id, _folded(Tag.name, dialect).in_(chunk))
         )
         for name, item_id in found.tuples():
             carriers.setdefault(name, set()).add(item_id)
@@ -387,7 +402,7 @@ async def _tag_filters(
     wanted: set[int] | None = None
     unwanted: set[int] = set()
     for expression in expressions:
-        matched = set().union(*(carriers.get(name, ()) for name in expression.values))
+        matched = set().union(*(carriers.get(name.lower(), ()) for name in expression.values))
         if expression.negated:
             unwanted |= matched
         else:

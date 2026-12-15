@@ -94,6 +94,8 @@ The `itemType` and `tag` parameters behave differently from what the documentati
 
 A leading hyphen is escaped as `\-`. Only the whole value is trimmed, once, so inner spacing in `tag=foo bar || bar` survives.
 
+**A tag is matched whatever its case.** `tag=fiction` finds an item tagged *Fiction*, as on zotero.org, in every alphabet. zotero.org also ignores accents there, which altero does not: `tag=ete` does not find *été*.
+
 **A negation leaves annotations out.** `tag=-a` and `itemType=-book` match no annotation, as on zotero.org: annotations almost never carry tags or metadata of their own.
 
 ### Quick search and full-text search

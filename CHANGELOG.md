@@ -102,6 +102,7 @@ gained a capability worth naming.
 - Refuse a batch write that is not an array, and fail an entry that is not an object alone, as zotero.org does.
 - Answer `HEAD` on the API with the headers a `GET` would carry, as zotero.org does.
 - Leave annotations out of items matched by a negated `tag` or `itemType`, as zotero.org does.
+- Match the `tag` parameter of item listings whatever its case, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

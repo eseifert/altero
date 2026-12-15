@@ -150,6 +150,32 @@ class TestNegationCoversTheWholeExpression:
 
         assert [i["key"] for i in body] == ["CCCC2345"]
 
+    @pytest.mark.parametrize("asked", ["fiction", "FICTION", "-Fiction", "ÉTÉ"])
+    async def test_a_tag_is_matched_whatever_its_case(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library, asked: str
+    ) -> None:
+        """Upstream's tag.test.js: ``tag=B`` finds an item tagged ``b``."""
+        tagged = await make_item(session, library, key="AAAA2345")
+        await make_item(session, library, key="BBBB2345")
+        await tag_item(session, library, tagged, "été" if asked == "ÉTÉ" else "Fiction")
+
+        response = await client.get(f"/users/1/items?format=keys&tag={asked}", headers=AUTH)
+
+        expected = ["BBBB2345"] if asked.startswith("-") else ["AAAA2345"]
+        assert response.text.split() == expected
+
+    async def test_many_tags_are_matched_whatever_their_case(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """Past a few parameters the carriers are looked up first, by name."""
+        tagged = await make_item(session, library, key="AAAA2345")
+        await tag_item(session, library, tagged, "Fiction")
+
+        asked = "&".join(["tag=fiction"] * 10)
+        response = await client.get(f"/users/1/items?format=keys&{asked}", headers=AUTH)
+
+        assert response.text.split() == ["AAAA2345"]
+
     @pytest.mark.parametrize("negation", ["tag=-a", "tag=-nonexistent", "itemType=-book"])
     async def test_a_negation_leaves_annotations_out(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library, negation: str
