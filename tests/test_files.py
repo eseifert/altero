@@ -1537,3 +1537,30 @@ class TestASnapshotIsServedAsWhatItIs:
         response = await client.get(f"/users/1/items/{attachment}/file/view", headers=AUTH)
 
         assert response.status_code == 404
+
+    async def test_a_file_that_is_no_archive_has_nothing_to_show(
+        self, client: httpx2.AsyncClient, attachment: str
+    ) -> None:
+        # Registered with a `zipMD5`, which says nothing about what the bytes are.
+        await upload_snapshot(client, attachment, PAGE)
+
+        response = await client.get(f"/users/1/items/{attachment}/file/view", headers=AUTH)
+
+        assert response.status_code == 404
+
+    async def test_a_page_that_cannot_be_read_out_has_nothing_to_show(
+        self, client: httpx2.AsyncClient, attachment: str
+    ) -> None:
+        archive = bytearray(snapshot_zip())
+        # Mark every entry encrypted, in its local header and in the directory,
+        # which is what zipfile refuses to read without a password.
+        for signature, offset in ((b"PK\x03\x04", 6), (b"PK\x01\x02", 8)):
+            start = archive.find(signature)
+            while start >= 0:
+                archive[start + offset] |= 1
+                start = archive.find(signature, start + 1)
+        await upload_snapshot(client, attachment, bytes(archive))
+
+        response = await client.get(f"/users/1/items/{attachment}/file/view", headers=AUTH)
+
+        assert response.status_code == 404

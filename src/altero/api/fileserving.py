@@ -14,8 +14,10 @@ itself, as what it is.
 
 import asyncio
 import zipfile
+import zlib
 from collections.abc import AsyncIterator
 from pathlib import Path
+from typing import IO
 
 from starlette.responses import FileResponse, Response, StreamingResponse
 
@@ -46,22 +48,42 @@ async def attachment_response(item: Item, root: Path, *, download: bool = False)
     )
 
 
-async def _archived(path: Path, fields: dict[str, str]) -> Response:
-    """Stream the attachment's own file out of its snapshot archive."""
-    name = fields.get("filename") or ""
-    bundle = await asyncio.to_thread(zipfile.ZipFile, path)
+#: What reading a snapshot's page out of its archive raises when the bytes are
+#: no archive, or not one zipfile can read: a ``zipMD5`` says nothing about the
+#: bytes it names, a damaged entry, an unknown method or a cipher.
+_UNREADABLE = (zipfile.BadZipFile, zlib.error, EOFError, RuntimeError, NotImplementedError)
+
+
+def _open_page(path: Path, name: str) -> tuple[zipfile.ZipFile, zipfile.ZipInfo, IO[bytes]]:
+    """Open the archive at ``path`` and the entry ``name`` in it, for reading.
+
+    Raises:
+        NotFoundError: If the archive does not hold the entry, or cannot be read.
+    """
+    try:
+        bundle = zipfile.ZipFile(path)
+    except _UNREADABLE:
+        raise NotFoundError("Not found") from None
     try:
         member = bundle.getinfo(name)
-    except KeyError:
+        # Opened here rather than once the response has started: an entry
+        # zipfile cannot read is then a 404, not a response cut off.
+        return bundle, member, bundle.open(member)
+    except (KeyError, *_UNREADABLE):
         bundle.close()
         raise NotFoundError("Not found") from None
 
+
+async def _archived(path: Path, fields: dict[str, str]) -> Response:
+    """Stream the attachment's own file out of its snapshot archive."""
+    bundle, member, source = await asyncio.to_thread(_open_page, path, fields.get("filename") or "")
+
     async def body() -> AsyncIterator[bytes]:
         try:
-            with bundle.open(member) as source:
-                while chunk := await asyncio.to_thread(source.read, CHUNK):
-                    yield chunk
+            while chunk := await asyncio.to_thread(source.read, CHUNK):
+                yield chunk
         finally:
+            source.close()
             bundle.close()
 
     return StreamingResponse(

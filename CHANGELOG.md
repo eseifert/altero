@@ -43,6 +43,7 @@ gained a capability worth naming.
 - Create an item's new tags together: 5,000 new tags on one item take about 2 s rather than 40 s.
 - Answer pages of items with many creators about four times faster, rendering them without holding up other requests.
 - Limit streaming connections overall and per address, and share credential rechecks between connections.
+- Answer `404` rather than `500` when a snapshot registered with `zipMD5` is no archive or its page cannot be read out.
 
 ## [1.0.0-rc.5] — 2026-12-05
 
