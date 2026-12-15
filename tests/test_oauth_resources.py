@@ -1429,6 +1429,31 @@ class TestRevokingAndReplacing:
 
         assert library.sibling_item.key in keys(response.json())
 
+    async def test_approving_a_request_for_no_library_keeps_the_confinement(
+        self, client: httpx2.AsyncClient, library: Fixture
+    ) -> None:
+        """A request reaching no library is approved without a fresh proof,
+        and its screen offers nothing to narrow. It must not lift what the
+        standing grant was confined to, or the application's tokens would
+        reach the whole account on an approval nobody was asked to prove."""
+        tokens = await token_for(
+            client, resources=[f"users/{library.user_id}/collections/{library.granted.key}"]
+        )
+        started = await authorize(client, challenge=pkce()[1], scope="openid")
+        handle = started.headers["location"].split("request=")[1]
+        decided = await client.post(
+            f"/web/oauth/pending/{handle}", json={"approve": True}, headers=csrf(client)
+        )
+        assert decided.status_code == 200, decided.text
+
+        response = await client.get(
+            f"/users/{library.user_id}/items", headers=bearer(tokens["access_token"])
+        )
+
+        assert library.granted_item.key in keys(response.json())
+        assert library.sibling_item.key not in keys(response.json())
+        assert (await client.get("/web/oauth/authorizations")).json()[0]["restricted"] is True
+
     async def test_revoking_takes_the_resources_with_it(
         self, session: AsyncSession, client: httpx2.AsyncClient, library: Fixture
     ) -> None:

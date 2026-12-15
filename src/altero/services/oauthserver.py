@@ -526,7 +526,9 @@ async def approve(
             ``users/<id>``, ``groups/<id>`` or ``<library>/collections/<key>``.
             ``None`` -- and an empty list -- means they narrowed nothing, which
             is the default and is what every approval meant before this
-            existed. See :func:`set_grant_resources`.
+            existed. Ignored for a request that reaches no library, which
+            leaves the grant's confinement as it was. See
+            :func:`set_grant_resources`.
         authenticated_at: When the person last proved who they are, which the
             ID token's ``auth_time`` reports. A relying party compares it with
             the ``max_age`` it wanted, so it must be the sign-in or the last
@@ -553,7 +555,11 @@ async def approve(
     # answering the consent screen is answering it about the whole grant: what
     # they leave unticked this time is not still granted from last time, and an
     # application asking again cannot accumulate collections by asking often.
-    await set_grant_resources(session, user, grant, resources)
+    # Except where the request reaches no library: its screen offers nothing to
+    # narrow and its approval asks for no fresh proof, so it must leave the
+    # standing confinement as it found it rather than lift it unasked.
+    if oauthscopes.reaches_libraries(request.scopes):
+        await set_grant_resources(session, user, grant, resources)
 
     if request.device_code_id is not None:
         return await _approve_device(session, request, grant, authenticated_at)

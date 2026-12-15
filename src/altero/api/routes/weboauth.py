@@ -135,7 +135,9 @@ async def decide(
     """
     if decision.approve and (await oauthserver.pending(session, handle, user)).reaches_libraries:
         # A token reaching a library lives for weeks through its refresh
-        # token, as an API key does; it is given out on the same proof.
+        # token, as an API key does; it is given out on the same proof. Only
+        # such an approval may change what the grant is confined to, so lifting
+        # or widening a confinement always takes the proof as well.
         await account.require_proof(
             session, user, browser, password=decision.current_password, sso_only=sso_only
         )

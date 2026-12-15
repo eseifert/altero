@@ -884,7 +884,7 @@ An item can be moved between granted collections but not out of them, and a new 
 
 `GET /users/<id>/groups` lists only granted groups, and the `groups` claim in user info and ID tokens is narrowed the same way.
 
-**The restriction belongs to the grant**, not to a token, so a refreshed token keeps it; otherwise an application could simply wait for it to expire. Deleting the last collection a grant named leaves it reaching less, never everything.
+**The restriction belongs to the grant**, not to a token, so a refreshed token keeps it; otherwise an application could simply wait for it to expire. Deleting the last collection a grant named leaves it reaching less, never everything. Approving the application again replaces the confinement with what that screen chose, and takes the same fresh proof as any approval reaching a library; a request that reaches no library, such as `openid` alone, leaves it unchanged.
 
 ### Signing ID tokens while still not verifying them
 

@@ -34,6 +34,7 @@ gained a capability worth naming.
 - Store only a digest of each collection share link's token, as for invitations; existing links keep working.
 - Stop collection share links made by a suspended account from working until the account is re-enabled.
 - Refuse cancelling a desktop login that has already completed, with 409 as zotero.org, instead of announcing a cancellation.
+- Keep an OAuth grant's collection or library confinement when the application is approved again for a request that reaches no library.
 
 ## [1.0.0-rc.5] — 2026-12-05
 
