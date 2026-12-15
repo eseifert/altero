@@ -71,6 +71,35 @@ describe('cleaning a note', () => {
     expect(root.querySelector('video, audio, source, track, [poster], [background], [srcset]')).toBeNull()
   })
 
+  it("drops a data attribute the interface's own handlers look for", () => {
+    const cleaned = cleanNote(
+      '<p data-drop="trash:">a</p><p data-file-drop="item:ABCD2345">b</p>' +
+        '<p data-row="ABCD2345" data-modal-fallback="">c</p>',
+    )
+
+    expect(cleaned).not.toMatch(/data-/)
+  })
+
+  it('keeps the data attributes Zotero notes carry', () => {
+    const html =
+      '<div data-schema-version="9" data-citation-items="%5B%5D"><p data-indent="1">x</p>' +
+      '<img data-attachment-key="ABCD2345" data-annotation="%7B%7D" alt="">' +
+      '<table><tbody><tr><td data-colwidth="100">y</td></tr></tbody></table></div>'
+
+    const cleaned = cleanNote(html)
+
+    for (const attribute of [
+      'data-schema-version="9"',
+      'data-citation-items="%5B%5D"',
+      'data-indent="1"',
+      'data-attachment-key="ABCD2345"',
+      'data-annotation="%7B%7D"',
+      'data-colwidth="100"',
+    ]) {
+      expect(cleaned).toContain(attribute)
+    }
+  })
+
   it('keeps an image pasted into the note', () => {
     const cleaned = cleanNote('<p><img src="data:image/png;base64,AAAA" alt="figure"></p>')
 

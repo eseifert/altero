@@ -52,6 +52,7 @@ gained a capability worth naming.
 - Hold browser restores to 256 MiB per data file, 384 MiB for all, and 100 times the archive's compressed size overall.
 - Escape LaTeX's special characters and balance braces in BibTeX and BibLaTeX exports, as Zotero's translators do.
 - Keep only inline images in a displayed note or bibliography, so showing one makes the reader's browser fetch nothing.
+- Drop data attributes from a displayed note other than those Zotero's note editor writes, so a note cannot act as a drop target.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

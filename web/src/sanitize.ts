@@ -89,6 +89,21 @@ const FORBID_TAGS = [
   'picture',
 ]
 
+/**
+ * The data attributes Zotero's note editor writes. Any other is dropped: this
+ * interface finds its own drop targets and rows by `data-drop`, `data-file-drop`
+ * and `data-row`, and a note that carried them would be one.
+ */
+const DATA_ATTRIBUTES = [
+  'data-schema-version',
+  'data-citation-items',
+  'data-citation',
+  'data-annotation',
+  'data-attachment-key',
+  'data-indent',
+  'data-colwidth',
+]
+
 /** Attributes that make the browser fetch something, other than an image's own `src`. */
 const FORBID_ATTR = ['srcset', 'poster', 'background']
 
@@ -156,6 +171,8 @@ function cleaner(policy: Policy): (html: string | null | undefined) => string {
           USE_PROFILES: { html: true },
           FORBID_TAGS,
           FORBID_ATTR,
+          ALLOW_DATA_ATTR: false,
+          ADD_ATTR: DATA_ATTRIBUTES,
           SANITIZE_NAMED_PROPS: true,
         })
       : ''
