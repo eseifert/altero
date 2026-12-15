@@ -26,6 +26,14 @@ trash is not an item-only concept.
 
 ## Deliberate differences
 
+**Usernames are unique without regard to case.** `users.username_key` holds the
+username lower-cased by Python and is unique; sign-in and profile lookups use
+it. Python folds every alphabet the same way on every backend, where SQLite's
+`lower()` folds only ASCII and PostgreSQL's depends on the database locale.
+Accounts that already differed only in case when the column was added keep
+their names: the oldest holds the key, each later one has none and is reached
+by its exact spelling. The upgrade logs a warning naming each such pair.
+
 **Pending registration requests are separate from accounts.** The
 `registration_requests` table holds the opt-in verified-email and
 administrator-approval workflow. A pending request stores no password or account

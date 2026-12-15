@@ -191,7 +191,9 @@ async def _unique_username(session: AsyncSession, wanted: str) -> str:
 
     candidate = base
     suffix = 2
-    while await session.scalar(select(User).where(func.lower(User.username) == candidate.lower())):
+    while await session.scalar(
+        select(User).where(User.username_key == admin.fold_username(candidate))
+    ):
         candidate = f"{base}{suffix}"
         suffix += 1
     return candidate

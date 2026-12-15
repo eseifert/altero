@@ -209,6 +209,27 @@ async def delete_user(session: AsyncSession, user: User) -> None:
         streaming.note_access_change(session.sync_session, member.user_id)
 
 
+def fold_username(username: str) -> str:
+    """Return what two usernames may not share: ``Ada`` and ``ada`` are one name."""
+    return username.lower()
+
+
+async def find_by_username(session: AsyncSession, typed: str) -> User | None:
+    """Return the account ``typed`` names, without regard to case.
+
+    The exact spelling wins. An instance upgraded with two names that differ
+    only in case keeps both, and only the older holds the folded name; the
+    other is still reached by spelling it as it was registered.
+    """
+    typed = typed.strip()
+    return await session.scalar(
+        select(User)
+        .where(or_(User.username == typed, User.username_key == fold_username(typed)))
+        .order_by((User.username == typed).desc())
+        .limit(1)
+    )
+
+
 async def get_user_by_name(session: AsyncSession, username: str) -> User:
     """Return the named user."""
     user = await session.scalar(select(User).where(User.username == username))
@@ -233,7 +254,13 @@ async def create_user(
         # with somebody's real address at worst.
         raise InvalidInputError("A username may not contain '@'")
 
-    existing = await session.scalar(select(User).where(User.username == username))
+    # Without regard to case, as sign-in reads a name: ``alice`` after
+    # ``Alice`` would be an account nobody could sign in to by name.
+    existing = await session.scalar(
+        select(User).where(
+            or_(User.username == username, User.username_key == fold_username(username))
+        )
+    )
     if existing is not None:
         raise InvalidInputError(f"A user named '{username}' already exists")
 

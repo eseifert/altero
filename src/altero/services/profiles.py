@@ -29,13 +29,13 @@ opens the setting.
 
 import re
 
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import NotFoundError
 from altero.models import Item, Library, LibraryType, ProfileVisibility, User
 from altero.query import ListQuery
-from altero.services import auth, items
+from altero.services import admin, auth, items
 
 #: Characters upstream keeps in a profile slug, from ``Zotero_Utilities::slugify``:
 #: lower case, then everything outside this set dropped, then spaces to
@@ -70,7 +70,7 @@ async def find_by_username(session: AsyncSession, username: str) -> User:
     if not wanted:
         raise NotFoundError("No such profile")
 
-    user = await session.scalar(select(User).where(func.lower(User.username) == wanted))
+    user = await admin.find_by_username(session, username)
     if user is not None:
         return user
 

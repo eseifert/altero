@@ -17,6 +17,7 @@ gained a capability worth naming.
 - Tell a confirmed address when a change of address is requested and when it takes effect; a new password cancels a pending one.
 - Limit confirmation emails to ten an hour per account and five a day per address, so resending cannot flood a mailbox.
 - Keep password, confirmation and invitation link tokens out of access logs by carrying them after `#` and sending them in a body.
+- Refuse a username that differs from another only in letter case; existing pairs keep signing in by their exact spelling.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

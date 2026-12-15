@@ -324,7 +324,8 @@ client would offer to reset its data directory. Changing the username alone
 is safe because the client identifies the account by number.
 
 Usernames cannot contain `@`; sign-in distinguishes usernames from email
-addresses by that character. An account has at most one email address and
+addresses by that character. Sign-in and profile addresses ignore letter
+case, so a username that differs from another only in case is refused. An account has at most one email address and
 reports it only after confirmation. `loginURL` always has a query so mobile
 clients can append `&app=1`.
 

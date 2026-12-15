@@ -264,8 +264,10 @@ async def login(
     # address match two rows, with an arbitrary winner; usernames may not
     # contain "@" (see validate_username), so this is unambiguous.
     identifier = username.strip().lower()
-    column = User.email if "@" in identifier else User.username
-    user = await session.scalar(select(User).where(func.lower(column) == identifier))
+    if "@" in identifier:
+        user = await session.scalar(select(User).where(func.lower(User.email) == identifier))
+    else:
+        user = await admin.find_by_username(session, username)
 
     admission = await loginlimits.reserve(
         session,

@@ -4,6 +4,7 @@ from datetime import datetime
 from enum import StrEnum
 
 from sqlalchemy import DateTime, Enum, ForeignKey, String, UniqueConstraint, false
+from sqlalchemy.engine.default import DefaultExecutionContext
 from sqlalchemy.orm import Mapped, mapped_column
 
 from altero.db import Base
@@ -77,6 +78,10 @@ class MemberPermission(StrEnum):
     OWN = "own"
 
 
+def _fold_username(context: DefaultExecutionContext) -> str:
+    return context.get_current_parameters()["username"].lower()
+
+
 class User(Base):
     """A Zotero user account."""
 
@@ -85,6 +90,16 @@ class User(Base):
     # The user ID appears in URLs, so it is assigned rather than generated.
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=False)
     username: Mapped[str] = mapped_column(String(255), unique=True)
+    #: The username folded to lower case, which is what makes ``Ada`` and
+    #: ``ada`` one name: sign-in and profile links ignore case, so two accounts
+    #: differing only in it would leave one unreachable by name. Folded in
+    #: Python, as every lookup is, since SQLite's ``lower()`` folds ASCII only
+    #: and PostgreSQL's follows the database's locale. Null only for an account
+    #: an older version let share its folded name with an older one; see the
+    #: migration that added this column.
+    username_key: Mapped[str | None] = mapped_column(
+        String(255), unique=True, default=_fold_username
+    )
     display_name: Mapped[str] = mapped_column(String(255), default="")
     #: Argon2id, or ``None`` for an account provisioned by `altero user add`
     #: that has never set one. Such an account works with an API key and cannot
