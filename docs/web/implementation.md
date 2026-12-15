@@ -116,8 +116,11 @@ SHA-256 hashes with separate namespaces; these are pseudonymous counters, not
 encrypted personal data. Idle rows expire after fifteen minutes and are pruned
 by the next reservation.
 
-Username and email aliases resolve to the same user id before reserving the
-password budget. Unknown identifiers use the same limits with normalized names.
+Password sign-in reserves a visible budget for the normalized identifier as
+typed, known or not, and a hidden one for the user id its username and email
+aliases resolve to. Only the visible budget answers `429`; a paused hidden
+budget refuses even the right password as a wrong one, after hashing as usual,
+so guesses at the username never change how the address answers.
 TOTP and email share a second-factor budget by user id, so a new pending
 session, a resend or a factor switch cannot reset it. The existing five-guess
 limit on each emailed code remains in force independently.

@@ -20,6 +20,7 @@ from sqlalchemy import case, delete, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.sql import Executable
 
 from altero.errors import LoginBackoffError
 from altero.models import LoginAttempt
@@ -40,6 +41,10 @@ class Admission:
     generation: str
     address_key: str
     address_generation: str
+    #: A budget charged without its pause ever being shown; see :func:`reserve`.
+    hidden_key: str | None = None
+    #: Whether that budget is paused, so nothing presented may succeed.
+    blocked: bool = False
 
 
 def _key(namespace: str, value: str) -> str:
@@ -52,6 +57,7 @@ async def reserve(
     account: str,
     address: str,
     stage: str,
+    hidden: str | None = None,
     now: datetime | None = None,
 ) -> Admission:
     """Spend both budgets or refuse without charging either.
@@ -61,11 +67,21 @@ async def reserve(
     The fifth account attempt (twentieth per address) installs a one-second
     pause; subsequent admitted attempts double it, up to five minutes. Refused
     requests do not extend the pause. Fifteen idle minutes reset the budget.
+
+    ``hidden`` is a third, account-sized budget whose pause is not refused but
+    reported as :attr:`Admission.blocked`, for the caller to fail the attempt
+    as it fails a wrong guess. Signing in keys the visible budget by what was
+    typed and hides the account's own, which its username and address share:
+    a refusal for the address after guesses at the username would say the two
+    name one account.
     """
     moment = now or _now()
     account_key = _key(f"account:{stage}", account)
     address_key = _key("address", address)
     budgets = {account_key: ACCOUNT_ALLOWANCE, address_key: ADDRESS_ALLOWANCE}
+    hidden_key = None if hidden is None else _key(f"account:{stage}", hidden)
+    if hidden_key is not None:
+        budgets[hidden_key] = ACCOUNT_ALLOWANCE
     generation = secrets.token_hex(16)
     insert = sqlite_insert if session.get_bind().dialect.name == "sqlite" else pg_insert
 
@@ -89,13 +105,20 @@ async def reserve(
         ).one()
         locked.append((key, allowance, row.attempts, row.available, row.generation))
 
-    wait = max((available - moment).total_seconds() for _, _, _, available, _ in locked)
+    wait = max(
+        (available - moment).total_seconds()
+        for key, _, _, available, _ in locked
+        if key != hidden_key
+    )
     if wait > 0:
         await session.rollback()
         raise LoginBackoffError(max(1, math.ceil(wait)))
+    blocked = any(key == hidden_key and available > moment for key, _, _, available, _ in locked)
 
     address_generation = ""
     for key, allowance, previous, _, epoch in locked:
+        if blocked and key == hidden_key:
+            continue  # A refused attempt does not extend the pause.
         count = min(previous + 1, allowance + 9)
         delay = 0 if count < allowance else min(MAX_DELAY, 2 ** (count - allowance))
         await session.execute(
@@ -105,13 +128,13 @@ async def reserve(
                 attempts=count,
                 available=moment + timedelta(seconds=delay),
                 expires=moment + IDLE_EXPIRY,
-                generation=generation if key == account_key else epoch,
+                generation=generation if key in (account_key, hidden_key) else epoch,
             )
         )
         if key == address_key:
             address_generation = epoch
     await session.commit()
-    return Admission(account_key, generation, address_key, address_generation)
+    return Admission(account_key, generation, address_key, address_generation, hidden_key, blocked)
 
 
 async def succeed(session: AsyncSession, admission: Admission) -> None:
@@ -121,10 +144,16 @@ async def succeed(session: AsyncSession, admission: Admission) -> None:
     success only resets its own generation; address success subtracts just one
     reservation, including when newer requests have already been admitted.
     """
-    account = delete(LoginAttempt).where(
-        LoginAttempt.key == admission.key,
-        LoginAttempt.generation == admission.generation,
-    )
+    statements: list[tuple[str, Executable]] = [
+        (
+            key,
+            delete(LoginAttempt).where(
+                LoginAttempt.key == key, LoginAttempt.generation == admission.generation
+            ),
+        )
+        for key in (admission.key, admission.hidden_key)
+        if key is not None
+    ]
     address = (
         update(LoginAttempt)
         .where(
@@ -140,7 +169,8 @@ async def succeed(session: AsyncSession, admission: Admission) -> None:
             ),
         )
     )
+    statements.append((admission.address_key, address))
     # The same lock order as reserve, including a late concurrent success.
-    for _, statement in sorted(((admission.key, account), (admission.address_key, address))):
+    for _, statement in sorted(statements, key=lambda pair: pair[0]):
         await session.execute(statement)
     await session.commit()

@@ -18,6 +18,7 @@ gained a capability worth naming.
 - Limit confirmation emails to ten an hour per account and five a day per address, so resending cannot flood a mailbox.
 - Keep password, confirmation and invitation link tokens out of access logs by carrying them after `#` and sending them in a body.
 - Refuse a username that differs from another only in letter case; existing pairs keep signing in by their exact spelling.
+- Stop sign-in backoff from revealing which email address belongs to which username.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

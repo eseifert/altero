@@ -27,14 +27,14 @@ async def login(client: httpx2.AsyncClient, username: str = "ada", password: str
     return await client.post("/web/auth/login", json={"username": username, "password": password})
 
 
-async def test_password_aliases_share_one_budget_and_wait_before_hashing(
+async def test_a_spent_budget_answers_before_hashing(
     client: httpx2.AsyncClient,
     moment: list[datetime],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     await register(client)
     client.cookies.clear()
-    for name in ["ada", "ADA", " ada ", "ADA@EXAMPLE.ORG", "ada@example.org"]:
+    for name in ["ada", "ADA", " ada ", "Ada", "ada"]:
         assert (await login(client, name)).status_code == 401
 
     def unexpected_hash(*args):
@@ -53,6 +53,42 @@ async def test_password_aliases_share_one_budget_and_wait_before_hashing(
     # Success resets the account and refunds itself, so a typo can be retried.
     assert (await login(client)).status_code == 401
     assert (await login(client, password=PASSWORD)).status_code == 200
+
+
+async def test_password_aliases_share_one_budget_without_showing_it(
+    client: httpx2.AsyncClient,
+    moment: list[datetime],
+) -> None:
+    """Guesses spread over the username and the address still count together,
+    but spending them refuses even the right password rather than answering 429:
+    a 429 for the address after guesses at the username would say they name the
+    same account."""
+    await register(client)
+    client.cookies.clear()
+    for name in ["ada", "ADA", " ada ", "ADA@EXAMPLE.ORG", "ada@example.org"]:
+        assert (await login(client, name)).status_code == 401
+
+    assert (await login(client, "ada@example.org", PASSWORD)).status_code == 401
+    assert (await login(client, "ada", PASSWORD)).status_code == 401
+    assert not client.cookies.get("altero_session")
+
+    moment[0] += timedelta(seconds=1)
+    assert (await login(client, "ada@example.org", PASSWORD)).status_code == 200
+
+
+async def test_the_budget_does_not_pair_a_username_with_its_address(
+    client: httpx2.AsyncClient,
+    moment: list[datetime],
+) -> None:
+    await register(client)
+    client.cookies.clear()
+    for _ in range(5):
+        assert (await login(client, "ada")).status_code == 401
+    assert (await login(client, "ada")).status_code == 429
+
+    # Ada's address answers exactly as an address with no account does.
+    assert (await login(client, "ada@example.org")).status_code == 401
+    assert (await login(client, "nobody@example.org")).status_code == 401
 
 
 @pytest.mark.parametrize("name", ["ada", "nobody"])

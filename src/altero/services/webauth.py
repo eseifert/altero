@@ -269,16 +269,22 @@ async def login(
     else:
         user = await admin.find_by_username(session, username)
 
+    # The budget a refusal shows is what was typed, known or not. The account's
+    # own, which its username and address share, is spent out of sight: see
+    # loginlimits.reserve for why, and below for how it still refuses.
     admission = await loginlimits.reserve(
         session,
-        account=f"user:{user.id}" if user else f"unknown:{identifier}",
+        account=f"name:{identifier}",
+        hidden=f"user:{user.id}" if user else None,
         address=address,
         stage="password",
     )
 
     # Verified even when there is no such user, against a dummy hash, so that
-    # an unknown name does not answer faster than a known one.
-    if not await passwords.verify_password_async(user.password_hash if user else None, password):
+    # an unknown name does not answer faster than a known one -- and even when
+    # the account's budget is spent, so that it does not answer faster either.
+    verified = await passwords.verify_password_async(user.password_hash if user else None, password)
+    if not verified or admission.blocked:
         raise ForbiddenError(BAD_CREDENTIALS)
     assert user is not None  # implied by the check above; narrows the type
 

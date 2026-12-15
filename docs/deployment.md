@@ -503,8 +503,10 @@ up to five minutes. Responses include `429` and `Retry-After`; a quiet period
 of fifteen minutes resets the counters.
 
 Username and email share the same account budget; changing aliases or requesting
-another code does not bypass it. Passkey and institutional sign-in do not use
-these password/code budgets.
+another code does not bypass it. Once guesses through one alias have spent that
+budget, signing in through the other is refused as a wrong password, without a
+`429`, until the pause ends: a `429` there would confirm that both name one
+account. Passkey and institutional sign-in do not use these password/code budgets.
 
 Confirming the password again before a sensitive change, such as a new API key
 or password, has a budget of its own per account, with the same pauses.
