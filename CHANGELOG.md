@@ -118,6 +118,7 @@ gained a capability worth naming.
 - Compatibility checks pin dataserver c767845; its storage hash fix and read-aloud header need no change here.
 - Read and write JSON with esjson, a faster drop-in for Python's json module; responses and stored data are byte for byte unchanged.
 - Leave streaming connections per client address unlimited unless configured, so clients behind one proxy or NAT keep live updates.
+- Skip re-sending a file copied between two libraries whose files the uploader may read, while still asking strangers for the bytes.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

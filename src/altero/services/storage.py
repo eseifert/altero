@@ -42,7 +42,7 @@ from altero.errors import (
 )
 from altero.keys import generate_api_key
 from altero.models import Item, ItemField, Library, StorageDownload, StorageUpload
-from altero.services.auth import Access
+from altero.services.auth import Access, Credential, get_access
 from altero.services.items import confined_to_collections, note_content
 
 logger = logging.getLogger("altero.storage")
@@ -582,6 +582,7 @@ async def authorize(
     *,
     as_form: bool = False,
     permit: Access | None = None,
+    credential: Credential | None = None,
 ) -> dict[str, Any]:
     """Authorize an upload, or report that the bytes are already held.
 
@@ -593,7 +594,9 @@ async def authorize(
     """
     await _require_attachment(session, item)
 
-    if _already_held(root, declared) and await _readable_here(session, library, declared, permit):
+    if _already_held(root, declared) and await _readable(
+        session, library, declared, permit, credential
+    ):
         # Someone has already uploaded these exact bytes, so only the metadata
         # needs attaching.
         await attach(session, item, declared)
@@ -673,8 +676,17 @@ def _reuse(path: Path) -> bool:
     return True
 
 
-async def _readable_here(
-    session: AsyncSession, library: Library, declared: dict[str, Any], permit: Access | None
+#: Libraries looked at for a digest beyond the one being written. A file is
+#: rarely in more; past this many the client is asked to send it again.
+OTHER_LIBRARIES = 50
+
+
+async def _readable(
+    session: AsyncSession,
+    library: Library,
+    declared: dict[str, Any],
+    permit: Access | None,
+    credential: Credential | None,
 ) -> bool:
     """Whether the caller could already download the file declared.
 
@@ -682,14 +694,41 @@ async def _readable_here(
     learnt a digest and its size -- from an attachment they may read without
     file access, or in a group they have left -- could attach the bytes to an
     item of their own and download them. Here the bytes must be registered to
-    an attachment in the library being written to, one ``permit`` may read.
-    Anywhere else the client is asked to send them, as it would be for a new
-    file: the desktop takes either answer.
+    an attachment the credential may read the file of: in the library being
+    written to, or in another of its libraries, such as the one an item was
+    copied from. Anywhere else the client is asked to send them, as it would
+    be for a new file: the desktop takes either answer.
     """
-    statement = select(Item.id).where(
-        Item.library_id == library.id,
-        Item.registered_md5 == (declared.get("zip_md5") or declared["md5"]),
+    digest = declared.get("zip_md5") or declared["md5"]
+    if await _readable_in(session, library.id, digest, permit):
+        return True
+    if credential is None:
+        return False
+
+    others = await session.scalars(
+        select(Library)
+        .where(
+            Library.id.in_(
+                select(Item.library_id)
+                .where(Item.registered_md5 == digest, Item.library_id != library.id)
+                .distinct()
+            )
+        )
+        .order_by(Library.id)
+        .limit(OTHER_LIBRARIES)
     )
+    for other in others:
+        access = await get_access(session, other, credential)
+        if access.read and access.files and await _readable_in(session, other.id, digest, access):
+            return True
+    return False
+
+
+async def _readable_in(
+    session: AsyncSession, library_id: int, digest: str, permit: Access | None
+) -> bool:
+    """Whether an attachment of one library that ``permit`` may read holds ``digest``."""
+    statement = select(Item.id).where(Item.library_id == library_id, Item.registered_md5 == digest)
     if permit is not None and not permit.notes:
         statement = statement.where(~note_content())
     if permit is not None and permit.collections is not None:

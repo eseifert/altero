@@ -17,6 +17,7 @@ from starlette.responses import FileResponse, PlainTextResponse, Response
 from altero.api.bodylimit import UPLOAD_OVERHEAD
 from altero.api.deps import (
     AccessDep,
+    ApiKeyDep,
     BaseUrlDep,
     FileReadableLibraryDep,
     FileWritableLibraryDep,
@@ -59,6 +60,7 @@ async def upload_file(
     session: SessionDep,
     library: FileWritableLibraryDep,
     access: AccessDep,
+    api_key: ApiKeyDep,
     base_url: BaseUrlDep,
     limit: UploadLimitDep,
 ) -> Response:
@@ -117,6 +119,7 @@ async def upload_file(
         base_url,
         as_form=form.get("params") == "1",
         permit=access,
+        credential=api_key,
     )
 
     if "exists" in result:

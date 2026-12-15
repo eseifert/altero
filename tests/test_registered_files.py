@@ -22,11 +22,11 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import Item, Library, LibraryType
+from altero.models import ApiKey, Item, Library, LibraryType
 from altero.services import itemwrites, storage, transfer
 from altero.services.auth import get_library
 from altero.settings import Settings
-from tests.factories import make_api_key, make_item, make_user
+from tests.factories import make_api_key, make_group, make_item, make_user
 
 ADA = {"Zotero-API-Key": "AdaAdaAdaAdaAdaAdaAdaAda"}
 GRACE = {"Zotero-API-Key": "GraceGraceGraceGraceGrac"}
@@ -201,6 +201,50 @@ class TestTheUploadsShortcut:
         assert (
             await client.get(f"/users/2/items/{key}/file/content", headers=GRACE)
         ).content == SECRET
+
+
+@pytest.fixture
+async def group(session: AsyncSession, libraries: tuple[Library, Library]) -> Library:
+    """Grace's group, which Ada belongs to, and keys that reach it."""
+    group = await make_group(session, owner_id=2, members={1: "member"})
+    for key in await session.scalars(select(ApiKey)):
+        key.all_groups_read = key.all_groups_write = True
+    await session.commit()
+    return group
+
+
+class TestTheShortcutAcrossLibraries:
+    async def test_a_file_the_caller_reads_elsewhere_is_taken_as_the_file(
+        self, client: httpx2.AsyncClient, secret: str, group: Library
+    ) -> None:
+        """Copying her own attachment into her group sends nothing again."""
+        key = await attachment(client, GRACE, "/groups/100")
+
+        response = await client.post(
+            f"/groups/100/items/{key}/file",
+            headers=GRACE | {"If-None-Match": "*"},
+            data=authorization(),
+        )
+
+        assert response.json() == {"exists": 1}
+        assert (
+            await client.get(f"/groups/100/items/{key}/file/content", headers=GRACE)
+        ).content == SECRET
+
+    async def test_a_shared_library_does_not_reach_into_the_others(
+        self, client: httpx2.AsyncClient, secret: str, group: Library
+    ) -> None:
+        """Ada writes to the group too, but the file is only in Grace's own
+        library, which Ada cannot read."""
+        key = await attachment(client, ADA, "/groups/100")
+
+        response = await client.post(
+            f"/groups/100/items/{key}/file",
+            headers=ADA | {"If-None-Match": "*"},
+            data=authorization(),
+        )
+
+        assert "exists" not in response.json()
 
 
 class TestWhatCarriesARegistration:
