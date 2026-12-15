@@ -9,11 +9,12 @@ from typing import Any
 
 import httpx2
 import pytest
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import Library, LibraryType
+from altero.models import ApiKey, Library, LibraryType
 from altero.services.auth import get_library
-from tests.factories import make_api_key, make_user
+from tests.factories import make_api_key, make_group, make_item, make_user
 
 KEY = "P9NiFoyLeZu2bZNvvuQPDWsd"
 JSON = {"Zotero-API-Key": KEY, "Content-Type": "application/json"}
@@ -66,3 +67,80 @@ async def test_a_new_attachment_needs_a_link_mode(
     assert body["successful"] == {}
     assert body["failed"]["0"]["code"] == 400
     assert body["failed"]["0"]["message"] == "'linkMode' property not provided"
+
+
+class TestLinkedFilesInGroups:
+    """Upstream's `setAttachmentField` refuses a linked file outside a personal library.
+
+    The desktop throws on saving one in a group (`Zotero.Item._initSave`), so a
+    group item another client stored that way stopped every member's sync.
+    """
+
+    MESSAGE = "Linked files can only be added to user libraries"
+
+    @pytest.fixture
+    async def group(self, session: AsyncSession, library: Library) -> Library:
+        api_key = await session.scalar(select(ApiKey).where(ApiKey.key == KEY))
+        assert api_key is not None
+        api_key.all_groups_read = api_key.all_groups_write = True
+        await session.commit()
+        return await make_group(session, group_id=100, owner_id=1)
+
+    async def test_creating_one_is_refused(
+        self, client: httpx2.AsyncClient, group: Library
+    ) -> None:
+        response = await client.post(
+            "/groups/100/items",
+            headers=JSON,
+            json=[{"itemType": "attachment", "linkMode": "linked_file", "path": "attachments:a"}],
+        )
+
+        assert response.json()["failed"]["0"]["code"] == 400
+        assert response.json()["failed"]["0"]["message"] == self.MESSAGE
+
+    async def test_changing_an_attachment_property_of_one_is_refused(
+        self, client: httpx2.AsyncClient, session: AsyncSession, group: Library
+    ) -> None:
+        # Stored by an earlier altero, before this was refused.
+        item = await make_item(
+            session,
+            group,
+            item_type="attachment",
+            fields={"linkMode": "linked_file", "path": "attachments:a"},
+        )
+
+        response = await client.patch(
+            f"/groups/100/items/{item.key}",
+            headers=JSON | {"If-Unmodified-Since-Version": str(item.version)},
+            json={"path": "attachments:b"},
+        )
+
+        assert response.status_code == 400
+        assert response.text == self.MESSAGE
+
+    async def test_one_already_stored_can_still_be_trashed(
+        self, client: httpx2.AsyncClient, session: AsyncSession, group: Library
+    ) -> None:
+        item = await make_item(
+            session,
+            group,
+            item_type="attachment",
+            fields={"linkMode": "linked_file", "path": "attachments:a"},
+        )
+
+        response = await client.patch(
+            f"/groups/100/items/{item.key}",
+            headers=JSON | {"If-Unmodified-Since-Version": str(item.version)},
+            json={"deleted": True},
+        )
+
+        assert response.status_code == 204, response.text
+
+    async def test_a_personal_library_still_takes_one(
+        self, client: httpx2.AsyncClient, group: Library
+    ) -> None:
+        body = await post(
+            client, {"itemType": "attachment", "linkMode": "linked_file", "path": "attachments:a"}
+        )
+
+        assert body["failed"] == {}

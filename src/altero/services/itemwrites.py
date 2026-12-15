@@ -698,11 +698,20 @@ def validate_item(
             fields["linkMode"] = link_mode
         elif existing is None:
             raise InvalidInputError("'linkMode' property not provided")
-        _check_attachment_properties(
-            payload,
-            fields.get("linkMode")
-            or (existing.field_values().get("linkMode", "") if existing else ""),
+        link_mode = fields.get("linkMode") or (
+            existing.field_values().get("linkMode", "") if existing else ""
         )
+        # Upstream asks this whenever an attachment property is set, which
+        # creating one always does; the desktop refuses to save such an item,
+        # so one stored here would stop every member's sync. A write naming
+        # none of them, such as trashing it, still reaches one stored before.
+        if (
+            link_mode == "linked_file"
+            and library_type is not LibraryType.USER
+            and fields.keys() & set(unlisted)
+        ):
+            raise InvalidInputError("Linked files can only be added to user libraries")
+        _check_attachment_properties(payload, link_mode)
 
     if existing is not None and existing.item_type == item_type:
         _check_unchangeable(fields, existing)
@@ -1643,6 +1652,9 @@ async def copy_item(
     )
     for child in list(children):
         child_payload = await _copyable(session, child)
+        if target.type is not LibraryType.USER and child_payload.get("linkMode") == "linked_file":
+            # A group cannot hold one, and the desktop skips one on a drag.
+            continue
         child_payload["parentItem"] = copy.key
         copied = await save_item(session, target, child_payload, version, actor_id=actor_id)
         assert copied is not None

@@ -68,6 +68,7 @@ gained a capability worth naming.
 - Use an item's own citation key, from Extra's `Citation Key:` line or its `citationKey` field, in BibTeX and BibLaTeX.
 - Speed up TEI exports of many items whose ids collide, keeping the same ids.
 - Write identifiers from Extra, such as `PMID:` lines, as BibTeX and BibLaTeX fields of their own, as Zotero's translators do.
+- Refuse linked-file attachments in group libraries, which stop desktop sync there, as zotero.org does; browser copies skip them.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

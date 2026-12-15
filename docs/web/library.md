@@ -124,6 +124,7 @@ Press `?` for the full shortcut list.
 A drag starting on a selected row carries the selection. Starting on another
 row carries only that item. **Move or copy…** provides the same operations
 without dragging, including the option to remove items from the current collection.
+Linked files stay behind when copying into a group, which cannot hold them.
 
 ### Trash and undo
 

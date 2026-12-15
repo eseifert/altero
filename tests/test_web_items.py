@@ -625,6 +625,40 @@ class TestCopyingToAnotherLibrary:
             "<p>Read chapter 3</p>"
         ]
 
+    async def test_a_linked_file_stays_behind_when_copying_into_a_group(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """A group cannot hold a link to somebody's disk; the desktop skips one too."""
+        library_id = await personal_library(ada)
+        group = await self._group(session)
+        item = await seed_item(ada, session)
+        key = await admin.create_api_key(session, username="ada", name="linked")
+        await ada.post(
+            "/users/1/items",
+            headers={"Zotero-API-Key": key.key},
+            json=[
+                {"itemType": "note", "note": "<p>Kept</p>", "parentItem": item},
+                {
+                    "itemType": "attachment",
+                    "linkMode": "linked_file",
+                    "path": "/home/ada/paper.pdf",
+                    "parentItem": item,
+                },
+            ],
+        )
+
+        response = await ada.post(
+            f"/web/libraries/{library_id}/items/copy",
+            json={"items": [item], "library": group.id},
+            headers=csrf_headers(ada),
+        )
+
+        assert response.status_code == 201, response.text
+        children = await ada.get(
+            f"/web/libraries/{group.id}/items/{only(response)['key']}/children"
+        )
+        assert [entry["data"]["itemType"] for entry in children.json()["items"]] == ["note"]
+
     async def test_the_tags_come_with_it(
         self, ada: httpx2.AsyncClient, session: AsyncSession
     ) -> None:
