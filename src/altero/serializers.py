@@ -429,8 +429,10 @@ def collection(
         "parentCollection": parent_key if parent_key else False,
         "relations": render_relations(obj.relations),
     }
+    # Present only when trashed. Upstream writes `true` here, unlike the `1`
+    # it writes for an item.
     if obj.deleted:
-        data["deleted"] = 1
+        data["deleted"] = True
 
     return {
         "key": obj.key,
@@ -457,9 +459,9 @@ def saved_search(obj: SavedSearch, library: Library, base_url: str) -> dict[str,
             for condition in obj.conditions
         ],
     }
-    # As for items and collections: present only when the search is trashed.
+    # As for collections: present only when trashed, and `true`.
     if obj.deleted:
-        data["deleted"] = 1
+        data["deleted"] = True
 
     return {
         "key": obj.key,

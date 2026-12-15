@@ -68,7 +68,7 @@ class TestTrashingACollection:
         await post(client, "/users/1/collections", [{**stored, "deleted": 1}])
 
         fetched = await client.get(f"/users/1/collections/{stored['key']}", headers=AUTH)
-        assert fetched.json()["data"]["deleted"] == 1
+        assert fetched.json()["data"]["deleted"] is True
 
     async def test_a_trashed_collection_stays_in_the_listing(
         self, client: httpx2.AsyncClient, library: Library
@@ -125,7 +125,7 @@ class TestTrashingACollection:
         await post(client, "/users/1/collections", [current])
 
         fetched = await client.get(f"/users/1/collections/{stored['key']}", headers=AUTH)
-        assert fetched.json()["data"]["deleted"] == 1
+        assert fetched.json()["data"]["deleted"] is True
 
     async def test_a_replacing_put_still_takes_it_out(
         self, client: httpx2.AsyncClient, library: Library
@@ -202,7 +202,7 @@ class TestTrashingASearch:
         await post(client, "/users/1/searches", [{**stored, "deleted": 1}])
 
         fetched = await client.get(f"/users/1/searches/{stored['key']}", headers=AUTH)
-        assert fetched.json()["data"]["deleted"] == 1
+        assert fetched.json()["data"]["deleted"] is True
 
     async def test_a_trashed_search_stays_in_the_listing(
         self, client: httpx2.AsyncClient, library: Library

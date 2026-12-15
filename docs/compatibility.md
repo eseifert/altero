@@ -570,7 +570,7 @@ Three deliberate differences:
 
 Zotero trashes collections and saved searches by marking them `deleted`, and syncs that mark like any other property.
 
-**Trashed collections and searches stay in the listings**, marked `deleted: 1`, because the client has no way to ask for trashed ones separately. Hiding them would tell the client they were gone, not trashed.
+**Trashed collections and searches stay in the listings**, marked `deleted: true`, because the client has no way to ask for trashed ones separately. Hiding them would tell the client they were gone, not trashed. As on zotero.org, a trashed item is marked `deleted: 1` instead.
 
 Their counts follow zotero.org, and differ: `numCollections` includes trashed subcollections, `numItems` leaves out trashed items.
 
