@@ -1355,6 +1355,8 @@ async def save_item(
 
     links = None
     creating = item is None
+    # Who created the item under this key before it was deleted, if anybody.
+    creator = None
     if item is None:
         # Added by `_apply`, once the parent is known.
         item = Item(
@@ -1368,7 +1370,9 @@ async def save_item(
             # log, as upstream's `Zotero_Item::save` has it. A client that last
             # synced before the deletion fetches the item first and applies
             # `/deleted` after, and would otherwise erase what it just fetched.
-            await forget_deletion(session, library, DeletedObjectType.ITEM, item.key)
+            # In a group the item keeps who created it, as it does upstream:
+            # another member's replacing the library does not make it theirs.
+            creator = await forget_deletion(session, library, DeletedObjectType.ITEM, item.key)
     else:
         if permit is not None:
             if permit.collections is not None and not await in_collections(
@@ -1450,7 +1454,7 @@ async def save_item(
         if creating:
             # Upstream inserts both columns on create, and its serialiser then
             # collapses them because they are equal.
-            item.created_by_user_id = actor_id
+            item.created_by_user_id = creator or actor_id
         if stamp:
             item.last_modified_by_user_id = actor_id
 
@@ -1747,7 +1751,15 @@ async def _remove(
 
     everything = list(depth)
     tag_ids: set[int] = set()
+    # Kept in the delete log for a group item, so that re-creating it under
+    # its key keeps who created it.
+    creators: dict[str, int | None] = {}
     for chunk in chunked(everything):
+        if library.type is LibraryType.GROUP:
+            rows = await session.execute(
+                select(Item.key, Item.created_by_user_id).where(Item.id.in_(chunk))
+            )
+            creators.update(rows.tuples().all())
         tag_ids.update(
             await session.scalars(select(ItemTag.tag_id).where(ItemTag.item_id.in_(chunk)))
         )
@@ -1775,7 +1787,12 @@ async def _remove(
 
     await _drop_unused_tags(session, sorted(tag_ids))
     await record_deletions(
-        session, library, DeletedObjectType.ITEM, [keys[item_id] for item_id in everything], version
+        session,
+        library,
+        DeletedObjectType.ITEM,
+        [keys[item_id] for item_id in everything],
+        version,
+        creators=creators,
     )
 
 

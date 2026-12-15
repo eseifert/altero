@@ -23,6 +23,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.models import Library
+from altero.services import admin
 from tests.factories import make_api_key, make_collection, make_group, make_user
 
 ALICE = "AliceKeyAliceKeyAliceKey"
@@ -256,6 +257,50 @@ class TestWhoLastChanged:
 
         body = await read(client, created["key"], AS_ALICE)
         assert body["meta"]["lastModifiedByUser"]["username"] == "bob"
+
+
+class TestRecreating:
+    async def test_the_original_creator_is_kept(
+        self, client: httpx2.AsyncClient, group: Library
+    ) -> None:
+        """Upstream keeps the creator in the delete log for this: another
+        member replacing the online library, or keeping a local copy over a
+        deletion, re-creates the item under its old key."""
+        created = await create(client, AS_ALICE)
+        deleted = await client.delete(
+            f"/groups/100/items/{created['key']}",
+            headers=AS_ALICE | {"If-Unmodified-Since-Version": str(created["version"])},
+        )
+        assert deleted.status_code == 204
+
+        response = await client.post(
+            "/groups/100/items",
+            headers=AS_BOB | JSON,
+            json=[{**created["data"], "version": 0}],
+        )
+
+        recreated = response.json()["successful"]["0"]
+        assert recreated["meta"]["createdByUser"]["username"] == "alice"
+        assert recreated["meta"]["lastModifiedByUser"]["username"] == "bob"
+
+    async def test_a_creator_whose_account_is_gone_is_not_restored(
+        self, client: httpx2.AsyncClient, session: AsyncSession, group: Library
+    ) -> None:
+        created = await create(client, AS_BOB)
+        await client.delete(
+            f"/groups/100/items/{created['key']}",
+            headers=AS_BOB | {"If-Unmodified-Since-Version": str(created["version"])},
+        )
+        await admin.delete_user(session, await admin.get_user_by_name(session, "bob"))
+
+        response = await client.post(
+            "/groups/100/items",
+            headers=AS_ALICE | JSON,
+            json=[{**created["data"], "version": 0}],
+        )
+
+        recreated = response.json()["successful"]["0"]
+        assert recreated["meta"]["createdByUser"]["username"] == "alice"
 
 
 class TestSorting:

@@ -1,6 +1,6 @@
 """The delete log behind ``/deleted?since=``."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 
 from sqlalchemy import delete, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -55,8 +55,16 @@ async def record_deletions(
     object_type: DeletedObjectType,
     keys: Sequence[str],
     version: int,
+    *,
+    creators: Mapping[str, int | None] | None = None,
 ) -> None:
-    """:func:`record_deletion` for many keys, in a few statements rather than a few per key."""
+    """:func:`record_deletion` for many keys, in a few statements rather than a few per key.
+
+    Args:
+        creators: Who created each deleted group item, by key, for
+            :func:`forget_deletion` to hand back if the key is re-created.
+    """
+    creators = creators or {}
     for chunk in chunked(keys):
         known = set(
             await session.scalars(
@@ -67,15 +75,20 @@ async def record_deletions(
                 )
             )
         )
-        if known:
+        # One statement per creator rather than per key: a batch is
+        # nearly always one person's items, or nobody's outside a group.
+        by_creator: dict[int | None, list[str]] = {}
+        for key in known:
+            by_creator.setdefault(creators.get(key), []).append(key)
+        for creator, same in by_creator.items():
             await session.execute(
                 update(DeletedObject)
                 .where(
                     DeletedObject.library_id == library.id,
                     DeletedObject.object_type == object_type,
-                    DeletedObject.key.in_(known),
+                    DeletedObject.key.in_(same),
                 )
-                .values(version=version)
+                .values(version=version, created_by_user_id=creator)
             )
         fresh = [key for key in chunk if key not in known]
         if fresh:
@@ -87,6 +100,7 @@ async def record_deletions(
                         "object_type": str(object_type),
                         "key": key,
                         "version": version,
+                        "created_by_user_id": creators.get(key),
                     }
                     for key in fresh
                 ],
@@ -98,8 +112,12 @@ async def forget_deletion(
     library: Library,
     object_type: DeletedObjectType,
     key: str,
-) -> None:
+) -> int | None:
     """Drop any record that ``key`` was removed, because it exists again.
+
+    Returns who created the object, if the record says: a group item
+    re-created under its key keeps its creator, as upstream's
+    ``Zotero_Item::save`` restores it from the same record.
 
     A tag is its name, so a name that comes back -- typed onto an item again,
     or arrived at by renaming another tag -- is the deleted tag returning. The
@@ -109,13 +127,16 @@ async def forget_deletion(
     decide whether the tag survived. The dataserver clears the same row for the
     same reason, in ``Zotero_Tag::save``.
     """
-    await session.execute(
-        delete(DeletedObject).where(
+    forgotten = await session.execute(
+        delete(DeletedObject)
+        .where(
             DeletedObject.library_id == library.id,
             DeletedObject.object_type == object_type,
             DeletedObject.key == key,
         )
+        .returning(DeletedObject.created_by_user_id)
     )
+    return forgotten.scalar_one_or_none()
 
 
 async def forget_deletions(

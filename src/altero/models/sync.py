@@ -3,7 +3,7 @@
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, UniqueConstraint, func
+from sqlalchemy import DateTime, ForeignKey, Index, String, UniqueConstraint, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from altero.db import Base
@@ -35,6 +35,14 @@ class DeletedObject(Base):
             "library_id", "object_type", "key", name="uq_deleted_objects_library_type_key"
         ),
         Index("ix_deleted_objects_library_version", "library_id", "version"),
+        # Set only for group items; what lets deleting an account find the
+        # rows to null without scanning the whole log.
+        Index(
+            "ix_deleted_objects_created_by_user_id",
+            "created_by_user_id",
+            postgresql_where=text("created_by_user_id IS NOT NULL"),
+            sqlite_where=text("created_by_user_id IS NOT NULL"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -45,6 +53,13 @@ class DeletedObject(Base):
     #: Library version at which the deletion happened.
     version: Mapped[int] = mapped_column(default=1)
     deleted: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    #: Who created a deleted group item. Re-creating the item under its key --
+    #: another member replacing the online library, or keeping a local copy
+    #: over the deletion -- keeps them as its creator, as upstream keeps them
+    #: in its delete log for the same reason.
+    created_by_user_id: Mapped[int | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL"), default=None
+    )
 
 
 class WriteToken(Base):
