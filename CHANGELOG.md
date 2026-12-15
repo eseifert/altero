@@ -54,6 +54,7 @@ gained a capability worth naming.
 - Keep only inline images in a displayed note or bibliography, so showing one makes the reader's browser fetch nothing.
 - Drop data attributes from a displayed note other than those Zotero's note editor writes, so a note cannot act as a drop target.
 - Refuse browser-interface routes loaded as an image, stylesheet, script or media, except attachment files.
+- Stop an attachment opened as a page, such as a web snapshot, from loading images or stylesheets from other sites.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

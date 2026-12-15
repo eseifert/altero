@@ -57,8 +57,22 @@ INTERFACE_POLICY = "; ".join(
     ]
 )
 
-#: Every other answer: a document that runs nothing and has no origin.
-DATA_POLICY = "sandbox"
+#: Every other answer: a document that runs nothing, has no origin and fetches
+#: nothing from elsewhere. A saved web page carries its styles, fonts and images
+#: inline, and anything it would fetch instead -- a remote image, a stylesheet --
+#: would tell whoever wrote it who opened it and when. Media may come from here,
+#: because a browser plays an audio or video file opened in a tab by fetching
+#: the file again under that file's own policy.
+DATA_POLICY = "; ".join(
+    [
+        "sandbox",
+        "default-src 'none'",
+        "img-src data:",
+        "style-src 'unsafe-inline' data:",
+        "font-src data:",
+        "media-src 'self' data:",
+    ]
+)
 
 #: ``Content-Type`` values the sandbox would stop a browser from showing at all.
 #: Matched against the whole header, because a browser reads a comma in it as

@@ -19,6 +19,7 @@ from fastapi import FastAPI
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from altero.api import security
 from altero.models import Item, Library, LibraryType, ProfileVisibility, User
 from altero.services import storage
 from altero.services.auth import get_library
@@ -301,7 +302,7 @@ class TestPublishedFiles:
         response = await client.get("/web/profiles/ada/items/FILE0004/file")
 
         assert response.headers["content-type"] == "application/octet-stream"
-        assert response.headers["content-security-policy"] == "sandbox"
+        assert response.headers["content-security-policy"] == security.DATA_POLICY
 
     async def test_an_unpublished_file_is_not(
         self,

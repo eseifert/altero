@@ -318,6 +318,8 @@ altero records which is which when the file is registered: an upload that came w
 
 Viewing an archived snapshot, through `file/view` or in the browser, shows the attachment's own file from inside the archive, as zotero.org does; the pages it links to inside the archive are not served. An archive that does not hold that file, that cannot be read as an archive, or whose list of contents is larger than 1 MiB (thousands of files) has nothing to view and answers `404`; finding the file means reading that whole list on every view. Downloading it gives the archive, named after the item's key.
 
+An attachment opened as a page runs no script and loads nothing from other sites: a saved page shows its inline styles, fonts and images, while remote images and stylesheets stay blocked so that opening it does not tell their host who read it. PDFs are left to the browser's viewer.
+
 ## Authentication and client login
 
 ### Obtaining a key

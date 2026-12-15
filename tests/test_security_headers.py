@@ -135,6 +135,24 @@ class TestAFileIsNeverAPage:
         assert response.status_code == 200
         assert "sandbox" in policy(response)
 
+    async def test_an_html_attachment_loads_nothing_from_elsewhere(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """A saved page that fetched a remote image would tell its author who
+        read it and when; a snapshot carries what it shows inline."""
+        await store(client, session, library, "HTML2345", PAGE, "text/html", "page.html")
+
+        response = await client.get("/users/1/items/HTML2345/file/view", headers=AUTH)
+
+        directives = {part.split()[0]: part.split()[1:] for part in policy(response)}
+        assert directives["default-src"] == ["'none'"]
+        for name, sources in directives.items():
+            allowed = {"'none'", "'unsafe-inline'", "data:"}
+            # A media file opened in a tab is played by fetching it again.
+            if name == "media-src":
+                allowed.add("'self'")
+            assert set(sources) <= allowed
+
     async def test_a_pdf_is_left_out_of_the_sandbox(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:
