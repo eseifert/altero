@@ -433,6 +433,11 @@ def parse_list_query(
             if name in single:
                 raise InvalidInputError(f"'{name}' is not valid for format=bib")
 
+    # Upstream's default sort depends on the format: a feed lists items by
+    # when they were added, everything else by when they last changed.
+    if response_format is Format.ATOM and default_sort == "dateModified":
+        default_sort = "dateAdded"
+
     # A direction supplied as `sort` is moved across and the default sort kept,
     # which is what the reference implementation does.
     sort = single.get("sort") or default_sort

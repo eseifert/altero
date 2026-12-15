@@ -144,6 +144,32 @@ class TestAFeed:
         assert "next" in rels
         assert "start=1" in (rels["next"] or "")
 
+    async def test_it_lists_the_newest_additions_first_by_default(
+        self, library, session: AsyncSession, client: httpx2.AsyncClient
+    ) -> None:
+        """Upstream's default sort follows the format: a feed is ordered by
+        ``dateAdded``, JSON by ``dateModified``."""
+        from datetime import datetime
+
+        from altero.models import LibraryType
+        from altero.services.auth import get_library
+
+        own = await get_library(session, LibraryType.USER, 1)
+        older = await factories.make_item(session, own, key="AAAA1111")
+        newer = await factories.make_item(session, own, key="BBBB2222")
+        older.date_added, older.date_modified = datetime(2014, 2, 4), datetime(2014, 5, 1)
+        newer.date_added, newer.date_modified = datetime(2014, 2, 5), datetime(2014, 4, 1)
+        await session.commit()
+
+        feed = parse(await client.get("/users/1/items?format=atom", headers=HEADERS))
+        listed = await client.get("/users/1/items?format=keys", headers=HEADERS)
+
+        assert [text(key) for key in feed.iterfind("atom:entry/zapi:key", NS)] == [
+            "BBBB2222",
+            "AAAA1111",
+        ]
+        assert listed.text.split() == ["AAAA1111", "BBBB2222"]
+
     async def test_an_empty_feed_still_has_an_updated(
         self, library, client: httpx2.AsyncClient
     ) -> None:

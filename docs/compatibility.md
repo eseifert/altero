@@ -467,7 +467,7 @@ Served at `/stream`, not on a separate host, and the client is pointed at it wit
 
 `format=atom` is served for items, collections, saved searches and tags, both for lists and single objects. `content` chooses what goes inside: `html` by default, or `json`, `bib`, `citation`, `csljson`, an export format, `none`, or several at once. The shapes were copied from zotero.org.
 
-As on zotero.org, a request that names no `format` is answered in Atom when it gives `content`, or when its `Accept` header lists `application/atom+xml` on its own, without a quality value.
+As on zotero.org, a request that names no `format` is answered in Atom when it gives `content`, or when its `Accept` header lists `application/atom+xml` on its own, without a quality value. A feed of items is sorted by `dateAdded` unless `sort` says otherwise; JSON is sorted by `dateModified`.
 
 Five differences, most following from decisions elsewhere on this page:
 
