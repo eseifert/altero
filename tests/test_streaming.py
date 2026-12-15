@@ -25,12 +25,14 @@ from altero.api.routes.streaming import (
     INVALID_MESSAGE,
     MAX_SUBSCRIPTIONS,
     STREAM_PATH,
+    TOO_MANY_CONNECTIONS,
     TOO_MANY_SUBSCRIPTIONS,
 )
 from altero.models import ApiKey, Library, User
 from altero.services import admin, auth, groups
 from altero.services import login as login_service
 from altero.services.streaming import RETRY_MILLISECONDS, broker
+from altero.settings import Settings
 from tests import factories
 
 KEY = "P9NiFoyLeZu2bZNvvuQPDWsd"
@@ -727,3 +729,81 @@ async def test_a_change_to_somebody_elses_access_opens_nothing(
     await connection._resync(AccessChanged(user_id=2))
 
     assert subscription.topics == {"/users/1"}
+
+
+class TestManyConnections:
+    """Thousands of sockets without a key, on one public group, each looked
+    the group up again in a session of its own, and nothing limited how many
+    anybody could open."""
+
+    @pytest.fixture
+    def settings(self, settings: Settings) -> Settings:
+        return settings.model_copy(
+            update={"streaming_max_connections": 3, "streaming_max_connections_per_address": 2}
+        )
+
+    async def test_connections_share_one_recheck(
+        self, account, session: AsyncSession, http: TestClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(streaming_route, "RECHECK_SECONDS", 0.0)
+        await factories.make_group(session, group_id=7, owner_id=1, public=True)
+        await factories.make_api_key(
+            session, key="OwnerKeyOwnerKeyOwnerKey", all_groups_read=True, all_groups_write=True
+        )
+        looked_up: list[Any] = []
+        original = streaming_route._readable_topics
+
+        async def counted(session: AsyncSession, api_key: Any) -> set[str]:
+            looked_up.append(api_key)
+            return await original(session, api_key)
+
+        with (
+            http.websocket_connect(STREAM_PATH) as first,
+            http.websocket_connect(STREAM_PATH) as second,
+        ):
+            for socket in (first, second):
+                receive(socket)
+                socket.send_text(
+                    json.dumps(
+                        {
+                            "action": "createSubscriptions",
+                            "subscriptions": [{"topics": ["/groups/7"]}],
+                        }
+                    )
+                )
+                receive(socket)
+            monkeypatch.setattr(streaming_route, "_readable_topics", counted)
+            owner = {"Zotero-API-Key": "OwnerKeyOwnerKeyOwnerKey"}
+            http.post("/groups/7/items", json=ITEM, headers=owner)
+            events = receive(first) + receive(second)
+
+        assert [event["topic"] for event in events] == ["/groups/7", "/groups/7"]
+        assert looked_up == [None]
+
+    def refused(self, http: TestClient) -> int:
+        with (
+            http.websocket_connect(STREAM_PATH) as socket,
+            pytest.raises(WebSocketDisconnect) as closed,
+        ):
+            socket.receive_text()
+        return closed.value.code
+
+    async def test_one_address_may_open_only_so_many(self, account, http: TestClient) -> None:
+        with http.websocket_connect(STREAM_PATH) as first, http.websocket_connect(STREAM_PATH):
+            receive(first)
+            assert self.refused(http) == TOO_MANY_CONNECTIONS
+        # Closing one makes room again.
+        with http.websocket_connect(STREAM_PATH) as socket:
+            assert receive(socket)[0]["event"] == "connected"
+
+    async def test_the_server_holds_only_so_many(
+        self, account, app: FastAPI, http: TestClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(app.state.streams, "max_per_address", 0)
+        with (
+            http.websocket_connect(STREAM_PATH),
+            http.websocket_connect(STREAM_PATH),
+            http.websocket_connect(STREAM_PATH) as third,
+        ):
+            receive(third)
+            assert self.refused(http) == TOO_MANY_CONNECTIONS

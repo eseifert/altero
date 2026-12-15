@@ -229,6 +229,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Refuse before doing any work, including before decompressing a body.
     limiter = RateLimiter(limit=settings.rate_limit, window=settings.rate_limit_window)
     app.state.rate_limiter = limiter
+    app.state.streams = streaming.Streams(
+        settings.streaming_max_connections, settings.streaming_max_connections_per_address
+    )
     app.add_middleware(RateLimitMiddleware, limiter=limiter)
 
     register_error_handlers(app)

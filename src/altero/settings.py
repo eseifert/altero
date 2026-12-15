@@ -163,6 +163,26 @@ class Settings(BaseSettings):
         description="Length of the rate-limit window, in seconds.",
     )
 
+    streaming_max_connections: int = Field(
+        default=1000,
+        ge=0,
+        description=(
+            "Streaming connections the server holds open at once. One more is "
+            "closed with 4429, which the Zotero client answers by retrying "
+            "later. Zero disables the limit."
+        ),
+    )
+    streaming_max_connections_per_address: int = Field(
+        default=20,
+        ge=0,
+        description=(
+            "Streaming connections one client address may hold open at once, "
+            "counted by the address the rate limiter uses. A Zotero client "
+            "opens one; raise this when many clients share an address. Zero "
+            "disables the limit."
+        ),
+    )
+
     trash_retention_days: int = Field(
         default=0,
         ge=0,

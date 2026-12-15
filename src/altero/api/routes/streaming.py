@@ -26,6 +26,9 @@ rather than leave it pointing there.
 import asyncio
 import json
 import logging
+from collections import Counter
+from collections.abc import Callable, Generator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -81,8 +84,18 @@ MAX_SUBSCRIPTIONS = 50
 
 #: How long a subscription's credential is believed before it is looked up
 #: again. A key revoked or an account suspended stops reaching the socket
-#: within this, whether or not anything announced it.
+#: within this and :data:`SHARED_SECONDS`, whether or not anything announced it.
 RECHECK_SECONDS = 60.0
+
+#: How long one look at what a credential may read answers for every
+#: connection that rechecks it. Each connection rechecks on its own clock, and
+#: two thousand without a key on one public group each opened a session to
+#: list the public libraries, which held up unrelated requests for seconds.
+SHARED_SECONDS = 5.0
+
+#: Sent to a connection over the server's limits. The client reconnects after
+#: it with its usual backoff, where any other 44xx code makes it give up.
+TOO_MANY_CONNECTIONS = 4429
 
 
 @dataclass(slots=True)
@@ -157,6 +170,69 @@ async def _readable_topics(session: AsyncSession, api_key: auth.Credential | Non
             topics.add(topic_for(library))
 
     return topics
+
+
+class Streams:
+    """What the open sockets share: how many there are, and what each credential may read."""
+
+    def __init__(self, max_connections: int, max_per_address: int) -> None:
+        #: Zero for either is no limit.
+        self.max_connections = max_connections
+        self.max_per_address = max_per_address
+        self._open: Counter[str] = Counter()
+        self._readable: dict[str | None, tuple[float, asyncio.Task[frozenset[str] | None]]] = {}
+
+    @contextmanager
+    def admit(self, address: str) -> Generator[bool]:
+        """Count a connection from ``address`` while it is held; yield whether it fits."""
+        if (self.max_connections and self._open.total() >= self.max_connections) or (
+            self.max_per_address and self._open[address] >= self.max_per_address
+        ):
+            yield False
+            return
+        self._open[address] += 1
+        try:
+            yield True
+        finally:
+            self._open[address] -= 1
+            if not self._open[address]:
+                del self._open[address]
+
+    async def readable(
+        self, open_session: Callable[[], Any], api_key: str | None
+    ) -> frozenset[str] | None:
+        """Return the topics ``api_key`` may read, or ``None`` if it no longer authenticates.
+
+        One lookup serves every caller within :data:`SHARED_SECONDS`, including
+        those arriving while it runs. It is a task of its own, so a connection
+        that closes while waiting does not cancel it for the others.
+        """
+        now = asyncio.get_running_loop().time()
+        held = self._readable.get(api_key)
+        if held is None or now - held[0] >= SHARED_SECONDS or _failed(held[1]):
+            expired = [key for key, (at, _) in self._readable.items() if now - at >= SHARED_SECONDS]
+            for stale in expired:
+                del self._readable[stale]
+            held = (now, asyncio.create_task(_look_up(open_session, api_key)))
+            self._readable[api_key] = held
+        return await asyncio.shield(held[1])
+
+
+def _failed(task: asyncio.Task[Any]) -> bool:
+    return task.done() and (task.cancelled() or task.exception() is not None)
+
+
+async def _look_up(open_session: Callable[[], Any], api_key: str | None) -> frozenset[str] | None:
+    async with open_session() as session:
+        credential = None
+        if api_key is not None:
+            try:
+                credential = await auth.authenticate(session, api_key)
+            except ForbiddenError:
+                return None
+            if credential is None:
+                return None
+        return frozenset(await _readable_topics(session, credential))
 
 
 class Connection:
@@ -355,7 +431,8 @@ class Connection:
         long as the socket stayed open; so did a member removed from a group,
         and a connection without a key watching a group made private. Asked of
         a subscription at most once a minute, so a busy library does not cost
-        a lookup per event.
+        a lookup per event, and looked up once for all the connections asking
+        about the same credential.
         """
         now = asyncio.get_running_loop().time()
         due = [
@@ -363,20 +440,16 @@ class Connection:
             for entry in self.subscriptions.values()
             if topic in entry.topics and now - entry.checked >= RECHECK_SECONDS
         ]
-        if not due:
-            return
-        async with self._session() as session:
-            for entry in due:
-                credential = None
-                if entry.api_key is not None:
-                    if not await self._still_valid(session, entry):
-                        await self._withdraw(entry)
-                        continue
-                    credential = await auth.authenticate(session, entry.api_key)
-                if topic not in await _readable_topics(session, credential):
-                    entry.topics.discard(topic)
-                    await self._announce("topicRemoved", entry, topic)
-                entry.checked = now
+        streams: Streams = self.websocket.app.state.streams
+        for entry in due:
+            readable = await streams.readable(self._session, entry.api_key)
+            if readable is None:
+                await self._withdraw(entry)
+                continue
+            if topic not in readable:
+                entry.topics.discard(topic)
+                await self._announce("topicRemoved", entry, topic)
+            entry.checked = now
 
     async def _still_valid(self, session: AsyncSession, entry: Subscription) -> bool:
         try:
@@ -446,8 +519,19 @@ class Connection:
 
 @router.websocket(STREAM_PATH)
 async def stream(websocket: WebSocket) -> None:
-    """Serve one streaming connection."""
-    await websocket.accept()
+    """Serve one streaming connection, if the server has room for it."""
+    # The address the rate limiter counts, which is the proxy's own unless
+    # `forwarded_allow_ips` names it.
+    address = websocket.client.host if websocket.client else "unknown"
+    with websocket.app.state.streams.admit(address) as admitted:
+        await websocket.accept()
+        if not admitted:
+            await websocket.close(code=TOO_MANY_CONNECTIONS, reason="Too many connections")
+            return
+        await _serve(websocket)
+
+
+async def _serve(websocket: WebSocket) -> None:
     connection = Connection(websocket)
 
     credential = websocket.headers.get(API_KEY_HEADER)
