@@ -34,6 +34,7 @@ from starlette.responses import JSONResponse, RedirectResponse, Response
 
 from altero.api import ssostate
 from altero.api.deps import SessionDep
+from altero.api.jsonbody import JsonRoute
 from altero.api.local_auth import SsoOnlyDep
 from altero.api.routes.web import (
     AuthenticatedDep,
@@ -55,7 +56,7 @@ from altero.services import (
     websessions,
 )
 
-router = APIRouter(prefix="/web", tags=["web"])
+router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
 
 
 class ProviderInput(BaseModel):

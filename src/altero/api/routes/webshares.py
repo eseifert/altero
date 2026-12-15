@@ -45,6 +45,7 @@ from starlette.responses import JSONResponse, Response
 from altero import cite, serializers
 from altero.api.deps import BaseUrlDep, SessionDep
 from altero.api.fileserving import attachment_response
+from altero.api.jsonbody import JsonRoute
 from altero.api.routes.web import CsrfDep, CurrentUserDep
 from altero.api.routes.weblibrary import render_items
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
@@ -53,7 +54,7 @@ from altero.query import ITEM_SORT_FIELDS, Direction, ListQuery, QuickSearchMode
 from altero.services import auth, items, shares
 from altero.services import collections as collections_service
 
-router = APIRouter(prefix="/web", tags=["web"])
+router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
 
 #: Largest page a shared collection will hand out at once, matching the library
 #: view's.

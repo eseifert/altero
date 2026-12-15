@@ -29,6 +29,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.responses import JSONResponse, Response
 
 from altero.api.deps import BaseUrlDep, SessionDep
+from altero.api.jsonbody import JsonRoute
 from altero.api.responses import library_headers
 from altero.api.routes.collections import render_collection
 from altero.api.routes.web import CsrfDep, CurrentUserDep
@@ -37,7 +38,7 @@ from altero.models import ActivityKind, Collection, Library, User
 from altero.services import auth, groupactivity, objectwrites, writes
 from altero.services import collections as collections_service
 
-router = APIRouter(prefix="/web", tags=["web"])
+router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
 
 #: Longest name a collection may be given. Zotero's own column is 255
 #: characters; a name is a label in a sidebar, and one that long is already

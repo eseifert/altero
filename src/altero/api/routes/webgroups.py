@@ -21,6 +21,7 @@ from starlette.responses import JSONResponse, Response
 
 from altero import serializers
 from altero.api.deps import SessionDep
+from altero.api.jsonbody import JsonRoute
 from altero.api.routes.web import CsrfDep, CurrentUserDep
 from altero.errors import InvalidInputError, NotFoundError
 from altero.models import (
@@ -35,7 +36,7 @@ from altero.models import (
 )
 from altero.services import auth, grouplog, groupprefs, groups, invitations, writes
 
-router = APIRouter(prefix="/web", tags=["web"])
+router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
 
 
 class GroupWrite(BaseModel):

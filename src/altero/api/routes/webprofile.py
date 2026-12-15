@@ -32,6 +32,7 @@ from starlette.responses import JSONResponse, Response
 from altero import cite
 from altero.api.deps import BaseUrlDep, SessionDep
 from altero.api.fileserving import attachment_response
+from altero.api.jsonbody import JsonRoute
 from altero.api.routes.web import ViewerDep
 from altero.api.routes.weblibrary import render_items
 from altero.errors import NotFoundError
@@ -39,7 +40,7 @@ from altero.models import Library, User
 from altero.query import ITEM_SORT_FIELDS, Direction, ListQuery, QuickSearchMode, default_direction
 from altero.services import items, profiles
 
-router = APIRouter(prefix="/web", tags=["web"])
+router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
 
 #: Largest page of publications the interface will ask for at once, matching
 #: the library view's.

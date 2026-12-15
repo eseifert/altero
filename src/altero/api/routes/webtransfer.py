@@ -29,6 +29,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 
 from altero.api.deps import SessionDep
+from altero.api.jsonbody import JsonRoute
 from altero.api.local_auth import SsoOnlyDep
 from altero.api.routes.web import AuthenticatedDep, CsrfDep, CurrentUserDep
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
@@ -37,7 +38,7 @@ from altero.services import account, groups, transfer
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/web", tags=["web"])
+router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
 
 #: Read from the upload a megabyte at a time rather than in one string. An
 #: archive carries every attachment in the library, so its size is the size of

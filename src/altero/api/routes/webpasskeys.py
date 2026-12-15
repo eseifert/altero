@@ -28,6 +28,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from altero.api.deps import SessionDep
+from altero.api.jsonbody import JsonRoute
 from altero.api.local_auth import require_local_auth
 from altero.api.routes.web import (
     AuthenticatedDep,
@@ -41,7 +42,7 @@ from altero.errors import ForbiddenError
 from altero.models import PasskeyCredential, User
 from altero.services import account, passkeys, websessions
 
-router = APIRouter(prefix="/web", tags=["web"])
+router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
 
 
 class Ceremony(BaseModel):

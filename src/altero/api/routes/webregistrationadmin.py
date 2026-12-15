@@ -6,13 +6,14 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from altero.api.deps import SessionDep
+from altero.api.jsonbody import JsonRoute
 from altero.api.local_auth import SsoOnlyDep
 from altero.api.routes.web import AuthenticatedDep, CsrfDep
 from altero.api.routes.webadmin import AdministratorDep
 from altero.api.routes.webregistration import _policy
 from altero.services import account, registrationadmission, registrations
 
-router = APIRouter(prefix="/web/admin/registrations", tags=["web"])
+router = APIRouter(prefix="/web/admin/registrations", tags=["web"], route_class=JsonRoute)
 
 
 class Decision(BaseModel):

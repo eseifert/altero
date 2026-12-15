@@ -26,6 +26,7 @@ from pydantic import BaseModel, Field
 from starlette.responses import JSONResponse, Response
 
 from altero.api.deps import SessionDep
+from altero.api.jsonbody import JsonRoute
 from altero.api.local_auth import SsoOnlyDep
 from altero.api.routes.web import AuthenticatedDep, CsrfDep, CurrentUserDep
 from altero.errors import InvalidInputError, NotFoundError
@@ -33,7 +34,7 @@ from altero.models import LoginSession, User
 from altero.services import account, admin
 from altero.services import login as login_service
 
-router = APIRouter(prefix="/web", tags=["web"])
+router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
 
 
 class Approval(BaseModel):

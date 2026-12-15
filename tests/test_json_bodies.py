@@ -7,14 +7,21 @@ string cut in the middle of an emoji. Upstream's ``jsonDecode`` answers all of
 them with ``400 "JSON Error: ..."``.
 """
 
+import importlib
+import pkgutil
+
 import httpx2
 import pytest
+from fastapi import params
+from fastapi.routing import APIRoute
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.api.jsonbody import MAX_DEPTH
+from altero.api import routes
+from altero.api.jsonbody import MAX_DEPTH, JsonRoute
 from altero.models import Library, LibraryType
 from altero.services.auth import get_library
-from tests.factories import make_api_key, make_user
+from tests.factories import make_api_key, make_item, make_user
+from tests.test_web_routes import csrf_headers, register
 
 KEY = "P9NiFoyLeZu2bZNvvuQPDWsd"
 JSON = {"Zotero-API-Key": KEY, "Content-Type": "application/json"}
@@ -69,3 +76,81 @@ async def test_a_whole_emoji_is_stored(client: httpx2.AsyncClient, library: Libr
     )
 
     assert response.json()["successful"]["0"]["data"]["title"] == "\N{BOOKS}"
+
+
+@pytest.mark.parametrize("constant", ["NaN", "Infinity", "-Infinity"])
+async def test_a_number_json_has_no_spelling_for_is_refused(
+    client: httpx2.AsyncClient, library: Library, constant: str
+) -> None:
+    """Python's parser reads them; PHP's ``json_decode`` calls them a syntax error.
+
+    Read, they were stored, and a setting holding one failed every later
+    listing of the settings with a 500, since no JSON response can carry it.
+    """
+    setting = f'{{"tagColors": {{"value": [{{"name": "a", "color": {constant}}}]}}}}'
+    item = f'[{{"itemType": "book", "title": {constant}}}]'
+
+    refused = [
+        await client.post("/users/1/settings", headers=JSON, content=setting),
+        await client.post("/users/1/items", headers=JSON, content=item),
+    ]
+
+    for response in refused:
+        assert response.status_code == 400
+        assert response.text == "JSON Error: Syntax error, malformed JSON"
+    listing = await client.get("/users/1/settings", headers=JSON)
+    assert listing.status_code == 200
+    assert listing.json() == {}
+
+
+async def test_full_text_counts_must_be_numbers_json_can_spell(
+    client: httpx2.AsyncClient, session: AsyncSession, library: Library
+) -> None:
+    await make_item(session, library, key="AAAA2345", item_type="attachment")
+
+    response = await client.put(
+        "/users/1/items/AAAA2345/fulltext",
+        headers=JSON,
+        content=b'{"content": "text", "indexedChars": Infinity, "totalChars": 4}',
+    )
+
+    assert response.status_code == 400
+    assert response.text == "JSON Error: Syntax error, malformed JSON"
+
+
+async def test_the_browser_reads_its_bodies_by_the_same_rules(client: httpx2.AsyncClient) -> None:
+    assert (await register(client)).status_code == 201
+    library_id = (await client.get("/web/libraries")).json()[0]["id"]
+    item = await client.post(
+        f"/web/libraries/{library_id}/items",
+        json={"itemType": "book"},
+        headers=csrf_headers(client),
+    )
+    key, version = item.json()["key"], item.json()["version"]
+
+    response = await client.patch(
+        f"/web/libraries/{library_id}/items/{key}",
+        content=(
+            f'{{"version": {version}, "creators": '
+            '[{"creatorType": "author", "firstName": NaN, "lastName": "Lovelace"}]}'
+        ),
+        headers=csrf_headers(client) | {"Content-Type": "application/json"},
+    )
+
+    assert response.status_code == 400
+    assert "JSON Error: Syntax error, malformed JSON" in response.text
+
+
+def test_every_route_with_a_json_body_reads_it_by_those_rules() -> None:
+    """A router made without ``route_class=JsonRoute`` would read NaN again."""
+    plain = [
+        route.path
+        for module in pkgutil.iter_modules(routes.__path__)
+        for route in importlib.import_module(f"{routes.__name__}.{module.name}").router.routes
+        if isinstance(route, APIRoute)
+        and route.body_field is not None
+        and not isinstance(route.body_field.field_info, params.Form)
+        and not isinstance(route, JsonRoute)
+    ]
+
+    assert plain == []

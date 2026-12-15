@@ -37,6 +37,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from altero.api.deps import SessionDep
+from altero.api.jsonbody import JsonRoute
 from altero.api.local_auth import SsoOnlyDep
 from altero.api.routes.web import AuthenticatedDep, CsrfDep, CurrentUserDep
 from altero.errors import AlteroError, ForbiddenError, InvalidInputError
@@ -45,7 +46,7 @@ from altero.services import account, auth, migrations, transfer, zoteroapi, zote
 
 logger = logging.getLogger(__name__)
 
-router = APIRouter(prefix="/web", tags=["web"])
+router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
 
 #: How long to wait on api.zotero.org. Generous on reads because a page of a
 #: hundred items with their notes is not small, and a file may be a book.

@@ -82,6 +82,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from altero.api.deps import BaseUrlDep, SessionDep, UploadLimitDep
+from altero.api.jsonbody import JsonRoute
 from altero.api.responses import library_headers
 from altero.api.routes.web import CsrfDep, CurrentUserDep
 from altero.db import chunked
@@ -114,7 +115,7 @@ from altero.services import collections as collections_service
 from altero.services import items as items_service
 from altero.services import merge as merge_service
 
-router = APIRouter(prefix="/web", tags=["web"])
+router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
 
 
 #: Properties of an item that an edit may not name, in ``fields`` or beside it.

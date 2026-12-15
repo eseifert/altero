@@ -19,6 +19,7 @@ gained a capability worth naming.
 - Keep password, confirmation and invitation link tokens out of access logs by carrying them after `#` and sending them in a body.
 - Refuse a username that differs from another only in letter case; existing pairs keep signing in by their exact spelling.
 - Stop sign-in backoff from revealing which email address belongs to which username.
+- Refuse `NaN` and `Infinity` in request bodies, as zotero.org does, instead of storing values every later listing fails on.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

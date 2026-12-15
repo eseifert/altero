@@ -23,12 +23,13 @@ from starlette.requests import Request
 from starlette.responses import Response, StreamingResponse
 
 from altero.api.deps import SessionDep
+from altero.api.jsonbody import JsonRoute
 from altero.api.routes.web import SESSION_COOKIE, CurrentUserDep
 from altero.models import Library
 from altero.services import auth, websessions
 from altero.services.streaming import AccessChanged, TopicUpdated, broker, topic_for
 
-router = APIRouter(prefix="/web", tags=["web"])
+router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
 
 #: How long a quiet feed waits before saying it is still there, and asking
 #: again whether its reader may still listen: a session signed out or

@@ -23,6 +23,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.responses import JSONResponse, Response
 
 from altero.api.deps import SessionDep
+from altero.api.jsonbody import JsonRoute
 from altero.api.responses import library_headers
 from altero.api.routes.web import CsrfDep, CurrentUserDep
 from altero.errors import ForbiddenError, NotFoundError
@@ -30,7 +31,7 @@ from altero.models import Library, User
 from altero.services import auth, objectwrites, writes
 from altero.services import tags as tags_service
 
-router = APIRouter(prefix="/web", tags=["web"])
+router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
 
 
 class TagRename(BaseModel):

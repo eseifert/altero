@@ -30,13 +30,14 @@ from pydantic import BaseModel, Field
 from starlette.responses import JSONResponse, Response
 
 from altero.api.deps import SessionDep
+from altero.api.jsonbody import JsonRoute
 from altero.api.local_auth import SsoOnlyDep
 from altero.api.routes.web import AuthenticatedDep, CsrfDep, CurrentUserDep
 from altero.api.spa import MOUNT_PATH
 from altero.errors import InvalidInputError
 from altero.services import account, oauthserver
 
-router = APIRouter(prefix="/web/oauth", tags=["web"])
+router = APIRouter(prefix="/web/oauth", tags=["web"], route_class=JsonRoute)
 
 
 class DeviceCode(BaseModel):

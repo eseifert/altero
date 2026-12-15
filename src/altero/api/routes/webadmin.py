@@ -27,6 +27,7 @@ from starlette.responses import JSONResponse, Response
 
 from altero import API_VERSION, __version__
 from altero.api.deps import SessionDep
+from altero.api.jsonbody import JsonRoute
 from altero.api.local_auth import SsoOnlyDep, require_local_auth
 from altero.api.routes import web
 from altero.api.routes.web import AuthenticatedDep, CsrfDep, CurrentUserDep
@@ -46,7 +47,7 @@ from altero.services import (
 )
 from altero.services.mail import Message
 
-router = APIRouter(prefix="/web/admin", tags=["web"])
+router = APIRouter(prefix="/web/admin", tags=["web"], route_class=JsonRoute)
 
 
 async def get_administrator(user: CurrentUserDep) -> User:

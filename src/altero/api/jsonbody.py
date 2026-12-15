@@ -5,16 +5,27 @@
 in the middle of a string. Upstream decodes every body with ``jsonDecode``,
 which answers ``400 "JSON Error: ..."`` and refuses nesting past 20 levels.
 
-Two things a parser accepts are refused too, because they fail later and worse:
-a lone UTF-16 surrogate, which ``JSON.stringify`` writes for a string cut in the
-middle of an emoji and which no database can store, and nesting deep enough to
-exhaust the stack.
+Three things Python's parser accepts are refused too, because they fail later
+and worse: a lone UTF-16 surrogate, which ``JSON.stringify`` writes for a string
+cut in the middle of an emoji and which no database can store; nesting deep
+enough to exhaust the stack; and ``NaN``, ``Infinity`` and ``-Infinity``, which
+are not JSON -- PHP's ``json_decode`` calls them a syntax error -- and which no
+response can carry once stored, so that one in a setting failed every later
+listing of the settings.
+
+The browser's routes read their bodies by the same rules: they declare them as
+models, which FastAPI parses with ``request.json()``, and :class:`JsonRoute`
+hands them a request whose ``json()`` is :func:`decode`.
 """
 
 import json
-from typing import Any
+from collections.abc import Callable, Coroutine
+from typing import Any, NoReturn
 
+from fastapi import HTTPException
+from fastapi.routing import APIRoute
 from starlette.requests import Request
+from starlette.responses import Response
 
 from altero.errors import InvalidInputError
 
@@ -42,11 +53,14 @@ def _check(value: Any, depth: int) -> None:
             _check(entry, depth + 1)
 
 
-async def read_json(request: Request) -> Any:
-    """Return the request's body decoded, or raise :class:`InvalidInputError`."""
-    body = await request.body()
+def _refuse_constant(name: str) -> NoReturn:
+    raise ValueError(f"{name} is not JSON")
+
+
+def decode(body: bytes) -> Any:
+    """Return ``body`` decoded, or raise :class:`InvalidInputError`."""
     try:
-        value = json.loads(body)
+        value = json.loads(body, parse_constant=_refuse_constant)
     except RecursionError:
         raise InvalidInputError("JSON Error: Maximum stack depth exceeded") from None
     except UnicodeDecodeError:
@@ -55,3 +69,31 @@ async def read_json(request: Request) -> Any:
         raise InvalidInputError("JSON Error: Syntax error, malformed JSON") from None
     _check(value, 1)
     return value
+
+
+async def read_json(request: Request) -> Any:
+    """Return the request's body decoded, or raise :class:`InvalidInputError`."""
+    return decode(await request.body())
+
+
+class _JsonRequest(Request):
+    async def json(self) -> Any:
+        if not hasattr(self, "_json"):
+            try:
+                self._json = decode(await self.body())
+            except InvalidInputError as error:
+                # FastAPI answers anything but this with a message of its own.
+                raise HTTPException(400, error.message) from None
+        return self._json
+
+
+class JsonRoute(APIRoute):
+    """A route whose JSON body is read by :func:`decode`, for ``route_class``."""
+
+    def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
+        handler = super().get_route_handler()
+
+        async def handle(request: Request) -> Response:
+            return await handler(_JsonRequest(request.scope, request.receive))
+
+        return handle

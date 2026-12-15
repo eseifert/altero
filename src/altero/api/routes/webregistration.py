@@ -16,6 +16,7 @@ from starlette.responses import JSONResponse, Response
 
 from altero.api import cookies
 from altero.api.deps import SessionDep
+from altero.api.jsonbody import JsonRoute
 from altero.api.local_auth import require_local_auth
 from altero.api.routes.web import _client_address
 from altero.services import (
@@ -29,7 +30,7 @@ from altero.services import (
 from altero.services.registrationaccess import ApplicantStatus
 from altero.services.registrationpolicy import RegistrationPolicy
 
-router = APIRouter(prefix="/web/registration", tags=["web"])
+router = APIRouter(prefix="/web/registration", tags=["web"], route_class=JsonRoute)
 COOKIE = "altero_applicant"
 CSRF_COOKIE = "altero_applicant_csrf"
 COOKIE_PATH = "/web/registration"

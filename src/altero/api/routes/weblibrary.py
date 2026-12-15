@@ -26,6 +26,7 @@ from starlette.responses import FileResponse, JSONResponse, Response
 from altero import __version__, cite, serializers
 from altero.api.deps import BaseUrlDep, SessionDep, UploadLimitDep
 from altero.api.fileserving import attachment_response
+from altero.api.jsonbody import JsonRoute
 from altero.api.responses import CONTENT_TYPES
 from altero.api.routes.web import CurrentUserDep
 from altero.errors import NotFoundError
@@ -51,7 +52,7 @@ from altero.services import (
     tags,
 )
 
-router = APIRouter(prefix="/web", tags=["web"])
+router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
 
 #: Largest page the interface will ask for at once.
 MAX_LIMIT = 100
