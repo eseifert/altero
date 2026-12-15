@@ -115,6 +115,7 @@ gained a capability worth naming.
 - Narrow tag listings to manual or automatic tags with `tagType`, as zotero.org does, instead of ignoring it.
 - Refuse a `PUT` or `PATCH` to a missing object with 412 when it states a version, and a `PATCH` stating none with 404.
 - Sort items by the date read from their date field, so `May 2, 2014` follows `2013-12-01`, as zotero.org does.
+- Compatibility checks pin dataserver c767845; its storage hash fix and read-aloud header need no change here.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

@@ -1,6 +1,6 @@
 # Reviewed source evidence; statuses are source comparisons, not live API tests.
 [dataserver]
-revision = "a30cfeee27b28ca450fcfc39ebb9415c972f9329"
+revision = "c76784514a6323542941a9bdeae35eb284070bea"
 
 [files]
 "controllers/KeysController.php" = "60c381c592c290776efe84c95083d43f2ce655e3c75b5ad94fc9024deddf3660"
@@ -16,9 +16,9 @@ revision = "a30cfeee27b28ca450fcfc39ebb9415c972f9329"
 "model/FullText.inc.php" = "8588013fd937925aef48f0db45a5aa46d6d29b8dd091f5688bae17c8b4519f17"
 "model/Group.inc.php" = "22951a88934ef9c90c75db44e038adc6339244ec62ec919a3f17175dd302ea5f"
 "model/Results.inc.php" = "68d3cbca0d2375768aec09f11e8521bcc5ac3255225f71c97a0fa1971bf18b9e"
-"model/Storage.inc.php" = "ced5599e6be66f65768658bc54439432bea40176c2f96e941976706bf3b1abfb"
+"model/Storage.inc.php" = "d00e1b0d343904e4e5f3daa4967757e3b08fe9e8194ba2df87a14fce523b991b"
 "model/Items.inc.php" = "75098477e76a9d84df70be0097eb685217154a5afdd0155aa2dd2a4d993e2bbe"
-"controllers/ApiController.php" = "384e7a5dad944450b4c2137bd1dde0ab04c1c34b0aabe2d3d01959cdf0bc1b41"
+"controllers/ApiController.php" = "9688882d2bf94153d092fd8a850e11d856daeca39f3fafea60b3ef738de3352d"
 
 [[checks]]
 name = "group-listing"
