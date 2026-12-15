@@ -217,6 +217,37 @@ class TestANoteIsHiddenWithoutNotesAccess:
         assert "private" in [entry["tag"] for entry in full.json()]
         assert "private" not in [entry["tag"] for entry in scoped.json()]
 
+    async def test_the_library_s_tags_and_a_collection_s_count_still_include_it(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        """As upstream counts them: neither ``Zotero_Tags::search`` nor
+        ``Zotero_Collection::numItems`` asks the key about notes. Documented
+        in docs/compatibility.md; a change here is a deliberate departure."""
+        await client.patch(
+            f"/users/1/items/{LOOSE}",
+            headers=WITH | {"If-Unmodified-Since-Version": "1"},
+            json={"tags": [{"tag": "private"}]},
+        )
+        made = await client.post(
+            "/users/1/collections",
+            headers=WITH | {"If-Unmodified-Since-Version": "11"},
+            json=[{"name": "Reading"}],
+        )
+        collection = made.json()["successful"]["0"]["key"]
+        await client.patch(
+            f"/users/1/items/{LOOSE}",
+            headers=WITH | {"If-Unmodified-Since-Version": "11"},
+            json={"collections": [collection]},
+        )
+
+        listed = (await client.get("/users/1/tags", headers=WITHOUT)).json()
+        single = await client.get("/users/1/tags/private", headers=WITHOUT)
+        counted = await client.get(f"/users/1/collections/{collection}", headers=WITHOUT)
+
+        assert [entry["meta"]["numItems"] for entry in listed if entry["tag"] == "private"] == [1]
+        assert single.status_code == 200
+        assert counted.json()["meta"]["numItems"] == 1
+
     async def test_a_note_s_own_tags_are_not_found(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:
