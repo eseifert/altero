@@ -48,6 +48,10 @@ Zotero receives an API key that covers the account's personal and group librarie
 <img src="assets/screenshots/link-account-light.png#gh-light-mode-only" width="433" alt="The approval page asking to connect Zotero to the account">
 <img src="assets/screenshots/link-account-dark.png#gh-dark-mode-only" width="433" alt="The approval page asking to connect Zotero to the account">
 
+Approve only a request you started yourself in Zotero a moment ago. The page
+shows when and from which network address the request was started, and what
+the client called itself; never approve a link somebody else sent you.
+
 Approval requires fresh identity confirmation. Enter your password when asked,
 or use **Confirm with &lt;provider&gt;** for a provider-linked account without a
 password. Complete the approval within five minutes of provider confirmation.

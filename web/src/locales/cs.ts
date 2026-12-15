@@ -982,4 +982,8 @@ export default {
     'Klíč „{name}“ byl zneplatněn a okamžitě přestává fungovat.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Zadávejte pouze kód ze zařízení, které sami používáte. Nikdy nezadávejte kód, který vám někdo poslal.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Pokračujte, jen pokud jste právě sami začali připojovat Zotero. Nikdy neschvalujte odkaz, který vám někdo poslal.',
+  'Requested {time} from {address}.': 'Vyžádáno {time} z adresy {address}.',
+  'That is not the address this browser is using.': 'To není adresa, kterou používá tento prohlížeč.',
 }

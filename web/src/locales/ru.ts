@@ -972,4 +972,8 @@ export default {
     '«{name}» отозван и немедленно перестаёт работать.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Вводите только код с устройства, которым пользуетесь сами. Никогда не вводите код, который вам кто-то прислал.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Продолжайте, только если вы сами только что начали подключение Zotero. Никогда не подтверждайте ссылку, которую вам кто-то прислал.',
+  'Requested {time} from {address}.': 'Запрошено {time} с адреса {address}.',
+  'That is not the address this browser is using.': 'Это не тот адрес, который использует этот браузер.',
 }

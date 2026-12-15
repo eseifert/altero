@@ -926,4 +926,8 @@ export default {
   '“{name}” was revoked and stops working immediately.': '“{name}” 키를 폐기했습니다. 즉시 사용할 수 없게 됩니다.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     '직접 사용 중인 기기의 코드만 입력하세요. 다른 사람이 보낸 코드는 절대 입력하지 마세요.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Zotero 연결을 방금 직접 시작한 경우에만 계속하세요. 다른 사람이 보낸 링크는 절대 승인하지 마세요.',
+  'Requested {time} from {address}.': '{time}에 {address}에서 요청됨.',
+  'That is not the address this browser is using.': '이 브라우저가 사용하는 주소가 아닙니다.',
 }

@@ -899,4 +899,8 @@ export default {
   'Know who you are': 'あなたが誰かを知る',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     '自分で使用しているデバイスのコードだけを入力してください。他人から送られたコードは決して入力しないでください。',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Zotero の接続を自分で開始したばかりの場合にのみ続行してください。他人から送られたリンクは決して承認しないでください。',
+  'Requested {time} from {address}.': '{time} に {address} から要求されました。',
+  'That is not the address this browser is using.': 'このブラウザーが使用しているアドレスではありません。',
 }

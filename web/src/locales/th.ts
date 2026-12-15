@@ -961,4 +961,8 @@ export default {
     'เพิกถอน “{name}” แล้ว และจะหยุดทำงานทันที',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'ป้อนเฉพาะรหัสจากอุปกรณ์ที่คุณใช้งานเองเท่านั้น อย่าป้อนรหัสที่ผู้อื่นส่งมาให้คุณเด็ดขาด',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'ดำเนินการต่อเฉพาะเมื่อคุณเพิ่งเริ่มเชื่อมต่อ Zotero ด้วยตนเองเท่านั้น อย่าอนุมัติลิงก์ที่ผู้อื่นส่งมาให้คุณเด็ดขาด',
+  'Requested {time} from {address}.': 'ขอเมื่อ {time} จาก {address}',
+  'That is not the address this browser is using.': 'นี่ไม่ใช่ที่อยู่ที่เบราว์เซอร์นี้ใช้',
 }

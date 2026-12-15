@@ -979,4 +979,8 @@ export default {
     '“{name}” was revoked and stops working immediately.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Only enter a code from a device you are using yourself. Never enter one somebody sent you.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.',
+  'Requested {time} from {address}.': 'Requested {time} from {address}.',
+  'That is not the address this browser is using.': 'That is not the address this browser is using.',
 }

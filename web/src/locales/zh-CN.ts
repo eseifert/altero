@@ -927,4 +927,8 @@ export default {
   '“{name}” was revoked and stops working immediately.': '“{name}”已被吊销，立即失效。',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     '只输入你自己正在使用的设备上显示的代码。切勿输入别人发给你的代码。',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    '只有在你刚刚亲自开始连接 Zotero 时才继续。切勿批准别人发给你的链接。',
+  'Requested {time} from {address}.': '于 {time} 从 {address} 发起请求。',
+  'That is not the address this browser is using.': '这不是此浏览器正在使用的地址。',
 }

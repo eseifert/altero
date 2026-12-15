@@ -100,7 +100,13 @@ async def start_login_session(
         isinstance(user_id, bool) or not isinstance(user_id, int) or not 0 < user_id <= MAX_ID
     ):
         raise InvalidInputError("Invalid 'userID'")
-    login = await login_service.start_session(session, user_id)
+    login = await login_service.start_session(
+        session,
+        user_id,
+        # Shown on the page that approves it, for whoever is sent its link.
+        address=request.client.host if request.client else "",
+        user_agent=request.headers.get("user-agent", ""),
+    )
 
     return JSONResponse(
         {

@@ -987,4 +987,8 @@ export default {
     'Binawi ang “{name}” at agad itong titigil sa paggana.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Ilagay lamang ang code mula sa device na ikaw mismo ang gumagamit. Huwag kailanman ilagay ang code na ipinadala sa iyo ng iba.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Magpatuloy lamang kung ikaw mismo ang kasisimula pa lang ng pagkonekta sa Zotero. Huwag kailanman aprubahan ang link na ipinadala sa iyo ng iba.',
+  'Requested {time} from {address}.': 'Hiniling noong {time} mula sa {address}.',
+  'That is not the address this browser is using.': 'Hindi ito ang address na ginagamit ng browser na ito.',
 }

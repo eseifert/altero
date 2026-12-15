@@ -23,6 +23,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Body, HTTPException
 from pydantic import BaseModel, Field
+from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from altero.api.deps import SessionDep
@@ -91,10 +92,18 @@ async def _refusal(session: SessionDep, record: LoginSession, user: User) -> str
 
 
 @router.get("/link/{token}")
-async def read_link_request(session: SessionDep, user: CurrentUserDep, token: str) -> Response:
-    """Describe a pending client login, for the confirmation screen."""
+async def read_link_request(
+    request: Request, session: SessionDep, user: CurrentUserDep, token: str
+) -> Response:
+    """Describe a pending client login, for the confirmation screen.
+
+    Including when and from where it was started. Anybody can start one and
+    send its link to somebody signed in here, so the screen says what it can
+    to tell a request made on this person's own computer from somebody else's.
+    """
     record = await _pending(session, token)
     reason = await _refusal(session, record, user)
+    here = request.client.host if request.client else ""
 
     return JSONResponse(
         {
@@ -103,6 +112,10 @@ async def read_link_request(session: SessionDep, user: CurrentUserDep, token: st
             "expiresInSeconds": _seconds_left(record),
             "canApprove": reason is None,
             "reason": reason,
+            "requested": record.created.isoformat() + "Z",
+            "address": record.address,
+            "userAgent": record.user_agent,
+            "sameAddress": bool(record.address) and record.address == here,
         }
     )
 

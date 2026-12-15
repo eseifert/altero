@@ -37,3 +37,9 @@ class LoginSession(Base):
         ForeignKey("api_keys.id", ondelete="SET NULL"), index=True
     )
     created: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), index=True)
+    #: Where the request to sign in came from, and what it called itself, for
+    #: the page that approves it: anybody can start one and send its link to
+    #: somebody else. Kept no longer than the session, which is swept once it
+    #: has expired.
+    address: Mapped[str] = mapped_column(String(45), default="", server_default="")
+    user_agent: Mapped[str] = mapped_column(String(255), default="", server_default="")

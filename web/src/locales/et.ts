@@ -976,4 +976,8 @@ export default {
     '„{name}“ tühistati ja see lakkab kohe töötamast.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Sisestage ainult kood seadmest, mida ise kasutate. Ärge kunagi sisestage koodi, mille keegi teile saatis.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Jätkake ainult siis, kui alustasite just ise Zotero ühendamist. Ärge kunagi kinnitage linki, mille keegi teile saatis.',
+  'Requested {time} from {address}.': 'Taotletud {time} aadressilt {address}.',
+  'That is not the address this browser is using.': 'See pole aadress, mida see brauser kasutab.',
 }

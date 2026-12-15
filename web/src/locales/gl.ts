@@ -977,4 +977,8 @@ export default {
   'Know who you are': 'Saber quen es',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Introduce só un código dun dispositivo que esteas a usar ti. Non introduzas nunca un código que alguén che enviase.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Continúa só se acabas de comezar ti a conectar Zotero. Non aprobes nunca unha ligazón que alguén che enviase.',
+  'Requested {time} from {address}.': 'Solicitado o {time} desde {address}.',
+  'That is not the address this browser is using.': 'Non é o enderezo que usa este navegador.',
 }

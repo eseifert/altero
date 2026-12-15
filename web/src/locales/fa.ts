@@ -827,4 +827,8 @@ export default {
   "“{name}” was revoked and stops working immediately.": "«{name}» لغو شد و فوراً از کار افتاد.",
   "Only enter a code from a device you are using yourself. Never enter one somebody sent you.":
     "فقط کد دستگاهی را وارد کنید که خودتان از آن استفاده می‌کنید. هرگز کدی را که کسی برایتان فرستاده وارد نکنید.",
+  "Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.":
+    "فقط اگر خودتان همین حالا اتصال Zotero را آغاز کرده‌اید ادامه دهید. هرگز پیوندی را که کسی برایتان فرستاده تأیید نکنید.",
+  "Requested {time} from {address}.": "درخواست‌شده در {time} از {address}.",
+  "That is not the address this browser is using.": "این نشانی‌ای نیست که این مرورگر از آن استفاده می‌کند.",
 }

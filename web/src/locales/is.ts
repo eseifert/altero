@@ -975,4 +975,8 @@ export default {
     '„{name}“ var afturkallað og hættir strax að virka.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Sláðu aðeins inn kóða úr tæki sem þú ert að nota. Sláðu aldrei inn kóða sem einhver sendi þér.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Haltu aðeins áfram ef það varst þú sem varst að byrja að tengja Zotero. Samþykktu aldrei tengil sem einhver sendi þér.',
+  'Requested {time} from {address}.': 'Beðið um {time} frá {address}.',
+  'That is not the address this browser is using.': 'Þetta er ekki vistfangið sem þessi vafri notar.',
 }

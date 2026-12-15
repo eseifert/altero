@@ -918,4 +918,8 @@ export default {
   'Know who you are': 'Saber quem você é',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Introduza apenas o código de um dispositivo que esteja a utilizar. Nunca introduza um código que alguém lhe tenha enviado.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Continue apenas se acabou de iniciar a ligação do Zotero. Nunca aprove um link que alguém lhe tenha enviado.',
+  'Requested {time} from {address}.': 'Pedido em {time} a partir de {address}.',
+  'That is not the address this browser is using.': 'Este não é o endereço que este navegador está a utilizar.',
 }

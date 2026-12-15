@@ -983,4 +983,8 @@ export default {
     'Kľúč „{name}“ bol odvolaný a okamžite prestáva fungovať.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Zadávajte iba kód zo zariadenia, ktoré sami používate. Nikdy nezadávajte kód, ktorý vám niekto poslal.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Pokračujte, iba ak ste práve sami začali pripájať Zotero. Nikdy neschvaľujte odkaz, ktorý vám niekto poslal.',
+  'Requested {time} from {address}.': 'Vyžiadané {time} z adresy {address}.',
+  'That is not the address this browser is using.': 'To nie je adresa, ktorú používa tento prehliadač.',
 }

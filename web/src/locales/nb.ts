@@ -975,4 +975,8 @@ export default {
     '«{name}» ble tilbakekalt og slutter å virke umiddelbart.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Skriv bare inn en kode fra en enhet du selv bruker. Skriv aldri inn en kode noen har sendt deg.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Fortsett bare hvis du selv nettopp begynte å koble til Zotero. Godkjenn aldri en lenke noen har sendt deg.',
+  'Requested {time} from {address}.': 'Forespurt {time} fra {address}.',
+  'That is not the address this browser is using.': 'Det er ikke adressen denne nettleseren bruker.',
 }

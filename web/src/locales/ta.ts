@@ -991,4 +991,8 @@ export default {
     '“{name}” திரும்பப் பெறப்பட்டது, உடனடியாக வேலை செய்வதை நிறுத்தும்.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'நீங்களே பயன்படுத்தும் சாதனத்தின் குறியீட்டை மட்டும் உள்ளிடவும். யாரோ அனுப்பிய குறியீட்டை ஒருபோதும் உள்ளிட வேண்டாம்.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'நீங்களே இப்போதுதான் Zotero-வை இணைக்கத் தொடங்கியிருந்தால் மட்டும் தொடரவும். யாரோ அனுப்பிய இணைப்பை ஒருபோதும் அங்கீகரிக்க வேண்டாம்.',
+  'Requested {time} from {address}.': '{time} அன்று {address} இலிருந்து கோரப்பட்டது.',
+  'That is not the address this browser is using.': 'இது இந்த உலாவி பயன்படுத்தும் முகவரி அல்ல.',
 }

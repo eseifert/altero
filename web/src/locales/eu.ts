@@ -978,4 +978,8 @@ export default {
     '“{name}” baliogabetu da eta berehala utziko dio funtzionatzeari.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Idatzi zuk zeuk erabiltzen duzun gailu bateko kodea soilik. Ez idatzi inoiz norbaitek bidalitako koderik.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Jarraitu soilik zuk zeuk Zotero konektatzen hasi berri bazara. Ez onartu inoiz norbaitek bidalitako estekarik.',
+  'Requested {time} from {address}.': 'Eskatua: {time}, helbide honetatik: {address}.',
+  'That is not the address this browser is using.': 'Hau ez da arakatzaile honek erabiltzen duen helbidea.',
 }

@@ -605,7 +605,8 @@ sweep. Age is measured from the last server-recorded item change, rather than
 a separate time of trashing.
 
 The sweep also removes expired sessions, codes, links, invitations, download
-permissions and private undo snapshots. These have their own expiry times.
+permissions, private undo snapshots and desktop login requests, with the
+address each request came from. These have their own expiry times.
 
 Unreferenced attachment files require a separate cleanup action in **Storage**;
 timed retention does not remove them. A grace period protects files belonging

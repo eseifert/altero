@@ -828,4 +828,8 @@ export default {
   "“{name}” was revoked and stops working immediately.": "An janye izinin “{name}” kuma ya daina aiki nan take.",
   "Only enter a code from a device you are using yourself. Never enter one somebody sent you.":
     "Shigar da lambar na'urar da kake amfani da ita da kanka kawai. Kada ka taɓa shigar da lambar da wani ya aiko maka.",
+  "Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.":
+    "Ka ci gaba kawai idan kai da kanka ka fara haɗa Zotero yanzu. Kada ka taɓa amince da hanyar haɗi da wani ya aiko maka.",
+  "Requested {time} from {address}.": "An nema a {time} daga {address}.",
+  "That is not the address this browser is using.": "Wannan ba adireshin da wannan burauza ke amfani da shi ba ne.",
 }

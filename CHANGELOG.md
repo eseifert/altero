@@ -36,6 +36,7 @@ gained a capability worth naming.
 - Refuse cancelling a desktop login that has already completed, with 409 as zotero.org, instead of announcing a cancellation.
 - Keep an OAuth grant's collection or library confinement when the application is approved again for a request that reaches no library.
 - Start connecting a sign-in service account only from a CSRF-checked request, and email a notice when one is connected.
+- Warn on the desktop link page against links sent by others, and show when, from where and by what the request was made.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

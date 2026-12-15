@@ -13,6 +13,7 @@ with no password proves itself through its directory instead, which is in
 """
 
 import httpx2
+from fastapi import FastAPI
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.services import admin
@@ -57,6 +58,36 @@ class TestReadingTheRequest:
         assert body["canApprove"] is True
         assert body["requestedUserId"] is None
         assert body["expiresInSeconds"] > 0
+
+    async def test_it_says_when_and_from_where_it_was_started(
+        self, app: FastAPI, client: httpx2.AsyncClient
+    ) -> None:
+        """Anybody can start a request and send its link to somebody else, so
+        the page says what it can about where the request came from."""
+        await register(client)
+        elsewhere = httpx2.ASGITransport(app=app, client=("203.0.113.9", 4711))
+        async with httpx2.AsyncClient(transport=elsewhere, base_url="http://testserver") as zotero:
+            started = await zotero.post(
+                "/keys/sessions", headers={"User-Agent": "Zotero/7.0.11 (X11; Linux x86_64)"}
+            )
+        token = started.json()["sessionToken"]
+
+        body = (await client.get(f"/web/link/{token}")).json()
+
+        assert body["address"] == "203.0.113.9"
+        assert body["sameAddress"] is False
+        assert body["userAgent"] == "Zotero/7.0.11 (X11; Linux x86_64)"
+        assert body["requested"].endswith("Z")
+
+    async def test_it_says_when_the_address_is_this_browsers(
+        self, client: httpx2.AsyncClient
+    ) -> None:
+        await register(client)
+        token = await start_session(client)
+
+        body = (await client.get(f"/web/link/{token}")).json()
+
+        assert body["sameAddress"] is True
 
     async def test_it_needs_a_session(self, client: httpx2.AsyncClient) -> None:
         """Otherwise the page would say what exists before anyone has signed in."""

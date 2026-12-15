@@ -977,4 +977,8 @@ export default {
     '“{name}” প্রত্যাহার করা হয়েছে এবং এটি সঙ্গে সঙ্গে কাজ বন্ধ করেছে।',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'শুধু নিজে ব্যবহার করছেন এমন ডিভাইসের কোড লিখুন। কারও পাঠানো কোড কখনো লিখবেন না।',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'শুধু তখনই এগিয়ে যান যদি আপনি নিজেই এইমাত্র Zotero সংযোগ শুরু করে থাকেন। কারও পাঠানো লিঙ্ক কখনো অনুমোদন করবেন না।',
+  'Requested {time} from {address}.': '{time}-এ {address} থেকে অনুরোধ করা হয়েছে।',
+  'That is not the address this browser is using.': 'এটি এই ব্রাউজারের ব্যবহৃত ঠিকানা নয়।',
 }

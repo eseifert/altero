@@ -979,4 +979,8 @@ export default {
     '“{name}” telah dicabut dan langsung berhenti berfungsi.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Masukkan hanya kode dari perangkat yang Anda gunakan sendiri. Jangan pernah memasukkan kode yang dikirim seseorang kepada Anda.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Lanjutkan hanya jika Anda sendiri baru saja mulai menghubungkan Zotero. Jangan pernah menyetujui tautan yang dikirim seseorang kepada Anda.',
+  'Requested {time} from {address}.': 'Diminta {time} dari {address}.',
+  'That is not the address this browser is using.': 'Itu bukan alamat yang digunakan browser ini.',
 }

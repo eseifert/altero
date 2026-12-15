@@ -936,4 +936,8 @@ export default {
   '“{name}” was revoked and stops working immediately.': 'Raktas „{name}“ atšauktas ir iš karto nustoja veikti.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Įveskite tik kodą iš įrenginio, kurį naudojate patys. Niekada neįveskite kodo, kurį jums kas nors atsiuntė.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Tęskite tik tuo atveju, jei ką tik patys pradėjote jungti Zotero. Niekada nepatvirtinkite nuorodos, kurią jums kas nors atsiuntė.',
+  'Requested {time} from {address}.': 'Užklausta {time} iš {address}.',
+  'That is not the address this browser is using.': 'Tai ne tas adresas, kurį naudoja ši naršyklė.',
 }

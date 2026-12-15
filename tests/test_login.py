@@ -322,6 +322,31 @@ class TestLoginSession:
         assert response.status_code == 410
         assert api_key.key not in response.text
 
+    async def test_a_stale_session_is_swept_with_what_it_recorded(
+        self, client: httpx2.AsyncClient, session: AsyncSession, user: None
+    ) -> None:
+        """A session records where it was started from, for the page that
+        approves it; that is kept no longer than the session itself."""
+        from datetime import UTC, datetime, timedelta
+
+        from altero.models import LoginSession
+        from altero.services import retention
+
+        token = (await client.post("/keys/sessions")).json()["sessionToken"]
+        stored = await session.get(LoginSession, token)
+        assert stored is not None
+        assert stored.address == "127.0.0.1"
+        stored.created = datetime.now(UTC).replace(tzinfo=None) - timedelta(
+            minutes=login.SESSION_LIFETIME_MINUTES + 1
+        )
+        await session.commit()
+
+        report = await retention.sweep(session, {})
+
+        assert report.logins == 1
+        session.expunge_all()
+        assert await session.get(LoginSession, token) is None
+
     async def test_pending_sessions_can_be_listed(
         self, client: httpx2.AsyncClient, session: AsyncSession, user: None
     ) -> None:

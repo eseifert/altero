@@ -6,6 +6,7 @@ import { useRoute } from 'vue-router'
 import { ApiError, request } from '@/api/client'
 import AppButton from '@/components/AppButton.vue'
 import ConfirmIdentity from '@/components/ConfirmIdentity.vue'
+import { formatDateTime } from '@/formats'
 import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
@@ -16,6 +17,12 @@ interface LinkRequest {
   expiresInSeconds: number
   canApprove: boolean
   reason: string | null
+  /** When the request was started, and from where: anybody can start one. */
+  requested: string
+  address: string
+  userAgent: string
+  /** Whether it came from the address this browser is using. */
+  sameAddress: boolean
 }
 
 const auth = useAuthStore()
@@ -138,6 +145,22 @@ async function decline(): Promise<void> {
         }}
       </p>
 
+      <!-- Anybody can start a request and send its link to somebody signed in
+           here, who would then hand them the key. So say where it came from. -->
+      <p class="link__caution" role="note">
+        {{ t('Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.') }}
+      </p>
+      <p v-if="details?.address" class="link__note">
+        <i18n-t keypath="Requested {time} from {address}.">
+          <template #time>{{ formatDateTime(details.requested) }}</template>
+          <template #address><bdi dir="ltr">{{ details.address }}</bdi></template>
+        </i18n-t>
+        <template v-if="!details.sameAddress">
+          {{ ' ' }}{{ t('That is not the address this browser is using.') }}
+        </template>
+      </p>
+      <p v-if="details?.userAgent" class="link__note link__agent" dir="ltr">{{ details.userAgent }}</p>
+
       <ConfirmIdentity ref="identity" v-model="password" v-model:ready="confirmed" />
 
       <p v-if="failure" class="auth-form__error" role="alert">{{ failure }}</p>
@@ -169,5 +192,16 @@ async function decline(): Promise<void> {
   margin: 0;
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-small-size);
+}
+
+.link__caution {
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+  font-size: var(--md-sys-typescale-body-small-size);
+  font-weight: 500;
+}
+
+.link__agent {
+  overflow-wrap: anywhere;
 }
 </style>

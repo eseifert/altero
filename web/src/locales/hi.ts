@@ -944,4 +944,8 @@ export default {
     '“{name}” को निरस्त कर दिया गया है और यह तुरंत काम करना बंद कर देती है।',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'केवल उसी डिवाइस का कोड दर्ज करें जिसका आप स्वयं उपयोग कर रहे हैं। किसी के भेजे गए कोड को कभी दर्ज न करें।',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'केवल तभी जारी रखें जब आपने स्वयं अभी-अभी Zotero को जोड़ना शुरू किया हो। किसी के भेजे गए लिंक को कभी स्वीकृत न करें।',
+  'Requested {time} from {address}.': '{time} को {address} से अनुरोध किया गया।',
+  'That is not the address this browser is using.': 'यह वह पता नहीं है जिसका यह ब्राउज़र उपयोग कर रहा है।',
 }

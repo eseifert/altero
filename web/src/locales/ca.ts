@@ -983,4 +983,8 @@ export default {
   'Know who you are': 'Saber qui sou',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Introduïu només un codi d’un dispositiu que feu servir vosaltres mateixos. No introduïu mai un codi que algú us hagi enviat.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Continueu només si acabeu de començar a connectar el Zotero vosaltres mateixos. No aproveu mai un enllaç que algú us hagi enviat.',
+  'Requested {time} from {address}.': 'Sol·licitat el {time} des de {address}.',
+  'That is not the address this browser is using.': 'No és l’adreça que fa servir aquest navegador.',
 }

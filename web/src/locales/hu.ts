@@ -838,4 +838,8 @@ export default {
   '“{name}” was revoked and stops working immediately.': '„{name}” visszavonva, azonnal megszűnik működni.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Csak olyan eszköz kódját írja be, amelyet Ön használ. Soha ne írjon be olyan kódot, amelyet valaki küldött Önnek.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Csak akkor folytassa, ha Ön indította el az imént a Zotero csatlakoztatását. Soha ne hagyjon jóvá olyan hivatkozást, amelyet valaki küldött Önnek.',
+  'Requested {time} from {address}.': 'Kérés ideje: {time}, címe: {address}.',
+  'That is not the address this browser is using.': 'Ez nem az a cím, amelyet ez a böngésző használ.',
 }

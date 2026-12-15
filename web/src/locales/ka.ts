@@ -927,4 +927,8 @@ export default {
   '“{name}” was revoked and stops working immediately.': '„{name}“ გაუქმდა და დაუყოვნებლივ წყვეტს მუშაობას.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'შეიყვანეთ მხოლოდ იმ მოწყობილობის კოდი, რომელსაც თავად იყენებთ. არასოდეს შეიყვანოთ ვინმეს მიერ გამოგზავნილი კოდი.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'გააგრძელეთ მხოლოდ იმ შემთხვევაში, თუ ახლახან თავად დაიწყეთ Zotero-ს დაკავშირება. არასოდეს დაადასტუროთ ბმული, რომელიც ვინმემ გამოგიგზავნათ.',
+  'Requested {time} from {address}.': 'მოთხოვნილია {time}, მისამართიდან {address}.',
+  'That is not the address this browser is using.': 'ეს არ არის მისამართი, რომელსაც ეს ბრაუზერი იყენებს.',
 }

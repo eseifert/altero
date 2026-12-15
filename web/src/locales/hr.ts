@@ -974,4 +974,8 @@ export default {
     'Ključ „{name}“ je opozvan i odmah prestaje raditi.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Unesite samo kôd s uređaja koji sami koristite. Nikada ne unosite kôd koji Vam je netko poslao.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Nastavite samo ako ste upravo sami započeli povezivanje Zotera. Nikada ne odobravajte poveznicu koju Vam je netko poslao.',
+  'Requested {time} from {address}.': 'Zatraženo {time} s adrese {address}.',
+  'That is not the address this browser is using.': 'To nije adresa koju koristi ovaj preglednik.',
 }

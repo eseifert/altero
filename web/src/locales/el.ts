@@ -948,4 +948,9 @@ export default {
   '“{name}” was revoked and stops working immediately.': 'Το κλειδί «{name}» ανακλήθηκε και σταματά να λειτουργεί αμέσως.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Εισαγάγετε μόνο κωδικό από συσκευή που χρησιμοποιείτε εσείς. Μην εισαγάγετε ποτέ κωδικό που σας έστειλε κάποιος.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Συνεχίστε μόνο αν μόλις ξεκινήσατε εσείς τη σύνδεση του Zotero. Μην εγκρίνετε ποτέ σύνδεσμο που σας έστειλε κάποιος.',
+  'Requested {time} from {address}.': 'Ζητήθηκε {time} από {address}.',
+  'That is not the address this browser is using.':
+    'Δεν είναι η διεύθυνση που χρησιμοποιεί αυτό το πρόγραμμα περιήγησης.',
 }

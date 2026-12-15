@@ -973,4 +973,8 @@ export default {
     '„{name}“ е оттеглен и спира да работи незабавно.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Въвеждайте само код от устройство, което използвате самите вие. Никога не въвеждайте код, изпратен ви от някого.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Продължете само ако току-що сами сте започнали свързването на Zotero. Никога не одобрявайте връзка, изпратена ви от някого.',
+  'Requested {time} from {address}.': 'Заявено на {time} от {address}.',
+  'That is not the address this browser is using.': 'Това не е адресът, който използва този браузър.',
 }

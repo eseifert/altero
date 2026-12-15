@@ -963,4 +963,8 @@ export default {
     '“{name}” blev tilbagekaldt og holder op med at virke med det samme.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Indtast kun en kode fra en enhed, du selv bruger. Indtast aldrig en kode, som nogen har sendt dig.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Fortsæt kun, hvis du selv lige er begyndt at forbinde Zotero. Godkend aldrig et link, som nogen har sendt dig.',
+  'Requested {time} from {address}.': 'Anmodet {time} fra {address}.',
+  'That is not the address this browser is using.': 'Det er ikke den adresse, denne browser bruger.',
 }

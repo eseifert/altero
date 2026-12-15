@@ -972,4 +972,8 @@ export default {
     '“{name}” ត្រូវបានដកហូត ហើយឈប់ដំណើរការភ្លាមៗ។',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'បញ្ចូលតែកូដពីឧបករណ៍ដែលអ្នកកំពុងប្រើដោយខ្លួនឯងប៉ុណ្ណោះ។ កុំបញ្ចូលកូដដែលនរណាម្នាក់ផ្ញើមកអ្នកឡើយ។',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'បន្តតែប្រសិនបើអ្នកទើបតែចាប់ផ្ដើមភ្ជាប់ Zotero ដោយខ្លួនឯងប៉ុណ្ណោះ។ កុំយល់ព្រមលើតំណដែលនរណាម្នាក់ផ្ញើមកអ្នកឡើយ។',
+  'Requested {time} from {address}.': 'បានស្នើនៅ {time} ពី {address}។',
+  'That is not the address this browser is using.': 'នេះមិនមែនជាអាសយដ្ឋានដែលកម្មវិធីរុករកនេះកំពុងប្រើទេ។',
 }

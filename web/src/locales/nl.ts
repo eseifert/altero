@@ -974,4 +974,8 @@ export default {
     '“{name}” is ingetrokken en werkt met onmiddellijke ingang niet meer.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Voer alleen een code in van een apparaat dat u zelf gebruikt. Voer nooit een code in die iemand u heeft gestuurd.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Ga alleen verder als u zelf net bent begonnen Zotero te koppelen. Keur nooit een link goed die iemand u heeft gestuurd.',
+  'Requested {time} from {address}.': 'Aangevraagd op {time} vanaf {address}.',
+  'That is not the address this browser is using.': 'Dat is niet het adres dat deze browser gebruikt.',
 }

@@ -827,4 +827,8 @@ export default {
   "“{name}” was revoked and stops working immediately.": "“{name}” منسوخ کر دتا تے اوہ اوہدو ای بند ہو گیا۔",
   "Only enter a code from a device you are using yourself. Never enter one somebody sent you.":
     "صرف اوہ کوڈ پاؤ جیہڑا تُسیں آپ ورتدے آلے اُتے دِسدا اے۔ کسے دا گھلیا ہویا کوڈ کدے نہ پاؤ۔",
+  "Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.":
+    "صرف تاں ای اگے ودھو جے تُسیں آپ ہُنے ای Zotero جوڑنا شروع کیتا اے۔ کسے دا گھلیا ہویا لنک کدے منظور نہ کرو۔",
+  "Requested {time} from {address}.": "{time} نوں {address} توں منگیا گیا۔",
+  "That is not the address this browser is using.": "ایہہ اوہ پتہ نئیں جیہڑا ایہہ براؤزر ورت رہیا اے۔",
 }

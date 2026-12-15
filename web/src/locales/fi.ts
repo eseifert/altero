@@ -969,4 +969,8 @@ export default {
     'Avain “{name}” peruttiin, ja se lakkaa toimimasta heti.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Syötä vain koodi laitteesta, jota käytät itse. Älä koskaan syötä koodia, jonka joku on lähettänyt sinulle.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Jatka vain, jos aloitit juuri itse Zoteron yhdistämisen. Älä koskaan hyväksy linkkiä, jonka joku on lähettänyt sinulle.',
+  'Requested {time} from {address}.': 'Pyydetty {time} osoitteesta {address}.',
+  'That is not the address this browser is using.': 'Tämä ei ole osoite, jota tämä selain käyttää.',
 }

@@ -828,4 +828,8 @@ export default {
   "“{name}” was revoked and stops working immediately.": "Ruhusa ya “{name}” imefutwa na inaacha kufanya kazi mara moja.",
   "Only enter a code from a device you are using yourself. Never enter one somebody sent you.":
     "Ingiza msimbo kutoka kwenye kifaa unachotumia wewe mwenyewe tu. Usiingize kamwe msimbo ambao mtu fulani amekutumia.",
+  "Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.":
+    "Endelea tu ikiwa wewe mwenyewe umeanza sasa hivi kuunganisha Zotero. Usiidhinishe kamwe kiungo ambacho mtu fulani amekutumia.",
+  "Requested {time} from {address}.": "Iliombwa {time} kutoka {address}.",
+  "That is not the address this browser is using.": "Hii si anwani ambayo kivinjari hiki kinatumia.",
 }

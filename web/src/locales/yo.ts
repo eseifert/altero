@@ -829,4 +829,8 @@ export default {
   "“{name}” was revoked and stops working immediately.": "A ti fagilé àṣẹ “{name}”, ó sì dá iṣẹ́ dúró lẹ́sẹ̀kẹsẹ̀.",
   "Only enter a code from a device you are using yourself. Never enter one somebody sent you.":
     "Kóòdù láti inú ẹ̀rọ tí ìwọ fúnra rẹ ń lò nìkan ni kí o tẹ̀ sílẹ̀. Má ṣe tẹ kóòdù tí ẹnìkan fi ránṣẹ́ sí ọ sílẹ̀ láé.",
+  "Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.":
+    "Tẹ̀síwájú nìkan tí ìwọ fúnra rẹ bá ṣẹ̀ṣẹ̀ bẹ̀rẹ̀ sí í so Zotero pọ̀. Má ṣe fọwọ́ sí ìjápọ̀ tí ẹnìkan fi ránṣẹ́ sí ọ láé.",
+  "Requested {time} from {address}.": "A béèrè ní {time} láti {address}.",
+  "That is not the address this browser is using.": "Èyí kì í ṣe àdírẹ́sì tí aṣàwákiri yìí ń lò.",
 }

@@ -914,4 +914,8 @@ export default {
   '“{name}” was revoked and stops working immediately.': '「{name}」已被撤銷，立即失效。',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     '只輸入你自己正在使用的裝置上顯示的代碼。切勿輸入別人傳給你的代碼。',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    '只有在你剛剛親自開始連接 Zotero 時才繼續。切勿核准別人傳給你的連結。',
+  'Requested {time} from {address}.': '於 {time} 從 {address} 發出請求。',
+  'That is not the address this browser is using.': '這不是此瀏覽器正在使用的位址。',
 }

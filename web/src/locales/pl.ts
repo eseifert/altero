@@ -973,4 +973,8 @@ export default {
     '„{name}” został unieważniony i natychmiast przestaje działać.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Wpisuj tylko kod z urządzenia, którego używasz samodzielnie. Nigdy nie wpisuj kodu przysłanego przez kogoś innego.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Kontynuuj tylko, jeśli łączenie Zotero zostało przed chwilą rozpoczęte przez ciebie. Nigdy nie zatwierdzaj linku przysłanego przez kogoś innego.',
+  'Requested {time} from {address}.': 'Zażądano {time} z adresu {address}.',
+  'That is not the address this browser is using.': 'To nie jest adres, którego używa ta przeglądarka.',
 }

@@ -984,4 +984,8 @@ export default {
     '“{name}” അസാധുവാക്കി, അത് ഉടൻ പ്രവർത്തനം നിർത്തും.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'നിങ്ങൾ സ്വയം ഉപയോഗിക്കുന്ന ഉപകരണത്തിലെ കോഡ് മാത്രം നൽകുക. ആരെങ്കിലും അയച്ചുതന്ന കോഡ് ഒരിക്കലും നൽകരുത്.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'നിങ്ങൾ തന്നെ ഇപ്പോൾ Zotero ബന്ധിപ്പിക്കാൻ തുടങ്ങിയെങ്കിൽ മാത്രം തുടരുക. ആരെങ്കിലും അയച്ചുതന്ന ലിങ്ക് ഒരിക്കലും അംഗീകരിക്കരുത്.',
+  'Requested {time} from {address}.': '{time}-ന് {address}-ൽ നിന്ന് അഭ്യർത്ഥിച്ചു.',
+  'That is not the address this browser is using.': 'ഈ ബ്രൗസർ ഉപയോഗിക്കുന്ന വിലാസമല്ല ഇത്.',
 }

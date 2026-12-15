@@ -953,4 +953,8 @@ export default {
   '“{name}” was revoked and stops working immediately.': 'Ključ »{name}« je preklican in takoj preneha delovati.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Vnesite samo kodo z naprave, ki jo uporabljate sami. Nikoli ne vnesite kode, ki vam jo je nekdo poslal.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Nadaljujte le, če ste pravkar sami začeli povezovati Zotero. Nikoli ne odobrite povezave, ki vam jo je nekdo poslal.',
+  'Requested {time} from {address}.': 'Zahtevano {time} z naslova {address}.',
+  'That is not the address this browser is using.': 'To ni naslov, ki ga uporablja ta brskalnik.',
 }

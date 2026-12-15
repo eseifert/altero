@@ -971,4 +971,8 @@ export default {
     '“{name}” is herroep en hou onmiddellik op werk.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Voer slegs ’n kode in van ’n toestel wat u self gebruik. Voer nooit een in wat iemand vir u gestuur het nie.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Gaan slegs voort as u self nou net begin het om Zotero te koppel. Keur nooit ’n skakel goed wat iemand vir u gestuur het nie.',
+  'Requested {time} from {address}.': 'Aangevra {time} vanaf {address}.',
+  'That is not the address this browser is using.': 'Dit is nie die adres wat hierdie blaaier gebruik nie.',
 }

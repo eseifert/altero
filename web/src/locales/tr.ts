@@ -979,4 +979,8 @@ export default {
     '“{name}” anahtarı iptal edildi; artık çalışmıyor.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Yalnızca kendi kullandığınız bir cihazdaki kodu giriniz. Birinin size gönderdiği bir kodu asla girmeyiniz.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Yalnızca Zotero bağlantısını az önce kendiniz başlattıysanız devam ediniz. Birinin size gönderdiği bir bağlantıyı asla onaylamayınız.',
+  'Requested {time} from {address}.': '{time} tarihinde {address} adresinden istendi.',
+  'That is not the address this browser is using.': 'Bu, bu tarayıcının kullandığı adres değil.',
 }

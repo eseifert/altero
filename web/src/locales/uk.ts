@@ -973,4 +973,8 @@ export default {
     '«{name}» відкликано, і він негайно перестає діяти.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Вводьте лише код із пристрою, яким користуєтеся самі. Ніколи не вводьте код, який вам хтось надіслав.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Продовжуйте, лише якщо ви самі щойно почали підключати Zotero. Ніколи не схвалюйте посилання, яке вам хтось надіслав.',
+  'Requested {time} from {address}.': 'Запитано {time} з адреси {address}.',
+  'That is not the address this browser is using.': 'Це не та адреса, яку використовує цей браузер.',
 }

@@ -977,4 +977,8 @@ export default {
     '“{name}” түлхүүрийг цуцаллаа; тэр даруй ажиллахаа болино.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Зөвхөн өөрийн ашиглаж буй төхөөрөмжийн кодыг оруулна уу. Хэн нэгний илгээсэн кодыг хэзээ ч бүү оруулаарай.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Зөвхөн та өөрөө дөнгөж сая Zotero-г холбож эхэлсэн бол үргэлжлүүлнэ үү. Хэн нэгний илгээсэн холбоосыг хэзээ ч бүү зөвшөөрөөрэй.',
+  'Requested {time} from {address}.': '{time}-д {address} хаягаас хүссэн.',
+  'That is not the address this browser is using.': 'Энэ нь энэ хөтчийн ашиглаж буй хаяг биш.',
 }

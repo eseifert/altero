@@ -971,4 +971,8 @@ export default {
     '„{name}“ је опозван и одмах престаје да важи.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Уносите само код са уређаја који сами користите. Никада не уносите код који вам је неко послао.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Наставите само ако сте управо сами започели повезивање Zotero-а. Никада не одобравајте везу коју вам је неко послао.',
+  'Requested {time} from {address}.': 'Затражено {time} са адресе {address}.',
+  'That is not the address this browser is using.': 'То није адреса коју користи овај прегледач.',
 }

@@ -990,4 +990,8 @@ export default {
     'Nullet eo bet “{name}” ha paouez a ra da vont en-dro diouzhtu.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     "Na ebarzhit nemet ur c'hod eus un trevnad a implijit hoc'h-unan. Na ebarzhit morse ur c'hod kaset deoc'h gant unan bennak.",
+  "Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.":
+    "Na gendalc'hit nemet m'hoc'h eus kroget hoc'h-unan da gennaskañ Zotero bremaik. Na aprouit morse ul liamm kaset deoc'h gant unan bennak.",
+  "Requested {time} from {address}.": "Goulennet d'an {time} diwar {address}.",
+  "That is not the address this browser is using.": "N'eo ket ar chomlec'h implijet gant ar merdeer-mañ.",
 }

@@ -974,4 +974,8 @@ export default {
     '”{name}” har återkallats och slutar fungera omedelbart.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Ange bara en kod från en enhet som du själv använder. Ange aldrig en kod som någon har skickat till dig.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Fortsätt bara om du själv precis har börjat ansluta Zotero. Godkänn aldrig en länk som någon har skickat till dig.',
+  'Requested {time} from {address}.': 'Begärd {time} från {address}.',
+  'That is not the address this browser is using.': 'Det är inte adressen som den här webbläsaren använder.',
 }

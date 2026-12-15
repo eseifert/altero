@@ -973,4 +973,8 @@ export default {
     '«{name}» vart kalla tilbake og sluttar å verke med ein gong.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Skriv berre inn ein kode frå ei eining du sjølv brukar. Skriv aldri inn ein kode nokon har sendt deg.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Hald fram berre om du sjølv nett byrja å kople til Zotero. Godkjenn aldri ei lenkje nokon har sendt deg.',
+  'Requested {time} from {address}.': 'Førespurd {time} frå {address}.',
+  'That is not the address this browser is using.': 'Det er ikkje adressa denne nettlesaren brukar.',
 }

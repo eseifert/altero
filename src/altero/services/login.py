@@ -14,7 +14,7 @@ been taken.
 import secrets
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, select, update
+from sqlalchemy import ColumnElement, delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import ConflictError, InvalidInputError, NotFoundError
@@ -44,20 +44,39 @@ class SessionExpiredError(NotFoundError):
     """
 
 
-def _cutoff() -> datetime:
-    return datetime.now(UTC).replace(tzinfo=None) - timedelta(minutes=SESSION_LIFETIME_MINUTES)
+def _cutoff(now: datetime | None = None) -> datetime:
+    """Return when a session still alive now was started at the earliest."""
+    now = now or datetime.now(UTC).replace(tzinfo=None)
+    return now - timedelta(minutes=SESSION_LIFETIME_MINUTES)
 
 
-async def start_session(session: AsyncSession, user_id: int | None = None) -> LoginSession:
-    """Create a pending login session."""
+def expired(now: datetime | None = None) -> ColumnElement[bool]:
+    """Select the sessions past their lifetime, for the retention sweep."""
+    return LoginSession.created < _cutoff(now)
+
+
+async def start_session(
+    session: AsyncSession,
+    user_id: int | None = None,
+    *,
+    address: str = "",
+    user_agent: str = "",
+) -> LoginSession:
+    """Create a pending login session.
+
+    ``address`` and ``user_agent`` describe whoever started it, so that the
+    page approving it can say so; they go with the session.
+    """
     # Sessions are short-lived, so clearing the stale ones here keeps the table
     # bounded without a scheduled job.
-    await session.execute(delete(LoginSession).where(LoginSession.created < _cutoff()))
+    await session.execute(delete(LoginSession).where(expired()))
 
     login = LoginSession(
         token=secrets.token_urlsafe(TOKEN_LENGTH)[:TOKEN_LENGTH],
         status=PENDING,
         requested_user_id=user_id,
+        address=address[:45],
+        user_agent=user_agent[:255],
     )
     session.add(login)
     await session.commit()

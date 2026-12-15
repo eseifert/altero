@@ -973,4 +973,8 @@ export default {
     '“{name}” è stata revocata e smette di funzionare immediatamente.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Inserisci solo il codice di un dispositivo che stai usando tu. Non inserire mai un codice che ti ha inviato qualcuno.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Continua solo se hai appena avviato tu il collegamento di Zotero. Non approvare mai un link che ti ha inviato qualcuno.',
+  'Requested {time} from {address}.': 'Richiesto il {time} da {address}.',
+  'That is not the address this browser is using.': 'Non è l’indirizzo usato da questo browser.',
 }

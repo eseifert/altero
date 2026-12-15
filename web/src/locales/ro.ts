@@ -988,4 +988,8 @@ export default {
     '„{name}” a fost revocată și nu mai funcționează începând de acum.',
   'Only enter a code from a device you are using yourself. Never enter one somebody sent you.':
     'Introdu doar codul de pe un dispozitiv pe care îl folosești tu. Nu introduce niciodată un cod trimis de altcineva.',
+  'Only continue if you just started connecting Zotero yourself. Never approve a link somebody sent you.':
+    'Continuă doar dacă tocmai ai început tu conectarea Zotero. Nu aproba niciodată un link trimis de altcineva.',
+  'Requested {time} from {address}.': 'Solicitat la {time} de la {address}.',
+  'That is not the address this browser is using.': 'Aceasta nu este adresa folosită de acest browser.',
 }

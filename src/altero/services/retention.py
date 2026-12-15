@@ -45,6 +45,7 @@ from altero.models import (
     Item,
     Library,
     LoginCode,
+    LoginSession,
     MergeUndo,
     OAuthAuthorizationRequest,
     OAuthCode,
@@ -54,7 +55,7 @@ from altero.models import (
     WebAuthnChallenge,
     WebSession,
 )
-from altero.services import groupactivity, itemwrites, storage, writes
+from altero.services import groupactivity, itemwrites, login, storage, writes
 
 logger = logging.getLogger("altero.retention")
 
@@ -93,6 +94,9 @@ class Report:
     authorizations: int = 0
     #: Private inverses of browser merges past their five-minute lifetime.
     merge_undos: int = 0
+    #: Desktop client logins past their half hour, with the address and
+    #: client name each recorded.
+    logins: int = 0
 
     @property
     def anything(self) -> bool:
@@ -110,6 +114,7 @@ class Report:
             or self.downloads
             or self.authorizations
             or self.merge_undos
+            or self.logins
         )
 
 
@@ -288,6 +293,7 @@ async def _sweep_expired(session: AsyncSession, *, now: datetime, dry_run: bool)
         ("assertions", ConsumedAssertion, ConsumedAssertion.expires < now),
         ("downloads", StorageDownload, StorageDownload.expires < now),
         ("merge_undos", MergeUndo, MergeUndo.expires <= now),
+        ("logins", LoginSession, login.expired(now)),
     ):
         counts[name] = await _remove(session, model, condition, dry_run=dry_run)
 
@@ -342,6 +348,7 @@ async def sweep(
         invitations=expired.invitations,
         downloads=expired.downloads,
         merge_undos=expired.merge_undos,
+        logins=expired.logins,
     )
 
 
@@ -368,4 +375,6 @@ def describe(report: Report) -> str:
         parts.append(f"{report.authorizations} spent authorizations")
     if report.merge_undos:
         parts.append(f"{report.merge_undos} expired merge undos")
+    if report.logins:
+        parts.append(f"{report.logins} expired desktop logins")
     return ", ".join(parts) if parts else "nothing to delete"

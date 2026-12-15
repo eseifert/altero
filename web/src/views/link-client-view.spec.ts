@@ -39,6 +39,10 @@ function serve(...proofs: Proof[]): void {
         expiresInSeconds: 1800,
         canApprove: true,
         reason: null,
+        requested: '2026-12-15T09:30:00Z',
+        address: '203.0.113.9',
+        userAgent: 'Zotero/7.0.11 (X11; Linux x86_64)',
+        sameAddress: false,
       }
     }
     return undefined
@@ -92,6 +96,16 @@ describe('connecting Zotero', () => {
       body: { currentPassword: 'correct horse' },
     })
     expect(wrapper.text()).toContain('Done.')
+  })
+
+  it('warns against a link somebody sent and says where the request came from', async () => {
+    serve(WITH_A_PASSWORD)
+    const wrapper = await open()
+
+    expect(wrapper.get('[role="note"]').text()).toContain('Never approve a link somebody sent you.')
+    expect(wrapper.text()).toContain('203.0.113.9')
+    expect(wrapper.text()).toContain('That is not the address this browser is using.')
+    expect(wrapper.text()).toContain('Zotero/7.0.11 (X11; Linux x86_64)')
   })
 
   it('sends an account with no password back through its directory', async () => {
