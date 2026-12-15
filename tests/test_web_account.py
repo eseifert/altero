@@ -1,9 +1,11 @@
 """Account settings, notifications and invitations over HTTP."""
 
+import re
 from datetime import UTC, datetime
 
 import httpx2
 import pytest
+from fastapi import FastAPI
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,6 +21,7 @@ from altero.services import (
     webauth,
     websessions,
 )
+from tests.test_password_reset import Outbox
 from tests.test_web_routes import csrf_headers, register
 
 PASSWORD = "correct horse battery staple"
@@ -102,6 +105,33 @@ class TestChangingThings:
 
         assert response.status_code == 202
         assert (await client.get("/web/account")).json()["user"]["email"] == "ada@example.org"
+
+    async def test_the_confirmed_address_hears_of_a_change(
+        self, app: FastAPI, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        await register(client)
+        user = await admin.get_user_by_name(session, "ada")
+        token = await emailverify.issue(session, user, "ada@example.org")
+        await emailverify.confirm(session, token)
+        outbox = Outbox()
+        app.state.mailer = outbox
+
+        response = await client.post(
+            "/web/account/email",
+            json={"email": "new@example.org", "currentPassword": PASSWORD},
+            headers=csrf_headers(client),
+        )
+        assert response.status_code == 202
+        assert sorted(m.to for m in outbox.sent) == ["ada@example.org", "new@example.org"]
+
+        link = next(m for m in outbox.sent if m.to == "new@example.org").body
+        found = re.search(r"token=([\w-]+)", link)
+        assert found is not None
+        confirmed = await client.post("/web/auth/verify", json={"token": found[1]})
+        assert confirmed.status_code == 200
+
+        assert [m.to for m in outbox.sent[2:]] == ["ada@example.org"]
+        assert "new@example.org" in outbox.sent[2].body
 
     async def test_changing_the_address_needs_the_password(
         self, client: httpx2.AsyncClient

@@ -193,6 +193,8 @@ async def set_password(
     user.password_changed = datetime.now(UTC).replace(tzinfo=None)
     await session.commit()
     await websessions.revoke_all(session, user, keep=keep)
+    # What the notice of a requested change of address tells the owner to do.
+    await emailverify.cancel_change(session, user)
 
     await notify_security(
         user,
@@ -215,6 +217,7 @@ async def notify_security(
     *,
     subject: str,
     body: str,
+    previous: str | None = None,
 ) -> bool:
     """Tell ``user`` about a change to their account, if that is possible.
 
@@ -222,18 +225,23 @@ async def notify_security(
     been confirmed: nobody has proved they hold it, so a notice sent there may
     be going to whoever typed it rather than to the owner.
 
+    ``previous`` is a confirmed address the account has just given up, sent
+    to instead: the change of address itself is the one notice the new
+    address must not be the only one to hear about.
+
     Never raises. What this reports has already happened, and a relay that is
     down is not a reason to fail the request that changed it -- that would
     discard the change and keep the problem.
     """
-    if notify is None or not emailverify.is_verified(user):
+    if notify is None or (previous is None and not emailverify.is_verified(user)):
         return False
 
-    assert user.email is not None
+    address = previous or user.email
+    assert address is not None
     try:
-        return await notify(Message(to=user.email, subject=subject, body=body))
+        return await notify(Message(to=address, subject=subject, body=body))
     except Exception:
-        logger.exception("Could not send a security notification to %s", user.email)
+        logger.exception("Could not send a security notification to %s", address)
         return False
 
 

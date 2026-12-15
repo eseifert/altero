@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from altero.errors import ForbiddenError, InvalidInputError
 from altero.models import TotpCredential, User
 from altero.services import account, emailverify, passwords, totp, webauth, websessions
+from tests.test_password_reset import Outbox
 
 PASSWORD = "correct horse battery staple"
 NEW_PASSWORD = "a quite different long password"
@@ -161,6 +162,76 @@ class TestChangingTheAddress:
             await account.request_email_change(
                 session, user, new_email="nonsense", current_password=PASSWORD
             )
+
+    async def test_the_confirmed_address_hears_of_the_request_and_the_change(
+        self, session: AsyncSession
+    ) -> None:
+        """Whoever holds the password must not move the notices away unseen."""
+        user = await make_user(session)
+        await emailverify.confirm(session, await emailverify.issue(session, user, user.email or ""))
+        outbox = Outbox()
+
+        token = await account.request_email_change(
+            session,
+            user,
+            new_email="new@example.org",
+            current_password=PASSWORD,
+            notify=outbox.send,
+        )
+        assert [m.to for m in outbox.sent] == ["ada@example.org"]
+        assert "new@example.org" in outbox.sent[0].body
+
+        await account.confirm_email(session, token, notify=outbox.send)
+
+        assert user.email == "new@example.org"
+        assert [m.to for m in outbox.sent] == ["ada@example.org", "ada@example.org"]
+        assert "new@example.org" in outbox.sent[1].body
+
+    async def test_an_unconfirmed_address_is_not_told(self, session: AsyncSession) -> None:
+        """It may belong to whoever typed it, as with every other notice."""
+        user = await make_user(session)
+        outbox = Outbox()
+
+        token = await account.request_email_change(
+            session,
+            user,
+            new_email="new@example.org",
+            current_password=PASSWORD,
+            notify=outbox.send,
+        )
+        await account.confirm_email(session, token, notify=outbox.send)
+
+        assert outbox.sent == []
+
+    async def test_changing_the_password_cancels_a_pending_change(
+        self, session: AsyncSession
+    ) -> None:
+        """What the notice tells the owner to do has to stop the move."""
+        user = await make_user(session)
+        token = await account.request_email_change(
+            session, user, new_email="new@example.org", current_password=PASSWORD
+        )
+
+        await account.change_password(
+            session, user, current_password=PASSWORD, new_password=NEW_PASSWORD
+        )
+
+        with pytest.raises(ForbiddenError):
+            await account.confirm_email(session, token)
+        assert user.email == "ada@example.org"
+
+    async def test_changing_the_password_keeps_a_pending_first_confirmation(
+        self, session: AsyncSession
+    ) -> None:
+        """Confirming the address already on the account moves nothing."""
+        user = await make_user(session)
+        token = await emailverify.issue(session, user, user.email or "")
+
+        await account.change_password(
+            session, user, current_password=PASSWORD, new_password=NEW_PASSWORD
+        )
+
+        assert (await account.confirm_email(session, token)).email_verified is not None
 
 
 class TestEnrollingAnAuthenticator:

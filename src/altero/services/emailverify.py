@@ -98,6 +98,20 @@ async def issue(session: AsyncSession, user: User, email: str) -> str:
     return token
 
 
+async def cancel_change(session: AsyncSession, user: User) -> None:
+    """Drop a pending move to another address, keeping a first confirmation.
+
+    The owner's answer to a notice that somebody asked to move the account: a
+    new password, which ends here too, so the link already sent to the other
+    address no longer moves anything.
+    """
+    pending = delete(EmailVerification).where(EmailVerification.user_id == user.id)
+    if user.email is not None:
+        pending = pending.where(EmailVerification.email != user.email)
+    await session.execute(pending)
+    await session.commit()
+
+
 async def outstanding_for(session: AsyncSession, user: User) -> EmailVerification | None:
     """Return this user's pending confirmation, if there is one."""
     return await session.scalar(

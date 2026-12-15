@@ -26,7 +26,14 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
-from altero.models import ApiKey, ProfileVisibility, TotpCredential, User, WebSession
+from altero.models import (
+    ApiKey,
+    EmailVerification,
+    ProfileVisibility,
+    TotpCredential,
+    User,
+    WebSession,
+)
 from altero.services import (
     admin,
     emailverify,
@@ -164,6 +171,7 @@ async def request_email_change(
     current_password: str | None = None,
     record: WebSession | None = None,
     registration_policy: RegistrationPolicy | None = None,
+    notify: Notifier | None = None,
 ) -> str:
     """Begin moving the account to ``new_email`` and return the token.
 
@@ -171,6 +179,10 @@ async def request_email_change(
     which is what stops a typo -- or somebody else's address typed by an
     attacker -- from becoming the account's contact address and taking the
     security notices with it.
+
+    The confirmed address hears of it now, while the move can still be
+    stopped: the link proves only the new mailbox, and whoever asked for it
+    proved no more than the password or a recently used browser.
     """
     await require_proof(session, user, record, password=current_password)
     address = (
@@ -186,7 +198,60 @@ async def request_email_change(
     if taken is not None and taken.id != user.id:
         raise InvalidInputError("That email address is already registered")
 
-    return await emailverify.issue(session, user, address)
+    token = await emailverify.issue(session, user, address)
+    await webauth.notify_security(
+        user,
+        notify,
+        subject="A change of address was requested for your altero account",
+        body=(
+            f"Somebody asked to move the altero account '{user.username}' to "
+            f"{address}. Nothing changes unless the link sent there is "
+            "followed.\n\nIf this was not you, change your password "
+            "immediately: that cancels the change and signs out every other "
+            "browser.\n"
+        ),
+    )
+    return token
+
+
+async def confirm_email(
+    session: AsyncSession,
+    token: str,
+    *,
+    registration_policy: RegistrationPolicy | None = None,
+    notify: Notifier | None = None,
+) -> User:
+    """Adopt the address a confirmation link was sent to, telling the old one.
+
+    Other sessions are left alone. The address is not what any of them signed
+    in with, and ending them would sign out the owner -- the one person who
+    can act on the notice -- while whoever made the change signs straight back
+    in with the password they already had.
+    """
+    pending = await session.scalar(
+        select(EmailVerification).where(
+            EmailVerification.token_hash == emailverify.hash_token(token)
+        )
+    )
+    owner = await session.get(User, pending.user_id) if pending is not None else None
+    previous = owner.email if owner is not None and emailverify.is_verified(owner) else None
+
+    user = await emailverify.confirm(session, token, registration_policy=registration_policy)
+    if previous is not None and previous != user.email:
+        await webauth.notify_security(
+            user,
+            notify,
+            previous=previous,
+            subject="The address on your altero account was changed",
+            body=(
+                f"The altero account '{user.username}' now uses {user.email}. "
+                "Security notices and password resets go there, not here.\n\n"
+                "If this was not you, change your password immediately and "
+                "change the address back in your account settings. If you can "
+                "no longer sign in, ask whoever runs this server for help.\n"
+            ),
+        )
+    return user
 
 
 async def begin_totp_enrolment(session: AsyncSession, user: User) -> TotpEnrolment:

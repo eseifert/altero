@@ -27,6 +27,7 @@ altero sends plain-text mail for:
 - password-setting links;
 - email second-factor codes;
 - password-change notices;
+- email address change notices, to the previous confirmed address;
 - second-factor change notices; and
 - opt-in group activity digests.
 

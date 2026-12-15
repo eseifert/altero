@@ -322,6 +322,7 @@ async def change_email(
         current_password=body.current_password,
         record=record,
         registration_policy=registrationpolicy.configured(request.app.state.settings),
+        notify=request.app.state.mailer.send,
     )
     # Re-issued by _send_verification so that the mail carries the token; the
     # call above has already checked the password and the address.

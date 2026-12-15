@@ -14,6 +14,7 @@ gained a capability worth naming.
 - Keep name particles such as "van den" whole and expand shortened page ranges in bibliographies, with citeproc-py 0.13.2.
 - Allow deleting several items, collections or saved searches without `If-Unmodified-Since-Version`, as zotero.org does.
 - Check pyzotero against a live server in the compatibility suite; its lock raises httpx2 to 2.18.
+- Tell a confirmed address when a change of address is requested and when it takes effect; a new password cancels a pending one.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

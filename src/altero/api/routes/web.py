@@ -33,6 +33,7 @@ from altero.api.local_auth import SsoOnlyDep, require_local_auth
 from altero.errors import ForbiddenError, InvalidInputError
 from altero.models import User, WebSession
 from altero.services import (
+    account,
     emailverify,
     identityproviders,
     logincodes,
@@ -512,10 +513,11 @@ async def verify_email(
     whatever browser happens to be open, frequently not the one that
     registered, and the token in it is the whole credential.
     """
-    user = await emailverify.confirm(
+    user = await account.confirm_email(
         session,
         body.token,
         registration_policy=registrationpolicy.configured(request.app.state.settings),
+        notify=request.app.state.mailer.send,
     )
     return JSONResponse({"user": _serialise(user)})
 

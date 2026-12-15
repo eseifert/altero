@@ -43,6 +43,8 @@ it is enabled.
 
 Use **Profile** to change your display name, email address and publication
 visibility. Confirm a new email address using the link altero sends you.
+A confirmed address is told when a change is requested and when it takes
+effect. Changing your password cancels a change that is still unconfirmed.
 
 Under **Sign-in and security**, you can change your password, manage sign-in
 methods and sign out individual browser sessions. Sensitive changes may ask
