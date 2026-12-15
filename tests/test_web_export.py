@@ -59,7 +59,8 @@ class TestWhatComesOut:
         assert response.status_code == 200
         assert response.headers["content-type"].startswith("application/x-bibtex")
         assert "@book{abelson1985structure," in response.text
-        assert "Structure and Interpretation" in response.text
+        # Capitals protected with braces, as BibTeX.js does.
+        assert "title = {Structure and {Interpretation}}" in response.text
 
     async def test_biblatex_uses_its_own_entry_types(
         self, ada: httpx2.AsyncClient, session: AsyncSession

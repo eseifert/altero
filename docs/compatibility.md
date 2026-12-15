@@ -228,7 +228,9 @@ The server provides Zotero's bibliography export formats. API exports omit
 attachment bytes and child-note bundles; individual notes or attachments are
 handled as each format permits. BibTeX, BibLaTeX and RIS use CSL data, so some
 types become `@misc` or `GEN`. Citation keys use author, year and title with
-collision suffixes; an explicit `citationKey` takes precedence.
+collision suffixes; an explicit `citationKey` takes precedence. BibTeX and
+BibLaTeX escape LaTeX's special characters, write rich text as TeX and protect
+capitals with braces, as Zotero's translators do.
 
 Deliberate output differences:
 
@@ -238,6 +240,8 @@ Deliberate output differences:
 - Bookmarks and Evernote escape special characters correctly; Evernote dates have one trailing `Z`, and missing URLs are empty.
 - Multiple ISBNs do not create an extra empty RDF entry.
 - Duplicate TEI IDs receive suffixes as they are streamed.
+- BibLaTeX balances a brace without a partner as BibTeX does, where Zotero writes a bare `\{` that ends the field, and escapes names once rather than twice.
+- BibTeX and BibLaTeX percent-encode braces in `url` and `doi`, which are otherwise written as they are.
 
 Formatted citations preserve hanging indents and line spacing but do not
 reproduce numbered-style `second-field-align`. They disambiguate as citeproc-js

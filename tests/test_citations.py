@@ -585,16 +585,16 @@ class TestExportFormats:
             "  journal = {Journal of Tests},\n"
             "  keywords = {whales, sea},\n"
             "  month = {3},\n"
-            "  note = {50% Ümlaut 漢字},\n"
+            "  note = {50\\% Ümlaut 漢字},\n"
             "  pages = {1--10},\n"
-            "  title = {Of {DNA} and whales},\n"
+            "  title = {Of \\{{DNA}\\} and whales},\n"
             "  year = {2019}\n"
             "}\n"
             "\n"
             "@book{melville1851moby,\n"
             "  author = {Melville, Herman},\n"
-            "  publisher = {Harper & Brothers},\n"
-            "  title = {Moby-Dick},\n"
+            "  publisher = {Harper \\& Brothers},\n"
+            "  title = {Moby-{Dick}},\n"
             "  year = {1851}\n"
             "}\n"
         )
@@ -607,6 +607,64 @@ class TestExportFormats:
         )
         assert batches == written
         assert bibtex([]) == ""
+
+    def test_bibtex_escapes_what_latex_would_read_as_markup(self) -> None:
+        """As BibTeX.js does, rich text and capitals included: the values here
+        are what it writes for the same item. Written as they were, ``%`` began
+        a comment, ``&`` and ``_`` stopped a LaTeX build, and ``}`` ended the
+        field."""
+        written = bibtex(
+            [
+                {
+                    "id": "1/AAAA2345",
+                    "type": "article-journal",
+                    "title": "50% of R&D_costs ~ #1 <i>in vivo</i>, {RNA}-Seq and } a lone brace",
+                    "author": [{"family": "O'Brien and Sons", "given": "Ada"}],
+                    "container-title": "Notes & <b>Queries</b>",
+                    "URL": "https://example.org/a_b%20c",
+                }
+            ],
+            keywords=[["x^2"]],
+        )
+
+        assert written == (
+            "@article{obrienandsons50,\n"
+            "  author = {O'Brien {and} Sons, Ada},\n"
+            "  journal = {Notes \\& \\textbf{Queries}},\n"
+            "  keywords = {x{\\textasciicircum}2},\n"
+            "  title = {50\\% of {R}\\&{D}\\_costs {\\textasciitilde} \\#1 \\textit{in vivo}, "
+            "\\{{RNA}\\vphantom{\\{}\\}-{Seq} and \\} a lone brace},\n"
+            "  url = {https://example.org/a_b%20c}\n"
+            "}\n"
+        )
+
+    @pytest.mark.parametrize("biblatex", [False, True])
+    def test_a_value_cannot_end_its_field(self, biblatex: bool) -> None:
+        """A title is written by whoever can edit the item, and read by
+        whoever exports the library it is in."""
+        import bibtexparser
+
+        smuggled = '}, @preamble{"\\input{/etc/passwd}"}, x = {'
+        written = bibtex(
+            [
+                {
+                    "id": "1/AAAA2345",
+                    "type": "book",
+                    "title": f"A {{ title {smuggled}",
+                    "author": [{"family": smuggled, "given": "{"}],
+                    "URL": f"https://example.org/{smuggled}",
+                    "DOI": f"10.1/{smuggled}",
+                }
+            ],
+            biblatex=biblatex,
+        )
+
+        library = bibtexparser.parse_string(written)
+        [entry] = library.entries
+        assert len(library.blocks) == 1
+        assert sorted(entry.fields_dict) == ["author", "doi", "title", "url"]
+        for value in entry.fields_dict.values():
+            assert value.value.count("{") == value.value.count("}")
 
     async def test_biblatex_uses_its_own_entry_types(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library

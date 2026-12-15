@@ -13,6 +13,7 @@ folding are exactly the sort of thing that looks simple and is not.
 import re
 import unicodedata
 from collections.abc import Sequence
+from functools import cache
 from typing import Any
 
 #: CSL type to BibTeX entry type. BibTeX's vocabulary is much smaller than
@@ -199,6 +200,141 @@ def citation_key(csl: dict[str, Any], taken: set[str]) -> str:
     return candidate
 
 
+#: What BibTeX.js writes for each character LaTeX would read as markup. A brace
+#: is written with an invisible partner, so that one without its own leaves
+#: every brace balanced: BibTeX counts braces whatever stands before them, and
+#: an unbalanced one ends the field, letting the rest of a title be read as
+#: entries of its own. Two that pair up are written as a plain ``\{`` and
+#: ``\}``, as BibLaTeX.js writes every brace.
+_LATEX = {
+    "|": "{\\textbar}",
+    "<": "{\\textless}",
+    ">": "{\\textgreater}",
+    "~": "{\\textasciitilde}",
+    "^": "{\\textasciicircum}",
+    "\\": "{\\textbackslash}",
+    "{": "\\{\\vphantom{\\}}",
+    "}": "\\vphantom{\\{}\\}",
+}
+_LATEX_MAPPED = re.compile(r"[|<>~^\\{}]")
+_LATEX_PREFIXED = re.compile(r"([#$%&_])")
+
+#: An escaped opening brace and the next escaped closing one after it, which
+#: need no invisible partners. ``.`` as JavaScript reads it.
+_PAIRED = re.compile(
+    r"\\vphantom\{\\\}\}((?:[^\n\r\u2028\u2029](?!\\vphantom\{\\\}\}))*)\\vphantom\{\\\{\}"
+)
+
+#: Fields BibTeX.js protects capitals in; BibLaTeX.js protects them in all.
+_CASE_PROTECTED = frozenset({"title", "type", "shorttitle", "booktitle", "series"})
+
+#: Fields written as they are. Braces, which no URL holds unencoded, are
+#: encoded, so that a value cannot end its field.
+_VERBATIM = frozenset({"url", "doi"})
+
+#: The rich text a Zotero field may hold, and the TeX each is written as.
+_MARKUP = (
+    ("i", "\\textit{", "}"),
+    ("b", "\\textbf{", "}"),
+    ("sup", "$^{\\textrm{", "}}$"),
+    ("sub", "$_{\\textrm{", "}}$"),
+    ('span\\sstyle="small-caps"', "\\textsc{", "}"),
+    ("sc", "\\textsc{", "}"),
+)
+
+
+def _escape_latex(value: str) -> str:
+    """Escape what LaTeX would read as markup, as BibTeX.js does."""
+    value = _LATEX_PREFIXED.sub(
+        r"\\\1", _LATEX_MAPPED.sub(lambda match: _LATEX[match.group()], value)
+    )
+    # From the start each time, as an inner pair taken out can make an outer
+    # one; matched inner with inner and outer with outer.
+    while paired := _PAIRED.search(value):
+        value = value[: paired.start()] + paired.group(1) + value[paired.end() :]
+    return value
+
+
+def _character_class(points: list[int]) -> str:
+    """A regular-expression class of the code points ``points``, in ascending order."""
+    ranges: list[list[int]] = []
+    for point in points:
+        if ranges and ranges[-1][1] == point - 1:
+            ranges[-1][1] = point
+        else:
+            ranges.append([point, point])
+    return "".join(
+        re.escape(chr(first)) + ("-" + re.escape(chr(last)) if last > first else "")
+        for first, last in ranges
+    )
+
+
+@cache
+def _letters() -> tuple[str, str]:
+    """Classes of the letters and the capitals JavaScript's ``\\p{L}`` and ``\\p{Lu}`` name.
+
+    Python's ``re`` has no Unicode property classes, and the translators' rules
+    for protecting capitals are written in them. Beyond the third plane there
+    are no letters.
+    """
+    letters = [point for point in range(0x40000) if chr(point).isalpha()]
+    capitals = [point for point in letters if unicodedata.category(chr(point)) == "Lu"]
+    return _character_class(letters), _character_class(capitals)
+
+
+@cache
+def _capitals(biblatex: bool) -> re.Pattern[str]:
+    """The words whose capitals each translator protects with braces.
+
+    BibTeX.js: every word holding a capital, except a first word capitalised
+    only at its start. BibLaTeX.js: words with a capital after their first
+    letter. ``\\b`` is ASCII's in JavaScript, which ``re.ASCII`` keeps.
+    """
+    letter, upper = _letters()
+    if biblatex:
+        return re.compile(f"\\b[{letter}]+[{upper}][{letter}]*", re.ASCII)
+    word = f"[{letter}0-9]"
+    return re.compile(f"(.)\\b({word}*[{upper}]{word}*)|^({word}+[{upper}]{word}*)", re.ASCII)
+
+
+def _markup(value: str, *, biblatex: bool) -> str:
+    """Write Zotero's rich text, escaped already, as TeX."""
+    for tag, opening, closing in _MARKUP:
+        start = f"\\{{\\\\textless\\}}{tag}\\{{\\\\textgreater\\}}"
+        end = f"\\{{\\\\textless\\}}/{tag.partition('\\\\s')[0]}\\{{\\\\textgreater\\}}"
+        inside = f"(?:(?!{end}).)+" if biblatex else ".+?"
+        value = re.sub(
+            f"{start}({inside}){end}",
+            lambda match, opening=opening, closing=closing: opening + match.group(1) + closing,
+            value,
+        )
+    return value
+
+
+def _latex(field: str, value: str, *, biblatex: bool, escaped: bool = False) -> str:
+    """Write one field's value as BibTeX.js or BibLaTeX.js writes it.
+
+    Args:
+        escaped: Whether ``value`` has been escaped already, as names are,
+            one at a time.
+    """
+    if field in _VERBATIM:
+        return value.replace("{", "%7B").replace("}", "%7D")
+    if not escaped:
+        value = _escape_latex(value)
+    if biblatex:
+        if field != "pages":
+            value = _capitals(True).sub(r"{\g<0>}", value)
+    elif field in _CASE_PROTECTED:
+        value = _capitals(False).sub(r"\1{\2\3}", value)
+    return _markup(value, biblatex=biblatex)
+
+
+def _latex_name(name: str) -> str:
+    """Escape one ``Family, Given`` name, keeping an "and" in it from dividing it."""
+    return re.sub(r" (and) ", r" {\1} ", _escape_latex(name), flags=re.IGNORECASE)
+
+
 def _bibtex_entry(
     csl: dict[str, Any], keywords: Sequence[str], taken: set[str], *, biblatex: bool
 ) -> dict[str, str]:
@@ -211,7 +347,12 @@ def _bibtex_entry(
 
     for variable, field in _BIBTEX_NAMES.items():
         if names := _names(csl, variable):
-            entry[field] = " and ".join(names)
+            entry[field] = _latex(
+                field,
+                " and ".join(_latex_name(name) for name in names),
+                biblatex=biblatex,
+                escaped=True,
+            )
 
     container = str(csl.get("container-title") or "")
     if container:
@@ -253,7 +394,11 @@ def _bibtex_entry(
     if keywords:
         entry["keywords"] = ", ".join(keywords)
 
-    return entry
+    names = set(_BIBTEX_NAMES.values()) | {"ENTRYTYPE", "ID"}
+    return {
+        field: value if field in names else _latex(field, value, biblatex=biblatex)
+        for field, value in entry.items()
+    }
 
 
 def bibtex(
