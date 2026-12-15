@@ -119,6 +119,19 @@ class TestReadingWithoutAKey:
             f"/users/1/publications/items/{published['public']}"
         )
 
+    async def test_one_item_is_served_in_the_format_asked_for(
+        self, client: httpx2.AsyncClient, published: dict[str, Any]
+    ) -> None:
+        key = published["public"]
+
+        atom = await client.get(f"/users/1/publications/items/{key}?format=atom")
+        csl = await client.get(f"/users/1/publications/items/{key}?format=csljson")
+        bib = await client.get(f"/users/1/publications/items/{key}?include=bib")
+
+        assert atom.headers["content-type"] == "application/atom+xml"
+        assert csl.json()["items"][0]["title"] == "Published"
+        assert "Published" in bib.json()["bib"]
+
     async def test_a_private_item_is_not_reachable_by_key(
         self, client: httpx2.AsyncClient, published: dict[str, Any]
     ) -> None:

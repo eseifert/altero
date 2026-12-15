@@ -23,10 +23,11 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from altero.api.deps import AccessDep, ApiKeyDep, BaseUrlDep, LibraryDep, SessionDep
-from altero.api.responses import library_headers, not_modified, object_response
-from altero.api.routes.items import render_item, render_listing
+from altero.api.responses import library_headers, not_modified
+from altero.api.routes.items import item_query, item_response, render_listing
 from altero.errors import ForbiddenError, NotFoundError
 from altero.models import Library
+from altero.query import SINGLE_OBJECT_FORMATS
 from altero.services import auth, profiles
 from altero.services import items as items_service
 from altero.services.items import Scope
@@ -125,6 +126,7 @@ async def get_published_item(
     An item that is not published is reported as absent rather than refused:
     hiding it from the listing would be pointless if its key still fetched it.
     """
+    query = item_query(request, SINGLE_OBJECT_FORMATS, listing=False)
     if (response := not_modified(request, library.version)) is not None:
         return response
 
@@ -133,8 +135,7 @@ async def get_published_item(
     if not item.in_publications or item.deleted:
         raise NotFoundError("Item does not exist")
 
-    rendered = await render_item(session, item, library, base_url, published=True)
-    return object_response(rendered, item.version)
+    return await item_response(session, item, library, base_url, query, published=True)
 
 
 @router.get("/users/{user_id}/publications/settings")

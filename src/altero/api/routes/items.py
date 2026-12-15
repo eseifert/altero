@@ -470,9 +470,24 @@ async def get_item(
         return response
 
     item = await items_service.get_item(session, library, item_key, permit=access)
+    return await item_response(session, item, library, base_url, query, permit=access)
 
+
+async def item_response(
+    session: AsyncSession,
+    item: Item,
+    library: Library,
+    base_url: str,
+    query: ListQuery,
+    *,
+    permit: auth.Access | None = None,
+    published: bool = False,
+) -> Response:
+    """Answer a request for one item in the format it asked for."""
     if query.response_format is Format.ATOM:
-        envelope = await render_item(session, item, library, base_url, query, permit=access)
+        envelope = await render_item(
+            session, item, library, base_url, query, permit=permit, published=published
+        )
         return entry_response(
             atom.item_entry(envelope, query.content),
             atom.author_for(library, base_url),
@@ -489,9 +504,13 @@ async def get_item(
             linkwrap=query.linkwrap,
         )
     elif query.response_format in EXPORT_FORMATS:
-        payload = await export_items(session, [item], library, base_url, query.response_format)
+        payload = await export_items(
+            session, [item], library, base_url, query.response_format, published=published
+        )
     else:
-        payload = await render_item(session, item, library, base_url, query, permit=access)
+        payload = await render_item(
+            session, item, library, base_url, query, permit=permit, published=published
+        )
 
     # The item's own version, which upstream reports for one object.
     return object_response(payload, item.version, query.response_format)
