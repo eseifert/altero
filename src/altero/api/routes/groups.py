@@ -28,7 +28,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from altero import serializers
-from altero.api.deps import ApiKeyDep, BaseUrlDep, LibraryDep, PathId, SessionDep
+from altero.api.deps import MAX_ID, ApiKeyDep, BaseUrlDep, LibraryDep, PathId, SessionDep
 from altero.api.jsonbody import read_json
 from altero.api.responses import library_headers, object_response
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
@@ -385,9 +385,10 @@ async def _named_user(session: AsyncSession, payload: dict[str, Any]) -> User:
     working from a list of people knows their names.
     """
     if (user_id := payload.get("userID")) is not None:
-        if not isinstance(user_id, int):
+        # A boolean is an int to Python, and `true` named user 1.
+        if isinstance(user_id, bool) or not isinstance(user_id, int):
             raise InvalidInputError("'userID' must be a user id")
-        user = await session.get(User, user_id)
+        user = await session.get(User, user_id) if 0 < user_id <= MAX_ID else None
     elif (username := payload.get("username")) is not None:
         if not isinstance(username, str):
             raise InvalidInputError("'username' must be a string")
