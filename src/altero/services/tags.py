@@ -12,7 +12,7 @@ from sqlalchemy import ColumnElement, Select, and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.db import like
-from altero.errors import NotFoundError
+from altero.errors import InvalidInputError, NotFoundError
 from altero.models import Item, ItemTag, Library, Tag
 from altero.query import Direction, ListQuery, TagSearchMode
 from altero.services.auth import Access
@@ -47,6 +47,21 @@ def _name_filter(query: ListQuery, *, dialect: str) -> ColumnElement[bool] | Non
     return like(Tag.name, f"%{query.q}%", dialect=dialect)
 
 
+def _named(query: ListQuery) -> list[str] | None:
+    """Return the names ``tag=a || b`` restricts a tag listing to, if it does.
+
+    Upstream's ``Zotero_Tags::search``: the names exactly as given, split on
+    `` || ``, with no negation; asking twice is refused, as both at once would
+    match nothing.
+    """
+    given = [value for name, value in query.raw if name == "tag"]
+    if len(given) > 1:
+        raise InvalidInputError("Cannot specify 'tag' more than once")
+    if not given or not given[0]:
+        return None
+    return given[0].split(" || ")
+
+
 def _apply_sort(statement: Select[Any], query: ListQuery, count: Any) -> Select[Any]:
     column = count if query.sort == "numItems" else Tag.name
     ordering = column.desc() if query.direction is Direction.DESCENDING else column.asc()
@@ -77,6 +92,8 @@ async def list_tags(
     filters: list[ColumnElement[bool]] = [Tag.library_id == library.id]
     if query.since:
         filters.append(Tag.version > query.since)
+    if (names := _named(query)) is not None:
+        filters.append(Tag.name.in_(names))
     dialect = session.get_bind().dialect.name
     if (name_filter := _name_filter(query, dialect=dialect)) is not None:
         filters.append(name_filter)

@@ -104,6 +104,7 @@ gained a capability worth naming.
 - Leave annotations out of items matched by a negated `tag` or `itemType`, as zotero.org does.
 - Match the `tag` parameter of item listings whatever its case, as zotero.org does.
 - Choose the items of `items/tags` and similar listings by `itemQ`, `itemQMode` and `itemTag`, as zotero.org does.
+- Restrict a tag listing to the names given in `tag=a || b`, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

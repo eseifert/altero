@@ -284,6 +284,30 @@ class TestTags:
         assert body["data"]["collections"] == ["COLL2345"]
 
 
+class TestTagsByName:
+    async def test_tag_names_them(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """Upstream's ``tag=a || b`` on a tag listing: those names, exactly."""
+        item = await make_item(session, library, key="AAAA2345")
+        for name in ("a", "b", "c", "A"):
+            await tag_item(session, library, item, name)
+
+        response = await client.get("/users/1/tags?tag=a || b", headers=AUTH)
+        scoped = await client.get("/users/1/items/tags?tag=a", headers=AUTH)
+
+        assert sorted(t["tag"] for t in response.json()) == ["a", "b"]
+        assert [t["tag"] for t in scoped.json()] == ["a"]
+
+    async def test_tag_may_not_be_repeated(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        response = await client.get("/users/1/tags?tag=a&tag=b", headers=AUTH)
+
+        assert response.status_code == 400
+        assert response.text == "Cannot specify 'tag' more than once"
+
+
 class TestScopedTags:
     """Tags can be listed against any of the item scopes."""
 

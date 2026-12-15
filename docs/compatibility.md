@@ -122,6 +122,8 @@ that analyzer comparison is an inference, not a direct measurement.
 child to its parent. Neither a trashed match nor a trashed parent is returned.
 
 Tag-name search is case-sensitive: `/tags?q=fic` does not find *Fiction*.
+On a tag listing, `tag=a || b` keeps the tags named exactly `a` and `b`, as on
+zotero.org; unlike on items, a leading hyphen is part of the name there.
 It also accepts `%` and `_` wildcards, escaped with a backslash when literal.
 
 On SQLite, a search term longer than 50,000 bytes is matched as literal text.
