@@ -29,6 +29,8 @@ const router = useRouter()
 const state = ref<'checking' | 'ready' | 'done' | 'failed'>('checking')
 const account = ref<{ username: string; displayName: string } | null>(null)
 const password = ref('')
+/** Off by default: a forgotten password is not a stolen one. */
+const revoke = ref(false)
 const busy = ref(false)
 const failure = ref<string | null>(null)
 
@@ -62,7 +64,7 @@ async function submit(): Promise<void> {
   try {
     await request('/web/auth/reset', {
       method: 'POST',
-      body: { token: token.value, password: password.value },
+      body: { token: token.value, password: password.value, revokeCredentials: revoke.value },
     })
     state.value = 'done'
   } catch (thrown) {
@@ -93,6 +95,13 @@ async function submit(): Promise<void> {
           autocomplete="new-password"
           :error="failure"
         />
+        <label class="reset__check">
+          <input v-model="revoke" type="checkbox" />
+          <span>{{ t('Also remove all API keys, passkeys, connected accounts and connected applications') }}</span>
+        </label>
+        <p v-if="revoke" class="auth-form__aside">
+          {{ t('Linked Zotero clients and applications have to be connected again.') }}
+        </p>
         <AppButton type="submit" full-width :disabled="busy || !password">
           {{ t('Set password') }}
         </AppButton>
@@ -135,4 +144,21 @@ async function submit(): Promise<void> {
 
 <style scoped>
 @import '@/styles/auth-form.css';
+
+.reset__check {
+  display: flex;
+  align-items: center;
+  gap: var(--md-spacing-2);
+  margin-block: var(--md-spacing-3);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.reset__check input {
+  accent-color: var(--md-sys-color-primary);
+  /* As in settings: the box is the target, at the size WCAG 2.2 asks. */
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+}
 </style>

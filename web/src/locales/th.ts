@@ -965,4 +965,8 @@ export default {
     'ดำเนินการต่อเฉพาะเมื่อคุณเพิ่งเริ่มเชื่อมต่อ Zotero ด้วยตนเองเท่านั้น อย่าอนุมัติลิงก์ที่ผู้อื่นส่งมาให้คุณเด็ดขาด',
   'Requested {time} from {address}.': 'ขอเมื่อ {time} จาก {address}',
   'That is not the address this browser is using.': 'นี่ไม่ใช่ที่อยู่ที่เบราว์เซอร์นี้ใช้',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'ลบคีย์ API พาสคีย์ บัญชีที่เชื่อมต่อ และแอปพลิเคชันที่เชื่อมต่อทั้งหมดด้วย',
+  'Linked Zotero clients and applications have to be connected again.':
+    'ต้องเชื่อมต่อไคลเอนต์ Zotero และแอปพลิเคชันที่ลิงก์ไว้ใหม่อีกครั้ง',
 }

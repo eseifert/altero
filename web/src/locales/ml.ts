@@ -988,4 +988,8 @@ export default {
     'നിങ്ങൾ തന്നെ ഇപ്പോൾ Zotero ബന്ധിപ്പിക്കാൻ തുടങ്ങിയെങ്കിൽ മാത്രം തുടരുക. ആരെങ്കിലും അയച്ചുതന്ന ലിങ്ക് ഒരിക്കലും അംഗീകരിക്കരുത്.',
   'Requested {time} from {address}.': '{time}-ന് {address}-ൽ നിന്ന് അഭ്യർത്ഥിച്ചു.',
   'That is not the address this browser is using.': 'ഈ ബ്രൗസർ ഉപയോഗിക്കുന്ന വിലാസമല്ല ഇത്.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'എല്ലാ API കീകളും പാസ്‌കീകളും കണക്റ്റ് ചെയ്ത അക്കൗണ്ടുകളും കണക്റ്റ് ചെയ്ത ആപ്ലിക്കേഷനുകളും നീക്കം ചെയ്യുക',
+  'Linked Zotero clients and applications have to be connected again.':
+    'ലിങ്ക് ചെയ്ത Zotero ക്ലയന്റുകളും ആപ്ലിക്കേഷനുകളും വീണ്ടും കണക്റ്റ് ചെയ്യേണ്ടിവരും.',
 }

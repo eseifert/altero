@@ -22,7 +22,15 @@ from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import ForbiddenError, InvalidInputError
-from altero.models import TotpCredential, User, WebSession
+from altero.models import (
+    ApiKey,
+    FederatedIdentity,
+    PasskeyCredential,
+    TotpCredential,
+    User,
+    WebSession,
+)
+from altero.models.oauth import OAuthGrant
 from altero.services import (
     admin,
     emailverify,
@@ -31,6 +39,7 @@ from altero.services import (
     loginlimits,
     passwords,
     registrationlimits,
+    streaming,
     totp,
     websessions,
 )
@@ -177,6 +186,7 @@ async def set_password(
     keep: WebSession | None = None,
     notify: Notifier | None = None,
     policy: passwords.PasswordPolicy | None = None,
+    revoke_credentials: bool = False,
 ) -> None:
     """Set ``user``'s password and end their other sessions.
 
@@ -184,9 +194,16 @@ async def set_password(
     the sessions it opened alive would make the change cosmetic, so they go --
     all but ``keep``, which is the browser doing the changing.
 
+    The ways in that do not use the password -- API keys, passkeys, connected
+    directory accounts and approved applications -- stay unless
+    ``revoke_credentials`` says otherwise. A change is often routine, and
+    taking them unasked would stop every synced Zotero client without a word;
+    somebody who suspects the account was taken over asks for them to go.
+
     The owner is told, if there is a confirmed address to tell. That notice is
     the thing that turns a silent takeover into a noticed one, which is why it
-    is sent here rather than left to the caller to remember.
+    is sent here rather than left to the caller to remember. It says which of
+    the two happened, since what still works is what an intruder kept.
     """
     passwords.validate_password(password, policy=policy)
     user.password_hash = await passwords.hash_password_async(password)
@@ -195,20 +212,42 @@ async def set_password(
     await websessions.revoke_all(session, user, keep=keep)
     # What the notice of a requested change of address tells the owner to do.
     await emailverify.cancel_change(session, user)
+    if revoke_credentials:
+        await _revoke_ways_in(session, user)
 
+    others = (
+        "Its API keys, passkeys, connected accounts and connected applications were removed."
+        if revoke_credentials
+        else "Its API keys, passkeys, connected accounts and connected applications keep "
+        "working; review them under Settings."
+    )
     await notify_security(
         user,
         notify,
         subject="Your altero password was changed",
         body=(
             f"The password on the altero account '{user.username}' was just changed, "
-            "and every other signed-in browser was signed out.\n\n"
+            f"and every other signed-in browser was signed out. {others}\n\n"
             "If this was you, there is nothing to do.\n\n"
             "If it was not, whoever changed it can now sign in as you. Ask "
             "whoever runs this server to reset the password from the command "
             "line with `altero user password`."
         ),
     )
+
+
+async def _revoke_ways_in(session: AsyncSession, user: User) -> None:
+    """Remove every credential of ``user``'s that works without the password.
+
+    The browser sessions are :func:`websessions.revoke_all`'s. An application's
+    tokens go with its grant, by the cascade on the foreign key.
+    """
+    for model in (ApiKey, PasskeyCredential, FederatedIdentity, OAuthGrant):
+        for row in await session.scalars(select(model).where(model.user_id == user.id)):
+            await session.delete(row)
+    # A key's streaming connection stops hearing of its libraries.
+    streaming.note_access_change(session.sync_session, user.id)
+    await session.commit()
 
 
 async def notify_security(

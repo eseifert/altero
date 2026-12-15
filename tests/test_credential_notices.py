@@ -140,3 +140,132 @@ async def test_approving_it_for_more_is_told_again(
     await approve(client, "openid library.read")
 
     assert len(outbox.sent) == 2
+
+
+# --------------------------------------------------------------------------
+# A new password, and what it leaves working
+# --------------------------------------------------------------------------
+
+
+async def lasting_ways_in(session: AsyncSession) -> dict[str, int]:
+    """Count what keeps an account open without its password."""
+    from sqlalchemy import func
+
+    from altero.models import ApiKey, FederatedIdentity, PasskeyCredential
+    from altero.models.oauth import OAuthGrant
+
+    counts = {}
+    for name, model in (
+        ("keys", ApiKey),
+        ("passkeys", PasskeyCredential),
+        ("identities", FederatedIdentity),
+        ("applications", OAuthGrant),
+    ):
+        counts[name] = await session.scalar(select(func.count()).select_from(model)) or 0
+    return counts
+
+
+@pytest.fixture
+async def furnished(
+    client: httpx2.AsyncClient, session: AsyncSession, outbox: Outbox
+) -> AsyncSession:
+    """The account holds one of every lasting way in."""
+    from altero.models import FederatedIdentity, IdentityProvider
+
+    await enrol(client)
+    created = await client.post(
+        "/web/account/keys",
+        json={"name": "Scripts", "currentPassword": PASSWORD},
+        headers=csrf_headers(client),
+    )
+    assert created.status_code == 201
+    await make_client(session)
+    await approve(client, "openid library.read")
+    provider = IdentityProvider(slug="campus", kind="oidc", display_name="Campus")
+    session.add(provider)
+    await session.flush()
+    user = await session.scalar(select(User).where(User.username == "ada"))
+    assert user is not None
+    session.add(
+        FederatedIdentity(user_id=user.id, provider_id=provider.id, subject="ada-at-campus")
+    )
+    await session.commit()
+    outbox.sent.clear()
+    assert await lasting_ways_in(session) == {
+        "keys": 1,
+        "passkeys": 1,
+        "identities": 1,
+        "applications": 1,
+    }
+    return session
+
+
+class TestANewPassword:
+    async def test_it_says_what_keeps_working(
+        self, client: httpx2.AsyncClient, furnished: AsyncSession, outbox: Outbox
+    ) -> None:
+        """Changing a password is often routine, and would otherwise silently
+        stop every synced client. So it leaves them, and says so -- the notice
+        used to read as though the change had locked everybody else out."""
+        changed = await client.post(
+            "/web/account/password",
+            json={"currentPassword": PASSWORD, "newPassword": "another long passphrase"},
+            headers=csrf_headers(client),
+        )
+        assert changed.status_code == 204, changed.text
+
+        assert await lasting_ways_in(furnished) == {
+            "keys": 1,
+            "passkeys": 1,
+            "identities": 1,
+            "applications": 1,
+        }
+        assert told(outbox) == ["Your altero password was changed"]
+        assert "keep working" in outbox.sent[0].body
+
+    async def test_it_can_take_every_other_way_in_with_it(
+        self, client: httpx2.AsyncClient, furnished: AsyncSession, outbox: Outbox
+    ) -> None:
+        """What somebody who suspects the account was taken over wants."""
+        changed = await client.post(
+            "/web/account/password",
+            json={
+                "currentPassword": PASSWORD,
+                "newPassword": "another long passphrase",
+                "revokeCredentials": True,
+            },
+            headers=csrf_headers(client),
+        )
+        assert changed.status_code == 204, changed.text
+
+        assert await lasting_ways_in(furnished) == {
+            "keys": 0,
+            "passkeys": 0,
+            "identities": 0,
+            "applications": 0,
+        }
+        assert "were removed" in outbox.sent[0].body
+
+    async def test_a_reset_tells_the_owner_and_can_take_them_too(
+        self, client: httpx2.AsyncClient, furnished: AsyncSession, outbox: Outbox
+    ) -> None:
+        from altero.services import passwordreset
+
+        user = await furnished.scalar(select(User).where(User.username == "ada"))
+        assert user is not None
+        token = await passwordreset.issue(furnished, user)
+
+        reset = await client.post(
+            "/web/auth/reset",
+            json={"token": token, "password": "another long passphrase", "revokeCredentials": True},
+        )
+        assert reset.status_code == 200, reset.text
+
+        furnished.expunge_all()
+        assert await lasting_ways_in(furnished) == {
+            "keys": 0,
+            "passkeys": 0,
+            "identities": 0,
+            "applications": 0,
+        }
+        assert told(outbox) == ["Your altero password was changed"]

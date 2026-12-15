@@ -981,4 +981,8 @@ export default {
     'Зөвхөн та өөрөө дөнгөж сая Zotero-г холбож эхэлсэн бол үргэлжлүүлнэ үү. Хэн нэгний илгээсэн холбоосыг хэзээ ч бүү зөвшөөрөөрэй.',
   'Requested {time} from {address}.': '{time}-д {address} хаягаас хүссэн.',
   'That is not the address this browser is using.': 'Энэ нь энэ хөтчийн ашиглаж буй хаяг биш.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Бүх API түлхүүр, нэвтрэх түлхүүр, холбогдсон бүртгэл, холбогдсон програмыг мөн устгах',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Холбогдсон Zotero клиент болон програмуудыг дахин холбох шаардлагатай.',
 }

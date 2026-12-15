@@ -98,9 +98,23 @@ describe('setting a password from a link', () => {
 
     expect(requestMock).toHaveBeenCalledWith('/web/auth/reset', {
       method: 'POST',
-      body: { token: 'abc', password: 'a password of my own' },
+      body: { token: 'abc', password: 'a password of my own', revokeCredentials: false },
     })
     expect(wrapper.text()).toContain('Password set')
+  })
+
+  it('can also remove every other way in', async () => {
+    const wrapper = await open()
+
+    await wrapper.get('input[type="password"]').setValue('a password of my own')
+    await wrapper.get('input[type="checkbox"]').setValue(true)
+    await wrapper.get('form').trigger('submit')
+    await flush()
+
+    expect(requestMock).toHaveBeenCalledWith('/web/auth/reset', {
+      method: 'POST',
+      body: { token: 'abc', password: 'a password of my own', revokeCredentials: true },
+    })
   })
 
   it('keeps the form open when the server refuses the password', async () => {

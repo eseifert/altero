@@ -979,4 +979,7 @@ export default {
     'Haltu aðeins áfram ef það varst þú sem varst að byrja að tengja Zotero. Samþykktu aldrei tengil sem einhver sendi þér.',
   'Requested {time} from {address}.': 'Beðið um {time} frá {address}.',
   'That is not the address this browser is using.': 'Þetta er ekki vistfangið sem þessi vafri notar.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Fjarlægja einnig alla API-lykla, aðgangslykla, tengda aðganga og tengd forrit',
+  'Linked Zotero clients and applications have to be connected again.': 'Tengja þarf Zotero-biðlara og forrit aftur.',
 }

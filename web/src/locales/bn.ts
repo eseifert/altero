@@ -981,4 +981,8 @@ export default {
     'শুধু তখনই এগিয়ে যান যদি আপনি নিজেই এইমাত্র Zotero সংযোগ শুরু করে থাকেন। কারও পাঠানো লিঙ্ক কখনো অনুমোদন করবেন না।',
   'Requested {time} from {address}.': '{time}-এ {address} থেকে অনুরোধ করা হয়েছে।',
   'That is not the address this browser is using.': 'এটি এই ব্রাউজারের ব্যবহৃত ঠিকানা নয়।',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'সব API কী, পাসকি, সংযুক্ত অ্যাকাউন্ট এবং সংযুক্ত অ্যাপ্লিকেশনও সরান',
+  'Linked Zotero clients and applications have to be connected again.':
+    'সংযুক্ত Zotero ক্লায়েন্ট ও অ্যাপ্লিকেশন আবার সংযোগ করতে হবে।',
 }

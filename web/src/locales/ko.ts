@@ -930,4 +930,7 @@ export default {
     'Zotero 연결을 방금 직접 시작한 경우에만 계속하세요. 다른 사람이 보낸 링크는 절대 승인하지 마세요.',
   'Requested {time} from {address}.': '{time}에 {address}에서 요청됨.',
   'That is not the address this browser is using.': '이 브라우저가 사용하는 주소가 아닙니다.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    '모든 API 키, 패스키, 연결된 계정, 연결된 애플리케이션도 제거',
+  'Linked Zotero clients and applications have to be connected again.': '연결된 Zotero 클라이언트와 애플리케이션을 다시 연결해야 합니다.',
 }

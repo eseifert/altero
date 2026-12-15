@@ -948,4 +948,8 @@ export default {
     'केवल तभी जारी रखें जब आपने स्वयं अभी-अभी Zotero को जोड़ना शुरू किया हो। किसी के भेजे गए लिंक को कभी स्वीकृत न करें।',
   'Requested {time} from {address}.': '{time} को {address} से अनुरोध किया गया।',
   'That is not the address this browser is using.': 'यह वह पता नहीं है जिसका यह ब्राउज़र उपयोग कर रहा है।',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'सभी API कुंजियाँ, पासकी, कनेक्ट किए गए खाते और कनेक्ट किए गए ऐप्लिकेशन भी हटाएँ',
+  'Linked Zotero clients and applications have to be connected again.':
+    'लिंक किए गए Zotero क्लाइंट और ऐप्लिकेशन को फिर से कनेक्ट करना होगा।',
 }

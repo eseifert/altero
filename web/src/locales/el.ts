@@ -953,4 +953,8 @@ export default {
   'Requested {time} from {address}.': 'Ζητήθηκε {time} από {address}.',
   'That is not the address this browser is using.':
     'Δεν είναι η διεύθυνση που χρησιμοποιεί αυτό το πρόγραμμα περιήγησης.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Αφαίρεση επίσης όλων των κλειδιών API, κλειδιών πρόσβασης, συνδεδεμένων λογαριασμών και συνδεδεμένων εφαρμογών',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Οι συνδεδεμένοι πελάτες Zotero και οι εφαρμογές θα πρέπει να συνδεθούν ξανά.',
 }

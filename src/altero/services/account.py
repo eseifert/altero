@@ -153,13 +153,24 @@ async def change_password(
     record: WebSession | None = None,
     notify: Notifier | None = None,
     password_policy: passwords.PasswordPolicy | None = None,
+    revoke_credentials: bool = False,
 ) -> None:
-    """Replace the password, keeping only the session that did it."""
+    """Replace the password, keeping only the session that did it.
+
+    ``revoke_credentials`` removes the ways in that do not use the password
+    as well; see :func:`webauth.set_password`.
+    """
     await require_proof(session, user, record, password=current_password)
     if new_password == current_password:
         raise InvalidInputError("The new password is the same as the old one")
     await webauth.set_password(
-        session, user, new_password, keep=keep, notify=notify, policy=password_policy
+        session,
+        user,
+        new_password,
+        keep=keep,
+        notify=notify,
+        policy=password_policy,
+        revoke_credentials=revoke_credentials,
     )
 
 

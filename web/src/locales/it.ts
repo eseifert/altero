@@ -977,4 +977,8 @@ export default {
     'Continua solo se hai appena avviato tu il collegamento di Zotero. Non approvare mai un link che ti ha inviato qualcuno.',
   'Requested {time} from {address}.': 'Richiesto il {time} da {address}.',
   'That is not the address this browser is using.': 'Non è l’indirizzo usato da questo browser.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Rimuovi anche tutte le chiavi API, le passkey, gli account collegati e le applicazioni collegate',
+  'Linked Zotero clients and applications have to be connected again.':
+    'I client Zotero e le applicazioni collegati dovranno essere collegati di nuovo.',
 }

@@ -832,4 +832,8 @@ export default {
     "Ka ci gaba kawai idan kai da kanka ka fara haɗa Zotero yanzu. Kada ka taɓa amince da hanyar haɗi da wani ya aiko maka.",
   "Requested {time} from {address}.": "An nema a {time} daga {address}.",
   "That is not the address this browser is using.": "Wannan ba adireshin da wannan burauza ke amfani da shi ba ne.",
+  "Also remove all API keys, passkeys, connected accounts and connected applications":
+    "Kuma cire duk maɓallan API, maɓallan shiga, asusun da aka haɗa da manhajojin da aka haɗa",
+  "Linked Zotero clients and applications have to be connected again.":
+    "Dole ne a sake haɗa abokan cinikin Zotero da manhajojin da aka haɗa.",
 }

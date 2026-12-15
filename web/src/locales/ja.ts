@@ -903,4 +903,7 @@ export default {
     'Zotero の接続を自分で開始したばかりの場合にのみ続行してください。他人から送られたリンクは決して承認しないでください。',
   'Requested {time} from {address}.': '{time} に {address} から要求されました。',
   'That is not the address this browser is using.': 'このブラウザーが使用しているアドレスではありません。',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'すべての API キー、パスキー、連携済みアカウント、接続済みのアプリケーションも削除する',
+  'Linked Zotero clients and applications have to be connected again.': '連携した Zotero クライアントとアプリケーションは、もう一度接続する必要があります。',
 }

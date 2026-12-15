@@ -931,4 +931,8 @@ export default {
     'გააგრძელეთ მხოლოდ იმ შემთხვევაში, თუ ახლახან თავად დაიწყეთ Zotero-ს დაკავშირება. არასოდეს დაადასტუროთ ბმული, რომელიც ვინმემ გამოგიგზავნათ.',
   'Requested {time} from {address}.': 'მოთხოვნილია {time}, მისამართიდან {address}.',
   'That is not the address this browser is using.': 'ეს არ არის მისამართი, რომელსაც ეს ბრაუზერი იყენებს.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'ასევე წაიშალოს ყველა API გასაღები, წვდომის გასაღები, დაკავშირებული ანგარიში და დაკავშირებული აპლიკაცია',
+  'Linked Zotero clients and applications have to be connected again.':
+    'დაკავშირებული Zotero კლიენტები და აპლიკაციები ხელახლა უნდა დაკავშირდეს.',
 }

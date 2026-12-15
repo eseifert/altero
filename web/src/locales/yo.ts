@@ -833,4 +833,8 @@ export default {
     "Tẹ̀síwájú nìkan tí ìwọ fúnra rẹ bá ṣẹ̀ṣẹ̀ bẹ̀rẹ̀ sí í so Zotero pọ̀. Má ṣe fọwọ́ sí ìjápọ̀ tí ẹnìkan fi ránṣẹ́ sí ọ láé.",
   "Requested {time} from {address}.": "A béèrè ní {time} láti {address}.",
   "That is not the address this browser is using.": "Èyí kì í ṣe àdírẹ́sì tí aṣàwákiri yìí ń lò.",
+  "Also remove all API keys, passkeys, connected accounts and connected applications":
+    "Yọ gbogbo àwọn bọ́tìnì API, àwọn bọ́tìnì ìwọlé, àwọn àkọọ́lẹ̀ tí a sopọ̀ àti àwọn ètò tí a sopọ̀ kúrò pẹ̀lú",
+  "Linked Zotero clients and applications have to be connected again.":
+    "A ó ní láti tún àwọn oníbàárà Zotero àti àwọn ètò tí a sopọ̀ so pọ̀ lẹ́ẹ̀kan sí i.",
 }

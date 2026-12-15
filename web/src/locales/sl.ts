@@ -957,4 +957,8 @@ export default {
     'Nadaljujte le, če ste pravkar sami začeli povezovati Zotero. Nikoli ne odobrite povezave, ki vam jo je nekdo poslal.',
   'Requested {time} from {address}.': 'Zahtevano {time} z naslova {address}.',
   'That is not the address this browser is using.': 'To ni naslov, ki ga uporablja ta brskalnik.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Odstrani tudi vse ključe API, ključe za dostop, povezane račune in povezane aplikacije',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Povezane odjemalce Zotero in aplikacije bo treba znova povezati.',
 }

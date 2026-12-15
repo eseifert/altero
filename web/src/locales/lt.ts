@@ -940,4 +940,8 @@ export default {
     'Tęskite tik tuo atveju, jei ką tik patys pradėjote jungti Zotero. Niekada nepatvirtinkite nuorodos, kurią jums kas nors atsiuntė.',
   'Requested {time} from {address}.': 'Užklausta {time} iš {address}.',
   'That is not the address this browser is using.': 'Tai ne tas adresas, kurį naudoja ši naršyklė.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Taip pat pašalinti visus API raktus, prieigos raktus, prijungtas paskyras ir prijungtas programas',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Susietus Zotero klientus ir programas reikės prijungti iš naujo.',
 }

@@ -991,4 +991,8 @@ export default {
     'Magpatuloy lamang kung ikaw mismo ang kasisimula pa lang ng pagkonekta sa Zotero. Huwag kailanman aprubahan ang link na ipinadala sa iyo ng iba.',
   'Requested {time} from {address}.': 'Hiniling noong {time} mula sa {address}.',
   'That is not the address this browser is using.': 'Hindi ito ang address na ginagamit ng browser na ito.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Alisin din ang lahat ng API key, passkey, nakakonektang account at nakakonektang application',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Kailangang ikonekta muli ang mga naka-link na Zotero client at application.',
 }

@@ -977,4 +977,8 @@ export default {
     'Продължете само ако току-що сами сте започнали свързването на Zotero. Никога не одобрявайте връзка, изпратена ви от някого.',
   'Requested {time} from {address}.': 'Заявено на {time} от {address}.',
   'That is not the address this browser is using.': 'Това не е адресът, който използва този браузър.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Премахване и на всички API ключове, ключове за достъп, свързани акаунти и свързани приложения',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Свързаните клиенти на Zotero и приложения трябва да бъдат свързани отново.',
 }

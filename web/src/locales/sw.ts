@@ -832,4 +832,8 @@ export default {
     "Endelea tu ikiwa wewe mwenyewe umeanza sasa hivi kuunganisha Zotero. Usiidhinishe kamwe kiungo ambacho mtu fulani amekutumia.",
   "Requested {time} from {address}.": "Iliombwa {time} kutoka {address}.",
   "That is not the address this browser is using.": "Hii si anwani ambayo kivinjari hiki kinatumia.",
+  "Also remove all API keys, passkeys, connected accounts and connected applications":
+    "Ondoa pia funguo zote za API, funguo za kuingia, akaunti zilizounganishwa na programu zilizounganishwa",
+  "Linked Zotero clients and applications have to be connected again.":
+    "Wateja wa Zotero na programu zilizounganishwa watahitaji kuunganishwa tena.",
 }

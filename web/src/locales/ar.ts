@@ -831,4 +831,8 @@ export default {
     "لا تتابع إلا إذا كنت قد بدأت للتو ربط Zotero بنفسك. لا توافق أبدًا على رابط أرسله إليك أحد.",
   "Requested {time} from {address}.": "طُلب في {time} من {address}.",
   "That is not the address this browser is using.": "هذا ليس العنوان الذي يستخدمه هذا المتصفح.",
+  "Also remove all API keys, passkeys, connected accounts and connected applications":
+    "أزل أيضًا جميع مفاتيح API ومفاتيح المرور والحسابات المرتبطة والتطبيقات المرتبطة",
+  "Linked Zotero clients and applications have to be connected again.":
+    "يجب ربط عملاء Zotero والتطبيقات المرتبطة من جديد.",
 }

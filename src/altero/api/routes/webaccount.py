@@ -73,6 +73,8 @@ class Locale(BaseModel):
 class PasswordChange(BaseModel):
     current_password: str | None = Field(default=None, alias="currentPassword")
     new_password: str = Field(alias="newPassword")
+    #: Also remove API keys, passkeys, connected accounts and applications.
+    revoke_credentials: bool = Field(default=False, alias="revokeCredentials")
 
 
 class EmailChange(BaseModel):
@@ -298,6 +300,7 @@ async def change_password(
         record=record,
         notify=request.app.state.mailer.send,
         password_policy=passwords.PasswordPolicy.from_settings(request.app.state.settings),
+        revoke_credentials=body.revoke_credentials,
     )
     return Response(status_code=204)
 

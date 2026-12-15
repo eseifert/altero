@@ -549,6 +549,34 @@ describe('confirmation after changing language', () => {
   })
 })
 
+describe('changing the password', () => {
+  it('keeps every other way in unless asked to remove them', async () => {
+    const { wrapper } = await open('security')
+    const fields = wrapper.findAll('.card')[0].findAll('input[type="password"]')
+    await fields[0].setValue('correct horse')
+    await fields[1].setValue('another long passphrase')
+    const change = () => wrapper.findAll('button').find((entry) => entry.text() === 'Change password')!
+
+    await change().trigger('click')
+    await settle(wrapper)
+    expect(requestMock).toHaveBeenCalledWith('/web/account/password', {
+      method: 'POST',
+      body: { currentPassword: 'correct horse', newPassword: 'another long passphrase', revokeCredentials: false },
+    })
+
+    await fields[0].setValue('another long passphrase')
+    await fields[1].setValue('a third long passphrase')
+    await wrapper.findAll('.card')[0].get('input[type="checkbox"]').setValue(true)
+    expect(wrapper.text()).toContain('Linked Zotero clients and applications have to be connected again.')
+    await change().trigger('click')
+    await settle(wrapper)
+    expect(requestMock).toHaveBeenCalledWith('/web/account/password', {
+      method: 'POST',
+      body: { currentPassword: 'another long passphrase', newPassword: 'a third long passphrase', revokeCredentials: true },
+    })
+  })
+})
+
 describe('Connecting an account at a directory', () => {
   async function security(fresh: boolean) {
     const answer = requestMock.getMockImplementation()!

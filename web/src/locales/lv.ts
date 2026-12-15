@@ -979,4 +979,8 @@ export default {
     'Turpiniet tikai tad, ja tikko paši sākāt savienot Zotero. Nekad neapstipriniet saiti, ko kāds jums ir atsūtījis.',
   'Requested {time} from {address}.': 'Pieprasīts {time} no {address}.',
   'That is not the address this browser is using.': 'Tā nav adrese, ko izmanto šī pārlūkprogramma.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Noņemt arī visas API atslēgas, piekļuves atslēgas, saistītos kontus un savienotās lietotnes',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Saistītie Zotero klienti un lietotnes būs jāsavieno vēlreiz.',
 }

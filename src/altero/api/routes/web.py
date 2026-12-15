@@ -528,6 +528,8 @@ async def verify_email(
 
 class NewPassword(Token):
     password: str
+    #: Also remove API keys, passkeys, connected accounts and applications.
+    revoke_credentials: bool = Field(default=False, alias="revokeCredentials")
 
 
 class ForgottenPassword(BaseModel):
@@ -667,7 +669,14 @@ async def complete_reset(
     passwords.validate_password(body.password, policy=policy)
 
     await passwordreset.consume(session, body.token)
-    await webauth.set_password(session, user, body.password, policy=policy)
+    await webauth.set_password(
+        session,
+        user,
+        body.password,
+        policy=policy,
+        notify=request.app.state.mailer.send,
+        revoke_credentials=body.revoke_credentials,
+    )
     return JSONResponse({"username": user.username})
 
 

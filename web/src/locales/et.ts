@@ -980,4 +980,8 @@ export default {
     'Jätkake ainult siis, kui alustasite just ise Zotero ühendamist. Ärge kunagi kinnitage linki, mille keegi teile saatis.',
   'Requested {time} from {address}.': 'Taotletud {time} aadressilt {address}.',
   'That is not the address this browser is using.': 'See pole aadress, mida see brauser kasutab.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Eemalda ka kõik API-võtmed, pääsuvõtmed, ühendatud kontod ja ühendatud rakendused',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Ühendatud Zotero kliendid ja rakendused tuleb uuesti ühendada.',
 }

@@ -977,4 +977,8 @@ export default {
     'Hald fram berre om du sjølv nett byrja å kople til Zotero. Godkjenn aldri ei lenkje nokon har sendt deg.',
   'Requested {time} from {address}.': 'Førespurd {time} frå {address}.',
   'That is not the address this browser is using.': 'Det er ikkje adressa denne nettlesaren brukar.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Fjern òg alle API-nøklar, tilgangsnøklar, tilkopla kontoar og tilkopla program',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Tilkopla Zotero-klientar og program må koplast til på nytt.',
 }

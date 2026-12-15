@@ -983,4 +983,8 @@ export default {
     'Lanjutkan hanya jika Anda sendiri baru saja mulai menghubungkan Zotero. Jangan pernah menyetujui tautan yang dikirim seseorang kepada Anda.',
   'Requested {time} from {address}.': 'Diminta {time} dari {address}.',
   'That is not the address this browser is using.': 'Itu bukan alamat yang digunakan browser ini.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Hapus juga semua kunci API, kunci sandi, akun terhubung, dan aplikasi terhubung',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Klien Zotero dan aplikasi yang tertaut harus dihubungkan kembali.',
 }

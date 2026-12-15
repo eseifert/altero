@@ -976,4 +976,8 @@ export default {
     'Продолжайте, только если вы сами только что начали подключение Zotero. Никогда не подтверждайте ссылку, которую вам кто-то прислал.',
   'Requested {time} from {address}.': 'Запрошено {time} с адреса {address}.',
   'That is not the address this browser is using.': 'Это не тот адрес, который использует этот браузер.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Также удалить все ключи API, ключи доступа, подключённые учётные записи и подключённые приложения',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Связанные клиенты Zotero и приложения придётся подключить заново.',
 }

@@ -977,4 +977,8 @@ export default {
     'Продовжуйте, лише якщо ви самі щойно почали підключати Zotero. Ніколи не схвалюйте посилання, яке вам хтось надіслав.',
   'Requested {time} from {address}.': 'Запитано {time} з адреси {address}.',
   'That is not the address this browser is using.': 'Це не та адреса, яку використовує цей браузер.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Також видалити всі ключі API, ключі доступу, підключені облікові записи та підключені застосунки',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Пов’язані клієнти Zotero і застосунки доведеться підключити знову.',
 }

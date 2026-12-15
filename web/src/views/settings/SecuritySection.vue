@@ -118,6 +118,9 @@ const disconnect = (id: number) =>
 
 const currentPassword = ref('')
 const newPassword = ref('')
+/* Off by default. A routine change should not stop every synced Zotero
+   client; somebody who suspects the account was taken over ticks it. */
+const revokeCredentials = ref(false)
 const disablePassword = ref('')
 const enrolPassword = ref('')
 const emailCodePassword = ref('')
@@ -130,10 +133,15 @@ const savePassword = () =>
   attempt(async () => {
     await request('/web/account/password', {
       method: 'POST',
-      body: { currentPassword: currentPassword.value, newPassword: newPassword.value },
+      body: {
+        currentPassword: currentPassword.value,
+        newPassword: newPassword.value,
+        revokeCredentials: revokeCredentials.value,
+      },
     })
     currentPassword.value = ''
     newPassword.value = ''
+    revokeCredentials.value = false
   }, t('Password changed. Every other browser was signed out.'))
 
 const startEnrolment = () =>
@@ -215,6 +223,13 @@ function when(iso: string | null): string {
       autocomplete="new-password"
       :hint="t('At least {count} characters', { count: auth.passwordMinimumLength })"
     />
+    <label class="settings__check">
+      <input v-model="revokeCredentials" type="checkbox" />
+      <span>{{ t('Also remove all API keys, passkeys, connected accounts and connected applications') }}</span>
+    </label>
+    <p v-if="revokeCredentials" class="settings__detail">
+      {{ t('Linked Zotero clients and applications have to be connected again.') }}
+    </p>
     <AppButton :loading="busy" @click="savePassword">{{ t('Change password') }}</AppButton>
   </section>
 

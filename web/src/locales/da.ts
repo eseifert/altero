@@ -967,4 +967,8 @@ export default {
     'Fortsæt kun, hvis du selv lige er begyndt at forbinde Zotero. Godkend aldrig et link, som nogen har sendt dig.',
   'Requested {time} from {address}.': 'Anmodet {time} fra {address}.',
   'That is not the address this browser is using.': 'Det er ikke den adresse, denne browser bruger.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Fjern også alle API-nøgler, adgangsnøgler, forbundne konti og forbundne programmer',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Forbundne Zotero-klienter og programmer skal forbindes igen.',
 }

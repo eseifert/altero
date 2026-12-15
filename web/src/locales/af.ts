@@ -975,4 +975,8 @@ export default {
     'Gaan slegs voort as u self nou net begin het om Zotero te koppel. Keur nooit ’n skakel goed wat iemand vir u gestuur het nie.',
   'Requested {time} from {address}.': 'Aangevra {time} vanaf {address}.',
   'That is not the address this browser is using.': 'Dit is nie die adres wat hierdie blaaier gebruik nie.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Verwyder ook alle API-sleutels, toegangsleutels, gekoppelde rekeninge en gekoppelde toepassings',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Gekoppelde Zotero-kliënte en toepassings moet weer gekoppel word.',
 }

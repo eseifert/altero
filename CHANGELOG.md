@@ -38,6 +38,7 @@ gained a capability worth naming.
 - Start connecting a sign-in service account only from a CSRF-checked request, and email a notice when one is connected.
 - Warn on the desktop link page against links sent by others, and show when, from where and by what the request was made.
 - Email a notice when a passkey, API key, linked Zotero client or newly approved application gains access to an account.
+- Offer to remove API keys, passkeys and connections on a password change or reset, and say in the notice what still works.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

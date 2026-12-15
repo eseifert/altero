@@ -978,4 +978,8 @@ export default {
     'Fortsätt bara om du själv precis har börjat ansluta Zotero. Godkänn aldrig en länk som någon har skickat till dig.',
   'Requested {time} from {address}.': 'Begärd {time} från {address}.',
   'That is not the address this browser is using.': 'Det är inte adressen som den här webbläsaren använder.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Ta också bort alla API-nycklar, lösennycklar, anslutna konton och anslutna program',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Länkade Zotero-klienter och program måste anslutas igen.',
 }

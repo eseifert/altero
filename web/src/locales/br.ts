@@ -994,4 +994,8 @@ export default {
     "Na gendalc'hit nemet m'hoc'h eus kroget hoc'h-unan da gennaskañ Zotero bremaik. Na aprouit morse ul liamm kaset deoc'h gant unan bennak.",
   "Requested {time} from {address}.": "Goulennet d'an {time} diwar {address}.",
   "That is not the address this browser is using.": "N'eo ket ar chomlec'h implijet gant ar merdeer-mañ.",
+  "Also remove all API keys, passkeys, connected accounts and connected applications":
+    "Dilemel ivez an holl alc'hwezioù API, alc'hwezioù-tremen, kontoù kevreet hag arloadoù kevreet",
+  "Linked Zotero clients and applications have to be connected again.":
+    "Ret e vo kevreañ en-dro ar c'hliantoù Zotero hag an arloadoù kevreet.",
 }

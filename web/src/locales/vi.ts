@@ -953,4 +953,8 @@ export default {
     'Chỉ tiếp tục nếu chính bạn vừa bắt đầu kết nối Zotero. Không bao giờ phê duyệt liên kết do người khác gửi cho bạn.',
   'Requested {time} from {address}.': 'Được yêu cầu lúc {time} từ {address}.',
   'That is not the address this browser is using.': 'Đây không phải địa chỉ mà trình duyệt này đang dùng.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Đồng thời xóa mọi khóa API, khóa truy cập, tài khoản đã kết nối và ứng dụng đã kết nối',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Các ứng dụng khách Zotero và ứng dụng đã liên kết sẽ phải kết nối lại.',
 }

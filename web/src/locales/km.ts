@@ -976,4 +976,8 @@ export default {
     'បន្តតែប្រសិនបើអ្នកទើបតែចាប់ផ្ដើមភ្ជាប់ Zotero ដោយខ្លួនឯងប៉ុណ្ណោះ។ កុំយល់ព្រមលើតំណដែលនរណាម្នាក់ផ្ញើមកអ្នកឡើយ។',
   'Requested {time} from {address}.': 'បានស្នើនៅ {time} ពី {address}។',
   'That is not the address this browser is using.': 'នេះមិនមែនជាអាសយដ្ឋានដែលកម្មវិធីរុករកនេះកំពុងប្រើទេ។',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'ដកកូនសោ API កូនសោសម្ងាត់ គណនីដែលបានភ្ជាប់ និងកម្មវិធីដែលបានភ្ជាប់ទាំងអស់ចេញផងដែរ',
+  'Linked Zotero clients and applications have to be connected again.':
+    'ម៉ាស៊ីនភ្ញៀវ Zotero និងកម្មវិធីដែលបានភ្ជាប់ ត្រូវតែភ្ជាប់ម្ដងទៀត។',
 }

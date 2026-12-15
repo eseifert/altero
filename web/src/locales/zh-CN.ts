@@ -931,4 +931,7 @@ export default {
     '只有在你刚刚亲自开始连接 Zotero 时才继续。切勿批准别人发给你的链接。',
   'Requested {time} from {address}.': '于 {time} 从 {address} 发起请求。',
   'That is not the address this browser is using.': '这不是此浏览器正在使用的地址。',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    '同时移除所有 API 密钥、通行密钥、已连接的账户和已连接的应用程序',
+  'Linked Zotero clients and applications have to be connected again.': '已关联的 Zotero 客户端和应用程序需要重新连接。',
 }

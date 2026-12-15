@@ -842,4 +842,8 @@ export default {
     'Csak akkor folytassa, ha Ön indította el az imént a Zotero csatlakoztatását. Soha ne hagyjon jóvá olyan hivatkozást, amelyet valaki küldött Önnek.',
   'Requested {time} from {address}.': 'Kérés ideje: {time}, címe: {address}.',
   'That is not the address this browser is using.': 'Ez nem az a cím, amelyet ez a böngésző használ.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Az összes API-kulcs, azonosítókulcs, csatlakoztatott fiók és csatlakoztatott alkalmazás eltávolítása is',
+  'Linked Zotero clients and applications have to be connected again.':
+    'A csatolt Zotero-klienseket és alkalmazásokat újra csatlakoztatni kell.',
 }

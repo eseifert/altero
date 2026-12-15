@@ -992,4 +992,8 @@ export default {
     'Continuă doar dacă tocmai ai început tu conectarea Zotero. Nu aproba niciodată un link trimis de altcineva.',
   'Requested {time} from {address}.': 'Solicitat la {time} de la {address}.',
   'That is not the address this browser is using.': 'Aceasta nu este adresa folosită de acest browser.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Elimină și toate cheile API, cheile de acces, conturile conectate și aplicațiile conectate',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Clienții Zotero și aplicațiile asociate vor trebui conectate din nou.',
 }

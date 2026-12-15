@@ -995,4 +995,8 @@ export default {
     'நீங்களே இப்போதுதான் Zotero-வை இணைக்கத் தொடங்கியிருந்தால் மட்டும் தொடரவும். யாரோ அனுப்பிய இணைப்பை ஒருபோதும் அங்கீகரிக்க வேண்டாம்.',
   'Requested {time} from {address}.': '{time} அன்று {address} இலிருந்து கோரப்பட்டது.',
   'That is not the address this browser is using.': 'இது இந்த உலாவி பயன்படுத்தும் முகவரி அல்ல.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'அனைத்து API விசைகள், கடவுச்சாவிகள், இணைக்கப்பட்ட கணக்குகள், இணைக்கப்பட்ட பயன்பாடுகளையும் அகற்று',
+  'Linked Zotero clients and applications have to be connected again.':
+    'இணைக்கப்பட்ட Zotero கிளையன்ட்களையும் பயன்பாடுகளையும் மீண்டும் இணைக்க வேண்டும்.',
 }

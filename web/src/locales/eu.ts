@@ -982,4 +982,8 @@ export default {
     'Jarraitu soilik zuk zeuk Zotero konektatzen hasi berri bazara. Ez onartu inoiz norbaitek bidalitako estekarik.',
   'Requested {time} from {address}.': 'Eskatua: {time}, helbide honetatik: {address}.',
   'That is not the address this browser is using.': 'Hau ez da arakatzaile honek erabiltzen duen helbidea.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Kendu, halaber, API gako, sarbide-gako, konektatutako kontu eta konektatutako aplikazio guztiak',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Lotutako Zotero bezeroak eta aplikazioak berriro konektatu beharko dira.',
 }

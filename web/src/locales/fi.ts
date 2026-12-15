@@ -973,4 +973,8 @@ export default {
     'Jatka vain, jos aloitit juuri itse Zoteron yhdistämisen. Älä koskaan hyväksy linkkiä, jonka joku on lähettänyt sinulle.',
   'Requested {time} from {address}.': 'Pyydetty {time} osoitteesta {address}.',
   'That is not the address this browser is using.': 'Tämä ei ole osoite, jota tämä selain käyttää.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Poista myös kaikki API-avaimet, pääsyavaimet, yhdistetyt tilit ja yhdistetyt sovellukset',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Yhdistetyt Zotero-asiakkaat ja sovellukset on yhdistettävä uudelleen.',
 }

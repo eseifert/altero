@@ -831,4 +831,8 @@ export default {
     "صرف تاں ای اگے ودھو جے تُسیں آپ ہُنے ای Zotero جوڑنا شروع کیتا اے۔ کسے دا گھلیا ہویا لنک کدے منظور نہ کرو۔",
   "Requested {time} from {address}.": "{time} نوں {address} توں منگیا گیا۔",
   "That is not the address this browser is using.": "ایہہ اوہ پتہ نئیں جیہڑا ایہہ براؤزر ورت رہیا اے۔",
+  "Also remove all API keys, passkeys, connected accounts and connected applications":
+    "سارے API کنجیاں، پاس کیز، جڑے کھاتے تے جڑیاں ایپاں وی ہٹاؤ",
+  "Linked Zotero clients and applications have to be connected again.":
+    "جڑے ہوئے Zotero کلائنٹ تے ایپاں نوں فیر جوڑنا پوے گا۔",
 }

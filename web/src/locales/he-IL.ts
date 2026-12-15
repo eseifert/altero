@@ -831,4 +831,7 @@ export default {
     "יש להמשיך רק אם התחלת זה עתה בעצמך לחבר את Zotero. אין לאשר אף פעם קישור שמישהו שלח לך.",
   "Requested {time} from {address}.": "התבקש ב־{time} מהכתובת {address}.",
   "That is not the address this browser is using.": "זו אינה הכתובת שבה משתמש דפדפן זה.",
+  "Also remove all API keys, passkeys, connected accounts and connected applications":
+    "להסיר גם את כל מפתחות ה־API, מפתחות הגישה, החשבונות המחוברים והיישומים המחוברים",
+  "Linked Zotero clients and applications have to be connected again.": "יש לחבר מחדש לקוחות Zotero ויישומים מקושרים.",
 }

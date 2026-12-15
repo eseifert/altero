@@ -983,4 +983,8 @@ export default {
     'Yalnızca Zotero bağlantısını az önce kendiniz başlattıysanız devam ediniz. Birinin size gönderdiği bir bağlantıyı asla onaylamayınız.',
   'Requested {time} from {address}.': '{time} tarihinde {address} adresinden istendi.',
   'That is not the address this browser is using.': 'Bu, bu tarayıcının kullandığı adres değil.',
+  'Also remove all API keys, passkeys, connected accounts and connected applications':
+    'Tüm API anahtarlarını, geçiş anahtarlarını, bağlı hesapları ve bağlı uygulamaları da kaldır',
+  'Linked Zotero clients and applications have to be connected again.':
+    'Bağlı Zotero istemcilerinin ve uygulamaların yeniden bağlanması gerekir.',
 }

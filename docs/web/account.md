@@ -52,6 +52,12 @@ methods and sign out individual browser sessions. Sensitive changes may ask
 you to confirm your identity again; that confirmation lasts five minutes.
 On an instance that requires institutional sign-in, use your provider to confirm.
 
+Changing or resetting your password signs out every other browser. API keys,
+passkeys, connected accounts and connected applications keep working, so linked
+Zotero clients go on syncing. If someone else may know the password, also tick
+**Also remove all API keys, passkeys, connected accounts and connected
+applications**, then link Zotero again.
+
 If your email address is confirmed, altero emails you when your password or
 second factor changes, and when something gains lasting access to the
 account: a passkey, a connected account, an API key, a linked Zotero client or
