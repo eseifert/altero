@@ -61,8 +61,18 @@ async def test_saml_sign_in_and_force_authentication_work_in_sso_only_mode(
     client.cookies.clear()
     enable(app)
     for purpose in ("login", "reauth"):
-        started = await client.get("/web/auth/sso/campus/start", params={"purpose": purpose})
-        xml = authn_request(started.headers["location"])
+        if purpose == "login":
+            started = await client.get("/web/auth/sso/campus/start", params={"purpose": purpose})
+            location = started.headers["location"]
+        else:
+            # Confirming takes the session's CSRF token, so it is a POST.
+            started = await client.post(
+                "/web/auth/sso/campus/start",
+                json={"purpose": purpose},
+                headers=csrf_headers(client),
+            )
+            location = started.json()["redirect"]
+        xml = authn_request(location)
         if purpose == "reauth":
             assert 'ForceAuthn="true"' in xml
         request_id = etree.fromstring(xml.encode()).get("ID")
