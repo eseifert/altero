@@ -198,6 +198,7 @@ async def request_email_change(
     if taken is not None and taken.id != user.id:
         raise InvalidInputError("That email address is already registered")
 
+    await emailverify.reserve_mail(session, user=user, email=address)
     token = await emailverify.issue(session, user, address)
     await webauth.notify_security(
         user,

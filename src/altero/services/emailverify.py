@@ -15,14 +15,16 @@ confirms nobody's address.
 import hashlib
 import re
 import secrets
+from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.errors import ForbiddenError, InvalidInputError
+from altero.errors import ForbiddenError, InvalidInputError, RegistrationLimitError
 from altero.models import EmailVerification, User
+from altero.services import registrationlimits
 
 if TYPE_CHECKING:
     from altero.services.registrationpolicy import RegistrationPolicy
@@ -41,6 +43,12 @@ _ADDRESS = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 #: Longest address accepted, from the SMTP path limit in RFC 5321.
 MAX_LENGTH = 320
+
+#: Confirmation mail one account may ask for in an hour, to any addresses.
+ACCOUNT_BUDGET = registrationlimits.Budget("verification-account", "", 10, timedelta(hours=1))
+
+#: Confirmation mail one address may receive in a day, from every account.
+ADDRESS_BUDGET = registrationlimits.Budget("verification-address", "", 5, timedelta(days=1))
 
 
 def normalise(email: str) -> str:
@@ -68,6 +76,27 @@ def _now() -> datetime:
 
 def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+async def reserve_mail(session: AsyncSession, *, user: User, email: str) -> None:
+    """Spend one confirmation mail from the account's budget and the address's.
+
+    Each is a mail to an address of the account's choosing, so neither a
+    resend button nor a change of address may become a way to flood one.
+
+    Raises:
+        RegistrationLimitError: If either is spent, with when to try again.
+    """
+    try:
+        await registrationlimits.reserve(
+            session,
+            replace(ACCOUNT_BUDGET, value=str(user.id)),
+            replace(ADDRESS_BUDGET, value=normalise(email)),
+        )
+    except RegistrationLimitError as error:
+        raise RegistrationLimitError(
+            error.retry_after, "Too many confirmation emails. Try again later."
+        ) from error
 
 
 async def issue(session: AsyncSession, user: User, email: str) -> str:

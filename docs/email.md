@@ -33,7 +33,7 @@ altero sends plain-text mail for:
 
 Security notices are sent only to a **confirmed** email address.
 
-Confirmation links are valid for 24 hours. Administrator-issued or self-service password links are single-use and valid for 12 hours. Email sign-in codes are valid for ten minutes, work once and are tied to the browser session that requested them.
+Confirmation links are valid for 24 hours. An account can ask for ten confirmation messages an hour, and one address receives at most five a day from all accounts together; beyond that, **Resend** sends nothing and a change of address asks to try later. Administrator-issued or self-service password links are single-use and valid for 12 hours. Email sign-in codes are valid for ten minutes, work once and are tied to the browser session that requested them.
 
 Registration links have a separate purpose: they grant access only to the
 applicant's status and password setup after approval. They never sign in or
@@ -204,7 +204,7 @@ There is no retry queue. If a relay refuses a digest, altero logs the failure an
 The quickest real test is an email-confirmation message:
 
 1. Sign in with an account whose address is unconfirmed.
-2. Use **Resend** in the confirmation notice.
+2. Use **Resend** in the confirmation notice. One address receives at most five confirmation messages a day.
 3. Check the altero log for an SMTP error.
 4. Check the recipient mailbox.
 

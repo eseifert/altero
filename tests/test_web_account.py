@@ -6,10 +6,10 @@ from datetime import UTC, datetime
 import httpx2
 import pytest
 from fastapi import FastAPI
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import TotpCredential, User, WebSession
+from altero.models import RegistrationBudget, TotpCredential, User, WebSession
 from altero.services import (
     account,
     admin,
@@ -145,6 +145,66 @@ class TestChangingThings:
         )
 
         assert response.status_code == 403
+
+
+class TestConfirmationMailIsCounted:
+    """Each is a mail to an address of the account's choosing, so each is
+    counted before it is sent: per account, and per address from all of them."""
+
+    async def change(self, client: httpx2.AsyncClient, email: str) -> int:
+        response = await client.post(
+            "/web/account/email",
+            json={"email": email, "currentPassword": PASSWORD},
+            headers=csrf_headers(client),
+        )
+        return response.status_code
+
+    async def test_one_address_gets_only_a_few_a_day(self, client: httpx2.AsyncClient) -> None:
+        await register(client)
+
+        answers = [await self.change(client, "victim@example.org") for _ in range(6)]
+
+        assert answers == [202] * 5 + [429]
+        assert await self.change(client, "other@example.org") == 202
+
+    async def test_one_account_asks_for_only_so_many_an_hour(
+        self, client: httpx2.AsyncClient
+    ) -> None:
+        await register(client)
+
+        answers = [await self.change(client, f"new{n}@example.org") for n in range(11)]
+
+        assert answers == [202] * 10 + [429]
+
+    async def test_a_refused_change_spends_nothing(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        await register(client)
+
+        for _ in range(3):
+            await client.post(
+                "/web/account/email",
+                json={"email": "victim@example.org", "currentPassword": "not it"},
+                headers=csrf_headers(client),
+            )
+
+        assert await session.scalar(select(func.count()).select_from(RegistrationBudget)) == 0
+
+    async def test_resending_stops_sending_without_saying_so(
+        self, app: FastAPI, client: httpx2.AsyncClient
+    ) -> None:
+        """202 either way, as it is whether or not anything was sent."""
+        await register(client)
+        outbox = Outbox()
+        app.state.mailer = outbox
+
+        answers = [
+            (await client.post("/web/auth/verify/resend", headers=csrf_headers(client))).status_code
+            for _ in range(6)
+        ]
+
+        assert answers == [202] * 6
+        assert len(outbox.sent) == 5
 
 
 class TestTheSecondFactor:

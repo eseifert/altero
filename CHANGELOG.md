@@ -15,6 +15,7 @@ gained a capability worth naming.
 - Allow deleting several items, collections or saved searches without `If-Unmodified-Since-Version`, as zotero.org does.
 - Check pyzotero against a live server in the compatibility suite; its lock raises httpx2 to 2.18.
 - Tell a confirmed address when a change of address is requested and when it takes effect; a new password cancels a pending one.
+- Limit confirmation emails to ten an hour per account and five a day per address, so resending cannot flood a mailbox.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

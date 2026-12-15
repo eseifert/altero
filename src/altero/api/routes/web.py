@@ -30,7 +30,7 @@ from altero import API_VERSION, __version__
 from altero.api import cookies
 from altero.api.deps import SessionDep
 from altero.api.local_auth import SsoOnlyDep, require_local_auth
-from altero.errors import ForbiddenError, InvalidInputError
+from altero.errors import ForbiddenError, InvalidInputError, RegistrationLimitError
 from altero.models import User, WebSession
 from altero.services import (
     account,
@@ -674,9 +674,14 @@ async def resend_verification(
 
     202 whether or not anything was sent. Reporting delivery would tell a
     caller whether this address is already confirmed, and there is nothing the
-    user can do about a relay that is down anyway.
+    user can do about a relay that is down anyway -- or, for the same reason,
+    about an address that has had its day's confirmation mail.
     """
     if user.email and user.email_verified is None:
+        try:
+            await emailverify.reserve_mail(session, user=user, email=user.email)
+        except RegistrationLimitError:
+            return Response(status_code=202)
         await _send_verification(request, session, user)
     return Response(status_code=202)
 
