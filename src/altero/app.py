@@ -14,6 +14,7 @@ from altero.api.apiversion import ApiVersionMiddleware
 from altero.api.bodylimit import BodyLimitMiddleware
 from altero.api.compression import DecompressionMiddleware
 from altero.api.errors import register_error_handlers
+from altero.api.head import HeadMiddleware
 from altero.api.ratelimit import RateLimitMiddleware
 from altero.api.routes import (
     collections,
@@ -276,6 +277,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # Last, so every API route is already registered and nothing under
     # /app can capture one of them.
     mount_web_interface(app)
+
+    # Outside everything that reads the method, so that HEAD reaches each of
+    # them as the GET it is answered as.
+    app.add_middleware(HeadMiddleware)
 
     # Outermost but one, so that every answer below names its version.
     app.add_middleware(ApiVersionMiddleware)

@@ -438,6 +438,34 @@ class TestOneObjectsVersion:
         assert response.headers["Last-Modified-Version"] == "11"
 
 
+class TestHead:
+    """Upstream answers ``HEAD`` with the headers its ``GET`` would carry."""
+
+    @pytest.mark.parametrize(
+        "path", ["/users/1/items", "/users/1/items/AAAA2345", "/users/1/collections"]
+    )
+    async def test_it_answers_with_the_headers_alone(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library, path: str
+    ) -> None:
+        await make_item(session, library, key="AAAA2345", version=4)
+
+        got = await client.get(path, headers=AUTH)
+        head = await client.head(path, headers=AUTH)
+
+        assert head.status_code == 200
+        assert head.content == b""
+        for name in ("Last-Modified-Version", "Total-Results", "Content-Type"):
+            assert head.headers.get(name) == got.headers.get(name)
+
+    async def test_a_refusal_is_the_same(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        response = await client.head("/users/1/items/ZZZZ2345", headers=AUTH)
+
+        assert response.status_code == 404
+        assert response.content == b""
+
+
 class TestAVersionAheadOfTheLibraryIsAccepted:
     """A client may assert a version the library has never reached.
 
