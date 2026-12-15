@@ -139,6 +139,8 @@ Tag-name search is case-sensitive: `/tags?q=fic` does not find *Fiction*.
 On a tag listing, `tag=a || b` keeps the tags named exactly `a` and `b`, as on
 zotero.org; unlike on items, a leading hyphen is part of the name there.
 It also accepts `%` and `_` wildcards, escaped with a backslash when literal.
+`tagType=0` keeps manual tags and `tagType=1` automatic ones; `tagType=-1`
+leaves automatic tags out, and `tagType=0 || 1` keeps both.
 
 On SQLite, a search term longer than 50,000 bytes is matched as literal text.
 If it also contains a wildcard, the request fails with `400`; SQLite cannot

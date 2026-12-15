@@ -4,6 +4,7 @@ Tags are counted and filtered against a set of items, so the same code serves
 ``/tags`` and the tag listings scoped to an item, a collection or the trash.
 """
 
+import re
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
@@ -62,6 +63,40 @@ def _named(query: ListQuery) -> list[str] | None:
     return given[0].split(" || ")
 
 
+#: A tag type as ``tagType`` names it, and what separates the types it names.
+_WHOLE = re.compile(r"[+-]?\d+")
+_OR = re.compile(r"\s+\|\|\s+")
+
+
+def _typed(query: ListQuery) -> list[ColumnElement[bool]]:
+    """Return what ``tagType`` restricts a tag listing to.
+
+    Upstream's ``Zotero_Tags::search``: each value is split on `` || `` and
+    negated by a leading ``-``, and the types asked for and those refused are
+    each pooled, however many times the parameter is given. A value that is not
+    a whole number names no type.
+    """
+    wanted: list[int | None] = []
+    refused: list[int | None] = []
+    for name, value in query.raw:
+        value = value.strip()
+        if name != "tagType" or not value:
+            continue
+        negated = value.startswith("-")
+        if negated or value.startswith("\\-"):
+            value = value[1:]
+        parts = [int(part) if _WHOLE.fullmatch(part) else None for part in _OR.split(value)]
+        (refused if negated else wanted).extend(parts)
+
+    tag_type = func.coalesce(Tag.type, 0)
+    filters: list[ColumnElement[bool]] = []
+    if wanted:
+        filters.append(tag_type.in_([part for part in wanted if part is not None]))
+    if refused:
+        filters.append(tag_type.not_in([part for part in refused if part is not None]))
+    return filters
+
+
 def _apply_sort(statement: Select[Any], query: ListQuery, count: Any) -> Select[Any]:
     column = count if query.sort == "numItems" else Tag.name
     ordering = column.desc() if query.direction is Direction.DESCENDING else column.asc()
@@ -99,6 +134,7 @@ async def list_tags(
         filters.append(Tag.name.in_(names))
     if name is not None:
         filters.append(Tag.name == name)
+    filters.extend(_typed(query))
     dialect = session.get_bind().dialect.name
     if (name_filter := _name_filter(query, dialect=dialect)) is not None:
         filters.append(name_filter)

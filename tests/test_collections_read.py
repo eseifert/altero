@@ -243,6 +243,36 @@ class TestTags:
 
         assert body["meta"]["type"] == 1
 
+    @pytest.mark.parametrize(
+        ("path", "expected"),
+        [
+            ("/tags?tagType=0", ["manual"]),
+            ("/tags?tagType=1", ["auto"]),
+            ("/tags?tagType=-1", ["manual"]),
+            ("/tags?tagType=0%20||%201", ["auto", "manual"]),
+            ("/tags?tagType=0&tagType=1", ["auto", "manual"]),
+            ("/items/AAAA2345/tags?tagType=1", ["auto"]),
+            ("/items/tags?tagType=0", ["manual"]),
+        ],
+    )
+    async def test_tag_type_narrows_a_tag_listing(
+        self,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        library: Library,
+        path: str,
+        expected: list[str],
+    ) -> None:
+        """Upstream's `Zotero_Tags::search`: values `||`-joined or repeated, `-` negates."""
+        item = await make_item(session, library, key="AAAA2345")
+        await tag_item(session, library, item, "manual")
+        await tag_item(session, library, item, "auto", tag_type=1)
+
+        response = await client.get(f"/users/1{path}", headers=AUTH)
+
+        assert response.status_code == 200, response.text
+        assert sorted(tag["tag"] for tag in response.json()) == expected
+
     async def test_a_tag_is_returned_by_name(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:
