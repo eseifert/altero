@@ -112,6 +112,27 @@ async def list_top_published_items(
     )
 
 
+@router.get("/users/{user_id}/publications/items/{item_key}/children")
+async def list_published_children(
+    item_key: str,
+    request: Request,
+    session: SessionDep,
+    library: VisibleLibraryDep,
+    access: AccessDep,
+    base_url: BaseUrlDep,
+) -> Response:
+    """List a published item's published children; its others stay hidden."""
+    return await render_listing(
+        request,
+        session,
+        library,
+        base_url,
+        Scope.PUBLICATIONS_CHILDREN,
+        item_key,
+        permit=published_permit(access),
+    )
+
+
 @router.get("/users/{user_id}/publications/items/{item_key}")
 async def get_published_item(
     item_key: str,

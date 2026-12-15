@@ -13,9 +13,10 @@ from typing import Any
 
 import httpx2
 import pytest
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import CollectionItem, Library, LibraryType, ProfileVisibility, User
+from altero.models import CollectionItem, Item, Library, LibraryType, ProfileVisibility, User
 from altero.services.auth import get_library
 from tests.factories import make_api_key, make_collection, make_item, make_user, tag_item
 
@@ -131,6 +132,23 @@ class TestReadingWithoutAKey:
         assert atom.headers["content-type"] == "application/atom+xml"
         assert csl.json()["items"][0]["title"] == "Published"
         assert "Published" in bib.json()["bib"]
+
+    async def test_a_published_items_published_children_are_listed(
+        self, client: httpx2.AsyncClient, session: AsyncSession, published: dict[str, Any]
+    ) -> None:
+        """Upstream's publications.test.js: an unpublished child stays hidden."""
+        library = await get_library(session, LibraryType.USER, 1)
+        parent = await session.scalar(select(Item).where(Item.key == published["public"]))
+        await make_item(
+            session, library, key="HIDDEN01", item_type="note", parent=parent, fields={"note": "x"}
+        )
+
+        children = await client.get(f"/users/1/publications/items/{published['public']}/children")
+        private = await client.get(f"/users/1/publications/items/{published['private']}/children")
+
+        assert [entry["key"] for entry in children.json()] == [published["child"]]
+        assert children.headers["Total-Results"] == "1"
+        assert private.status_code == 404
 
     async def test_a_private_item_is_not_reachable_by_key(
         self, client: httpx2.AsyncClient, published: dict[str, Any]

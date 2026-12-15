@@ -109,6 +109,7 @@ gained a capability worth naming.
 - Tell the requester in `meta.isAdmin` whether they administer a group, as zotero.org does.
 - Link published items to their My Publications address rather than into the library, as zotero.org does.
 - Serve one published item in the `format` and with the `include` asked for, as a library item is served.
+- List a published item's published children at `publications/items/<key>/children`, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

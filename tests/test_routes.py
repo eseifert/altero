@@ -267,6 +267,7 @@ EXPECTED = [
     ("/users/{user_id}/publications/items", "DELETE"),
     ("/users/{user_id}/publications/items/top", "GET"),
     ("/users/{user_id}/publications/items/{item_key}", "GET"),
+    ("/users/{user_id}/publications/items/{item_key}/children", "GET"),
     ("/users/{user_id}/publications/settings", "GET"),
     ("/users/{user_id}/publications/deleted", "GET"),
     # The authorization server. Public endpoints: discovery under both the

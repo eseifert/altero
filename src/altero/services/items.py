@@ -78,6 +78,8 @@ class Scope(StrEnum):
     #: The owner's My Publications, which is a public view of one library.
     PUBLICATIONS = auto()
     PUBLICATIONS_TOP = auto()
+    #: The published children of a published item.
+    PUBLICATIONS_CHILDREN = auto()
     #: The three views the desktop client offers beside the collections. None
     #: of them is in the v3 API: the client works each one out in the copy of
     #: the library it holds, so altero has to answer them from the library
@@ -524,10 +526,16 @@ async def _scope_filters(
     if scope is Scope.TOP:
         return [] if to_parents else [Item.parent_id.is_(None)]
 
-    if scope in (Scope.PUBLICATIONS, Scope.PUBLICATIONS_TOP):
+    if scope in PUBLISHED_SCOPES:
         published: list[ColumnElement[bool]] = [Item.in_publications.is_(True)]
         if scope is Scope.PUBLICATIONS_TOP and not to_parents:
             published.append(Item.parent_id.is_(None))
+        if scope is Scope.PUBLICATIONS_CHILDREN:
+            # A parent that is not published, or is in the trash, is not there.
+            parent = await get_item(session, library, key or "", permit=permit, related=False)
+            if not parent.in_publications or parent.deleted:
+                raise NotFoundError("Item does not exist")
+            published.append(Item.parent_id == parent.id)
         return published
 
     if scope is Scope.CHILDREN:
@@ -636,6 +644,11 @@ async def _recently_read_ids(session: AsyncSession, library: Library) -> set[int
     return read
 
 
+#: The views of My Publications, which show only what is published.
+PUBLISHED_SCOPES = frozenset(
+    {Scope.PUBLICATIONS, Scope.PUBLICATIONS_TOP, Scope.PUBLICATIONS_CHILDREN}
+)
+
 #: Scopes that answer with top-level items, and so have parents to map onto.
 _TOP_SCOPES = frozenset(
     {
@@ -713,7 +726,7 @@ async def build_item_query(
     to_parents = scope in _TOP_SCOPES and _matches_child_items(query)
     # My Publications never shows the trash, whatever was asked for: upstream
     # turns `includeTrashed` off for every publications request.
-    published = scope in (Scope.PUBLICATIONS, Scope.PUBLICATIONS_TOP)
+    published = scope in PUBLISHED_SCOPES
     include_trashed = query.include_trashed and not published
 
     filters: list[ColumnElement[bool]] = [Item.library_id == library.id]

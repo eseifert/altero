@@ -79,6 +79,7 @@ FEED_DESCRIPTIONS: dict[Scope, str] = {
     # exactly as it titles the library's own.
     Scope.PUBLICATIONS: "Items",
     Scope.PUBLICATIONS_TOP: "Top-Level Items",
+    Scope.PUBLICATIONS_CHILDREN: "Child Items of ‘{name}’",  # noqa: RUF001
 }
 
 
@@ -98,7 +99,7 @@ async def feed_description(
     if "{name}" not in template or key is None:
         return template
 
-    if scope is Scope.CHILDREN:
+    if scope in (Scope.CHILDREN, Scope.PUBLICATIONS_CHILDREN):
         parent = await items_service.get_item(session, library, key, permit=permit)
         name = parent.field_values().get("title", "")
     else:
@@ -415,7 +416,7 @@ async def render_listing(
         query,
         describes,
         permit=permit,
-        published=scope in (Scope.PUBLICATIONS, Scope.PUBLICATIONS_TOP),
+        published=scope in items_service.PUBLISHED_SCOPES,
     )
 
 
