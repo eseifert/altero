@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../assets/logo/favicon-light.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.6">
     
     
       
@@ -40,7 +40,7 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.66234c7e.min.css">
       
         
           
@@ -63,7 +63,7 @@
     
       <link rel="stylesheet" href="../stylesheets/screenshots.css">
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -2696,7 +2696,10 @@
   
     <a href="https://github.com/eseifert/altero/edit/master/docs/administration.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
     </a>
   
   
@@ -2771,7 +2774,7 @@
 <li>attachments whose expected bytes are missing.</li>
 </ul>
 <p>An attachment can be missing its bytes because they were never here, because they were swept, or because the server removed a stored file that did not match what was uploaded. In each case the client offers the file again on its next sync.</p>
-<p>Removing unreferenced files is an explicit administrator action, not a timed retention rule. Recent files are left alone because an upload can temporarily exist on disk before the database row that references it is committed. The same action removes files a write into the store never finished, under the same grace period.</p>
+<p>Removing unreferenced files is an explicit administrator action, not a timed retention rule. Recent files are left alone because an upload can temporarily exist on disk before the database row that references it is committed; a stored file that an upload reuses counts as recent again. The same action removes files a write into the store never finished, under the same grace period.</p>
 <h2 id="accounts">Accounts<a class="headerlink" href="#accounts" title="Permanent link">&para;</a></h2>
 <p>The Accounts screen can create an account, reset access, suspend it, revoke credentials or delete it.</p>
 <p><img src="../assets/screenshots/admin-accounts-light.png#gh-light-mode-only" width="1025" alt="The Accounts screen with one account's management actions">
@@ -2848,10 +2851,11 @@ may have committed: try ordinary sign-in before requesting recovery.</p>
 <p>Suspension blocks every form of access:</p>
 <ul>
 <li>browser sessions;</li>
-<li>API keys used by Zotero Desktop; and</li>
-<li>OAuth access tokens held by connected applications.</li>
+<li>API keys used by Zotero Desktop;</li>
+<li>OAuth access tokens held by connected applications; and</li>
+<li>links the account made to share collections.</li>
 </ul>
-<p>No library data is deleted. Re-enabling the account restores access with the existing credentials unless those credentials were separately revoked.</p>
+<p>No library data is deleted. Re-enabling the account restores access with the existing credentials and links unless they were separately revoked. What the account published stays public: its profile and My Publications follow its own visibility setting, and its public groups stay readable.</p>
 <h3 id="revoke-credentials">Revoke credentials<a class="headerlink" href="#revoke-credentials" title="Permanent link">&para;</a></h3>
 <p>Credential revocation signs out browser sessions and invalidates API keys without disabling or deleting the account.</p>
 <p>This is appropriate for a lost device or leaked credential. The user can continue using the account after creating or receiving new credentials.</p>
@@ -3177,7 +3181,8 @@ for syncing clients. It checks again for items restored or changed during the
 sweep. Age is measured from the last server-recorded item change, rather than
 a separate time of trashing.</p>
 <p>The sweep also removes expired sessions, codes, links, invitations, download
-permissions and private undo snapshots. These have their own expiry times.</p>
+permissions, private undo snapshots and desktop login requests, with the
+address each request came from. These have their own expiry times.</p>
 <p>Unreferenced attachment files require a separate cleanup action in <strong>Storage</strong>;
 timed retention does not remove them. A grace period protects files belonging
 to uploads still in progress.</p>
@@ -3435,7 +3440,7 @@ will obtain that state. Automatic rewind of synced desktop objects is unsupporte
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.action.edit","content.code.annotate","content.code.copy","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../assets/javascripts/bundle.6e080b7b.min.js"></script>
       
       
     

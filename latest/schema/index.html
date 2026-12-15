@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../assets/logo/favicon-light.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.6">
     
     
       
@@ -40,7 +40,7 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.66234c7e.min.css">
       
         
           
@@ -63,7 +63,7 @@
     
       <link rel="stylesheet" href="../stylesheets/screenshots.css">
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -1808,7 +1808,10 @@
   
     <a href="https://github.com/eseifert/altero/edit/master/docs/schema.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
     </a>
   
   
@@ -1834,6 +1837,13 @@ and tags via the <code>Timestamped</code> mixin in <code>altero/db.py</code>.</p
 <code>deletedCollections</code> and <code>deletedSearches</code> alongside <code>deletedItems</code>, so the
 trash is not an item-only concept.</p>
 <h2 id="deliberate-differences">Deliberate differences<a class="headerlink" href="#deliberate-differences" title="Permanent link">&para;</a></h2>
+<p><strong>Usernames are unique without regard to case.</strong> <code>users.username_key</code> holds the
+username lower-cased by Python and is unique; sign-in and profile lookups use
+it. Python folds every alphabet the same way on every backend, where SQLite's
+<code>lower()</code> folds only ASCII and PostgreSQL's depends on the database locale.
+Accounts that already differed only in case when the column was added keep
+their names: the oldest holds the key, each later one has none and is reached
+by its exact spelling. The upgrade logs a warning naming each such pair.</p>
 <p><strong>Pending registration requests are separate from accounts.</strong> The
 <code>registration_requests</code> table holds the opt-in verified-email and
 administrator-approval workflow. A pending request stores no password or account
@@ -2062,7 +2072,10 @@ values can be imported and written without truncation. Note sort titles retain
 their existing 500-character excerpt. SQLite indexes all three sort columns;
 PostgreSQL indexes only the bounded creator column and sorts titles and dates
 after filtering the library, avoiding its B-tree entry-size limit. Large
-PostgreSQL libraries may therefore take longer to sort by title or date.</p>
+PostgreSQL libraries may therefore take longer to sort by title or date.
+Upstream stores a date with the date it was read as in front, <code>2014-05-02 May
+2, 2014</code>, and sorts by that; altero keeps the read part in <code>sort_date_sql</code> and
+sorts by it before <code>sort_date</code>.</p>
 <p><strong>No sharding.</strong> <code>shards</code>, <code>shardHosts</code> and <code>shardLibraries</code> have no
 counterpart: the dataserver spreads libraries across MySQL servers, and altero
 uses one database.</p>
@@ -2083,7 +2096,9 @@ than as foreign keys to an ID table.</p>
 <h2 id="tables-with-no-direct-counterpart">Tables with no direct counterpart<a class="headerlink" href="#tables-with-no-direct-counterpart" title="Permanent link">&para;</a></h2>
 <p><code>write_tokens</code> records a <code>Zotero-Write-Token</code> for as long as a client might
 retry with it, so a repeated request does not create the objects twice. The
-dataserver caches these outside the database.</p>
+dataserver caches these outside the database. A write with a token clears its
+own library's expired tokens, never another library's, so writers to different
+libraries do not wait for each other.</p>
 <p><code>item_fulltext</code> holds the text a client extracted from an attachment, matching
 the dataserver's table of the same purpose, without the reindexing bookkeeping
 that a hosted service needs.</p>
@@ -2232,7 +2247,7 @@ serving several clients at once.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.action.edit","content.code.annotate","content.code.copy","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../assets/javascripts/bundle.6e080b7b.min.js"></script>
       
       
     

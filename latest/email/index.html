@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../assets/logo/favicon-light.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.6">
     
     
       
@@ -40,7 +40,7 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.66234c7e.min.css">
       
         
           
@@ -63,7 +63,7 @@
     
       <link rel="stylesheet" href="../stylesheets/screenshots.css">
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -2064,7 +2064,10 @@
   
     <a href="https://github.com/eseifert/altero/edit/master/docs/email.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
     </a>
   
   
@@ -2134,11 +2137,12 @@
 <li>password-setting links;</li>
 <li>email second-factor codes;</li>
 <li>password-change notices;</li>
+<li>email address change notices, to the previous confirmed address;</li>
 <li>second-factor change notices; and</li>
 <li>opt-in group activity digests.</li>
 </ul>
 <p>Security notices are sent only to a <strong>confirmed</strong> email address.</p>
-<p>Confirmation links are valid for 24 hours. Administrator-issued or self-service password links are single-use and valid for 12 hours. Email sign-in codes are valid for ten minutes, work once and are tied to the browser session that requested them.</p>
+<p>Confirmation links are valid for 24 hours. An account can ask for ten confirmation messages an hour, and one address receives at most five a day from all accounts together; beyond that, <strong>Resend</strong> sends nothing and a change of address asks to try later. Administrator-issued or self-service password links are single-use and valid for 12 hours. Email sign-in codes are valid for ten minutes, work once and are tied to the browser session that requested them.</p>
 <p>Registration links have a separate purpose: they grant access only to the
 applicant's status and password setup after approval. They never sign in or
 authorize a library. They require SMTP and a public URL, never fall back to
@@ -2218,7 +2222,7 @@ See <a href="../administration/#limit-automated-applications">registration abuse
 <p>Set <code>ALTERO_PUBLIC_URL</code> to the external address users can open, for example:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-6-1"><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>https://altero.example.org
 </span></code></pre></div>
-<p>This is required when <code>ALTERO_SMTP_URL</code> is set; altero refuses to start without it. Password-reset, email-confirmation and invitation links never use the request's <code>Host</code> or forwarded host headers. Self-service reset also requires this setting before it issues a token or offers the form.</p>
+<p>This is required when <code>ALTERO_SMTP_URL</code> is set; altero refuses to start without it. Password-reset, email-confirmation and invitation links never use the request's <code>Host</code> or forwarded host headers. They carry their token after <code>#</code>, which browsers do not send, so it stays out of web server and proxy access logs. Self-service reset also requires this setting before it issues a token or offers the form.</p>
 <p><code>ALTERO_PUBLIC_URL</code> is separate from <code>ALTERO_FORWARDED_ALLOW_IPS</code>: the first controls generated public links and callback addresses, while the second names the proxies whose forwarded client address and scheme altero believes.</p>
 <h2 id="docker-compose">Docker Compose<a class="headerlink" href="#docker-compose" title="Permanent link">&para;</a></h2>
 <p>Put mail settings in <strong><code>.env</code> beside the Compose file</strong> (<code>docker/.env</code> in a checkout). See <a href="../configuration/#in-docker">Configuration</a>.</p>
@@ -2299,7 +2303,7 @@ confirmed address receives it.</p>
 <p>The quickest real test is an email-confirmation message:</p>
 <ol>
 <li>Sign in with an account whose address is unconfirmed.</li>
-<li>Use <strong>Resend</strong> in the confirmation notice.</li>
+<li>Use <strong>Resend</strong> in the confirmation notice. One address receives at most five confirmation messages a day.</li>
 <li>Check the altero log for an SMTP error.</li>
 <li>Check the recipient mailbox.</li>
 </ol>
@@ -2443,7 +2447,7 @@ confirmed address receives it.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.action.edit","content.code.annotate","content.code.copy","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../assets/javascripts/bundle.6e080b7b.min.js"></script>
       
       
     

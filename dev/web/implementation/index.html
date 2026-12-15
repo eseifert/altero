@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../assets/logo/favicon-light.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.6">
     
     
       
@@ -40,7 +40,7 @@
       
         
       
-      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
       
         
           
@@ -63,7 +63,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/screenshots.css">
     
-    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -1896,7 +1896,10 @@
   
     <a href="https://github.com/eseifert/altero/edit/master/docs/web/implementation.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
     </a>
   
   
@@ -1917,11 +1920,16 @@ tasks, see the <a href="../../web-interface/">web guide</a>.</p>
 answers 503 and says what to run.</p>
 <p>The static asset handler accepts GET and HEAD for both ordinary and
 precompressed copies. Browsers can cache fingerprinted assets and revalidate
-the service worker and manifest. Dynamic responses default to
+the page, the service worker and the manifest; the service worker also fetches
+the page past the HTTP cache. Dynamic responses default to
 <code>Cache-Control: no-store</code>. Explicit route policies still apply, such as
 revalidation for the schema.</p>
 <p>Routes that require session CSRF protection compare the header with the
 cookie. A non-ASCII value in either field returns HTTP 403.</p>
+<p>Load <code>/web</code> routes with <code>fetch</code>, <code>EventSource</code> or navigation. A request whose
+<code>Sec-Fetch-Dest</code> says markup is loading it, such as an image, stylesheet,
+script or media element, returns HTTP 403. Attachment <code>/file</code> routes are the
+exception, because the note editor shows stored images through them.</p>
 <h2 id="browser-support">Browser support<a class="headerlink" href="#browser-support" title="Permanent link">&para;</a></h2>
 <p>Keep the build target at ES2020, Safari 14 (including iOS 14.6), Chrome 87,
 Edge 88 and Firefox 78. Vite lowers syntax; it does not supply missing runtime methods.
@@ -1993,8 +2001,11 @@ account guess or refund a new address window after expiry. Identifiers are
 SHA-256 hashes with separate namespaces; these are pseudonymous counters, not
 encrypted personal data. Idle rows expire after fifteen minutes and are pruned
 by the next reservation.</p>
-<p>Username and email aliases resolve to the same user id before reserving the
-password budget. Unknown identifiers use the same limits with normalized names.
+<p>Password sign-in reserves a visible budget for the normalized identifier as
+typed, known or not, and a hidden one for the user id its username and email
+aliases resolve to. Only the visible budget answers <code>429</code>; a paused hidden
+budget refuses even the right password as a wrong one, after hashing as usual,
+so guesses at the username never change how the address answers.
 TOTP and email share a second-factor budget by user id, so a new pending
 session, a resend or a factor switch cannot reset it. The existing five-guess
 limit on each emailed code remains in force independently.</p>
@@ -2259,7 +2270,7 @@ made here and its members invited.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.action.edit","content.code.annotate","content.code.copy","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
       
       
     

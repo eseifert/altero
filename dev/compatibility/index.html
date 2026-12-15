@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../assets/logo/favicon-light.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.6">
     
     
       
@@ -40,7 +40,7 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.66234c7e.min.css">
       
         
           
@@ -63,7 +63,7 @@
     
       <link rel="stylesheet" href="../stylesheets/screenshots.css">
     
-    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -1366,10 +1366,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#nul-characters" class="md-nav__link">
+  <a href="#control-characters" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        NUL characters
+        Control characters
       </span>
     </span>
   </a>
@@ -2655,10 +2655,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#nul-characters" class="md-nav__link">
+  <a href="#control-characters" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        NUL characters
+        Control characters
       </span>
     </span>
   </a>
@@ -3526,7 +3526,10 @@
   
     <a href="https://github.com/eseifert/altero/edit/master/docs/compatibility.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
     </a>
   
   
@@ -3560,6 +3563,12 @@ that a desktop release introducing a setting keeps syncing with a server that
 has not been updated yet. Values of the settings zotero.org knows, such as tag
 colours, page positions and the file-renaming options, are checked as it checks
 them.</p>
+<p>Deleting a file attachment also deletes the page position kept for it, as on
+zotero.org: <code>lastPageIndex_u_&lt;key&gt;</code> in a personal library, and
+<code>lastPageIndex_g&lt;group&gt;_&lt;key&gt;</code> in every group member's personal library. As
+there, the setting simply goes: no deletion is recorded and no member's library
+version changes, so other clients keep their copy until they remove it
+themselves, as the desktop does when it deletes the attachment.</p>
 <h3 id="long-names">Long names<a class="headerlink" href="#long-names" title="Permanent link">&para;</a></h3>
 <p>As on zotero.org, a name longer than 255 characters fails only its object, with
 <code>413</code>, and the rest of the batch is saved. The desktop shows what to shorten
@@ -3579,11 +3588,14 @@ and keeps syncing the rest of the library.</p>
 </ul>
 <p>A search condition longer than 50 bytes or an operator longer than 25 bytes
 fails its search with <code>400</code>, matching zotero.org's limits.</p>
-<h3 id="nul-characters">NUL characters<a class="headerlink" href="#nul-characters" title="Permanent link">&para;</a></h3>
-<p>zotero.org stores a NUL character in text, and so does altero on SQLite.
-PostgreSQL cannot store one, so on PostgreSQL altero removes NUL characters
-from everything it writes or searches for: an item, a note or full text that
-contains one is saved without it rather than refused.</p>
+<h3 id="control-characters">Control characters<a class="headerlink" href="#control-characters" title="Permanent link">&para;</a></h3>
+<p>As on zotero.org, control characters are removed from every string in a JSON
+request body before it is saved: <code>A\u0000A</code> is saved as <code>AA</code>. Tab and line
+feed are kept; carriage return, NUL, the other C0 characters and DEL are not.
+Property names are left as sent.</p>
+<p>PostgreSQL cannot store a NUL character at all, so on PostgreSQL altero also
+removes NUL characters from text that does not come from a JSON body, such as a
+restored archive or a query parameter, rather than refusing it.</p>
 <h3 id="racing-zip-archives-of-different-sizes">Racing ZIP archives of different sizes<a class="headerlink" href="#racing-zip-archives-of-different-sizes" title="Permanent link">&para;</a></h3>
 <p>When the client uploads a web snapshot, <code>md5</code> describes the file inside the archive and <code>zipMD5</code> the archive itself. Two clients zipping the same snapshot produce archives of different sizes with the same <code>md5</code>.</p>
 <p>Each archive is stored under its own <code>zipMD5</code>, as on zotero.org, so neither replaces the other: both registrations succeed, and each attachment downloads the archive its own client sent.</p>
@@ -3592,6 +3604,8 @@ contains one is saved without it rather than refused.</p>
 <p><strong>Negation covers the whole value.</strong> <code>itemType=-book || journalArticle</code> excludes <em>both</em> types; it does not mean "not a book, or a journal article". This was confirmed by counting against a real library of 442 items: <code>itemType=attachment || note</code> matched 134 and <code>itemType=-attachment || note</code> returned exactly 308.</p>
 <p><strong><code>||</code> only separates when there is whitespace on both sides.</strong> <code>tag=a||b</code> is one tag literally named <code>a||b</code>, and so is <code>tag=a ||b</code>. This lets a tag containing <code>||</code> round-trip. Every documented example uses the spaced form, so clients are unaffected.</p>
 <p>A leading hyphen is escaped as <code>\-</code>. Only the whole value is trimmed, once, so inner spacing in <code>tag=foo bar || bar</code> survives.</p>
+<p><strong>A tag is matched whatever its case.</strong> <code>tag=fiction</code> finds an item tagged <em>Fiction</em>, as on zotero.org, in every alphabet. zotero.org also ignores accents there, which altero does not: <code>tag=ete</code> does not find <em>été</em>.</p>
+<p><strong>A negation leaves annotations out.</strong> <code>tag=-a</code> and <code>itemType=-book</code> match no annotation, as on zotero.org: annotations almost never carry tags or metadata of their own.</p>
 <h3 id="quick-search-and-full-text-search">Quick search and full-text search<a class="headerlink" href="#quick-search-and-full-text-search" title="Permanent link">&para;</a></h3>
 <p>Quick search combines words with AND across the title, note title, creators
 and year. Double quotes group a phrase; single quotes do not. As upstream,
@@ -3611,8 +3625,24 @@ that analyzer comparison is an inference, not a direct measurement.</p>
 <p><code>/top</code> returns the parent of a matching child for <code>q</code>, <code>tag</code>, <code>itemKey</code> and
 <code>itemType</code>. All words must match the same item. <code>since</code> does not promote a
 child to its parent. Neither a trashed match nor a trashed parent is returned.</p>
+<p>For <code>tag</code> this differs from zotero.org, which matches only the top-level
+item's own tags there: its <code>/top?tag=-b</code> leaves out an item tagged <em>b</em> even
+when a child lacks <em>b</em>, and its <code>/top?tag=a</code> does not find an item whose note
+alone is tagged <em>a</em>. altero matches children too, so the browser interface can
+show an item whose note carries the tag, as the desktop does. No Zotero client
+sends <code>tag</code> to <code>/top</code> while syncing.</p>
+<p><code>collections/&lt;key&gt;/items</code>, its <code>tags</code> and a search in it cover the items filed
+in the collection, not their notes and attachments, which zotero.org adds.
+Children are reached through their parent, <code>items/&lt;key&gt;/children</code>. The
+browser interface's collection views and shared collection links are built on
+the same listing, so it is kept as it is rather than widened under them; the
+desktop does not read collection listings to sync.</p>
 <p>Tag-name search is case-sensitive: <code>/tags?q=fic</code> does not find <em>Fiction</em>.
-It also accepts <code>%</code> and <code>_</code> wildcards, escaped with a backslash when literal.</p>
+On a tag listing, <code>tag=a || b</code> keeps the tags named exactly <code>a</code> and <code>b</code>, as on
+zotero.org; unlike on items, a leading hyphen is part of the name there.
+It also accepts <code>%</code> and <code>_</code> wildcards, escaped with a backslash when literal.
+<code>tagType=0</code> keeps manual tags and <code>tagType=1</code> automatic ones; <code>tagType=-1</code>
+leaves automatic tags out, and <code>tagType=0 || 1</code> keeps both.</p>
 <p>On SQLite, a search term longer than 50,000 bytes is matched as literal text.
 If it also contains a wildcard, the request fails with <code>400</code>; SQLite cannot
 evaluate such a pattern.</p>
@@ -3624,11 +3654,16 @@ it is source evidence, not a new live measurement.</p>
 <p>Use <code>/items/tags</code> for live-item counts or <code>/items/trash/tags</code> for Trash.
 <code>includeTrashed=1</code> widens the former. Collection scopes and restricted OAuth
 grants still limit which items are counted. The browser uses item-scoped counts.</p>
+<p>In these item-scoped listings, <code>itemQ</code>, <code>itemQMode</code>, <code>itemTag</code>, <code>itemKey</code> and
+<code>itemType</code> choose the items, as on zotero.org, while <code>q</code>, <code>qmode</code> and <code>tag</code>
+choose among the tags those items carry.</p>
 <h3 id="who-added-an-item-and-who-last-changed-it">Who added an item, and who last changed it<a class="headerlink" href="#who-added-an-item-and-who-last-changed-it" title="Permanent link">&para;</a></h3>
 <p>In group libraries, an item's <code>meta</code> names who created it and who last changed it. Both behaviors below are copied, including the parts that look like oversights.</p>
 <ul>
 <li><strong>Group libraries only.</strong> <code>createdByUser</code> and <code>lastModifiedByUser</code> never appear in a personal library, where there is only one person.</li>
 <li><strong><code>lastModifiedByUser</code> is left out when it is the same person as <code>createdByUser</code>.</strong> The common case — somebody adds an item and then fixes its title — shows one name, not the same name twice.</li>
+<li><strong>Filing is not an edit.</strong> A change limited to collections, relations or <code>inPublications</code> gives the item a new version but keeps its <code>lastModifiedByUser</code> and <code>dateModified</code>, including filing from the browser.</li>
+<li><strong>Re-creating a deleted item under its key keeps its creator.</strong> Another member replacing the online library, or keeping a local copy over the deletion, does not become its creator; they are its last editor.</li>
 <li><strong>The name shown</strong> is the person's real name, or their username when they have none.</li>
 <li><strong>No <code>alternate</code> link</strong> to a profile on zotero.org — see <a href="#deliberate-differences">Deliberate differences</a>.</li>
 <li><strong>A deleted account breaks nothing.</strong> The block is simply left out.</li>
@@ -3647,6 +3682,7 @@ grants still limit which items are counted. The browser uses item-scoped counts.
 <li><strong>Malformed keys are dropped, not refused.</strong> They could not have matched anything anyway.</li>
 <li><strong>The page size is always 100</strong>, whatever <code>limit</code> says. <code>format=keys</code> and <code>format=versions</code> are exempt and still answer with everything.</li>
 <li><strong>Each object type filters on its own parameter</strong>: <code>collectionKey</code> for collections, <code>searchKey</code> for saved searches.</li>
+<li><strong><code>sort=itemKeyList</code></strong> (<code>collectionKeyList</code>, <code>searchKeyList</code>) returns the objects in the order they were named. It is refused without the matching key parameter.</li>
 </ul>
 <p>All three matter because this is how a sync downloads changed objects: by key, in batches of 100. A library with fewer than 25 changes would hide any mistake here; one with hundreds would not.</p>
 <h3 id="parameter-handling">Parameter handling<a class="headerlink" href="#parameter-handling" title="Permanent link">&para;</a></h3>
@@ -3664,7 +3700,13 @@ grants still limit which items are counted. The browser uses item-scoped counts.
 <td>A limit above the maximum is lowered to it, not refused</td>
 </tr>
 <tr>
+<td>Items, collections and saved searches sort by <code>dateModified</code>, newest first, by default</td>
+</tr>
+<tr>
 <td><code>sort=asc</code> / <code>sort=desc</code> sets the direction and keeps the default sort</td>
+</tr>
+<tr>
+<td>The deprecated <code>order</code> is read as <code>sort</code> (or as <code>direction</code>), and <code>newer</code> as <code>since</code></td>
 </tr>
 <tr>
 <td><code>qmode</code> ignores case, so <code>startsWith</code> and <code>startswith</code> both work</td>
@@ -3682,7 +3724,19 @@ grants still limit which items are counted. The browser uses item-scoped counts.
 <td>A <code>since</code> above any version returns nothing newer; a <code>start</code> past the end, an empty page</td>
 </tr>
 <tr>
+<td>A <code>since</code> that is not a number is refused with 400; a fraction counts as one</td>
+</tr>
+<tr>
 <td><code>extra</code> and <code>serverDateModified</code> are valid item sorts</td>
+</tr>
+<tr>
+<td>Empty values sort last ascending and first descending, except for <code>title</code> and <code>date</code></td>
+</tr>
+<tr>
+<td><code>sort=date</code> orders by the date read from the text (<code>0000-00-00</code> if none), then the text</td>
+</tr>
+<tr>
+<td>Equal values are ordered by version, then by creation, in the sort's direction</td>
 </tr>
 <tr>
 <td>A <code>start</code> above 50,000 is refused with 400, pointing to version-based syncing</td>
@@ -3693,20 +3747,30 @@ grants still limit which items are counted. The browser uses item-scoped counts.
 <p>These were confirmed against a live library.</p>
 <ul>
 <li><strong>A tag has no version of its own.</strong> Its envelope is <code>{tag, links, meta}</code>, with <code>type</code> and <code>numItems</code> in <code>meta</code>. Clients learn tag versions from <code>format=versions</code>.</li>
-<li><strong><code>meta</code> leaves out what does not apply.</strong> <code>creatorSummary</code> is absent without creators, <code>parsedDate</code> without a date, and a child attachment's <code>meta</code> is <code>{}</code>. <code>numChildren</code> is always present. A summary reads <code>Smith</code>, <code>Smith and Myers</code> or <code>Ranganathan et al.</code>; <code>parsedDate</code> contains only the parts present, such as <code>2016</code> or <code>2018-05</code>.</li>
+<li><strong><code>tags/&lt;name&gt;</code> is a listing.</strong> It answers with every tag of that name, as a list or an Atom feed: a manual and an automatic tag may share a name, and each is a tag of its own.</li>
+<li><strong>No <code>attachment</code> or <code>enclosure</code> links.</strong> zotero.org adds to a regular item a link to its best attachment, with that file's type and size, and to an attachment a link to its file. altero's envelopes carry <code>self</code> and <code>up</code> alone; a client finds the files among the item's children, as the desktop does.</li>
+<li><strong>An item's <code>data</code> leaves out fields never set.</strong> zotero.org lists every field of the item type, empty ones as <code>""</code>. A field that was cleared is served as <code>""</code>, so clearing it reaches other clients, and the desktop clears a field missing from what it downloads (<em>Extra</em> aside, which it keeps, and which is served as <code>""</code> once cleared); only third-party clients that expect every field see the difference.</li>
+<li><strong><code>meta</code> leaves out what does not apply.</strong> <code>creatorSummary</code> is absent without creators, <code>parsedDate</code> without a date, and a child attachment's <code>meta</code> is <code>{}</code>. <code>numChildren</code> is always present. A summary reads <code>Smith</code>, <code>Smith and Myers</code> or <code>Ranganathan et al.</code>; <code>parsedDate</code> contains only the parts present, such as <code>2016</code> or <code>2018-05</code>. Dates are read as zotero.org reads them: <code>Sept 18, 2012</code> is <code>2012-09-18</code>, <code>5/2/2014</code> is month first, and a date whose year is not written in full, such as <code>5/2/14</code>, has none.</li>
 <li><strong>A write response shows each object as it was just written.</strong> A parent created in the same batch as its children reports the <code>numChildren</code> it had at that moment, as on zotero.org.</li>
 <li><strong>Error messages name the object</strong>: <code>Item does not exist</code>, <code>Collection not found</code>, <code>Search not found</code>, <code>Invalid itemType 'bogus'</code>, <code>Invalid 'sort' value 'bogus'</code>.</li>
-<li><strong>An unreadable number is ignored.</strong> <code>limit=abc</code> answers 200 with the default page size. Only a value the server understands and disagrees with, such as an unknown sort, is a 400.</li>
+<li><strong>An unreadable number is ignored.</strong> <code>limit=abc</code> answers 200 with the default page size. Only a value the server understands and disagrees with, such as an unknown sort, is a 400 — and <code>since</code>, which must be a number.</li>
+<li><strong><code>HEAD</code> answers with the headers alone.</strong> Wherever the API answers <code>GET</code>, <code>HEAD</code> gives the same status and headers, such as <code>Last-Modified-Version</code> and <code>Total-Results</code>, without the body.</li>
+<li><strong>A batch is an array</strong>, even of one object; a single object is refused with 400. An entry that is not an object fails on its own in the write report, and the rest are saved.</li>
+<li><strong>What a read returned can be written back whole.</strong> A write given a response envelope, <code>{key, version, library, links, meta, data}</code>, writes its <code>data</code>, as on zotero.org.</li>
+<li><strong>A header and a body that disagree are refused.</strong> A write to one object may give its version in <code>If-Unmodified-Since-Version</code> or in the body's <code>version</code>; given both, they have to match, or the write fails with 400.</li>
+<li><strong>One object answers with its own version.</strong> <code>Last-Modified-Version</code> on a request for one item, collection, saved search or setting is that object's version, and so is it on a 412 refusing a write to one that is newer than the client said; a listing gives the library's.</li>
 <li><strong>Links to the first page omit <code>start=0</code></strong>: <code>?limit=2</code>, not <code>?limit=2&amp;start=0</code>.</li>
 <li><strong>Field order decides whether an attachment can be saved.</strong> The desktop processes an attachment's fields in the order they arrive, and fails if <code>filename</code> comes before <code>linkMode</code>. The failure is not reported once: the item is retried and fails on every later sync. altero therefore always serves fields in the schema's order — for an attachment <code>linkMode</code>, <code>title</code>, <code>accessDate</code>, <code>url</code>, <code>contentType</code>, <code>charset</code>, <code>filename</code>, <code>md5</code>, <code>mtime</code>, <code>note</code> — which is also the order zotero.org uses.</li>
 </ul>
 <h3 id="fields-the-published-schema-does-not-list">Fields the published schema does not list<a class="headerlink" href="#fields-the-published-schema-does-not-list" title="Permanent link">&para;</a></h3>
-<p>The published schema gives attachments only <code>title</code>, <code>accessDate</code> and <code>url</code>, and notes and annotations no fields at all. In reality an attachment also has <code>linkMode</code>, <code>contentType</code>, <code>charset</code>, <code>filename</code>, <code>md5</code>, <code>mtime</code> and <code>path</code>; a note has <code>note</code>; and an annotation has the <code>annotation*</code> fields. Validating strictly against the published schema would even reject the server's own <code>/items/new</code> template, so altero accepts these fields too. Any other field outside the schema is still refused, so a storage field on a book is an error. <code>md5</code> must be a 32-character digest, as zotero.org requires: the server serves the file a stored digest names, so a value that is not a digest is refused rather than allowed to name a file outside the store. A new attachment must name a <code>linkMode</code>, which must be one of <code>imported_file</code>, <code>imported_url</code>, <code>linked_file</code>, <code>linked_url</code> and <code>embedded_image</code> in any letter case; it is stored and served in lower case, as on zotero.org. <code>contentType</code> and <code>charset</code> are stored as written, but a file is served with them only when they are a well-formed media type and charset; otherwise it is served as <code>application/octet-stream</code>, which a browser downloads rather than shows.</p>
+<p>The published schema gives attachments only <code>title</code>, <code>accessDate</code> and <code>url</code>, and notes and annotations no fields at all. In reality an attachment also has <code>linkMode</code>, <code>contentType</code>, <code>charset</code>, <code>filename</code>, <code>md5</code>, <code>mtime</code> and <code>path</code>; a note has <code>note</code>; and an annotation has the <code>annotation*</code> fields. Validating strictly against the published schema would even reject the server's own <code>/items/new</code> template, so altero accepts these fields too. Any other field outside the schema is still refused, so a storage field on a book is an error. <code>md5</code> must be a 32-character digest, as zotero.org requires: the server serves the file a stored digest names, so a value that is not a digest is refused rather than allowed to name a file outside the store. A new attachment must name a <code>linkMode</code>, which must be one of <code>imported_file</code>, <code>imported_url</code>, <code>linked_file</code>, <code>linked_url</code> and <code>embedded_image</code> in any letter case; it is stored and served in lower case, as on zotero.org. A stored file's <code>filename</code> that holds a directory path, with a forward slash or a Windows drive or network prefix, is refused when written, as on zotero.org; a backslash alone may be part of a name. <code>contentType</code> and <code>charset</code> are stored as written, but a file is served with them only when they are a well-formed media type and charset; otherwise it is served as <code>application/octet-stream</code>, which a browser downloads rather than shows.</p>
+<p><strong>Linked files belong only in personal libraries.</strong> In a group, creating a <code>linked_file</code> attachment, or changing an attachment property of one, fails with 400, <code>Linked files can only be added to user libraries</code>, as on zotero.org. The desktop cannot save such an item in a group, so storing one would stop every member's sync. Copying an item into a group in the browser leaves its linked files behind, as a desktop drag does.</p>
 <p>If a write is refused with <code>Invalid field</code>, this is the first thing to check.</p>
-<p><strong><code>lastRead</code></strong>, which Zotero 9 records when an attachment is opened, is served as a number and only in personal libraries, as on zotero.org. It is left out for clients that cannot read it: Zotero 7 and 8, which fail on a field they do not know, Android clients before schema version 44, and any client asking for a schema before 42.</p>
+<p><strong><code>lastRead</code></strong>, which Zotero 9 records when an attachment is opened, is served as a number and only in personal libraries, as on zotero.org. It is left out for clients that cannot read it: Zotero 7 and 8, which fail on a field they do not know, Android clients before schema version 44, and any client asking for a schema before 42. <code>null</code>, <code>""</code> or <code>false</code> clears it.</p>
+<p><strong><code>invalidProp: 1</code></strong> marks an annotation that a client asking for schema 28 or older cannot show: an underline, a text annotation, or any annotation on an EPUB or a snapshot. As on zotero.org, such a client stops at the unknown property and asks its user to upgrade.</p>
 <p><strong><code>md5</code> and <code>mtime</code> are <code>null</code> until a file has been uploaded</strong>, on attachments that store a file. A write that sends either as empty does not overwrite a stored value. The Android app depends on this: an empty string instead of <code>null</code> stopped it from ever uploading the file.</p>
 <h3 id="timestamps">Timestamps<a class="headerlink" href="#timestamps" title="Permanent link">&para;</a></h3>
-<p><code>dateAdded</code> and <code>dateModified</code> come from the client and are stored unchanged, so uploading an existing library keeps its history. <code>serverDateModified</code> is always the server's own time, so no client can reorder results by changing its own clock.</p>
+<p><code>dateAdded</code> and <code>dateModified</code> come from the client and are stored unchanged, so uploading an existing library keeps its history. A time given with an offset, such as <code>+02:00</code>, is stored and served in UTC, as on zotero.org. <code>serverDateModified</code> is always the server's own time, so no client can reorder results by changing its own clock.</p>
 <h3 id="citations-and-bibliographies">Citations and bibliographies<a class="headerlink" href="#citations-and-bibliographies" title="Permanent link">&para;</a></h3>
 <p>Citation rendering runs locally with packaged CSL styles. No network fetch is
 needed during a request. CSL field mapping follows Zotero's schema.</p>
@@ -3745,14 +3809,25 @@ needed during a request. CSL field mapping follows Zotero's schema.</p>
 </tbody>
 </table>
 <p><code>include</code> accepts <code>data</code>, <code>bib</code>, <code>citation</code>, <code>csljson</code>, <code>none</code> and supported
-export formats. Atom uses <code>content</code> for HTML. Titles and names escape markup
-except supported rich-text formatting such as italics, bold, superscript,
-subscript, small caps and <code>nocase</code>.</p>
+export formats, and adds them in name order, as upstream sorts them. Atom uses
+<code>content</code> for HTML. Titles and names escape markup except supported rich-text
+formatting such as italics, bold, superscript, subscript, small caps and
+<code>nocase</code>.</p>
 <p>The server provides Zotero's bibliography export formats. API exports omit
 attachment bytes and child-note bundles; individual notes or attachments are
 handled as each format permits. BibTeX, BibLaTeX and RIS use CSL data, so some
 types become <code>@misc</code> or <code>GEN</code>. Citation keys use author, year and title with
-collision suffixes; an explicit <code>citationKey</code> takes precedence.</p>
+collision suffixes. An item's own key takes precedence and is used as it is, as
+Zotero's translators use it: a <code>Citation Key:</code> line in Extra, which the note
+then leaves out, and otherwise the <code>citationKey</code> field. Lines in Extra labelled
+<code>DOI</code>, <code>PMID</code>, <code>PMCID</code>, <code>LCCN</code>, <code>MR</code> or <code>Zbl</code>, and in BibLaTeX <code>arXiv</code>, <code>JSTOR</code>,
+<code>HDL</code> or <code>GoogleBooksID</code>, become fields of their own rather than part of the
+note, as in Zotero's translators. BibTeX and BibLaTeX escape LaTeX's special
+characters, write rich text as TeX, protect capitals with braces and brace a
+name stored as one field whole, as Zotero's translators do. RIS ends each line
+with CR LF and keeps line breaks inside a value as they are, as Zotero's RIS
+translator does, so a reader takes a line of an abstract or title that begins
+with a tag, such as <code>ER  -</code>, as that tag.</p>
 <p>Deliberate output differences:</p>
 <ul>
 <li>EndNote XML and Evernote identify altero as the writer.</li>
@@ -3761,6 +3836,10 @@ collision suffixes; an explicit <code>citationKey</code> takes precedence.</p>
 <li>Bookmarks and Evernote escape special characters correctly; Evernote dates have one trailing <code>Z</code>, and missing URLs are empty.</li>
 <li>Multiple ISBNs do not create an extra empty RDF entry.</li>
 <li>Duplicate TEI IDs receive suffixes as they are streamed.</li>
+<li>BibLaTeX balances a brace without a partner as BibTeX does, where Zotero writes a bare <code>\{</code> that ends the field, and escapes names once rather than twice.</li>
+<li>BibTeX and BibLaTeX percent-encode braces in <code>url</code>, <code>doi</code> and identifiers from Extra, which are otherwise written as they are.</li>
+<li>BibTeX and BibLaTeX write a field once where Zotero writes it again for an identifier in Extra, keeping the first, which BibTeX reads.</li>
+<li>BibTeX and BibLaTeX leave white space and <code>" # % ' ( ) , = { } ~ \</code> out of an item's own citation key, which Zotero writes as it is.</li>
 </ul>
 <p>Formatted citations preserve hanging indents and line spacing but do not
 reproduce numbered-style <code>second-field-align</code>. They disambiguate as citeproc-js
@@ -3786,6 +3865,7 @@ item lacks an author, a <a href="https://github.com/citeproc-py/citeproc-py/issu
 <p><strong>An attachment can claim a file the server does not have.</strong> A library moved from zotero.org whose files were kept on WebDAV names a digest for every attachment, but none of the files. So <code>If-None-Match: *</code> ("is there a file to protect?") is answered by looking for the file itself, not at what the attachment claims; otherwise the upload that would repair the attachment is refused. <code>If-Match</code> is still checked against the attachment, because that is how the client proves it is not working from stale information.</p>
 <p><strong>A download serves the file an upload registered, not the one the attachment claims</strong>, as on zotero.org. <code>md5</code> is metadata any client may write, and files are shared by digest across libraries, so serving the claim would hand anybody who knew a digest the file behind it. Writing <code>md5</code> therefore changes what the attachment says and not which bytes it serves; an attachment no upload gave a file answers 404. A library copied from another, restored from an archive that carries the file, or upgraded from an earlier altero keeps the file it had.</p>
 <p><strong><code>{"exists": 1}</code> needs the digest and the exact size</strong>, as on zotero.org: that answer gives the client the stored file without receiving a byte. The digest is the archive's, <code>zipMD5</code>, for a snapshot. Where the size differs, zotero.org refuses with 400; altero asks for the bytes instead, which then prove themselves, so a stored file that was damaged can be repaired by the next client that holds it.</p>
+<p><strong><code>{"exists": 1}</code> also needs the caller to be able to read the bytes already</strong>: they must be registered to an attachment, in the library being written to or another, whose file the credential may read. zotero.org answers it for any file it holds, which gives the file to anybody who has learnt its digest and size, for example from an attachment they may read without file access. Otherwise altero asks for the bytes; a file is still stored only once.</p>
 <p><strong>Over-long upload details are refused with 400.</strong> A <code>filename</code> or <code>contentType</code> longer than 255 characters, or a <code>charset</code> longer than 64, cannot be stored while the upload is pending. zotero.org fails such a request with a server error instead.</p>
 <p><strong>No upload or restore can replace another library's file.</strong> A snapshot's <code>md5</code> names the file inside the archive, and an archive's <code>files/</code> entry names whatever its maker wrote there; neither is checked against the bytes. So the bytes are stored under their own digest, never under a name somebody gave them.</p>
 <h4 id="downloading-is-a-redirect-and-has-to-be">Downloading is a redirect, and has to be<a class="headerlink" href="#downloading-is-a-redirect-and-has-to-be" title="Permanent link">&para;</a></h4>
@@ -3820,24 +3900,37 @@ access to just that file for five minutes. It permits retries and forbids
 shared caching.</p>
 <p>The URL never contains the account's long-lived API key. Callers that already
 hold a key can also fetch bytes directly at <code>&lt;prefix&gt;/items/&lt;key&gt;/file/content</code>.</p>
+<p><code>&lt;prefix&gt;/items/&lt;key&gt;/file/view</code>, the file for reading in a browser, answers
+<strong>200</strong> with the file itself, where zotero.org redirects to a temporary
+address for it and also tells that address at <code>file/view/url</code>, which altero
+does not serve. A snapshot is shown as its page, read out of the archive the
+client uploaded; the download location serves the archive as it is, so a
+redirect there would hand a browser a ZIP. No Zotero client reads <code>file/view</code>.</p>
 <h4 id="telling-an-archive-from-a-file">Telling an archive from a file<a class="headerlink" href="#telling-an-archive-from-a-file" title="Permanent link">&para;</a></h4>
 <p>The desktop zips a web snapshot before uploading it. If a download then says <code>Zotero-File-Compressed: No</code>, the client saves the ZIP itself under the attachment's name, and the snapshot is quietly lost.</p>
 <p>altero records which is which when the file is registered: an upload that came with a <code>zipMD5</code> is an archive around the attachment's file, and a <code>.docx</code> or <code>.epub</code> — a ZIP itself — uploaded without one is served as it is. An archive restored into a library is one when its own digest is not the name the archive filed it under and it starts like a ZIP, which is how earlier altero versions stored snapshots.</p>
-<p>Viewing an archived snapshot, through <code>file/view</code> or in the browser, shows the attachment's own file from inside the archive, as zotero.org does; the pages it links to inside the archive are not served. Downloading it gives the archive, named after the item's key.</p>
+<p>Viewing an archived snapshot, through <code>file/view</code> or in the browser, shows the attachment's own file from inside the archive, as zotero.org does; the pages it links to inside the archive are not served. An archive that does not hold that file, that cannot be read as an archive, or whose list of contents is larger than 1 MiB (thousands of files) has nothing to view and answers <code>404</code>; finding the file means reading that whole list on every view. Downloading it gives the archive, named after the item's key.</p>
+<p>An attachment opened as a page runs no script and loads nothing from other sites: a saved page shows its inline styles, fonts and images, while remote images and stylesheets stay blocked so that opening it does not tell their host who read it. PDFs are left to the browser's viewer.</p>
+<p>An audio or video file opened from the library plays at an address of its own that needs no session cookie, because the browser's player fetches the file again from a page with no origin, which the cookie does not accompany. That address opens only that file, for an hour at most, and stops working when the browser signs out.</p>
 <h2 id="authentication-and-client-login">Authentication and client login<a class="headerlink" href="#authentication-and-client-login" title="Permanent link">&para;</a></h2>
 <h3 id="obtaining-a-key">Obtaining a key<a class="headerlink" href="#obtaining-a-key" title="Permanent link">&para;</a></h3>
 <p>The desktop creates a login session with <code>POST /keys/sessions</code>, opens its
 <code>loginURL</code>, and polls until approved. A completed response includes <code>apiKey</code>,
-<code>userID</code>, <code>username</code>, <code>displayName</code> and <code>emails</code>.</p>
+<code>userID</code>, <code>username</code>, <code>displayName</code> and <code>emails</code>. As on zotero.org, only a
+pending session can be cancelled: cancelling a completed, expired or cancelled
+one answers 409, an unknown one 404.</p>
 <p>Approval in altero requires fresh identity confirmation before issuing a
 long-lived key. The key includes group access so the client does not mistake
 unreadable groups for lost libraries. Shell approval remains available when
-the browser interface is not built.</p>
+the browser interface is not built. <code>loginURL</code> sends the browser on to the
+approval page with the session token after <code>#</code>, which browsers do not send;
+the page passes it on in request bodies, so its own requests log no token.</p>
 <p>A profile requesting one account number cannot be approved for another: the
 client would offer to reset its data directory. Changing the username alone
 is safe because the client identifies the account by number.</p>
 <p>Usernames cannot contain <code>@</code>; sign-in distinguishes usernames from email
-addresses by that character. An account has at most one email address and
+addresses by that character. Sign-in and profile addresses ignore letter
+case, so a username that differs from another only in case is refused. An account has at most one email address and
 reports it only after confirmation. <code>loginURL</code> always has a query so mobile
 clients can append <code>&amp;app=1</code>.</p>
 <p>Legacy password-to-key <code>POST /keys</code> is unsupported. Key management is available
@@ -3845,7 +3938,7 @@ in Settings and the CLI, rather than through <code>/users/&lt;id&gt;/keys</code>
 read <code>/keys/current</code> and revoke itself.</p>
 <h3 id="a-credential-that-gave-up-notes-or-files">A credential that gave up notes or files<a class="headerlink" href="#a-credential-that-gave-up-notes-or-files" title="Permanent link">&para;</a></h3>
 <p>A credential says four things about a library: whether it may read it, write to it, read its notes, and download its files. An API key carries them as <code>library</code>, <code>write</code>, <code>notes</code> and <code>files</code>; an OAuth token as the scopes <code>library.read</code>, <code>library.write</code>, <code>notes.read</code> and <code>files.read</code>. Notes and files only ever narrow reading: without read access there are no notes or files either.</p>
-<p><strong>A hidden note is hidden completely</strong>, with the images embedded in it. Without note access, a note answers 404 by key and is missing from every listing, export, key list and version list. <code>numChildren</code> does not count it, and a tag carried only by hidden notes disappears from item-scoped tag lists. This is what zotero.org does. Serving the note with its text blanked would tell the caller it exists. A write naming a hidden note — in a batch, by key, or in a deletion — answers 404 the same way and changes nothing; zotero.org lets a batch through. New notes can still be created.</p>
+<p><strong>A hidden note is hidden completely</strong>, with the images embedded in it. Without note access, a note answers 404 by key and is missing from every listing, export, key list and version list. <code>numChildren</code> does not count it, and a tag carried only by hidden notes disappears from item-scoped tag lists. This is what zotero.org does. Two counts still include hidden notes, as on zotero.org: the library's own tag list, <code>/tags</code> and <code>/tags/&lt;name&gt;</code>, where such a tag stays listed with the notes in its <code>numItems</code>, and a collection's <code>numItems</code>. Serving the note with its text blanked would tell the caller it exists. A write naming a hidden note — in a batch, by key, or in a deletion — answers 404 the same way and changes nothing; zotero.org lets a batch through. New notes can still be created.</p>
 <p><strong>Without file access, only the bytes are refused.</strong> The download endpoints answer 403, but the attachment itself — with its <code>md5</code>, <code>filename</code> and <code>contentType</code> — is still served.</p>
 <p>Two rules from zotero.org that are not guessable:</p>
 <ul>
@@ -3865,10 +3958,11 @@ read <code>/keys/current</code> and revoke itself.</p>
 <p>The desktop relies on behavior beyond the published request examples:</p>
 <ul>
 <li><code>mtime</code> is a numeric millisecond timestamp and requires 64-bit storage.</li>
-<li>Full text is uploaded as a <code>POST &lt;prefix&gt;/fulltext</code> batch with <code>If-Unmodified-Since-Version</code>. Result entries are objects containing <code>key</code>.</li>
+<li>Full text is uploaded as a <code>POST &lt;prefix&gt;/fulltext</code> batch with <code>If-Unmodified-Since-Version</code>. Result entries are objects containing <code>key</code>. As on zotero.org, full-text writes alone require <code>Content-Type: application/json</code>, and each replaces what was stored, counts included.</li>
 <li>Recreating an item, collection, search or setting clears its deletion record, so deletion processing does not erase the new object.</li>
 <li>A bare <code>DELETE &lt;prefix&gt;/tags</code> answers 204 without deleting anything. The client can drop the query naming the tags; it accepts only 204 or 412. An explicit <code>tags=a||b</code> is also supported.</li>
-<li>Gzipped bodies are accepted. Compressed and expanded bodies are each held to the route's limit, 128 MiB for the API; invalid compression returns 400 and excess size returns 413. File uploads are never compressed, and a compressed one returns 415.</li>
+<li>Deleting a tag gives every item that carried it the request's version, as on zotero.org; the client ignores <code>deleted.tags</code> and learns of the deletion only from the changed items. Their <code>dateModified</code> stays as it was.</li>
+<li>Gzipped bodies are accepted. Compressed and expanded bodies are each held to the route's limit, 128 MiB for the API; invalid compression returns 400 and excess size returns 413. All bodies being inflated at once share 512 MiB; past that a compressed request gets <code>503</code> with <code>Retry-After</code>, which the desktop waits out and retries. File uploads are never compressed, and a compressed one returns 415.</li>
 <li>Snapshots carry <code>md5</code> for the main file and <code>zipMD5</code> for the archive. Transfer validation uses the archive digest.</li>
 <li>Upload addresses must be absolute URLs.</li>
 <li>Batch uploads contain partial changes after the first sync; see <a href="#a-posted-batch-is-a-batch-of-patches">patch semantics</a>.</li>
@@ -3903,14 +3997,17 @@ later; see <a href="../clients/">client setup</a>.</p>
 <ul>
 <li>Close code <strong>4400</strong> for a message that is not JSON or asks for something unknown, continuing the documented 4403, 4409 and 4413.</li>
 <li>At most <strong>50 subscriptions per connection</strong>. The documentation says a limit exists but not what it is; the desktop holds one.</li>
+<li><strong>Connections are limited</strong> in all, and per client address if the operator sets that limit; see <a href="../configuration/#rate-limiting-and-proxies">configuration</a>. One over a limit is closed with <strong>4429</strong>, after which the desktop reconnects with its usual backoff.</li>
 <li><strong><code>topicAdded</code></strong> goes only to subscriptions that named no topics. A client that chose its topics is not given new ones.</li>
-<li><strong>A credential that stops working loses its subscriptions.</strong> When a key is deleted, a token revoked or an account suspended, each of its topics is sent <code>topicRemoved</code> and the subscription ends: at once when this server made the change, otherwise within a minute, as the credential is looked up again before the next event.</li>
+<li><strong>A credential that stops working loses its subscriptions.</strong> When a key is deleted, a token revoked or an account suspended, each of its topics is sent <code>topicRemoved</code> and the subscription ends: at once when this server made the change, otherwise within about a minute, as the credential is looked up again before the next event.</li>
 <li><strong>A library that stops being readable is removed</strong> from every subscription naming it, with <code>topicRemoved</code>: a group a member leaves, and for a connection without a key a group made private. The same timing applies.</li>
 </ul>
 <p><strong>An event is sent only once its write is committed.</strong> A client told about a version that was then rolled back would ask for it and find the library older — indistinguishable from a server that went backwards.</p>
 <p><strong>One process only.</strong> Events are passed around in memory. With several worker processes, a client hears only about writes handled by its own worker; the others fall back on polling, as before.</p>
 <h3 id="atom">Atom<a class="headerlink" href="#atom" title="Permanent link">&para;</a></h3>
-<p><code>format=atom</code> is served for items, collections, saved searches and tags, both for lists and single objects. <code>content</code> chooses what goes inside: <code>html</code> by default, or <code>json</code>, <code>bib</code>, <code>citation</code>, <code>csljson</code>, an export format, <code>none</code>, or several at once. The shapes were copied from zotero.org.</p>
+<p><code>format=atom</code> is served for items, collections, saved searches and tags, both for lists and single objects; a tag's name is a feed, as its JSON is a list. <code>content</code> chooses what goes inside: <code>html</code> by default, or <code>json</code>, <code>bib</code>, <code>citation</code>, <code>csljson</code>, an export format, <code>none</code>, or several at once. The shapes were copied from zotero.org.</p>
+<p>Groups have no Atom form: <code>format=atom</code> on a list of groups is refused with 400, and a single group is always JSON. zotero.org's group entries carry when the group was created and last changed and how many items it holds, which altero does not record for a group. Clients read groups as JSON.</p>
+<p>As on zotero.org, a request that names no <code>format</code> is answered in Atom when it gives <code>content</code>, or when its <code>Accept</code> header lists <code>application/atom+xml</code> on its own, without a quality value. A feed of items is sorted by <code>dateAdded</code> unless <code>sort</code> says otherwise; JSON is sorted by <code>dateModified</code>.</p>
 <p>Five differences, most following from decisions elsewhere on this page:</p>
 <ul>
 <li><strong>No <code>rel="alternate"</code> links.</strong> See <a href="#deliberate-differences">Deliberate differences</a>.</li>
@@ -3920,7 +4017,7 @@ later; see <a href="../clients/">client setup</a>.</p>
 <li><strong>The HTML table lists fields in the item's own order.</strong> zotero.org orders them by an internal number the published schema does not include.</li>
 </ul>
 <p>A <code>&lt;content&gt;</code> element carries both <code>zapi:type</code> and a media type, so readers looking for either find it. A bibliography that is not valid XML is escaped and marked as HTML, so one bad entry cannot make the whole feed unreadable.</p>
-<p><code>content</code> is refused outside <code>format=atom</code>, and a citation is refused for collections, saved searches and tags: an empty answer would look the same as an object without one.</p>
+<p><code>content</code> is refused with any other <code>format</code>, and a citation is refused for collections, saved searches and tags: an empty answer would look the same as an object without one.</p>
 <h3 id="api-versions">API versions<a class="headerlink" href="#api-versions" title="Permanent link">&para;</a></h3>
 <p>Only version 3 is served. Asking for another version, by the <code>Zotero-API-Version</code> header or the <code>v</code> parameter, is a 400: older clients expect different envelopes, parameter names and pagination, and version 3 answers under an older label would be worse than a refusal. A header and a parameter that disagree are refused too, as on zotero.org.</p>
 <h3 id="the-relations-map">The <code>relations</code> map<a class="headerlink" href="#the-relations-map" title="Permanent link">&para;</a></h3>
@@ -3929,6 +4026,7 @@ later; see <a href="../clients/">client setup</a>.</p>
 <p>An empty array is accepted in place of an empty object, as zotero.org allows.</p>
 <p>Not copied: zotero.org accepts only certain relation types and requires Zotero addresses as values. altero accepts any. That is the permissive direction, so no client breaks, but a library moved from altero to zotero.org could carry a relation zotero.org refuses.</p>
 <p>A relation type longer than 64 characters or a value longer than 255 fails its object with <code>400</code>, because altero cannot store it.</p>
+<p>Also not copied: zotero.org serves a <code>dc:relation</code> (and an <code>owl:sameAs</code>) on the item it points to as well, giving that item a new version, and drops relations to an item when it is deleted. altero serves the relations each item was sent and nothing else. The desktop writes both sides of a related-item relation, and removes relations to an item it deletes, before uploading, so a library it syncs ends up the same; so does the browser interface. A client writing through the API alone has to write both items, and a relation to a deleted item stays until a client removes it. Doing it on the server would change other items' versions inside a write, which the desktop's sync would then have to reconcile.</p>
 <h3 id="backoff-and-retry-after">Backoff and Retry-After<a class="headerlink" href="#backoff-and-retry-after" title="Permanent link">&para;</a></h3>
 <p>The desktop ignores both headers unless they are <strong>whole seconds</strong>, and <code>0</code> is as useless as a fraction. Without <code>Retry-After</code>, a 429 still works, but the client has to guess how long to wait.</p>
 <p>altero answers 429 with a whole-second <code>Retry-After</code> of at least 1. It does not send <code>Backoff</code>, which asks clients to slow down while still being served; that needs a measure of load altero does not have.</p>
@@ -3936,7 +4034,8 @@ later; see <a href="../clients/">client setup</a>.</p>
 <h2 id="libraries-groups-and-altero-extensions">Libraries, groups and altero extensions<a class="headerlink" href="#libraries-groups-and-altero-extensions" title="Permanent link">&para;</a></h2>
 <h3 id="my-publications">My Publications<a class="headerlink" href="#my-publications" title="Permanent link">&para;</a></h3>
 <p><code>/users/&lt;id&gt;/publications/items</code> can be read <strong>without a key</strong>, as on zotero.org. Only items marked <code>inPublications</code> appear, in <code>items</code>, <code>items/top</code> and by key; any other key answers 404, so an item hidden from the list cannot be fetched directly either.</p>
-<p>As on zotero.org, a published item is served without what concerns only its owner: its tags, collections, relations, the <code>deleted</code> and <code>inPublications</code> flags, and <code>dateAdded</code> and <code>dateModified</code>. <code>numChildren</code> counts its published children, and a trashed item is not shown, even with <code>includeTrashed</code>. The profile page serves items the same way.</p>
+<p>As on zotero.org, a published item is served without what concerns only its owner: its tags, collections, relations, the <code>deleted</code> and <code>inPublications</code> flags, and <code>dateAdded</code> and <code>dateModified</code>. <code>numChildren</code> counts its published children, and a trashed item is not shown, even with <code>includeTrashed</code>. Its <code>self</code> and <code>up</code> links point into My Publications too, and <code>publications/items/&lt;key&gt;/children</code> lists the children published with it. The profile page serves items the same way.</p>
+<p><strong>Nor can a reader search by what is left out.</strong> zotero.org still filters a published list by its tags and orders it by its dates, which tells anybody which item carries a private tag and in what order the owner added things. altero ignores <code>tag</code> here, and orders by the version every item shows wherever the order would be by <code>dateAdded</code>, <code>dateModified</code>, <code>serverDateModified</code>, <code>addedBy</code> or <code>editedBy</code>. That includes the default order, by <code>dateModified</code>.</p>
 <p><code>publications/collections</code> and <code>publications/searches</code> answer 404, as on zotero.org. Nothing can be written here: an item joins the list by being saved in the library with <code>inPublications</code> set.</p>
 <p>There is no group version. My Publications belongs to a person, which is also why <code>inPublications</code> is refused on a group item.</p>
 <p><code>publications/settings</code> and <code>publications/deleted</code> are served and always empty, because the client polls both and treats anything but 200 as a failed sync.</p>
@@ -4021,7 +4120,7 @@ later; see <a href="../clients/">client setup</a>.</p>
 </ul>
 <h3 id="trashing-a-collection-or-a-saved-search">Trashing a collection or a saved search<a class="headerlink" href="#trashing-a-collection-or-a-saved-search" title="Permanent link">&para;</a></h3>
 <p>Zotero trashes collections and saved searches by marking them <code>deleted</code>, and syncs that mark like any other property.</p>
-<p><strong>Trashed collections and searches stay in the listings</strong>, marked <code>deleted: 1</code>, because the client has no way to ask for trashed ones separately. Hiding them would tell the client they were gone, not trashed.</p>
+<p><strong>Trashed collections and searches stay in the listings</strong>, marked <code>deleted: true</code>, because the client has no way to ask for trashed ones separately. Hiding them would tell the client they were gone, not trashed. As on zotero.org, a trashed item is marked <code>deleted: 1</code> instead.</p>
 <p>Their counts follow zotero.org, and differ: <code>numCollections</code> includes trashed subcollections, <code>numItems</code> leaves out trashed items.</p>
 <p>Items are unaffected: they have their own trash endpoint, and <code>/items</code> still leaves trashed ones out.</p>
 <p>The value must be <code>true</code>, <code>false</code>, <code>0</code> or <code>1</code>; otherwise the string <code>"false"</code> would count as trashed.</p>
@@ -4061,6 +4160,7 @@ later; see <a href="../clients/">client setup</a>.</p>
 </ul>
 <p><code>PUT</code> replaces the whole object: what it leaves out is cleared.</p>
 <p><strong>An entry with a version above 0 must name an existing object.</strong> If the object is gone, that entry fails with 404, even if it is complete. The desktop needs the 404 to settle an edit made against an object deleted elsewhere; recreating the object silently would undo the deletion. New objects use version 0 or no version.</p>
+<p><strong>An entry naming a <code>key</code> must state its <code>version</code> when the request does not.</strong> Without <code>If-Unmodified-Since-Version</code>, such an entry fails alone with 428, whether or not the object exists, as on zotero.org; a new one states version 0. An entry without a key needs neither. The desktop always sends the header. A single-object <code>PUT</code> or <code>PATCH</code> to an existing object needs one of the two; one with version 0 to a key nothing has creates the object there, a collection as well as an item or a saved search, and so does a <code>PUT</code> stating no version. To such a key, a version above 0 answers 412 and a <code>PATCH</code> stating none 404, as on zotero.org; a batch entry with a version above 0 fails with 404.</p>
 <p>This is the desktop's normal way of uploading: it remembers the last synced copy of each object and sends only the difference. Two common cases:</p>
 <table>
 <thead>
@@ -4095,7 +4195,7 @@ upload. Changed objects receive the next server library version, regardless of
 the supplied version.</p>
 <p>Everything a client can set counts as a change: type, fields, creators and their order, relations, parent, trash flag, <code>dateAdded</code>, <code>dateModified</code>, tags and collections. The server's own values — the version and <code>serverDateModified</code> — do not. Leaving <code>dateModified</code> out is no change by itself: the server stamps it only when something else changed. A batch in which nothing changed leaves the library version as it was.</p>
 <p>Settings follow the same rule: a setting is changed only if its value differs, so <code>3</code> and <code>3.0</code> differ but <code>3</code> and <code>3</code> do not. A request that changes no setting answers 204 with the library version unchanged; in a batch, only the settings that changed get the new version.</p>
-<p>The current dataserver advances the library version for each object in a batch, even an unchanged one. altero advances it once per request that changes something. Object versions and the reported results still agree; only the library's version number can differ between the two servers.</p>
+<p>The current dataserver advances the library version for each object in a batch, even an unchanged one, and for every delete request, even one naming only objects, tags or settings that do not exist. altero advances it once per request that changes something; such a delete answers 204 with the library's version as it was. Object versions and the reported results still agree; only the library's version number can differ between the two servers.</p>
 <p>Two places skip this check, as on zotero.org: a single-object <code>PUT</code> or <code>PATCH</code>, which has no report to put the answer in, and the full-text batch.</p>
 <h3 id="deleting-without-a-version">Deleting without a version<a class="headerlink" href="#deleting-without-a-version" title="Permanent link">&para;</a></h3>
 <p>Deleting several items, collections or saved searches by key checks <code>If-Unmodified-Since-Version</code> only if the client sends it, as on zotero.org. pyzotero deletes saved searches without it. Deleting one object, or tags, still requires the header and answers 428 without it.</p>
@@ -4152,6 +4252,10 @@ the supplied version.</p>
 <td>a regular item; an embedded image (a picture in a note) also a note</td>
 </tr>
 <tr>
+<td>Embedded image</td>
+<td>required, and never moved; its <code>contentType</code> must be an image type</td>
+</tr>
+<tr>
 <td>Annotation</td>
 <td>a file attachment, required: a highlight, underline or note annotation on a PDF, EPUB or HTML snapshot; an image, ink or text annotation on a PDF</td>
 </tr>
@@ -4159,7 +4263,7 @@ the supplied version.</p>
 </table>
 <p>A note or attachment under a note or attachment fails with 409, <code>Parent item cannot be a note or attachment</code>, naming the parent in <code>data</code>. The other refusals fail with 400, including an item named as its own parent.</p>
 <p>The rules are checked when an item is created or moved to another parent. An item already stored under a parent it could not have now, for example by an earlier altero, keeps syncing as it is.</p>
-<p><strong>Child items cannot belong to collections.</strong> Making a standalone note or attachment a child removes its former collection memberships, even when the upload omits <code>collections</code>. Explicitly assigning a child to a collection fails with 400, as on zotero.org.</p>
+<p><strong>Child items cannot belong to collections.</strong> Making a standalone note or attachment a child removes its former collection memberships, even when the upload omits <code>collections</code>. Explicitly assigning a child to a collection fails with 400, as on zotero.org. Filing a selection in the browser that holds a child fails the same way; taking a child out of a collection is still allowed.</p>
 <h3 id="what-an-existing-item-cannot-change">What an existing item cannot change<a class="headerlink" href="#what-an-existing-item-cannot-change" title="Permanent link">&para;</a></h3>
 <p>As on zotero.org, a write fails with 400 if it changes these properties of an existing item:</p>
 <ul>
@@ -4170,7 +4274,10 @@ the supplied version.</p>
 <h3 id="groups">Groups<a class="headerlink" href="#groups" title="Permanent link">&para;</a></h3>
 <p>zotero.org has endpoints for creating, editing and deleting groups and adding members, but only for its own administrators, in XML, and never used by the Zotero client. An ordinary key gets 403.</p>
 <p>altero serves the same paths for ordinary users, with an <strong>API key</strong> and <strong>JSON</strong> in the shape <code>GET /groups/&lt;id&gt;</code> already returns, so what was read can be sent back. Inventing a separate administrator credential would have meant a second kind of credential on a server whose permissions are otherwise per library.</p>
-<p><code>PUT</code> replaces and <code>PATCH</code> updates, as for items. A <code>PUT</code> without a <code>type</code> makes the group private, the safe default. <code>POST /groups/&lt;id&gt;/users</code> adds a member by <code>userID</code> or <code>username</code>.</p>
+<p><code>PUT</code> replaces and <code>PATCH</code> updates, as for items. A <code>PUT</code> without a <code>type</code> makes the group private, the safe default.</p>
+<p><strong>Members are invited, never added.</strong> <code>POST /groups/&lt;id&gt;/users</code> takes exactly one of <code>email</code>, <code>username</code> or <code>userID</code>, with optional <code>role</code> and <code>permission</code>. An <code>email</code> gets the same invitation as the browser sends, within the same limits, and the answer is <code>202</code> with the invitation. The person joins only when they accept it. The answer does not say whether the address belongs to an account.</p>
+<p>A <code>username</code> (in any letter case) or <code>userID</code> is for when there is no address to send to. The invitation goes to that account's notifications, and also to its confirmed address when email is configured. The answer is <code>202</code> with an empty body, whether or not the account exists, so it reveals neither that nor the name behind an id. For the same reason, these invitations are not listed among the group's pending invitations and cannot be withdrawn; they lapse unanswered after 14 days. They count against the same limits, and the per-recipient limit applies to the account however it is named.</p>
+<p>Member and owner changes answer an id outside the group as they answer an id nobody holds. An operator adds an account directly with <code>altero group member</code>.</p>
 <table>
 <thead>
 <tr>
@@ -4196,7 +4303,7 @@ the supplied version.</p>
 <td>membership, plus the group's file setting</td>
 </tr>
 <tr>
-<td>Change its details, add or remove members</td>
+<td>Change its details, invite or remove members</td>
 <td>to be an administrator of the group</td>
 </tr>
 <tr>
@@ -4211,6 +4318,7 @@ the supplied version.</p>
 </table>
 <p>Two of these are altero's own rules. A key must be allowed to write to the group <em>and</em> its owner must administer it, because adding items and deciding who else may are different things. Only the owner can hand over or delete a group, because both end it as its members know it.</p>
 <p><strong>A key's "all groups" means the groups its owner belongs to</strong>, never every group on the server.</p>
+<p>A group read with a credential carries <code>meta.isAdmin</code>, saying whether the requester owns or administers it, as on zotero.org. zotero.org's other <code>meta</code> values, <code>created</code>, <code>lastModified</code> and <code>numItems</code>, are not served.</p>
 <p>Changing a group's details or its members advances the library's version. zotero.org keeps a separate group version; altero reports the library's for both. A role change therefore costs connected clients one sync that finds nothing new — the cheaper mistake, since a client that has not noticed a demotion still believes it may write.</p>
 <h4 id="group-renames-notify-connected-clients">Group renames notify connected clients<a class="headerlink" href="#group-renames-notify-connected-clients" title="Permanent link">&para;</a></h4>
 <p>A group rename advances its advertised version and sends a committed
@@ -4409,7 +4517,7 @@ usable; revoking a refresh token invalidates its whole family.</p>
 <h3 id="a-second-credential-for-the-v3-api">A second credential for the v3 API<a class="headerlink" href="#a-second-credential-for-the-v3-api" title="Permanent link">&para;</a></h3>
 <p>The v3 API is authenticated by a credential sent with each request, <strong>never</strong> by a browser cookie. The authorization server lets an OAuth access token be that credential, alongside an API key; the rule itself is unchanged.</p>
 <p>That distinction is the whole reason it is allowed. A browser attaches cookies to requests any website can trigger, so a cookie that worked on <code>/users/&lt;id&gt;/items</code> would expose the entire sync protocol to cross-site attacks. A token is sent only by the application holding it, and no other website can make it be sent.</p>
-<p><code>/keys/current</code> and <code>/keys/&lt;key&gt;</code> refuse access tokens. They describe and revoke an API key; a token is not one.</p>
+<p><code>/keys/current</code> refuses access tokens, and <code>/keys/&lt;key&gt;</code> finds none. They describe and revoke an API key; a token is not one. As on zotero.org, <code>/keys/&lt;key&gt;</code> needs no other credential: naming the key in the path is enough to describe it with <code>GET</code> or revoke it with <code>DELETE</code>.</p>
 <h3 id="confining-a-grant-to-particular-resources">Confining a grant to particular resources<a class="headerlink" href="#confining-a-grant-to-particular-resources" title="Permanent link">&para;</a></h3>
 <p>A scope says <em>what</em> an application may do, never <em>where</em>. <code>library.read</code> means the whole personal library and <code>groups.read</code> every group the account belongs to — usually more than an application needs. On the consent screen the account holder can therefore narrow a grant to particular libraries, or to particular collections in them: "group 42 and none of my others", "the <em>Reading</em> collection and nothing else".</p>
 <p>zotero.org has nothing like this, so there is nothing to copy, and API keys are unaffected. Grants made before this feature existed stay unrestricted.</p>
@@ -4427,7 +4535,7 @@ usable; revoking a refresh token invalidates its whole family.</p>
 </ul>
 <p>An item can be moved between granted collections but not out of them, and a new item must be placed in a granted collection.</p>
 <p><code>GET /users/&lt;id&gt;/groups</code> lists only granted groups, and the <code>groups</code> claim in user info and ID tokens is narrowed the same way.</p>
-<p><strong>The restriction belongs to the grant</strong>, not to a token, so a refreshed token keeps it; otherwise an application could simply wait for it to expire. Deleting the last collection a grant named leaves it reaching less, never everything.</p>
+<p><strong>The restriction belongs to the grant</strong>, not to a token, so a refreshed token keeps it; otherwise an application could simply wait for it to expire. Deleting the last collection a grant named leaves it reaching less, never everything. Approving the application again replaces the confinement with what that screen chose, and takes the same fresh proof as any approval reaching a library; a request that reaches no library, such as <code>openid</code> alone, leaves it unchanged.</p>
 <h3 id="signing-id-tokens-while-still-not-verifying-them">Signing ID tokens while still not verifying them<a class="headerlink" href="#signing-id-tokens-while-still-not-verifying-them" title="Permanent link">&para;</a></h3>
 <p>As a client, altero accepts an ID token delivered directly by a trusted
 provider over TLS under the conditions <a href="#not-verifying-the-id-tokens-signature">below</a>.
@@ -4477,6 +4585,10 @@ short-lived GET handoff that can check the browser cookie.</p>
 identity confirmation also require the same fully signed-in account. Handles
 are single-use and stored in the database for worker independence.
 No browser cookie acquires Zotero API access.</p>
+<p>Only signing in starts with a navigation. Connecting a provider account and
+confirming identity start with a <code>POST</code> carrying the CSRF token, which answers
+with the provider's address: otherwise another site could send a signed-in
+browser to connect whatever provider account it is signed in to there.</p>
 <h3 id="directory-values-longer-than-altero-stores">Directory values longer than altero stores<a class="headerlink" href="#directory-values-longer-than-altero-stores" title="Permanent link">&para;</a></h3>
 <p>A provider can assert values of any length. A display name longer than 255
 characters is shortened, and an email address longer than 320 is left off the
@@ -4485,7 +4597,7 @@ than 255, refuses the sign-in: a shortened identifier could match a different
 person or assertion.</p>
 <h2 id="deliberate-differences-from-zoteroorg">Deliberate differences from zotero.org<a class="headerlink" href="#deliberate-differences-from-zoteroorg" title="Permanent link">&para;</a></h2>
 <h3 id="deliberate-differences">Deliberate differences<a class="headerlink" href="#deliberate-differences" title="Permanent link">&para;</a></h3>
-<p>Eight places where altero does not copy zotero.org:</p>
+<p>Eight places where altero does not copy zotero.org, besides narrower ones explained where they apply, such as <a href="#quick-search-and-full-text-search"><code>/top</code> with <code>tag</code></a>, <a href="#response-shapes">empty item fields</a> and <a href="#the-relations-map">reverse relations</a>:</p>
 <ul>
 <li><strong>No <code>alternate</code> links.</strong> zotero.org links every object to its page on zotero.org. altero will not send clients to somebody else's copy of the data, and its own interface has no page per object, so envelopes carry only <code>self</code> and <code>up</code>. A single-page response therefore has no <code>Link</code> header — except group listings, which carry <code>self</code> because the desktop needs the header (see <a href="#who-the-client-finds-in-a-group">Who the client finds in a group</a>).</li>
 <li><strong>An unknown <code>locale</code> falls back to <code>en-US</code></strong>, as does a value that is not shaped like a language tag. zotero.org answers 500.</li>
@@ -4620,7 +4732,7 @@ person or assertion.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.action.edit","content.code.annotate","content.code.copy","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../assets/javascripts/bundle.6e080b7b.min.js"></script>
       
       
     

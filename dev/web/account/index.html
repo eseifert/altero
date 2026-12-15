@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../../assets/logo/favicon-light.svg">
-      <meta name="generator" content="zensical-0.1.3">
+      <meta name="generator" content="zensical-0.1.6">
     
     
       
@@ -40,7 +40,7 @@
       
         
       
-      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.e2cf241e.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/modern/main.66234c7e.min.css">
       
         
           
@@ -63,7 +63,7 @@
     
       <link rel="stylesheet" href="../../stylesheets/screenshots.css">
     
-    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    <script>__md_scope=new URL("../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
 
@@ -1898,7 +1898,10 @@
   
     <a href="https://github.com/eseifert/altero/edit/master/docs/web/account.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
       
-      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
     </a>
   
   
@@ -1930,7 +1933,8 @@ clear the pause.</p>
    confirm it is you, for example with your password, then choose <strong>Connect</strong>
    followed by your provider's name.</li>
 <li>Complete the provider's sign-in in the same browser. When you return to
-   altero, check that the provider appears under <strong>Connected accounts</strong>.</li>
+   altero, check that the provider appears under <strong>Connected accounts</strong>.
+   If your email address is confirmed, altero also sends you a notice.</li>
 </ol>
 <p>You can then choose the provider on the altero sign-in page. The connection
 must be made even if both accounts use the same email address. If you cannot
@@ -1938,11 +1942,25 @@ find your provider in <strong>Connected accounts</strong>, ask the administrator
 it is enabled.</p>
 <h2 id="account-settings">Account settings<a class="headerlink" href="#account-settings" title="Permanent link">&para;</a></h2>
 <p>Use <strong>Profile</strong> to change your display name, email address and publication
-visibility. Confirm a new email address using the link altero sends you.</p>
+visibility. Confirm a new email address using the link altero sends you.
+A confirmed address is told when a change is requested and when it takes
+effect. Changing your password cancels a change that is still unconfirmed.</p>
 <p>Under <strong>Sign-in and security</strong>, you can change your password, manage sign-in
 methods and sign out individual browser sessions. Sensitive changes may ask
 you to confirm your identity again; that confirmation lasts five minutes.
 On an instance that requires institutional sign-in, use your provider to confirm.</p>
+<p>Changing or resetting your password signs out every other browser. When you
+change it in <strong>Settings</strong>, API keys, passkeys, connected accounts and connected
+applications keep working, so linked Zotero clients go on syncing. If someone
+else may know the password, also tick <strong>Also remove all API keys, passkeys,
+connected accounts and connected applications</strong>, then link Zotero again.</p>
+<p>When you reset a forgotten password from an emailed link, that box is ticked
+by default, because whoever had the password may have added a way in of their
+own. Untick it to keep your linked Zotero clients connected.</p>
+<p>If your email address is confirmed, altero emails you when your password or
+second factor changes, and when something gains lasting access to the
+account: a passkey, a connected account, an API key, a linked Zotero client or
+an application approved for more than it had.</p>
 <h3 id="passkeys">Passkeys<a class="headerlink" href="#passkeys" title="Permanent link">&para;</a></h3>
 <p>A passkey lets you sign in using your device's fingerprint, face recognition
 or PIN, without typing a username or password. It also satisfies identity
@@ -2113,7 +2131,7 @@ provide a translation. To report or improve wording, see the
       <script id="__config" type="application/json">{"annotate":null,"base":"../..","features":["content.action.edit","content.code.annotate","content.code.copy","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":null,"search":"../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.9e76c64c.min.js"></script>
+      <script src="../../assets/javascripts/bundle.6e080b7b.min.js"></script>
       
       
     
