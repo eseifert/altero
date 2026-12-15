@@ -81,6 +81,7 @@ gained a capability worth naming.
 - Accept `sort=itemKeyList`, `collectionKeyList` and `searchKeyList`, returning objects in the order they were named.
 - Answer in Atom when a request gives `content` without `format`, or accepts `application/atom+xml`, as zotero.org does.
 - Sort Atom feeds of items by date added unless asked otherwise, as zotero.org does.
+- Sort items with an empty value last, or first when descending, and break ties by version, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

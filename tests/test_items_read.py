@@ -483,6 +483,35 @@ class TestSortingAndPaging:
         assert [i["key"] for i in ascending.json()] == ["BBBB2345", "AAAA2345"]
         assert [i["key"] for i in descending.json()] == ["AAAA2345", "BBBB2345"]
 
+    @pytest.mark.parametrize("sort", ["creator", "publisher"])
+    async def test_empty_values_follow_the_others_in_the_sort_direction(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library, sort: str
+    ) -> None:
+        """Upstream sorts empty values last ascending and first descending,
+        and breaks ties by version and then by id, in the same direction."""
+        for key, version, name in [
+            ("AAAA2345", 2, ""),
+            ("BBBB2345", 1, "Beta"),
+            ("CCCC2345", 1, ""),
+            ("DDDD2345", 3, "Alpha"),
+        ]:
+            await make_item(
+                session,
+                library,
+                key=key,
+                version=version,
+                fields={"publisher": name} if name else {},
+                creators=[("author", "", name)] if name else [],
+            )
+
+        ascending = await client.get(f"/users/1/items?format=keys&sort={sort}", headers=AUTH)
+        descending = await client.get(
+            f"/users/1/items?format=keys&sort={sort}&direction=desc", headers=AUTH
+        )
+
+        assert ascending.text.split() == ["DDDD2345", "BBBB2345", "CCCC2345", "AAAA2345"]
+        assert descending.text.split() == ["AAAA2345", "CCCC2345", "BBBB2345", "DDDD2345"]
+
     async def test_an_unknown_sort_field_is_rejected(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:

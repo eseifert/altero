@@ -188,6 +188,8 @@ All three matter because this is how a sync downloads changed objects: by key, i
 | `numItems` is a valid sort only for tags                                                    |
 | A `since` above any version returns nothing newer; a `start` past the end, an empty page    |
 | `extra` and `serverDateModified` are valid item sorts                                       |
+| Empty values sort last ascending and first descending, except for `title` and `date`        |
+| Equal values are ordered by version, then by creation, in the sort's direction              |
 | A `start` above 50,000 is refused with 400, pointing to version-based syncing               |
 
 ### Response shapes

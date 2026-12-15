@@ -29,8 +29,13 @@ def _apply_sort(statement: Select[Any], query: ListQuery) -> Select[Any]:
         if query.sort == "collectionKeyList"
         else _COLUMN_SORTS.get(query.sort, Collection.name)
     )
-    ordering = column.desc() if query.direction is Direction.DESCENDING else column.asc()
-    return statement.order_by(ordering, Collection.key.asc())
+    # Ties go by version and then by id, in the sort's direction, as upstream.
+    return statement.order_by(
+        *(
+            tiebreak.desc() if query.direction is Direction.DESCENDING else tiebreak.asc()
+            for tiebreak in (column, Collection.version, Collection.id)
+        )
+    )
 
 
 async def get_collection(

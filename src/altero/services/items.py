@@ -209,20 +209,33 @@ def _apply_sort(statement: Select[Any], query: ListQuery, *, by_author: bool = T
             ``dateAdded`` instead, which is what ``False`` produces.
     """
     author_column = _AUTHOR_SORTS.get(query.sort)
+    # Whether the sort reads text that may be missing or empty. Upstream sorts
+    # such values after the others ascending and before them descending; only
+    # its title and date sorts let an empty value compare as itself.
+    may_be_empty = True
     if query.sort == "itemKeyList":
         column = key_list_order(Item.key, query.item_keys)
+        may_be_empty = False
     elif author_column is not None:
         column = _author_name_sort(author_column) if by_author else Item.date_added
+        may_be_empty = by_author
     elif (mapped := _COLUMN_SORTS.get(query.sort)) is not None:
         column = mapped
+        may_be_empty = query.sort == "creator"
     else:
         # Everything else names an ordinary field, e.g. publisher or language.
         column = _field_sort(query.sort)
 
-    ordering = column.desc() if query.direction is Direction.DESCENDING else column.asc()
-    # Key order alone is not a total order, so the item key breaks ties and
-    # keeps pagination stable across requests.
-    return statement.order_by(ordering, Item.key.asc())
+    descending = query.direction is Direction.DESCENDING
+    ordering: list[ColumnElement[Any]] = []
+    if may_be_empty:
+        empty = func.coalesce(column, "") == ""
+        ordering.append(empty.desc() if descending else empty.asc())
+    # The sort alone is not a total order. Upstream breaks ties by version and
+    # then by id, in the sort's direction, which also keeps pagination stable.
+    for tiebreak in (column, Item.version, Item.id):
+        ordering.append(tiebreak.desc() if descending else tiebreak.asc())
+    return statement.order_by(*ordering)
 
 
 async def _has_authorship(session: AsyncSession, library: Library, sort: str) -> bool:

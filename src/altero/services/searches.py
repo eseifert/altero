@@ -25,8 +25,13 @@ def _apply_sort(statement: Select[Any], query: ListQuery) -> Select[Any]:
         if query.sort == "searchKeyList"
         else _COLUMN_SORTS.get(query.sort, SavedSearch.name)
     )
-    ordering = column.desc() if query.direction is Direction.DESCENDING else column.asc()
-    return statement.order_by(ordering, SavedSearch.key.asc())
+    # Ties go by version and then by id, in the sort's direction, as upstream.
+    return statement.order_by(
+        *(
+            tiebreak.desc() if query.direction is Direction.DESCENDING else tiebreak.asc()
+            for tiebreak in (column, SavedSearch.version, SavedSearch.id)
+        )
+    )
 
 
 async def get_search(
