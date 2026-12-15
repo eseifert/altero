@@ -201,6 +201,11 @@ async def resolve(session: AsyncSession, token: str) -> tuple[CollectionShare, L
     one that has expired, and one whose collection has been trashed. They are
     the same fact from the reader's side: there is no such page. Distinguishing
     them would turn the link into a way of asking which tokens are real.
+
+    A link made by an account that is suspended answers the same, for as long
+    as the suspension lasts. Suspension stops every credential the account
+    holds, and a link is one it handed out; like its keys, the link works again
+    if the account is put back.
     """
     if not token:
         raise NotFoundError("No such link")
@@ -211,6 +216,10 @@ async def resolve(session: AsyncSession, token: str) -> tuple[CollectionShare, L
     if share is None:
         raise NotFoundError("No such link")
     if share.expires is not None and share.expires <= _now():
+        raise NotFoundError("No such link")
+
+    maker = await session.get(User, share.created_by_user_id)
+    if maker is None or maker.disabled_at is not None:
         raise NotFoundError("No such link")
 
     collection = await session.get(Collection, share.collection_id)

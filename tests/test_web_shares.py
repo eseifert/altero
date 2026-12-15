@@ -681,6 +681,22 @@ class TestWhenItsMakerLosesTheRight:
 
         assert await self.answers(client, graces, adas) == [200, 200]
 
+    async def test_a_suspended_makers_links_pause_with_the_account(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """Suspension stops every credential the account holds, and a link is
+        one it handed out. Like its keys, the links work again once it is
+        re-enabled: suspending is not revoking."""
+        from altero.services import admin
+
+        _, grace, _, graces, adas = await self.links_in_graces_group(client, session)
+
+        await admin.set_disabled(session, grace, disabled=True)
+        assert await self.answers(client, graces, adas) == [404, 200]
+
+        await admin.set_disabled(session, grace, disabled=False)
+        assert await self.answers(client, graces, adas) == [200, 200]
+
 
 class TestChangingOne:
     async def test_the_terms_can_be_narrowed(self, ada: httpx2.AsyncClient) -> None:

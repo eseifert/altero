@@ -32,6 +32,7 @@ gained a capability worth naming.
 - Answer an upload with `{"exists": 1}` only for bytes the caller can already read in the same library; elsewhere ask for them.
 - Stop filtering My Publications by tags or ordering it by dates its items are served without; order by version instead.
 - Store only a digest of each collection share link's token, as for invitations; existing links keep working.
+- Stop collection share links made by a suspended account from working until the account is re-enabled.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

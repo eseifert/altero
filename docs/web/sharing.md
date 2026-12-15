@@ -72,7 +72,8 @@ account. The view follows changes to that collection, but does not provide
 sync access or reveal the rest of the library or its Trash.
 
 Review existing links in the same dialog and revoke those you no longer need.
-Expired, revoked or deleted links stop working. Deleting the collection also
-removes its links. In a group, a member's links are revoked when they leave or
+Expired, revoked or deleted links stop working, and so do the links of a
+suspended account until it is re-enabled. Deleting the collection also removes
+its links. In a group, a member's links are revoked when they leave or
 can no longer create links, for example when limited to reading or when only
 administrators may edit.

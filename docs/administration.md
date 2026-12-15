@@ -196,10 +196,11 @@ Optional self-service password reset is controlled by `ALTERO_PASSWORD_RESET` an
 Suspension blocks every form of access:
 
 - browser sessions;
-- API keys used by Zotero Desktop; and
-- OAuth access tokens held by connected applications.
+- API keys used by Zotero Desktop;
+- OAuth access tokens held by connected applications; and
+- links the account made to share collections.
 
-No library data is deleted. Re-enabling the account restores access with the existing credentials unless those credentials were separately revoked.
+No library data is deleted. Re-enabling the account restores access with the existing credentials and links unless they were separately revoked. What the account published stays public: its profile and My Publications follow its own visibility setting, and its public groups stay readable.
 
 ### Revoke credentials
 
