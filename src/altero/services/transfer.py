@@ -116,9 +116,9 @@ async def export_library(
 ) -> Path:
     """Write the whole of one library to ``destination`` and return the path."""
     await storelayout.ensure_current(session, storage_root)
-    # Own the snapshot transaction so its lock ends once the archive is built,
+    # Own the snapshot transaction so it ends once the archive is built,
     # before a browser starts a potentially slow download. Reusing the caller's
-    # transaction would hold that lock for the whole response lifetime.
+    # transaction would hold it for the whole response lifetime.
     async with AsyncSession(session.bind, expire_on_commit=False) as snapshot:
         return await _export_snapshot(
             snapshot,
@@ -137,9 +137,16 @@ async def _export_snapshot(
     storage_root: Path,
     destination: Path,
 ) -> Path:
-    """Read all tables at one library version, excluding concurrent writers."""
+    """Read all tables at one library version, without holding writers back.
+
+    One transaction that sees the database as of one moment, rather than the
+    library's lock: on SQLite that lock is the whole database's, and every
+    other account's write waited for the export, and then failed with 503.
+    A write committed while it reads is not in the archive, neither half of
+    it, and the version recorded is the one the rows were read at.
+    """
+    await _begin_snapshot(session)
     library = await _resolve(session, library_type, owner_id)
-    library = await writes.lock_library(session, library)
 
     items = list(
         await session.scalars(select(Item).where(Item.library_id == library.id).order_by(Item.id))
@@ -330,11 +337,11 @@ async def _export_snapshot(
         },
     }
 
-    # The snapshot is complete, so the lock is let go before the archive is
-    # written. Copying every attached file takes as long as the files are large,
-    # and on SQLite the lock is the whole database's: every other account's
-    # sync waited, and was refused with 503, until the export finished. The
-    # files need no lock, being stored by their content and never changed.
+    # The snapshot is complete, so it is let go before the archive is written:
+    # copying every attached file takes as long as the files are large, and on
+    # SQLite a reader held open keeps the write-ahead log from being folded
+    # back. The files need no snapshot, being stored by their content and
+    # never changed.
     await session.rollback()
 
     # Written in a thread: an archive is megabytes of JSON and every attached
@@ -342,6 +349,21 @@ async def _export_snapshot(
     # long as that takes.
     await asyncio.to_thread(_write_archive, destination, manifest, documents, present)
     return destination
+
+
+async def _begin_snapshot(session: AsyncSession) -> None:
+    """Begin a transaction in which every read sees the database as of the first.
+
+    PostgreSQL's ``REPEATABLE READ`` is that. SQLite in WAL mode reads one
+    snapshot per transaction, but its driver begins one only before a write,
+    leaving each read its own; so the transaction is begun by hand, deferred,
+    which takes no lock that a writer waits for.
+    """
+    if session.get_bind().dialect.name == "sqlite":
+        connection = await session.connection()
+        await connection.exec_driver_sql("BEGIN")
+    else:
+        await session.connection(execution_options={"isolation_level": "REPEATABLE READ"})
 
 
 def _present(storage_root: Path, digests: list[str]) -> list[tuple[str, Path]]:

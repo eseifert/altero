@@ -47,6 +47,7 @@ gained a capability worth naming.
 - Refuse to view a snapshot whose archive lists more than 1 MiB of contents, which every view had to read in full.
 - Keep a stored file that an upload is reusing from being removed as unreferenced while that upload is still finishing.
 - Hold all compressed request bodies inflated at once to 512 MiB, answering `503` with `Retry-After` past it.
+- Let other writes proceed while a library archive is exported, which reads one consistent snapshot instead of locking.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

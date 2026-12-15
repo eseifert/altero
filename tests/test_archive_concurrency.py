@@ -57,10 +57,11 @@ async def test_an_archive_does_not_mix_two_committed_states(
         rows = await scalars(self, statement, *args, **kwargs)
         if isinstance(statement, Select) and statement.column_descriptions[0].get("expr") is Item:
             writer = asyncio.create_task(change())
-            # Without a snapshot lock, the writer commits between table reads.
-            # With it, the writer waits until the archive is finished.
+            # The writer commits between table reads, without waiting for the
+            # archive; the export's snapshot keeps it out of the archive.
             with suppress(TimeoutError):
                 await asyncio.wait_for(asyncio.shield(writer), timeout=2)
+            assert writer.done()
         return rows
 
     monkeypatch.setattr(AsyncSession, "scalars", held)

@@ -13,6 +13,7 @@ difference rather than as silence.
 
 import errno
 import hashlib
+import json
 import sqlite3
 import struct
 import zipfile
@@ -21,7 +22,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import select
+from fastapi import FastAPI
+from sqlalchemy import Select, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.db import Database
@@ -33,6 +35,7 @@ from altero.models import (
     DeletedObject,
     FullText,
     Item,
+    ItemField,
     ItemTag,
     Library,
     LibraryType,
@@ -40,7 +43,7 @@ from altero.models import (
     Setting,
     Tag,
 )
-from altero.services import storage, storelayout, transfer
+from altero.services import storage, storelayout, transfer, writes
 from altero.services.auth import get_library
 from altero.settings import Settings
 from tests.factories import (
@@ -428,6 +431,68 @@ class TestTheFilesAreCopiedWithoutTheLock:
         )
 
         assert seen == [True]
+
+    async def test_an_export_reads_the_library_with_writers_free(
+        self, app: FastAPI, session: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """And still reads it as of one moment: a write committed while it reads
+        is not in the archive, neither half of it."""
+        await make_user(session, user_id=1, username="octocat")
+        library = await get_library(session, LibraryType.USER, 1)
+        item = await make_item(session, library, fields={"title": "old"}, version=0)
+        session.add(Setting(library_id=library.id, name="marker", value='"old"', version=0))
+        await session.commit()
+        item_id, library_id = item.id, library.id
+
+        async def change() -> None:
+            async with app.state.database.session_factory() as writer:
+                locked = await writer.get(Library, library_id)
+                assert locked is not None
+                locked = await writes.lock_library(writer, locked)
+                version = await writes.bump_library_version(writer, locked)
+                await writer.execute(
+                    update(ItemField).where(ItemField.item_id == item_id).values(value="new")
+                )
+                await writer.execute(update(Item).where(Item.id == item_id).values(version=version))
+                await writer.execute(
+                    update(Setting).where(Setting.library_id == library_id).values(value='"new"')
+                )
+                await writer.commit()
+
+        seen: list[bool] = []
+        scalars = AsyncSession.scalars
+
+        async def written_meanwhile(
+            self: AsyncSession, statement: Any, *args: Any, **named: Any
+        ) -> Any:
+            rows = await scalars(self, statement, *args, **named)
+            reading = isinstance(statement, Select) and self is not session
+            if not seen and reading and statement.column_descriptions[0].get("expr") is Item:
+                seen.append(_writable(tmp_path / "test.sqlite"))
+                if seen[0]:
+                    await change()
+            return rows
+
+        monkeypatch.setattr(AsyncSession, "scalars", written_meanwhile)
+        archive = await transfer.export_library(
+            session,
+            library_type=LibraryType.USER,
+            owner_id=1,
+            storage_root=tmp_path / "storage",
+            destination=tmp_path / "library.zip",
+        )
+        monkeypatch.undo()
+
+        assert seen == [True]
+        with zipfile.ZipFile(archive) as bundle:
+            [exported] = json.loads(bundle.read("items.json"))
+            [setting] = json.loads(bundle.read("settings.json"))
+            manifest = json.loads(bundle.read("manifest.json"))
+        assert (exported["fields"][0]["value"], exported["version"]) == ("old", 0)
+        assert setting["value"] == '"old"'
+        assert manifest["library"]["version"] == 0
+        async with app.state.database.session_factory() as reader:
+            assert await reader.scalar(select(Library.version).where(Library.id == library_id)) == 1
 
     async def test_a_restore_stores_its_files_with_writers_free(
         self,
