@@ -177,7 +177,7 @@ CRAFTED = [
         "application/pdf",
     ),
     # A line break would end the header, and the server cannot send one.
-    ({"contentType": "text/plain\r\nX-Injected: 1"}, "application/octet-stream"),
+    ({"contentType": "text/plain\nX-Injected: 1"}, "application/octet-stream"),
     ({"contentType": "text/html", "charset": '"utf-8"'}, "text/html"),
     ({"contentType": "Text/HTML", "charset": "UTF-8"}, "text/html; charset=utf-8"),
 ]
