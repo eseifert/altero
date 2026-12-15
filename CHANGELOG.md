@@ -49,6 +49,7 @@ gained a capability worth naming.
 - Hold all compressed request bodies inflated at once to 512 MiB, answering `503` with `Retry-After` past it.
 - Let other writes proceed while a library archive is exported, which reads one consistent snapshot instead of locking.
 - Remove the attachment files a failed library restore had already stored, unless an upload has reused them since.
+- Hold browser restores to 256 MiB per data file, 384 MiB for all, and 100 times the archive's compressed size overall.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

@@ -59,9 +59,27 @@ FORMAT_VERSION = 1
 MANIFEST = "manifest.json"
 FILE_PREFIX = "files/"
 
-#: The largest JSON document an uploaded archive may hold, uncompressed. Far
-#: beyond a large library's items, and short of what parsing would take down.
-DOCUMENT_LIMIT = 1024 * 1024 * 1024
+#: The JSON documents an archive holds, besides its manifest.
+DOCUMENTS = (
+    "items.json",
+    "collections.json",
+    "searches.json",
+    "tags.json",
+    "settings.json",
+    "fulltext.json",
+    "deleted.json",
+)
+
+#: The largest JSON document an uploaded archive may hold, uncompressed. An
+#: item is about 2.5 KB of it, written as an export writes it and with an
+#: abstract, so this holds the items of a library of 100,000. Each is parsed
+#: whole and held, at several times its size and some 25 times for a document
+#: of nothing but empty objects.
+DOCUMENT_LIMIT = 256 * 1024 * 1024
+
+#: The most all of an uploaded archive's documents may hold together: they are
+#: all parsed before any is restored.
+DOCUMENTS_LIMIT = 384 * 1024 * 1024
 
 #: The largest manifest any archive may hold. One names a library and counts
 #: its contents; it is read before anything else, the command line's too.
@@ -74,7 +92,8 @@ MANIFEST_LIMIT = 1024 * 1024
 #: memory or fill the disk.
 EXPANSION_RATIO = 100
 
-#: What any entry may expand to, however small it is compressed.
+#: What any entry may expand to, however small it is compressed, and how far
+#: all of them together may expand beyond that ratio.
 EXPANSION_FLOOR = 1024 * 1024
 
 #: What reading an archive's entry raises when its bytes are not what its
@@ -571,16 +590,11 @@ async def _restore(
     with zipfile.ZipFile(archive) as bundle:
         if file_limit is not None:
             _check_expansion(bundle)
+            declared = (entry for entry in bundle.infolist() if entry.filename in DOCUMENTS)
+            if sum(entry.file_size for entry in declared) > DOCUMENTS_LIMIT:
+                raise RequestTooLargeError("The archive's documents are too large together")
         documents = {}
-        for name in (
-            "items.json",
-            "collections.json",
-            "searches.json",
-            "tags.json",
-            "settings.json",
-            "fulltext.json",
-            "deleted.json",
-        ):
+        for name in DOCUMENTS:
             try:
                 # The size the entry declares is the most zipfile will inflate
                 # of it, so it can be judged before anything is read.
@@ -998,14 +1012,20 @@ def _check_expansion(bundle: zipfile.ZipFile) -> None:
     """Refuse an archive whose entries say they hold far more than they weigh.
 
     Asked of the directory before a byte is inflated; zipfile inflates no
-    entry past the size it declares, so the declarations are what count.
+    entry past the size it declares, so the declarations are what count. All
+    of them together as well, or the floor alone let as many small entries as
+    an archive holds each unpack to a megabyte.
     """
-    for entry in bundle.infolist():
+    entries = bundle.infolist()
+    for entry in entries:
         allowed = max(EXPANSION_RATIO * entry.compress_size, EXPANSION_FLOOR)
         if entry.file_size > allowed:
             raise RequestTooLargeError(
                 f"The archive's {entry.filename} expands to more than {allowed} bytes"
             )
+    allowed = EXPANSION_RATIO * sum(entry.compress_size for entry in entries) + EXPANSION_FLOOR
+    if sum(entry.file_size for entry in entries) > allowed:
+        raise RequestTooLargeError(f"The archive expands to more than {allowed} bytes")
 
 
 def _read_document(bundle: zipfile.ZipFile, name: str) -> Any:

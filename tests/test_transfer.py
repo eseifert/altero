@@ -349,6 +349,45 @@ class TestAnUploadedArchiveIsBounded:
         # The operator's own archive, restored from the command line, is not.
         await transfer.import_library(target_session, archive=archive, storage_root=target_storage)
 
+    async def test_many_entries_inside_the_floor_are_refused_together(
+        self, session: AsyncSession, tmp_path: Path, target: tuple[AsyncSession, Path]
+    ) -> None:
+        """Each under the floor, so each passed on its own: a few kilobytes
+        each, unpacked to a megabyte each, as many times as the archive held."""
+        archive = await self.exported(session, tmp_path)
+        with zipfile.ZipFile(archive, "a", zipfile.ZIP_DEFLATED) as bundle:
+            for number in range(5):
+                zeros = bytes(transfer.EXPANSION_FLOOR - number)
+                digest = hashlib.md5(zeros, usedforsecurity=False).hexdigest()
+                bundle.writestr(f"files/{digest}", zeros)
+        target_session, target_storage = target
+        await make_user(target_session, user_id=1, username="octocat")
+
+        with pytest.raises(RequestTooLargeError, match="expands to more than"):
+            await transfer.import_library(
+                target_session, archive=archive, storage_root=target_storage, file_limit=10**9
+            )
+
+    async def test_documents_past_their_limit_together_are_refused(
+        self,
+        session: AsyncSession,
+        tmp_path: Path,
+        target: tuple[AsyncSession, Path],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Each document is parsed and held at once, at many times its size."""
+        archive = await self.exported(session, tmp_path)
+        with zipfile.ZipFile(archive) as bundle:
+            largest = max(bundle.getinfo(name).file_size for name in transfer.DOCUMENTS)
+        monkeypatch.setattr(transfer, "DOCUMENTS_LIMIT", largest + 1, raising=False)
+        target_session, target_storage = target
+        await make_user(target_session, user_id=1, username="octocat")
+
+        with pytest.raises(RequestTooLargeError, match="too large"):
+            await transfer.import_library(
+                target_session, archive=archive, storage_root=target_storage, file_limit=10**9
+            )
+
     async def test_a_damaged_carried_file_is_refused(
         self, session: AsyncSession, tmp_path: Path, target: tuple[AsyncSession, Path]
     ) -> None:
