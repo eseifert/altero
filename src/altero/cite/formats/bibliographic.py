@@ -7,9 +7,10 @@ across a whole export, and CSL JSON's brackets and commas, which belong to the
 document rather than to any one entry.
 """
 
-import json
 import textwrap
 from collections.abc import Sequence
+
+import esjson as json
 
 from altero.cite.export import bibtex, ris
 from altero.cite.exportitem import ExportItem

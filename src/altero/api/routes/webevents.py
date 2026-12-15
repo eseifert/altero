@@ -13,10 +13,10 @@ the streaming API does.
 """
 
 import asyncio
-import json
 from collections.abc import AsyncIterator, Callable
 from typing import Any
 
+import esjson as json
 from fastapi import APIRouter, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request

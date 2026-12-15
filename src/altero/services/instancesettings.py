@@ -13,9 +13,9 @@ these are periods after which data is deleted: a typo that stored ``0.5`` or
 something nobody meant to lose.
 """
 
-import json
 from dataclasses import dataclass
 
+import esjson as json
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 

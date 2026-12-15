@@ -15,7 +15,6 @@ and it cannot leak an API key by being copied around.
 """
 
 import asyncio
-import json
 import re
 import zipfile
 import zlib
@@ -24,6 +23,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import esjson as json
 from sqlalchemy import Integer, String, bindparam, delete, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 

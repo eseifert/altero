@@ -22,12 +22,13 @@ rendered again, and an item that changed is different JSON.
 
 import asyncio
 import html
-import json
 import re
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from typing import Any
+
+import esjson as json
 
 from .styles import DEFAULT_LOCALE, DEFAULT_STYLE, style_path
 

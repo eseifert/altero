@@ -40,6 +40,7 @@ dependencies = [
     { name = "citeproc-py" },
     { name = "citeproc-py-styles" },
     { name = "dateparser" },
+    { name = "esjson" },
     { name = "fastapi" },
     { name = "httpx2" },
     { name = "pydantic" },
@@ -87,6 +88,7 @@ requires-dist = [
     { name = "citeproc-py", specifier = ">=0.13.2" },
     { name = "citeproc-py-styles", specifier = ">=0.1.6" },
     { name = "dateparser", specifier = ">=1.4.1" },
+    { name = "esjson", specifier = ">=0.3.0" },
     { name = "fastapi", specifier = ">=0.118" },
     { name = "httpx2", specifier = ">=2.13.1" },
     { name = "pydantic", specifier = ">=2.11" },
@@ -596,6 +598,22 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/68/bc/d36966de7304047a1001a7559fbf266c464bb5d8cc85464536ef8c9bcc32/distlib-0.4.4.tar.gz", hash = "sha256:ca4175b4ac7f71223cc30ed7248c45d2b38c2439d8ee6e498ab67ed63cf3508d", size = 621304, upload-time = "2026-10-16T13:56:34.203Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/c1/2b/238f02a4927fa2e27aa995371d240a468b52e42eae44a678434aff736b38/distlib-0.4.4-py2.py3-none-any.whl", hash = "sha256:cf09d55b1e85a89576b036aeb71550bfd68320f3f21761ca329eadadad918638", size = 472099, upload-time = "2026-10-16T13:56:32.053Z" },
+]
+
+[[package]]
+name = "esjson"
+version = "0.3.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/93/86/2b1d66c5f17319f8c8a99ac87822b355fa1a47f5fa4a16b9b5a0c8eb19b8/esjson-0.3.0.tar.gz", hash = "sha256:88afeb9e8095e2b28ac72fc6b7f97f50ae598eac5f4925fb380d9f4828d0b16a", size = 188218, upload-time = "2026-12-14T22:27:38.682Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ac/ab/b0c3f53b7a05af40ceba2482f6fff134d827adb932525e60644cc468e630/esjson-0.3.0-py3-none-macosx_10_13_x86_64.whl", hash = "sha256:f2f1a093817101976e7fc68baa83ece4a8f5f119f1aeadab3f6897c2910564f1", size = 305378, upload-time = "2026-12-14T22:27:27.117Z" },
+    { url = "https://files.pythonhosted.org/packages/2c/48/6531c0fca476c160245ac3f85a2c3d2f2e5684cbd26e2d6198355c0e17fb/esjson-0.3.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:30b340a467e889d0791e4a8de0dc6049de45213ef4b406a99d4e7a2c95c893a1", size = 297660, upload-time = "2026-12-14T22:27:28.62Z" },
+    { url = "https://files.pythonhosted.org/packages/44/a3/819c19dec8b6bd39b18abe74f9d16ddfd6cd45f9b39e9c05432acc6ede4f/esjson-0.3.0-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:d036f5c742fff5a21d82fc92d343d36becd7f59fae14df9db9e6edb203653d44", size = 309822, upload-time = "2026-12-14T22:27:30.281Z" },
+    { url = "https://files.pythonhosted.org/packages/de/2e/65e17751c1675dac9e1ee3fdc87994a92536c8a50b55a5974aa253be13f3/esjson-0.3.0-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:d8602db117838d355259aefcc866eb896bd66cb49ef738da285640d6aeb304be", size = 328454, upload-time = "2026-12-14T22:27:31.762Z" },
+    { url = "https://files.pythonhosted.org/packages/26/73/237a22966757668abf01aa06e5f66685bae4d8773b548827799de04272a0/esjson-0.3.0-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:ed0d986680fa2b4c2967838da6110074067d48b4bc46af592183f567fd649e28", size = 376430, upload-time = "2026-12-14T22:27:33.168Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/6a/58b45c69a4b00fad4be07b7f13ab71e1a7f0b05dcf15e115ef2f2f61671d/esjson-0.3.0-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:9b68941f330459e36e594828206d958e2e7729038eaadd33910f3704e72e5a5a", size = 407449, upload-time = "2026-12-14T22:27:34.589Z" },
+    { url = "https://files.pythonhosted.org/packages/55/ef/a249f19816d17c9aee1f302a909653a7e16b1e2b4ef84063bdcf21b3a4ed/esjson-0.3.0-py3-none-win_amd64.whl", hash = "sha256:6e663c1813cb75827912fd2d3164ac071800c4b30a18521852559a6cc19cb5e1", size = 231183, upload-time = "2026-12-14T22:27:35.903Z" },
+    { url = "https://files.pythonhosted.org/packages/d3/a9/6e4caed1fe2a40dbac0b740969a2c9e807d2fd630eb382285f2b43f580c5/esjson-0.3.0-py3-none-win_arm64.whl", hash = "sha256:8600ed264baa1db246b48ab6d8fe9f58c3cf811bb50746eaef6c550c52a00e93", size = 224314, upload-time = "2026-12-14T22:27:37.201Z" },
 ]
 
 [[package]]

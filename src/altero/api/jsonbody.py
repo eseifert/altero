@@ -25,10 +25,10 @@ models, which FastAPI parses with ``request.json()``, and :class:`JsonRoute`
 hands them a request whose ``json()`` is :func:`decode`.
 """
 
-import json
 from collections.abc import Callable, Coroutine
 from typing import Any, NoReturn
 
+import esjson as json
 from fastapi import HTTPException
 from fastapi.routing import APIRoute
 from starlette.requests import Request

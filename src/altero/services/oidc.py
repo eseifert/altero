@@ -144,7 +144,7 @@ def challenge_for(verifier: str) -> str:
 
 def _decode_segment(segment: str) -> dict[str, Any]:
     """Return the JSON in one base64url JWT segment."""
-    import json
+    import esjson as json
 
     padded = segment + "=" * (-len(segment) % 4)
     try:

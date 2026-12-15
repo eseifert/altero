@@ -28,7 +28,6 @@ guess and ``app.py`` checks it at start-up rather than at first use.
 """
 
 import base64
-import json
 import logging
 import secrets
 from dataclasses import dataclass
@@ -36,6 +35,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from urllib.parse import urlparse
 
+import esjson as json
 import webauthn
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession

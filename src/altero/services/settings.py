@@ -1,9 +1,9 @@
 """Reading and writing library settings."""
 
-import json
 from collections.abc import Iterable, Sequence
 from typing import Any
 
+import esjson as json
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 

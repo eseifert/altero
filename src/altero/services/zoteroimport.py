@@ -50,7 +50,6 @@ address at their storage provider is kept either.
 """
 
 import asyncio
-import json
 import logging
 import re
 import zipfile
@@ -60,6 +59,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import esjson as json
 import httpx2
 
 from altero import __version__

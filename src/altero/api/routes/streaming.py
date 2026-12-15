@@ -24,7 +24,6 @@ rather than leave it pointing there.
 """
 
 import asyncio
-import json
 import logging
 from collections import Counter
 from collections.abc import Callable, Generator
@@ -32,6 +31,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
 
+import esjson as json
 from fastapi import APIRouter
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.websockets import WebSocket, WebSocketDisconnect

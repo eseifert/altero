@@ -8,9 +8,10 @@ several thousand published styles. That copy also carries the repository's own
 alias is looked up rather than guessed.
 """
 
-import json
 from functools import lru_cache
 from pathlib import Path
+
+import esjson as json
 
 from altero.errors import InvalidInputError, NotFoundError
 

@@ -33,9 +33,9 @@ reproduced rather than merely accepted.
 
 import base64
 import hashlib
-import json
 from typing import Any
 
+import esjson as json
 from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa

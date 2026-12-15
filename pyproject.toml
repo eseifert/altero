@@ -37,6 +37,10 @@ dependencies = [
     "dateparser>=1.4.1",
     "bibtexparser>=2.1.0",
     "rispy>=0.10.0",
+    # The json module's API and output from a Rust core, for request bodies,
+    # responses and archives. Without its native library it is the standard
+    # library's own code; the health check says which one runs.
+    "esjson>=0.3.0",
     # The outbound conversations this server has: reading a library out of
     # api.zotero.org when somebody migrates one in (services/zoteroapi.py), and
     # talking to an OpenID Connect provider (services/oidc.py). httpx2 is httpx

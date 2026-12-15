@@ -1,10 +1,11 @@
 """Reading of the vendored Zotero item type schema."""
 
-import json
 from dataclasses import dataclass
 from functools import cached_property, lru_cache
 from pathlib import Path
 from typing import Any
+
+import esjson as json
 
 from altero.errors import InvalidInputError
 

@@ -18,7 +18,6 @@ or refuse it; here it is checked for well-formedness once and then passed
 through unchanged.
 """
 
-import json
 import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
@@ -26,6 +25,8 @@ from typing import Any
 from urllib.parse import urlencode
 from xml.etree import ElementTree
 from xml.sax.saxutils import escape, quoteattr
+
+import esjson as json
 
 from altero.errors import InvalidInputError
 from altero.itemschema import get_schema
