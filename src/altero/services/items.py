@@ -724,6 +724,10 @@ async def build_item_query(
                 raise InvalidInputError(f"Invalid itemType '{value}'")
     filters += _item_type_filters(query.item_types)
     filters += await _tag_filters(session, library.id, query.tags)
+    # A negation is not taken to ask for annotations, which almost never carry
+    # tags or metadata of their own: upstream leaves them out of what it matches.
+    if any(expression.negated for expression in (*query.item_types, *query.tags)):
+        filters.append(Item.item_type != "annotation")
 
     if query.q:
         dialect = session.get_bind().dialect.name

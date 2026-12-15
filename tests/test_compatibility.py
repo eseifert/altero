@@ -150,6 +150,36 @@ class TestNegationCoversTheWholeExpression:
 
         assert [i["key"] for i in body] == ["CCCC2345"]
 
+    @pytest.mark.parametrize("negation", ["tag=-a", "tag=-nonexistent", "itemType=-book"])
+    async def test_a_negation_leaves_annotations_out(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library, negation: str
+    ) -> None:
+        """Upstream's tag.test.js: an annotation almost never carries tags or
+        metadata, so a negation is not taken to ask for one."""
+        book = await make_item(session, library, key="AAAA2345")
+        await tag_item(session, library, book, "a")
+        attachment = await make_item(
+            session,
+            library,
+            key="BBBB2345",
+            item_type="attachment",
+            parent=book,
+            fields={"linkMode": "imported_url", "contentType": "application/pdf"},
+        )
+        await make_item(
+            session,
+            library,
+            key="CCCC2345",
+            item_type="annotation",
+            parent=attachment,
+            fields={"annotationType": "highlight"},
+        )
+
+        response = await client.get(f"/users/1/items?format=keys&{negation}", headers=AUTH)
+
+        assert "BBBB2345" in response.text.split()
+        assert "CCCC2345" not in response.text.split()
+
     async def test_a_bare_double_pipe_is_part_of_the_value(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:

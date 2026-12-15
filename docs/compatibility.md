@@ -94,6 +94,8 @@ The `itemType` and `tag` parameters behave differently from what the documentati
 
 A leading hyphen is escaped as `\-`. Only the whole value is trimmed, once, so inner spacing in `tag=foo bar || bar` survives.
 
+**A negation leaves annotations out.** `tag=-a` and `itemType=-book` match no annotation, as on zotero.org: annotations almost never carry tags or metadata of their own.
+
 ### Quick search and full-text search
 
 Quick search combines words with AND across the title, note title, creators
