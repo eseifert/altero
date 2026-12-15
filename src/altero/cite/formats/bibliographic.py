@@ -34,7 +34,7 @@ class BibTeX(TextWriter):
         separator = "\n" if self.written else ""
         self.written += len(items)
         return separator + bibtex(
-            [item.csl for item in items],
+            [item.cited for item in items],
             keywords=[item.tag_names for item in items],
             biblatex=self.biblatex,
             taken=self.taken,
@@ -61,7 +61,7 @@ class Ris(TextWriter):
         separator = "\n" if self.written else ""
         self.written += len(items)
         return separator + ris(
-            [item.csl for item in items], keywords=[item.tag_names for item in items]
+            [item.cited for item in items], keywords=[item.tag_names for item in items]
         )
 
 

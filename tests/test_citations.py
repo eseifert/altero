@@ -666,6 +666,56 @@ class TestExportFormats:
         for value in entry.fields_dict.values():
             assert value.value.count("{") == value.value.count("}")
 
+    @pytest.mark.parametrize("biblatex", [False, True])
+    def test_a_name_stored_as_one_field_is_braced_whole(self, biblatex: bool) -> None:
+        """As BibTeX.js and BibLaTeX.js write it, so that BibTeX does not take
+        "Ltd." for a family name and the rest for given names. BibLaTeX.js then
+        protects no capitals in the item's names."""
+        written = bibtex(
+            [
+                {
+                    "id": "1/AAAA2345",
+                    "type": "book",
+                    "title": "Annual report",
+                    "author": [
+                        {"literal": "Smith and Sons, Ltd."},
+                        {"family": "McDonald", "given": "Ada"},
+                    ],
+                    "editor": [{"literal": "R&D Group"}],
+                }
+            ],
+            biblatex=biblatex,
+        )
+
+        assert "@book{smithandsonsltdannual," in written
+        assert "  author = {{Smith and Sons, Ltd.} and McDonald, Ada},\n" in written
+        assert "  editor = {{R\\&D Group}},\n" in written
+
+    async def test_a_name_stored_as_one_field_reaches_the_exports_whole(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        response = await client.post(
+            "/users/1/items",
+            headers=AUTH,
+            json=[
+                {
+                    "itemType": "report",
+                    "title": "Annual report",
+                    "creators": [{"creatorType": "author", "name": "American Heart Association"}],
+                }
+            ],
+        )
+        assert response.json()["successful"]
+
+        bibtex_body = (await client.get("/users/1/items?format=bibtex", headers=AUTH)).text
+        ris_body = (await client.get("/users/1/items?format=ris", headers=AUTH)).text
+        csl = (await client.get("/users/1/items?format=csljson", headers=AUTH)).json()
+
+        assert "author = {{American Heart Association}}" in bibtex_body
+        assert "AU  - American Heart Association" in ris_body
+        # What the API serves as CSL JSON stays as upstream has it.
+        assert csl["items"][0]["author"] == [{"family": "American Heart Association", "given": ""}]
+
     async def test_biblatex_uses_its_own_entry_types(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:

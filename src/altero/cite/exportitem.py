@@ -99,9 +99,12 @@ class ExportItem:
     #: upstream as well -- only `dateAdded` is converted -- and a CSV whose two
     #: date columns are written differently is what a reader has always got.
     date_modified: str = ""
-    #: The same item as CSL JSON, for the formats mapped from a citation rather
-    #: than from the item: BibTeX, BibLaTeX and RIS.
+    #: The same item as CSL JSON, as the CSL JSON format writes it.
     csl: dict[str, Any] = field(default_factory=dict)
+    #: The same again with a name stored as one field as a CSL ``literal``, for
+    #: the formats mapped from a citation rather than from the item: BibTeX,
+    #: BibLaTeX and RIS. BibTeX keeps such a name whole only when told so.
+    cited: dict[str, Any] = field(default_factory=dict)
 
     def plain(self) -> ExportItem:
         """Return this item with its fields under the names the API uses.
@@ -217,6 +220,7 @@ def export_item(
         date_added=timestamp(item.date_added).replace("T", " ").rstrip("Z"),
         date_modified=timestamp(item.date_modified),
         csl=csl_item(item, library),
+        cited=csl_item(item, library, literal_names=True),
     )
 
 

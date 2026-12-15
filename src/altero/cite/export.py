@@ -139,17 +139,18 @@ def _month(csl: dict[str, Any]) -> str:
     return str(parts[0][1]) if len(parts[0]) > 1 else ""
 
 
+def _name(name: dict[str, str]) -> str:
+    """Return one CSL name as ``Family, Given``, and a ``literal`` as it is."""
+    if literal := (name.get("literal") or "").strip():
+        return literal
+    family = (name.get("family") or "").strip()
+    given = (name.get("given") or "").strip()
+    return f"{family}, {given}" if family and given else family or given
+
+
 def _names(csl: dict[str, Any], variable: str) -> list[str]:
     """Return one CSL name variable as ``Family, Given`` strings."""
-    names = []
-    for name in csl.get(variable) or []:
-        family = (name.get("family") or "").strip()
-        given = (name.get("given") or "").strip()
-        if family and given:
-            names.append(f"{family}, {given}")
-        elif family or given:
-            names.append(family or given)
-    return names
+    return [written for name in csl.get(variable) or [] if (written := _name(name))]
 
 
 def _suffix(index: int) -> str:
@@ -179,7 +180,9 @@ def citation_key(csl: dict[str, Any], taken: set[str]) -> str:
     definition.
     """
     author = (csl.get("author") or csl.get("editor") or [{}])[0]
-    surname = _KEY_CHARACTERS.sub("", _ascii(author.get("family") or "")).lower()
+    surname = _KEY_CHARACTERS.sub(
+        "", _ascii(author.get("family") or author.get("literal") or "")
+    ).lower()
 
     words = _KEY_CHARACTERS.sub(" ", _ascii(str(csl.get("title") or ""))).lower().split()
     word = next((entry for entry in words if entry not in _STOPWORDS), "")
@@ -311,28 +314,39 @@ def _markup(value: str, *, biblatex: bool) -> str:
     return value
 
 
-def _latex(field: str, value: str, *, biblatex: bool, escaped: bool = False) -> str:
+def _latex(
+    field: str, value: str, *, biblatex: bool, escaped: bool = False, cased: bool = True
+) -> str:
     """Write one field's value as BibTeX.js or BibLaTeX.js writes it.
 
     Args:
         escaped: Whether ``value`` has been escaped already, as names are,
             one at a time.
+        cased: Whether to protect capitals where the translator would.
     """
     if field in _VERBATIM:
         return value.replace("{", "%7B").replace("}", "%7D")
     if not escaped:
         value = _escape_latex(value)
-    if biblatex:
+    if cased and biblatex:
         if field != "pages":
             value = _capitals(True).sub(r"{\g<0>}", value)
-    elif field in _CASE_PROTECTED:
+    elif cased and field in _CASE_PROTECTED:
         value = _capitals(False).sub(r"\1{\2\3}", value)
     return _markup(value, biblatex=biblatex)
 
 
-def _latex_name(name: str) -> str:
-    """Escape one ``Family, Given`` name, keeping an "and" in it from dividing it."""
-    return re.sub(r" (and) ", r" {\1} ", _escape_latex(name), flags=re.IGNORECASE)
+def _latex_name(name: dict[str, str]) -> str:
+    """Escape one CSL name, keeping an "and" in it from dividing it.
+
+    A ``literal`` -- a name stored as one field, an institution's most often --
+    is braced whole, as BibTeX.js writes it, so that BibTeX reads it as one
+    family name rather than taking its last word for one.
+    """
+    written = _escape_latex(_name(name))
+    if (name.get("literal") or "").strip():
+        return f"{{{written}}}"
+    return re.sub(r" (and) ", r" {\1} ", written, flags=re.IGNORECASE)
 
 
 def _bibtex_entry(
@@ -345,13 +359,17 @@ def _bibtex_entry(
 
     entry: dict[str, str] = {"ENTRYTYPE": entry_type, "ID": citation_key(csl, taken)}
 
+    # BibLaTeX.js writes the names of an item with a literal among them as
+    # they are, protecting capitals in none of them.
+    literal = any(
+        (name.get("literal") or "").strip()
+        for variable in _BIBTEX_NAMES
+        for name in csl.get(variable) or []
+    )
     for variable, field in _BIBTEX_NAMES.items():
-        if names := _names(csl, variable):
+        if names := [_latex_name(name) for name in csl.get(variable) or [] if _name(name)]:
             entry[field] = _latex(
-                field,
-                " and ".join(_latex_name(name) for name in names),
-                biblatex=biblatex,
-                escaped=True,
+                field, " and ".join(names), biblatex=biblatex, escaped=True, cased=not literal
             )
 
     container = str(csl.get("container-title") or "")

@@ -26,13 +26,17 @@ def _text_value(raw: str) -> str:
     return match.group(1) if match else raw
 
 
-def _names(item: Item) -> dict[str, list[dict[str, str]]]:
+def _names(item: Item, *, literal: bool = False) -> dict[str, list[dict[str, str]]]:
     """Return the CSL name variables for an item's creators, in order.
 
     The item type's primary creator type becomes ``author`` whatever it is
     called -- an ``interviewee`` on an interview, a ``director`` on a film --
     because that is the role a style means by "author". Creator types the CSL
     map does not name are dropped rather than guessed at.
+
+    Args:
+        literal: Give a name stored as one field as a CSL ``literal``, as the
+            desktop's own conversion does.
     """
     schema = get_schema()
     primary = (
@@ -50,7 +54,7 @@ def _names(item: Item) -> dict[str, list[dict[str, str]]]:
         # A single-field name is stored as the whole name; upstream passes it
         # through as the family name rather than as a CSL literal.
         name = (
-            {"family": creator.name, "given": ""}
+            ({"literal": creator.name} if literal else {"family": creator.name, "given": ""})
             if creator.name is not None
             else {"family": creator.last_name or "", "given": creator.first_name or ""}
         )
@@ -58,12 +62,16 @@ def _names(item: Item) -> dict[str, list[dict[str, str]]]:
     return names
 
 
-def csl_item(item: Item, library: Library) -> dict[str, Any]:
+def csl_item(item: Item, library: Library, *, literal_names: bool = False) -> dict[str, Any]:
     """Return one item as a CSL JSON object.
 
     The ``id`` is the library's numeric id and the item key joined by a slash,
     which is what the reference implementation emits and what a client uses to
     match a rendered entry back to an item.
+
+    Args:
+        literal_names: Give a name stored as one field as a CSL ``literal``
+            rather than as a family name.
     """
     schema = get_schema()
     stored = item.field_values()
@@ -81,7 +89,7 @@ def csl_item(item: Item, library: Library) -> dict[str, Any]:
                 csl[variable] = _text_value(value)
                 break
 
-    csl.update(_names(item))
+    csl.update(_names(item, literal=literal_names))
 
     for variable, candidate in schema.csl_date_fields:
         field = schema.field_for(item.item_type, candidate) or candidate

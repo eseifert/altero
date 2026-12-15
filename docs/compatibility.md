@@ -229,10 +229,11 @@ attachment bytes and child-note bundles; individual notes or attachments are
 handled as each format permits. BibTeX, BibLaTeX and RIS use CSL data, so some
 types become `@misc` or `GEN`. Citation keys use author, year and title with
 collision suffixes; an explicit `citationKey` takes precedence. BibTeX and
-BibLaTeX escape LaTeX's special characters, write rich text as TeX and protect
-capitals with braces, as Zotero's translators do. RIS keeps line breaks inside
-a value, as Zotero's RIS translator does, so a reader takes a line of an
-abstract or title that begins with a tag, such as `ER  - `, as that tag.
+BibLaTeX escape LaTeX's special characters, write rich text as TeX, protect
+capitals with braces and brace a name stored as one field whole, as Zotero's
+translators do. RIS keeps line breaks inside a value, as Zotero's RIS
+translator does, so a reader takes a line of an abstract or title that begins
+with a tag, such as `ER  - `, as that tag.
 
 Deliberate output differences:
 
