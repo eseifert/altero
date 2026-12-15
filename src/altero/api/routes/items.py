@@ -1,5 +1,12 @@
-"""Item endpoints."""
+"""Item endpoints.
 
+Turning a page of items into its format is pure Python over data already
+loaded, and it can take seconds: fifty items with thousands of creators each,
+or an export format that builds XML. It runs in a worker thread, as an export
+file's rendering does, so the event loop keeps answering other requests.
+"""
+
+import asyncio
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Any
@@ -131,7 +138,7 @@ async def _with_included(
         return envelopes
 
     csl = (
-        [cite.csl_item(item, library) for item in items]
+        await asyncio.to_thread(cite.csl_items, list(items), library)
         if query.include & {"bib", "citation", "csljson"}
         else []
     )
@@ -146,28 +153,31 @@ async def _with_included(
             linkwrap=query.linkwrap,
         )
 
-    for index, (envelope, item) in enumerate(zip(envelopes, items, strict=True)):
-        data = envelope.pop("data")
-        if "data" in query.include:
-            envelope["data"] = data
-        if "csljson" in query.include:
-            envelope["csljson"] = csl[index]
-        if rendered:
-            bib, citation = rendered[index]
-            if "citation" in query.include:
-                envelope["citation"] = citation
-            if "bib" in query.include:
-                envelope["bib"] = bib
-        wanted = query.include & {str(entry) for entry in EXPORT_FORMATS}
-        if wanted:
-            # One item on its own, in each format asked for: a document per
-            # entry rather than a file, which is what `include` means.
-            view = exportitem.export_item(
-                item, library, base_url, tags.get(item.id, []), published=published
-            )
-            for name in wanted:
-                envelope[name] = exportformats.render(Format(name), [view])
-    return envelopes
+    def assemble() -> list[dict[str, Any]]:
+        for index, (envelope, item) in enumerate(zip(envelopes, items, strict=True)):
+            data = envelope.pop("data")
+            if "data" in query.include:
+                envelope["data"] = data
+            if "csljson" in query.include:
+                envelope["csljson"] = csl[index]
+            if rendered:
+                bib, citation = rendered[index]
+                if "citation" in query.include:
+                    envelope["citation"] = citation
+                if "bib" in query.include:
+                    envelope["bib"] = bib
+            wanted = query.include & {str(entry) for entry in EXPORT_FORMATS}
+            if wanted:
+                # One item on its own, in each format asked for: a document per
+                # entry rather than a file, which is what `include` means.
+                view = exportitem.export_item(
+                    item, library, base_url, tags.get(item.id, []), published=published
+                )
+                for name in wanted:
+                    envelope[name] = exportformats.render(Format(name), [view])
+        return envelopes
+
+    return await asyncio.to_thread(assemble)
 
 
 async def render_items(
@@ -198,20 +208,22 @@ async def render_items(
     parent_keys = await items_service.parent_keys_for(session, items)
     authors = await items_service.authors_for(session, items)
 
-    envelopes = [
-        serializers.item(
-            item,
-            library,
-            base_url,
-            tags=tags.get(item.id, []),
-            collections=collections.get(item.id, []),
-            num_children=children.get(item.id, 0),
-            parent_key=parent_keys.get(item.parent_id) if item.parent_id else None,
-            authors=authors,
-            published=published,
-        )
-        for item in items
-    ]
+    envelopes = await asyncio.to_thread(
+        lambda: [
+            serializers.item(
+                item,
+                library,
+                base_url,
+                tags=tags.get(item.id, []),
+                collections=collections.get(item.id, []),
+                num_children=children.get(item.id, 0),
+                parent_key=parent_keys.get(item.parent_id) if item.parent_id else None,
+                authors=authors,
+                published=published,
+            )
+            for item in items
+        ]
+    )
     if query is None:
         return envelopes
     return await _with_included(
@@ -268,14 +280,16 @@ async def render_page(
         feed = AtomFeed(
             describes=describes,
             author=atom.author_for(library, base_url),
-            entries=tuple(atom.item_entry(envelope, query.content) for envelope in envelopes),
+            entries=await asyncio.to_thread(
+                lambda: tuple(atom.item_entry(envelope, query.content) for envelope in envelopes)
+            ),
             empty_updated=serializers.timestamp(datetime.now(UTC).replace(tzinfo=None)),
         )
     elif query.response_format is Format.CSLJSON:
-        csljson = cite.csl_items(list(page.objects), library)
+        csljson = await asyncio.to_thread(cite.csl_items, page.objects, library)
     elif query.response_format is Format.BIB:
         bibliography = await cite.render_bibliography(
-            cite.csl_items(list(page.objects), library),
+            await asyncio.to_thread(cite.csl_items, page.objects, library),
             style=query.style,
             locale=query.locale,
             linkwrap=query.linkwrap,
@@ -322,9 +336,11 @@ async def export_items(
     subjects or writes them into a column of their own.
     """
     stored = await items_service.tags_for(session, items)
-    return exportformats.render(
-        response_format,
-        exportitem.export_items(list(items), library, base_url, stored, published=published),
+    return await asyncio.to_thread(
+        lambda: exportformats.render(
+            response_format,
+            exportitem.export_items(list(items), library, base_url, stored, published=published),
+        )
     )
 
 

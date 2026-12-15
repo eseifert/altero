@@ -1,6 +1,8 @@
 """Reading items."""
 
+import threading
 from datetime import datetime
+from typing import Any
 
 import httpx2
 import pytest
@@ -672,3 +674,57 @@ class TestDownloadingByKey:
         ).json()
 
         assert len(body) == 120
+
+
+class TestRenderingOffTheEventLoop:
+    """A page is turned into its format in a worker thread.
+
+    Fifty items with thousands of creators each took seconds to render, and
+    every other request waited while they did.
+    """
+
+    @pytest.mark.parametrize(
+        "query",
+        [
+            "format=json",
+            "format=atom",
+            "format=csljson",
+            "format=bib",
+            "format=ris",
+            "format=mods",
+            "format=json&include=data,csljson,ris",
+        ],
+    )
+    async def test_a_listing(
+        self,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        library: Library,
+        monkeypatch: pytest.MonkeyPatch,
+        query: str,
+    ) -> None:
+        from altero import serializers
+        from altero.cite import csljson, exportitem
+        from altero.cite import formats as exportformats
+
+        await make_item(session, library, creators=[("author", "Ada", "Lovelace")])
+        threads: list[threading.Thread] = []
+        for module, name in [
+            (serializers, "item"),
+            (csljson, "csl_item"),
+            (exportitem, "export_item"),
+            (exportformats, "render"),
+        ]:
+            original = getattr(module, name)
+
+            def spy(*args: Any, __original: Any = original, **kwargs: Any) -> Any:
+                threads.append(threading.current_thread())
+                return __original(*args, **kwargs)
+
+            monkeypatch.setattr(module, name, spy)
+
+        response = await client.get(f"/users/1/items?{query}", headers=AUTH)
+
+        assert response.status_code == 200
+        assert threads
+        assert threading.current_thread() not in threads

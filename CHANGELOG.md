@@ -41,7 +41,7 @@ gained a capability worth naming.
 - Offer to remove API keys, passkeys and connections on a password change or reset, and say in the notice what still works.
 - Stop a write with a `Zotero-Write-Token` from waiting for writes to unrelated libraries on PostgreSQL.
 - Create an item's new tags together: 5,000 new tags on one item take about 2 s rather than 40 s.
-- Read listed items' creators as plain rows: a page of 50 items with 5,000 creators each loads about four times faster.
+- Answer pages of items with many creators about four times faster, rendering them without holding up other requests.
 
 ## [1.0.0-rc.5] — 2026-12-05
 
