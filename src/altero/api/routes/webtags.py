@@ -22,7 +22,7 @@ from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.responses import JSONResponse, Response
 
-from altero.api.deps import SessionDep
+from altero.api.deps import PathId, SessionDep
 from altero.api.jsonbody import JsonRoute
 from altero.api.responses import library_headers
 from altero.api.routes.web import CsrfDep, CurrentUserDep
@@ -58,7 +58,7 @@ async def _writable_library(
 async def rename_tag(
     session: SessionDep,
     user: CurrentUserDep,
-    library_id: int,
+    library_id: PathId,
     tag_name: str,
     _csrf: CsrfDep,
     body: Annotated[TagRename, Body()],

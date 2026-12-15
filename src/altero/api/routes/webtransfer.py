@@ -28,7 +28,7 @@ from starlette.datastructures import UploadFile
 from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 
-from altero.api.deps import SessionDep
+from altero.api.deps import PathId, SessionDep
 from altero.api.jsonbody import JsonRoute
 from altero.api.local_auth import SsoOnlyDep
 from altero.api.routes.web import AuthenticatedDep, CsrfDep, CurrentUserDep
@@ -86,7 +86,7 @@ async def _may_import(session: SessionDep, library: Library, user: User) -> None
 
 @router.get("/libraries/{library_id}/archive")
 async def download_archive(
-    request: Request, session: SessionDep, user: CurrentUserDep, library_id: int
+    request: Request, session: SessionDep, user: CurrentUserDep, library_id: PathId
 ) -> Response:
     """Write the library to an archive and send it.
 
@@ -127,7 +127,7 @@ async def restore_archive(
     session: SessionDep,
     user: CurrentUserDep,
     record: AuthenticatedDep,
-    library_id: int,
+    library_id: PathId,
     _csrf: CsrfDep,
 ) -> Response:
     """Restore an uploaded archive into this library.

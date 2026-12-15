@@ -28,7 +28,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from altero import serializers
-from altero.api.deps import ApiKeyDep, BaseUrlDep, LibraryDep, SessionDep
+from altero.api.deps import ApiKeyDep, BaseUrlDep, LibraryDep, PathId, SessionDep
 from altero.api.jsonbody import read_json
 from altero.api.responses import library_headers, object_response
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
@@ -161,7 +161,7 @@ async def get_group(
 
 @router.get("/users/{user_id}/groups")
 async def list_user_groups(
-    user_id: int,
+    user_id: PathId,
     request: Request,
     session: SessionDep,
     api_key: ApiKeyDep,
@@ -440,7 +440,7 @@ async def add_group_user(
 
 @router.put("/groups/{group_id}/users/{member_id}")
 async def set_group_user_role(
-    member_id: int,
+    member_id: PathId,
     request: Request,
     session: SessionDep,
     library: LibraryDep,
@@ -473,7 +473,7 @@ async def set_group_user_role(
 
 @router.delete("/groups/{group_id}/users/{member_id}", status_code=204)
 async def remove_group_user(
-    member_id: int,
+    member_id: PathId,
     session: SessionDep,
     library: LibraryDep,
     api_key: ApiKeyDep,

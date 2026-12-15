@@ -81,7 +81,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
-from altero.api.deps import BaseUrlDep, SessionDep, UploadLimitDep
+from altero.api.deps import BaseUrlDep, PathId, SessionDep, UploadLimitDep
 from altero.api.jsonbody import JsonRoute
 from altero.api.responses import library_headers
 from altero.api.routes.web import CsrfDep, CurrentUserDep
@@ -468,7 +468,7 @@ async def update_items(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     _csrf: CsrfDep,
     body: Annotated[ItemErrands, Body()],
 ) -> Response:
@@ -573,7 +573,7 @@ async def undo_items(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     _csrf: CsrfDep,
     body: Annotated[UndoItems, Body()],
 ) -> Response:
@@ -628,7 +628,7 @@ async def create_item(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     _csrf: CsrfDep,
     body: Annotated[NewItem, Body()],
 ) -> Response:
@@ -807,7 +807,7 @@ async def upload_attachment(
     user: CurrentUserDep,
     base_url: BaseUrlDep,
     limit: UploadLimitDep,
-    library_id: int,
+    library_id: PathId,
     _csrf: CsrfDep,
     filename: Annotated[str, Query()],
     parent_item: Annotated[str | None, Query(alias="parentItem")] = None,
@@ -915,7 +915,7 @@ async def replace_file(
     user: CurrentUserDep,
     base_url: BaseUrlDep,
     limit: UploadLimitDep,
-    library_id: int,
+    library_id: PathId,
     item_key: str,
     _csrf: CsrfDep,
     filename: Annotated[str, Query()],
@@ -1008,7 +1008,7 @@ async def update_item(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     item_key: str,
     _csrf: CsrfDep,
     body: Annotated[ItemEdit, Body()],
@@ -1096,7 +1096,7 @@ async def relate_items(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     item_key: str,
     _csrf: CsrfDep,
     body: Annotated[RelatedItems, Body()],
@@ -1110,7 +1110,7 @@ async def unrelate_items(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     item_key: str,
     other_key: str,
     _csrf: CsrfDep,
@@ -1217,7 +1217,7 @@ async def _relink(
 async def delete_items(
     session: SessionDep,
     user: CurrentUserDep,
-    library_id: int,
+    library_id: PathId,
     item_key: Annotated[str, Query(alias="itemKey")],
     _csrf: CsrfDep,
 ) -> Response:
@@ -1267,7 +1267,7 @@ async def delete_items(
 async def empty_trash(
     session: SessionDep,
     user: CurrentUserDep,
-    library_id: int,
+    library_id: PathId,
     _csrf: CsrfDep,
 ) -> Response:
     """Delete every item in the trash, and answer with how many there were.
@@ -1322,7 +1322,7 @@ async def merge_items(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     _csrf: CsrfDep,
     body: Annotated[MergeRequest, Body()],
     locale: str | None = None,
@@ -1396,7 +1396,7 @@ async def undo_merge(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     _csrf: CsrfDep,
 ) -> Response:
     """Restore this person's last merge from its server-held snapshot."""
@@ -1424,7 +1424,7 @@ async def copy_items(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     _csrf: CsrfDep,
     body: Annotated[CopyRequest, Body()],
 ) -> Response:
@@ -1501,7 +1501,7 @@ async def publish_item(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     item_key: str,
     _csrf: CsrfDep,
     body: Annotated[PublicationTerms, Body()],
@@ -1544,7 +1544,7 @@ async def unpublish_item(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     item_key: str,
     _csrf: CsrfDep,
 ) -> Response:

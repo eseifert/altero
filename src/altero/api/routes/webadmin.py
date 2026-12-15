@@ -26,7 +26,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from altero import API_VERSION, __version__
-from altero.api.deps import SessionDep
+from altero.api.deps import PathId, SessionDep
 from altero.api.jsonbody import JsonRoute
 from altero.api.local_auth import SsoOnlyDep, require_local_auth
 from altero.api.routes import web
@@ -357,7 +357,7 @@ async def change_account(
     session: SessionDep,
     admin_user: AdministratorDep,
     browser: AuthenticatedDep,
-    user_id: int,
+    user_id: PathId,
     body: AccountChange,
     _csrf: CsrfDep,
 ) -> Response:
@@ -394,7 +394,7 @@ async def set_account_password(
     session: SessionDep,
     admin_user: AdministratorDep,
     browser: AuthenticatedDep,
-    user_id: int,
+    user_id: PathId,
     body: NewPassword,
     _csrf: CsrfDep,
 ) -> Response:
@@ -426,7 +426,7 @@ async def issue_password_reset(
     session: SessionDep,
     admin_user: AdministratorDep,
     browser: AuthenticatedDep,
-    user_id: int,
+    user_id: PathId,
     body: PasswordOnly,
     _csrf: CsrfDep,
 ) -> Response:
@@ -472,7 +472,7 @@ async def revoke_account_credentials(
     session: SessionDep,
     admin_user: AdministratorDep,
     browser: AuthenticatedDep,
-    user_id: int,
+    user_id: PathId,
     body: PasswordOnly,
     _csrf: CsrfDep,
 ) -> Response:
@@ -492,7 +492,7 @@ async def delete_account(
     session: SessionDep,
     admin_user: AdministratorDep,
     browser: AuthenticatedDep,
-    user_id: int,
+    user_id: PathId,
     body: PasswordOnly,
     _csrf: CsrfDep,
 ) -> Response:

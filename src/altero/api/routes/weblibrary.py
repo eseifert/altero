@@ -24,7 +24,7 @@ from starlette.requests import Request
 from starlette.responses import FileResponse, JSONResponse, Response
 
 from altero import __version__, cite, serializers
-from altero.api.deps import BaseUrlDep, SessionDep, UploadLimitDep
+from altero.api.deps import BaseUrlDep, PathId, SessionDep, UploadLimitDep
 from altero.api.fileserving import attachment_response
 from altero.api.jsonbody import JsonRoute
 from altero.api.responses import CONTENT_TYPES
@@ -246,7 +246,7 @@ async def list_library_items(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     limit: Annotated[int, Query(ge=1, le=MAX_LIMIT)] = 50,
     start: Annotated[int, Query(ge=0)] = 0,
     q: str | None = None,
@@ -327,7 +327,7 @@ async def export_library_items(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     response_format: Annotated[str, Query(alias="format")] = str(Format.BIBTEX),
     name: str | None = None,
     q: str | None = None,
@@ -416,7 +416,7 @@ async def get_library_item(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     item_key: str,
 ) -> Response:
     """Return one item, for the detail pane."""
@@ -432,7 +432,7 @@ async def list_item_children(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     item_key: str,
 ) -> Response:
     """Return an item's notes and attachments, in the order the client shows them."""
@@ -455,7 +455,7 @@ async def download_item_file(
     request: Request,
     session: SessionDep,
     user: CurrentUserDep,
-    library_id: int,
+    library_id: PathId,
     item_key: str,
     download: bool = False,
 ) -> Response:
@@ -480,7 +480,7 @@ async def list_library_collections(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
 ) -> Response:
     """Return every collection in the library, for the sidebar's tree.
 
@@ -519,7 +519,7 @@ async def list_library_collections(
 async def render_item_citation(
     session: SessionDep,
     user: CurrentUserDep,
-    library_id: int,
+    library_id: PathId,
     item_key: str,
     style: str = cite.DEFAULT_STYLE,
     locale: str = cite.DEFAULT_LOCALE,
@@ -571,7 +571,7 @@ async def get_display_names(request: Request, locale: str | None = None) -> Resp
 async def list_library_tags(
     session: SessionDep,
     user: CurrentUserDep,
-    library_id: int,
+    library_id: PathId,
     limit: Annotated[int, Query(ge=1, le=MAX_TAGS)] = MAX_TAGS,
     q: str | None = None,
 ) -> Response:

@@ -26,6 +26,7 @@ gained a capability worth naming.
 - Store an attachment `mtime` too long for an integer as PHP casts it, instead of failing the batch with 500.
 - Shorten an export's file name to what a file system can hold, so a name of emoji no longer fails the export with 500.
 - Refuse a login session whose `userID` is not a user id with 400, instead of failing with 500.
+- Answer an id in a path past what the database can hold with 404, instead of 500, in the browser and group rosters.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

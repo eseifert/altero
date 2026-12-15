@@ -43,7 +43,7 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from altero import cite, serializers
-from altero.api.deps import BaseUrlDep, SessionDep
+from altero.api.deps import BaseUrlDep, PathId, SessionDep
 from altero.api.fileserving import attachment_response
 from altero.api.jsonbody import JsonRoute
 from altero.api.routes.web import CsrfDep, CurrentUserDep
@@ -152,7 +152,7 @@ def _rendered(share: CollectionShare, collection: Collection, base_url: str) -> 
 
 @router.get("/libraries/{library_id}/shares")
 async def list_library_shares(
-    session: SessionDep, user: CurrentUserDep, base_url: BaseUrlDep, library_id: int
+    session: SessionDep, user: CurrentUserDep, base_url: BaseUrlDep, library_id: PathId
 ) -> Response:
     """Return every link into this library.
 
@@ -187,7 +187,7 @@ async def create_share(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     collection_key: str,
     _csrf: CsrfDep,
     body: Annotated[NewShare, Body()],
@@ -232,7 +232,7 @@ async def update_share(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    share_id: int,
+    share_id: PathId,
     _csrf: CsrfDep,
     body: Annotated[ShareChanges, Body()],
 ) -> Response:
@@ -264,7 +264,7 @@ async def update_share(
 
 @router.delete("/shares/{share_id}", status_code=204)
 async def revoke_share(
-    session: SessionDep, user: CurrentUserDep, share_id: int, _csrf: CsrfDep
+    session: SessionDep, user: CurrentUserDep, share_id: PathId, _csrf: CsrfDep
 ) -> Response:
     """Stop the link working. A delete rather than a flag, so there is nothing
     left to turn back on."""

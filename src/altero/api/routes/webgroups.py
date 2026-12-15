@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.responses import JSONResponse, Response
 
 from altero import serializers
-from altero.api.deps import SessionDep
+from altero.api.deps import PathId, SessionDep
 from altero.api.jsonbody import JsonRoute
 from altero.api.routes.web import CsrfDep, CurrentUserDep
 from altero.errors import InvalidInputError, NotFoundError
@@ -209,7 +209,7 @@ async def create_group(
 
 
 @router.get("/groups/{library_id}")
-async def read_group(session: SessionDep, user: CurrentUserDep, library_id: int) -> Response:
+async def read_group(session: SessionDep, user: CurrentUserDep, library_id: PathId) -> Response:
     """Return one group, with the members and invitations an admin may see."""
     library, group = await _group(session, library_id)
     member = await _member_of(session, library, user)
@@ -255,7 +255,7 @@ def _as_int(value: str | None, default: int) -> int:
 async def read_activity(
     session: SessionDep,
     user: CurrentUserDep,
-    library_id: int,
+    library_id: PathId,
     limit: str | None = None,
     start: str | None = None,
 ) -> Response:
@@ -302,7 +302,7 @@ async def read_activity(
 
 @router.get("/groups/{library_id}/notifications")
 async def read_notifications(
-    session: SessionDep, user: CurrentUserDep, library_id: int
+    session: SessionDep, user: CurrentUserDep, library_id: PathId
 ) -> Response:
     """Return what this account has asked to be told about in this group."""
     library, _ = await _group(session, library_id)
@@ -315,7 +315,7 @@ async def read_notifications(
 async def set_notifications(
     session: SessionDep,
     user: CurrentUserDep,
-    library_id: int,
+    library_id: PathId,
     body: Annotated[NotificationWrite, Body()],
     _csrf: CsrfDep,
 ) -> Response:
@@ -339,7 +339,7 @@ async def set_notifications(
 async def update_group(
     session: SessionDep,
     user: CurrentUserDep,
-    library_id: int,
+    library_id: PathId,
     body: Annotated[GroupWrite, Body()],
     _csrf: CsrfDep,
 ) -> Response:
@@ -359,7 +359,7 @@ async def update_group(
 
 @router.delete("/groups/{library_id}", status_code=204)
 async def delete_group(
-    session: SessionDep, user: CurrentUserDep, library_id: int, _csrf: CsrfDep
+    session: SessionDep, user: CurrentUserDep, library_id: PathId, _csrf: CsrfDep
 ) -> Response:
     """Delete a group and everything in it. The owner only."""
     library, _ = await _group(session, library_id)
@@ -375,8 +375,8 @@ async def delete_group(
 async def set_member_role(
     session: SessionDep,
     user: CurrentUserDep,
-    library_id: int,
-    member_id: int,
+    library_id: PathId,
+    member_id: PathId,
     body: Annotated[MembershipChange, Body()],
     _csrf: CsrfDep,
 ) -> Response:
@@ -413,7 +413,7 @@ async def set_member_role(
 
 @router.delete("/groups/{library_id}/members/{member_id}", status_code=204)
 async def remove_member(
-    session: SessionDep, user: CurrentUserDep, library_id: int, member_id: int, _csrf: CsrfDep
+    session: SessionDep, user: CurrentUserDep, library_id: PathId, member_id: PathId, _csrf: CsrfDep
 ) -> Response:
     """Remove a member, or leave the group.
 
@@ -441,7 +441,7 @@ async def remove_member(
 async def transfer_group(
     session: SessionDep,
     user: CurrentUserDep,
-    library_id: int,
+    library_id: PathId,
     body: Annotated[dict[str, Any], Body()],
     _csrf: CsrfDep,
 ) -> Response:
@@ -468,7 +468,7 @@ async def transfer_group(
 
 @router.delete("/invitations/{invitation_id}", status_code=204)
 async def revoke_invitation(
-    session: SessionDep, user: CurrentUserDep, invitation_id: int, _csrf: CsrfDep
+    session: SessionDep, user: CurrentUserDep, invitation_id: PathId, _csrf: CsrfDep
 ) -> Response:
     """Withdraw an invitation nobody has answered. Administrators only."""
     record = await session.get(Invitation, invitation_id)
@@ -548,7 +548,7 @@ async def answer_invitation(
 
 
 @router.get("/groups/{library_id}/members")
-async def list_members(session: SessionDep, user: CurrentUserDep, library_id: int) -> Response:
+async def list_members(session: SessionDep, user: CurrentUserDep, library_id: PathId) -> Response:
     """Return the group's members. Members only."""
     library, group = await _group(session, library_id)
     await _member_of(session, library, user)

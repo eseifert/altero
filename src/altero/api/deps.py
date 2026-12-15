@@ -8,6 +8,7 @@ from collections.abc import AsyncIterator
 from typing import Annotated
 
 from fastapi import Depends
+from pydantic import BeforeValidator
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 
@@ -131,16 +132,29 @@ async def get_library(request: Request, session: SessionDep) -> Library:
     else:  # pragma: no cover - a route without a library prefix must not use this
         raise NotFoundError("Not found")
 
-    # Not a number, or past what an id column holds -- 32 bits on PostgreSQL --
-    # names no library: a 404, not the 500 that converting or comparing it was.
-    text = str(owner_id)
-    if not (text.isascii() and text.isdigit()) or len(text) > 10 or int(text) > MAX_ID:
-        raise NotFoundError("Not found")
-    return await auth.get_library(session, library_type, int(text))
+    return await auth.get_library(session, library_type, _path_id(owner_id))
 
 
 #: The largest id a library's owner can have.
 MAX_ID = 2**31 - 1
+
+
+def _path_id(value: object) -> int:
+    """Return the id a path names, or raise :class:`NotFoundError`.
+
+    Not a number, or past what an id column holds -- 32 bits on PostgreSQL --
+    names nothing: a 404, not the 500 that converting or comparing it was.
+    """
+    text = str(value)
+    if not (text.isascii() and text.isdigit()) or len(text) > 10 or int(text) > MAX_ID:
+        raise NotFoundError("Not found")
+    return int(text)
+
+
+#: An id in a route's path, held to :func:`_path_id`. Raising anything but a
+#: ``ValueError`` from a validator leaves it to propagate, so this is a 404
+#: rather than the 400 FastAPI answers a parameter that fails validation with.
+PathId = Annotated[int, BeforeValidator(_path_id)]
 
 
 LibraryDep = Annotated[Library, Depends(get_library)]

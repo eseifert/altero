@@ -22,7 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 from starlette.responses import Response, StreamingResponse
 
-from altero.api.deps import SessionDep
+from altero.api.deps import PathId, SessionDep
 from altero.api.jsonbody import JsonRoute
 from altero.api.routes.web import SESSION_COOKIE, CurrentUserDep
 from altero.models import Library
@@ -47,7 +47,7 @@ def _event(version: int, *, retry: bool = False) -> str:
 
 @router.get("/libraries/{library_id}/events")
 async def library_events(
-    request: Request, session: SessionDep, user: CurrentUserDep, library_id: int
+    request: Request, session: SessionDep, user: CurrentUserDep, library_id: PathId
 ) -> Response:
     """Stream ``library_id``'s version: once on connecting, and on every change.
 

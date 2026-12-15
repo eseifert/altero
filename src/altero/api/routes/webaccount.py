@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
-from altero.api.deps import SessionDep
+from altero.api.deps import PathId, SessionDep
 from altero.api.jsonbody import JsonRoute
 from altero.api.local_auth import SsoOnlyDep, require_local_auth
 from altero.api.routes.web import (
@@ -432,7 +432,7 @@ async def revoke_session(
     session: SessionDep,
     user: CurrentUserDep,
     record: AuthenticatedDep,
-    session_id: int,
+    session_id: PathId,
     _csrf: CsrfDep,
 ) -> Response:
     await account.revoke_session(session, user, session_id, current=record)
@@ -484,7 +484,7 @@ async def create_key(
 
 @router.delete("/account/keys/{key_id}", status_code=204)
 async def revoke_key(
-    session: SessionDep, user: CurrentUserDep, key_id: int, _csrf: CsrfDep
+    session: SessionDep, user: CurrentUserDep, key_id: PathId, _csrf: CsrfDep
 ) -> Response:
     """Delete a key. No password: a leaked key has to be killable at once."""
     await account.revoke_key(session, user, key_id)
@@ -519,7 +519,7 @@ async def list_notifications(
 
 @router.post("/notifications/{notification_id}/read", status_code=204)
 async def mark_read(
-    session: SessionDep, user: CurrentUserDep, notification_id: int, _csrf: CsrfDep
+    session: SessionDep, user: CurrentUserDep, notification_id: PathId, _csrf: CsrfDep
 ) -> Response:
     record = await session.get(Notification, notification_id)
     if record is None:
@@ -548,7 +548,7 @@ async def _invitation_or_404(session: AsyncSession, invitation_id: int) -> Invit
 
 @router.post("/invitations/{invitation_id}/accept")
 async def accept_invitation(
-    session: SessionDep, user: CurrentUserDep, invitation_id: int, _csrf: CsrfDep
+    session: SessionDep, user: CurrentUserDep, invitation_id: PathId, _csrf: CsrfDep
 ) -> Response:
     record = await _invitation_or_404(session, invitation_id)
     await invitations.accept(session, record, user)
@@ -557,7 +557,7 @@ async def accept_invitation(
 
 @router.post("/invitations/{invitation_id}/decline")
 async def decline_invitation(
-    session: SessionDep, user: CurrentUserDep, invitation_id: int, _csrf: CsrfDep
+    session: SessionDep, user: CurrentUserDep, invitation_id: PathId, _csrf: CsrfDep
 ) -> Response:
     record = await _invitation_or_404(session, invitation_id)
     await invitations.decline(session, record, user)
@@ -569,7 +569,7 @@ async def invite_to_library(
     request: Request,
     session: SessionDep,
     user: CurrentUserDep,
-    library_id: int,
+    library_id: PathId,
     body: Annotated[InviteRequest, Body()],
     _csrf: CsrfDep,
 ) -> Response:
@@ -625,7 +625,7 @@ def _invitation_message(record: Invitation, library: Library, inviter: User, lin
 
 @router.get("/libraries/{library_id}/invitations")
 async def list_library_invitations(
-    session: SessionDep, user: CurrentUserDep, library_id: int
+    session: SessionDep, user: CurrentUserDep, library_id: PathId
 ) -> Response:
     """Outstanding invitations for a group. Administrators only."""
     library = await session.get(Library, library_id)

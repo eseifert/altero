@@ -29,7 +29,7 @@ from fastapi import APIRouter, Body
 from pydantic import BaseModel, Field
 from starlette.responses import JSONResponse, Response
 
-from altero.api.deps import SessionDep
+from altero.api.deps import PathId, SessionDep
 from altero.api.jsonbody import JsonRoute
 from altero.api.local_auth import SsoOnlyDep
 from altero.api.routes.web import AuthenticatedDep, CsrfDep, CurrentUserDep
@@ -202,7 +202,7 @@ async def list_authorizations(session: SessionDep, user: CurrentUserDep) -> JSON
 
 @router.delete("/authorizations/{grant_id}", status_code=204)
 async def withdraw_authorization(
-    grant_id: int, session: SessionDep, user: CurrentUserDep, _csrf: CsrfDep
+    grant_id: PathId, session: SessionDep, user: CurrentUserDep, _csrf: CsrfDep
 ) -> Response:
     """Disconnect an application, taking its tokens with it.
 

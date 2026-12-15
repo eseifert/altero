@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
-from altero.api.deps import SessionDep
+from altero.api.deps import PathId, SessionDep
 from altero.api.jsonbody import JsonRoute
 from altero.api.local_auth import SsoOnlyDep
 from altero.api.routes.web import AuthenticatedDep, CsrfDep
@@ -58,7 +58,7 @@ async def approve(
     browser: AuthenticatedDep,
     sso_only: SsoOnlyDep,
     body: Decision,
-    request_id: int,
+    request_id: PathId,
     _csrf: CsrfDep,
 ) -> Response:
     policy = _policy(request)
@@ -78,7 +78,7 @@ async def reject(
     request: Request,
     session: SessionDep,
     actor: AdministratorDep,
-    request_id: int,
+    request_id: PathId,
     _csrf: CsrfDep,
 ) -> Response:
     _policy(request)

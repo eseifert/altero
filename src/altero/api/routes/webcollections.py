@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.responses import JSONResponse, Response
 
-from altero.api.deps import BaseUrlDep, SessionDep
+from altero.api.deps import BaseUrlDep, PathId, SessionDep
 from altero.api.jsonbody import JsonRoute
 from altero.api.responses import library_headers
 from altero.api.routes.collections import render_collection
@@ -98,7 +98,7 @@ async def create_collection(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     _csrf: CsrfDep,
     body: Annotated[NewCollection, Body()],
 ) -> Response:
@@ -180,7 +180,7 @@ async def update_collection(
     session: SessionDep,
     user: CurrentUserDep,
     base_url: BaseUrlDep,
-    library_id: int,
+    library_id: PathId,
     collection_key: str,
     _csrf: CsrfDep,
     body: Annotated[CollectionChanges, Body()],
@@ -253,7 +253,7 @@ async def update_collection(
 async def delete_collection(
     session: SessionDep,
     user: CurrentUserDep,
-    library_id: int,
+    library_id: PathId,
     collection_key: str,
     _csrf: CsrfDep,
 ) -> Response:
