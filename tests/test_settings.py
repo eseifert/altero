@@ -118,6 +118,25 @@ class TestWriting:
         body = (await client.get("/users/1/settings", headers=AUTH)).json()
         assert {s["version"] for s in body.values()} == {11}
 
+    @pytest.mark.parametrize(("count", "status"), [(270, 204), (271, 413)])
+    async def test_a_batch_holds_at_most_270(
+        self, client: httpx2.AsyncClient, library: Library, count: int, status: int
+    ) -> None:
+        """Upstream's ``$maxWriteSettings``; one request held the library for minutes."""
+        alphabet = "23456789ABCDEFGHIJKLMNPQRSTUVWXYZ"
+        batch = {
+            f"lastPageIndex_u_AAAAA{alphabet[n // 33 // 33]}{alphabet[n // 33 % 33]}"
+            f"{alphabet[n % 33]}": {"value": n}
+            for n in range(count)
+        }
+
+        response = await client.post("/users/1/settings", headers=JSON, json=batch)
+
+        assert response.status_code == status
+        if status == 413:
+            assert response.text == "Cannot add more than 270 settings at a time"
+            assert (await client.get("/users/1/settings", headers=AUTH)).json() == {}
+
     async def test_a_body_without_a_value_is_rejected(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:

@@ -23,6 +23,10 @@ from altero.services.auth import Access
 
 router = APIRouter(tags=["settings"])
 
+#: How many settings one write may carry, as upstream's ``$maxWriteSettings``.
+#: Each is a statement or more, and the library stays locked until the last.
+MAX_WRITE_SETTINGS = 270
+
 
 @router.get("/users/{user_id}/settings")
 @router.get("/groups/{group_id}/settings")
@@ -72,6 +76,9 @@ async def replace_settings(
     # As upstream answers a batch naming one of them: those fail, in a write
     # report, and the rest are saved as if they had been sent alone.
     refused = await settings_service.withheld(session, library, access.user_id, payload)
+    # Counting what is left, as upstream counts after setting those aside.
+    if len(payload) - len(refused) > MAX_WRITE_SETTINGS:
+        raise RequestTooLargeError(f"Cannot add more than {MAX_WRITE_SETTINGS} settings at a time")
 
     previous = library.version
     version = await writes.bump_library_version(session, library)
