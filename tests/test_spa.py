@@ -81,11 +81,18 @@ class TestWhenBuilt:
 
         assert response.headers["cache-control"] == spa.ASSET_CACHE
 
-    async def test_the_index_is_never_kept(self, built_client: httpx2.AsyncClient) -> None:
-        """It is the file that names the current assets; a stale one pins the lot."""
-        response = await built_client.get("/app/")
+    @pytest.mark.parametrize("path", ["/", "/app", "/app/", "/app/index.html", "/app/library"])
+    async def test_the_index_is_never_kept(
+        self, built_client: httpx2.AsyncClient, path: str
+    ) -> None:
+        """It is the file that names the current assets; a stale one pins the
+        lot, and a browser guessing how long to keep it can hold back a fix for
+        days."""
+        response = await built_client.get(path, follow_redirects=True)
 
-        assert "immutable" not in response.headers.get("cache-control", "")
+        assert response.status_code == 200
+        assert "id=app" in response.text
+        assert response.headers["cache-control"] == "no-cache"
 
     async def test_the_service_worker_is_checked_on_every_visit(
         self, built_client: httpx2.AsyncClient

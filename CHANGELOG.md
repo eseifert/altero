@@ -56,6 +56,7 @@ gained a capability worth naming.
 - Refuse browser-interface routes loaded as an image, stylesheet, script or media, except attachment files.
 - Stop an attachment opened as a page, such as a web snapshot, from loading images or stylesheets from other sites.
 - Show a shared link's files at an hour-long address of their own, so an opened page cannot pass the link on to another site.
+- Have browsers check for a new interface page on every visit, so an update to the browser interface reaches them at once.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

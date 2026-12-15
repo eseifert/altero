@@ -49,7 +49,9 @@ async function asset(request: Request): Promise<Response> {
 async function shell(request: Request): Promise<Response> {
   const cache = await caches.open(CACHE)
   try {
-    const response = await fetch(request)
+    // Past the browser's HTTP cache too: the page names the current build, and
+    // one kept there by a guess at its freshness would hold a deploy back.
+    const response = await fetch(request, { cache: 'no-cache' })
     // The page, not a redirect or a refusal: only that is worth opening offline.
     if (response.ok && !response.redirected && response.headers.get('content-type')?.startsWith('text/html')) {
       await cache.put(SHELL, response.clone())

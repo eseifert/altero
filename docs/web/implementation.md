@@ -20,7 +20,8 @@ answers 503 and says what to run.
 
 The static asset handler accepts GET and HEAD for both ordinary and
 precompressed copies. Browsers can cache fingerprinted assets and revalidate
-the service worker and manifest. Dynamic responses default to
+the page, the service worker and the manifest; the service worker also fetches
+the page past the HTTP cache. Dynamic responses default to
 `Cache-Control: no-store`. Explicit route policies still apply, such as
 revalidation for the schema.
 

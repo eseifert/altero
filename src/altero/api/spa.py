@@ -92,13 +92,19 @@ class SinglePageApp(StaticFiles):
             # be caught: checking the returned status never fires.
             if missing.status_code != 404 or "." in Path(path).name:
                 raise
-            return await super().get_response("index.html", scope)
+            path = "index.html"
+            response = await super().get_response(path, scope)
 
         # Everything under assets/ carries a hash of its contents in its name,
         # so it can be kept for good. Reading a Japanese library pulls some
         # thirty font subsets; without this each one is asked about again on
         # every page load, only to be told it has not changed. index.html is
-        # deliberately not in here: it is what names the current assets.
+        # deliberately not in here: it is what names the current assets, and a
+        # browser left to guess how long to keep it would hold a deploy -- a
+        # security fix included -- back for days. It is the build's one page,
+        # whichever route asked for it.
+        if response.status_code == 200 and response.media_type == "text/html":
+            response.headers["cache-control"] = "no-cache"
         if path in REVALIDATED and response.status_code == 200:
             response.headers["cache-control"] = "no-cache"
         if path.startswith("assets/") and response.status_code == 200:
@@ -163,7 +169,7 @@ def mount_web_interface(app: FastAPI, root: Path | None = None) -> bool:
         A redirect rather than serving the page here, so that the root keeps
         belonging to the API and only this one method is spent on it.
         """
-        return FileResponse(static_root / "index.html")
+        return FileResponse(static_root / "index.html", headers={"Cache-Control": "no-cache"})
 
     app.mount(MOUNT_PATH, SinglePageApp(directory=static_root, html=True), name="web")
     return True
