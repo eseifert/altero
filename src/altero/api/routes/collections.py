@@ -451,7 +451,7 @@ async def _write_single(
         raise InvalidInputError("Uploaded data must be a JSON object")
 
     header_version = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
-    payload = writes.with_stated_version(payload, header_version)
+    payload = writes.with_stated_version(writes.editable(payload), header_version)
 
     library = await writes.lock_library(session, library)
     previous = library.version

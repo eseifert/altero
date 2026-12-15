@@ -398,6 +398,31 @@ class TestOneObjectsVersion:
         )
         assert "Last-Modified-Version" not in response.headers
 
+    @pytest.mark.parametrize("kind", ["items", "collections", "searches"])
+    async def test_what_a_read_returned_can_be_written_back_whole(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library, kind: str
+    ) -> None:
+        """Upstream writes the ``data`` of a response envelope sent back as it
+        was read, to one object or in a batch."""
+        await make_item(session, library, key="AAAA2345", version=4)
+        await make_collection(session, library, key="AAAA2345", version=4)
+        await make_search(
+            session, library, key="AAAA2345", version=4, conditions=[("title", "contains", "x")]
+        )
+        name = "title" if kind == "items" else "name"
+        envelope = (await client.get(f"/users/1/{kind}/AAAA2345", headers=AUTH)).json()
+
+        envelope["data"][name] = "Put"
+        put = await client.put(f"/users/1/{kind}/AAAA2345", headers=AUTH, json=envelope)
+        envelope = (await client.get(f"/users/1/{kind}/AAAA2345", headers=AUTH)).json()
+        envelope["data"][name] = "Posted"
+        posted = await client.post(f"/users/1/{kind}", headers=AUTH, json=[envelope])
+
+        assert put.status_code == 204
+        assert posted.json()["failed"] == {}
+        stored = (await client.get(f"/users/1/{kind}/AAAA2345", headers=AUTH)).json()
+        assert stored["data"][name] == "Posted"
+
     async def test_reading_one_setting_reports_its_own_version(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:

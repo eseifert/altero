@@ -98,6 +98,7 @@ gained a capability worth naming.
 - Refuse a version given for a setting never stored, and answer 404 before 412 when deleting a missing one.
 - Report the object's version in `Last-Modified-Version` when refusing a stale write to one object with 412.
 - Refuse a write to one object whose `If-Unmodified-Since-Version` and body `version` disagree, as zotero.org does.
+- Accept a whole response envelope sent back in a write and write its `data`, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

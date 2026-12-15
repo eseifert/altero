@@ -174,6 +174,17 @@ def parse_version_header(value: str | None) -> int | None:
         raise InvalidInputError("Invalid If-Unmodified-Since-Version value") from None
 
 
+def editable(payload: dict[str, Any]) -> dict[str, Any]:
+    """Return the object a write carries, out of a whole response envelope.
+
+    A client may send back what a read returned, ``{key, version, library,
+    links, meta, data}``; upstream's ``extractEditableJSON`` writes its
+    ``data``, and so does this.
+    """
+    data = payload.get("data")
+    return data if isinstance(data, dict) else payload
+
+
 def with_stated_version(payload: dict[str, Any], header: int | None) -> dict[str, Any]:
     """Return a single object's body with the version its write states.
 

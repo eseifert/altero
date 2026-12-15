@@ -58,7 +58,7 @@ from altero.services.items import (
     tags_for,
 )
 from altero.services.objectwrites import MAX_TAG_LENGTH, parse_relations, resolve_tags
-from altero.services.writes import check_object_version
+from altero.services.writes import check_object_version, editable
 
 #: Keys of the item JSON that are not field values.
 STRUCTURAL_KEYS = frozenset(
@@ -1333,6 +1333,7 @@ async def save_item(
             credential to hold to -- a restore, an import, the command line.
         stored: The item ``key`` names, when the caller already holds it.
     """
+    payload = editable(payload)
     # The item has to be resolved before validation, because an object naming an
     # existing item may omit properties that a new one must carry.
     target_key = key or (payload.get("key") if is_valid_key(str(payload.get("key", ""))) else None)

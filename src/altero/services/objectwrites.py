@@ -47,7 +47,7 @@ from altero.services.auth import Access
 from altero.services.collections import get_collection, subtree
 from altero.services.deletions import forget_deletion, forget_deletions, record_deletion
 from altero.services.items import note_content
-from altero.services.writes import check_object_version
+from altero.services.writes import check_object_version, editable
 
 #: Longest a collection name may be: the width of upstream's column and this one.
 MAX_COLLECTION_NAME_LENGTH = 255
@@ -247,6 +247,7 @@ async def save_collection(
     """
     if permit is not None:
         permit.require_change_structure()
+    payload = editable(payload)
     check_properties(payload, COLLECTION_PROPERTIES)
 
     target_key = key or _check_key(payload, "collection")
@@ -415,6 +416,7 @@ async def save_search(
     """
     if permit is not None:
         permit.require_change_structure()
+    payload = editable(payload)
     check_properties(payload, SEARCH_PROPERTIES)
 
     target_key = key or _check_key(payload, "search")
