@@ -98,6 +98,13 @@ for (const [direction, locale] of [['ltr', 'en-US'], ['rtl', 'ar-EG']] as const)
         expect(made.ok()).toBe(true)
         const collections = (await made.json()).successful as Record<string, { key: string }>
         const collection = collections[String(preceding)]!.key
+        /* Items of its own, the newest in the library: filing keeps an item's
+           dateModified, and the list returns to its first page afterwards. */
+        const pair = await request.post('/users/1/items', { headers, data: [
+          { itemType: 'book', title: `${name} first` },
+          { itemType: 'book', title: `${name} second` },
+        ] })
+        expect(pair.ok()).toBe(true)
         const filler: string[] = []
         if (isMobile) {
           const filled = await request.post('/users/1/items', { headers, data:
@@ -111,8 +118,8 @@ for (const [direction, locale] of [['ltr', 'en-US'], ['rtl', 'ar-EG']] as const)
         let release = () => {}
         try {
           await signIn(page)
-          const book = await libraryRow(page, 'Notes on the Analytical Engine')
-          const second = await libraryRow(page, 'On the Economy of Machinery and Manufactures')
+          const book = await libraryRow(page, `${name} first`)
+          const second = await libraryRow(page, `${name} second`)
           await book.click()
           await second.click({ modifiers: ['ControlOrMeta'] })
           const selected = page.locator('.library__row--selected')

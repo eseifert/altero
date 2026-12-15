@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 
-import { accessibilityProblems, expect, signIn, state, test } from './state'
+import { accessibilityProblems, expect, openItem, signIn, state, test } from './state'
 
 async function api(path: string, body?: unknown) {
   const { baseURL, key } = state()
@@ -171,7 +171,7 @@ for (const [locale, direction] of [['en-US', 'ltr'], ['ar-EG', 'rtl']] as const)
       await expect(page.locator('.tags__tag')).toHaveCount(0)
 
       // Desktop-assigned tag colors are displayed identically in both places.
-      await page.locator('.library__row').filter({ hasText: 'Notes on the Analytical Engine' }).click()
+      await openItem(page, 'Notes on the Analytical Engine')
       const globalColor = page.locator('.library__tag').filter({ hasText: 'computing' }).locator('.tag-pill__swatch')
       const detailColor = page.locator('.tags__tag--colored .tag-pill__swatch')
       await expect(globalColor).toHaveCSS('background-color', 'rgb(95, 178, 54)')

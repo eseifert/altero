@@ -2,7 +2,7 @@
  * The main views, as axe sees them: the problems a person using a keyboard, a
  * screen reader or a magnifier would run into, not every best practice.
  */
-import { accessibilityProblems, expect, signIn, state, test } from './state'
+import { accessibilityProblems, expect, openItem, signIn, state, test } from './state'
 
 test('signing in', async ({ page }) => {
   await page.goto('/app/sign-in')
@@ -13,7 +13,7 @@ test('signing in', async ({ page }) => {
 
 test('a library with an item open', async ({ page }) => {
   await signIn(page)
-  await page.getByText('Notes on the Analytical Engine').first().click()
+  await openItem(page, 'Notes on the Analytical Engine')
   await page.locator('.detail').waitFor()
 
   expect(await accessibilityProblems(page)).toEqual([])
