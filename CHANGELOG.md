@@ -61,6 +61,7 @@ gained a capability worth naming.
 - Write BibTeX's month as a macro such as `mar` and BibLaTeX's date as one ISO `date` field, as Zotero's translators do.
 - End RIS lines with CR LF and follow every record with a blank line, as Zotero's RIS translator does.
 - Speed up BibTeX and BibLaTeX exports of many items whose citation keys collide, keeping the same keys.
+- Add what `include` asks for to an item's JSON in name order, as upstream does, rather than in an order that varied.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

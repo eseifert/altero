@@ -156,24 +156,25 @@ async def _with_included(
     def assemble() -> list[dict[str, Any]]:
         for index, (envelope, item) in enumerate(zip(envelopes, items, strict=True)):
             data = envelope.pop("data")
-            if "data" in query.include:
-                envelope["data"] = data
-            if "csljson" in query.include:
-                envelope["csljson"] = csl[index]
-            if rendered:
-                bib, citation = rendered[index]
-                if "citation" in query.include:
+            bib, citation = rendered[index] if rendered else (None, None)
+            view = None
+            # In name order, as upstream sorts what was asked for: a set has no
+            # order of its own, and its order differs from process to process.
+            for name in sorted(query.include):
+                if name == "data":
+                    envelope["data"] = data
+                elif name == "csljson":
+                    envelope["csljson"] = csl[index]
+                elif name == "citation":
                     envelope["citation"] = citation
-                if "bib" in query.include:
+                elif name == "bib":
                     envelope["bib"] = bib
-            wanted = query.include & {str(entry) for entry in EXPORT_FORMATS}
-            if wanted:
-                # One item on its own, in each format asked for: a document per
-                # entry rather than a file, which is what `include` means.
-                view = exportitem.export_item(
-                    item, library, base_url, tags.get(item.id, []), published=published
-                )
-                for name in wanted:
+                elif name in EXPORT_FORMATS:
+                    # One item on its own, in each format asked for: a document
+                    # per entry rather than a file, which is what `include` means.
+                    view = view or exportitem.export_item(
+                        item, library, base_url, tags.get(item.id, []), published=published
+                    )
                     envelope[name] = exportformats.render(Format(name), [view])
         return envelopes
 

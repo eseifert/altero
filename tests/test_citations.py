@@ -893,6 +893,19 @@ class TestExportFormats:
         assert body["data"]["title"] == "A study of things"
         assert body["bibtex"].startswith("@article{")
 
+    async def test_what_is_included_comes_in_name_order(
+        self, client: httpx2.AsyncClient, library: Library, article: Item
+    ) -> None:
+        """As upstream sorts it, whatever order it was asked for in. A set's
+        order changes from one server process to the next."""
+        included = ["ris", "data", "mods", "bibtex", "csljson", "bib", "tei", "citation", "coins"]
+
+        (body,) = (
+            await client.get(f"/users/1/items?include={','.join(included)}", headers=AUTH)
+        ).json()
+
+        assert list(body)[-len(included) :] == sorted(included)
+
     async def test_the_export_formats_are_only_for_items(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:

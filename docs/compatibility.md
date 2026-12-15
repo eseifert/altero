@@ -220,9 +220,10 @@ needed during a request. CSL field mapping follows Zotero's schema.
 | Style supplied as a URL | 400; arbitrary remote styles are not fetched |
 
 `include` accepts `data`, `bib`, `citation`, `csljson`, `none` and supported
-export formats. Atom uses `content` for HTML. Titles and names escape markup
-except supported rich-text formatting such as italics, bold, superscript,
-subscript, small caps and `nocase`.
+export formats, and adds them in name order, as upstream sorts them. Atom uses
+`content` for HTML. Titles and names escape markup except supported rich-text
+formatting such as italics, bold, superscript, subscript, small caps and
+`nocase`.
 
 The server provides Zotero's bibliography export formats. API exports omit
 attachment bytes and child-note bundles; individual notes or attachments are
