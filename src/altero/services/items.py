@@ -46,7 +46,7 @@ _COLUMN_SORTS = {
     "itemType": Item.item_type,
     "title": Item.sort_title,
     "creator": Item.sort_creator,
-    "date": Item.sort_date,
+    "date": Item.sort_date_sql,
     "serverDateModified": Item.server_date_modified,
     # Not a sort a client can name: what My Publications orders by instead of
     # the dates it leaves out. See :func:`_as_published`.
@@ -233,6 +233,11 @@ def _apply_sort(statement: Select[Any], query: ListQuery, *, by_author: bool = T
     if may_be_empty:
         empty = func.coalesce(column, "") == ""
         ordering.append(empty.desc() if descending else empty.asc())
+    # A date is sorted as upstream stores it, the date it was read as and then
+    # the text written.
+    if query.sort == "date":
+        ordering.append(column.desc() if descending else column.asc())
+        column = Item.sort_date
     # The sort alone is not a total order. Upstream breaks ties by version and
     # then by id, in the sort's direction, which also keeps pagination stable.
     for tiebreak in (column, Item.version, Item.id):

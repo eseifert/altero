@@ -26,6 +26,7 @@ class Item(Base, Timestamped):
         Index("ix_items_library_sort_title", "library_id", "sort_title").ddl_if(dialect="sqlite"),
         Index("ix_items_library_sort_creator", "library_id", "sort_creator"),
         Index("ix_items_library_sort_date", "library_id", "sort_date").ddl_if(dialect="sqlite"),
+        Index("ix_items_library_sort_date_sql", "library_id", "sort_date_sql"),
         # Only group libraries record who changed an item; this is what lets
         # deleting an account find the rows to null without scanning them all.
         Index(
@@ -71,6 +72,9 @@ class Item(Base, Timestamped):
     sort_title: Mapped[str] = mapped_column(Text, default="")
     sort_creator: Mapped[str] = mapped_column(String(255), default="")
     sort_date: Mapped[str] = mapped_column(Text, default="")
+    #: The date ``sort_date`` was read as, ``YYYY-MM-DD`` with zeros for the
+    #: parts not found, which ``sort=date`` orders by ahead of the text itself.
+    sort_date_sql: Mapped[str] = mapped_column(String(10), default="", server_default="")
 
     #: The digest of the bytes an upload registered for this attachment, which
     #: is what a download serves. Not its ``md5`` field: that is metadata any

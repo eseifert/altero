@@ -1209,6 +1209,7 @@ async def _apply(
     item.sort_title = itemdata.derive_sort_title(item.item_type, values)
     item.sort_creator = itemdata.derive_sort_creator(item.creators)
     item.sort_date = itemdata.derive_sort_date(item.item_type, values)
+    item.sort_date_sql = itemdata.sort_date_sql(item.sort_date)
 
     # An update that rewrites no links can wait for whatever flushes next, so a
     # selection's worth of them goes out together. A new item always has its

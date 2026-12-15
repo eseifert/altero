@@ -217,6 +217,7 @@ All three matter because this is how a sync downloads changed objects: by key, i
 | A `since` that is not a number is refused with 400; a fraction counts as one                |
 | `extra` and `serverDateModified` are valid item sorts                                       |
 | Empty values sort last ascending and first descending, except for `title` and `date`        |
+| `sort=date` orders by the date read from the text (`0000-00-00` if none), then the text     |
 | Equal values are ordered by version, then by creation, in the sort's direction              |
 | A `start` above 50,000 is refused with 400, pointing to version-based syncing               |
 

@@ -159,6 +159,21 @@ def _date_parts(text: str) -> tuple[int, int, int]:
     )
 
 
+def sort_date_sql(raw: str) -> str:
+    """Return the date ``sort=date`` orders by first.
+
+    Upstream stores a date as ``Zotero_Date::strToMultipart`` gives it, the
+    date it was read as ahead of the text written -- ``2014-05-02 May 2, 2014``
+    -- and sorts by that whole value. This is its first part: a part not found
+    is zeros, so a date nothing can be read from is ``0000-00-00``, and an item
+    with no date at all has none.
+    """
+    if not raw:
+        return ""
+    year, month, day = _date_parts(raw)
+    return f"{year:04d}-{month:02d}-{day:02d}"
+
+
 def parsed_date(raw: str) -> str | None:
     """Return the ``meta.parsedDate`` for a raw date value.
 

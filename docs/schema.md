@@ -288,6 +288,9 @@ their existing 500-character excerpt. SQLite indexes all three sort columns;
 PostgreSQL indexes only the bounded creator column and sorts titles and dates
 after filtering the library, avoiding its B-tree entry-size limit. Large
 PostgreSQL libraries may therefore take longer to sort by title or date.
+Upstream stores a date with the date it was read as in front, `2014-05-02 May
+2, 2014`, and sorts by that; altero keeps the read part in `sort_date_sql` and
+sorts by it before `sort_date`.
 
 **No sharding.** `shards`, `shardHosts` and `shardLibraries` have no
 counterpart: the dataserver spreads libraries across MySQL servers, and altero

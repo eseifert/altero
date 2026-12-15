@@ -143,7 +143,12 @@ async def make_item(
             makes it a claim alone, as a client writing the field makes it.
     """
     from altero.keys import generate_key
-    from altero.services.itemdata import derive_sort_creator, derive_sort_date, derive_sort_title
+    from altero.services.itemdata import (
+        derive_sort_creator,
+        derive_sort_date,
+        derive_sort_title,
+        sort_date_sql,
+    )
 
     fields = fields or {}
     item = Item(
@@ -164,6 +169,7 @@ async def make_item(
     item.sort_title = derive_sort_title(item_type, fields)
     item.sort_creator = derive_sort_creator(item.creators)
     item.sort_date = derive_sort_date(item_type, fields)
+    item.sort_date_sql = sort_date_sql(item.sort_date)
 
     session.add(item)
     await session.commit()

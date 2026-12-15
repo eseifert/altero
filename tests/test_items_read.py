@@ -513,6 +513,30 @@ class TestSortingAndPaging:
         assert ascending.text.split() == ["DDDD2345", "BBBB2345", "CCCC2345", "AAAA2345"]
         assert descending.text.split() == ["AAAA2345", "CCCC2345", "BBBB2345", "DDDD2345"]
 
+    async def test_dates_sort_by_the_date_they_were_read_as(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        """Upstream stores a date as `strToMultipart` gives it, `2014-05-02 May 2,
+        2014`, and sorts by that: by the date read out of it, then by the text.
+        One it cannot read is `0000-00-00`, and one not given at all is empty."""
+        dates = ["May 2, 2014", "", "2013-12-01", "foo", "1/5/2014", "2014"]
+        response = await client.post(
+            "/users/1/items",
+            headers=AUTH | {"Content-Type": "application/json"},
+            json=[{"itemType": "book", "title": date, "date": date} for date in dates],
+        )
+        successful = response.json()["successful"].values()
+        keys = {item["data"]["date"]: item["key"] for item in successful}
+
+        ascending = await client.get(
+            "/users/1/items?format=keys&sort=date&direction=asc", headers=AUTH
+        )
+        descending = await client.get("/users/1/items?format=keys&sort=date", headers=AUTH)
+
+        expected = ["", "foo", "2013-12-01", "2014", "1/5/2014", "May 2, 2014"]
+        assert ascending.text.split() == [keys[date] for date in expected]
+        assert descending.text.split() == [keys[date] for date in reversed(expected)]
+
     async def test_an_unknown_sort_field_is_rejected(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:

@@ -82,7 +82,28 @@ async def target(
                 await make_user(session)
             await make_api_key(session)
             library = await get_library(session, LibraryType.USER, 1)
-            await make_item(session, library, key="EXIST234", fields={"title": "Existing"})
+            if request.param == "upgraded":
+                # The same, without the item columns later revisions add.
+                item_id = await session.scalar(
+                    text(
+                        "INSERT INTO items (library_id, key, version, item_type, deleted, "
+                        "in_publications, sort_title, sort_creator, sort_date, date_added, "
+                        "date_modified, server_date_modified) VALUES (:library, "
+                        "'EXIST234', 1, 'book', false, false, 'Existing', '', '', "
+                        "CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP) RETURNING id"
+                    ),
+                    {"library": library.id},
+                )
+                await session.execute(
+                    text(
+                        "INSERT INTO item_fields (item_id, field, value) "
+                        "VALUES (:item, 'title', 'Existing')"
+                    ),
+                    {"item": item_id},
+                )
+                await session.commit()
+            else:
+                await make_item(session, library, key="EXIST234", fields={"title": "Existing"})
             before = (library.version, await session.scalar(select(Item.sort_title)))
         if request.param == "upgraded":
             # As in deployment, close application connections before migrating;

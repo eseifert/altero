@@ -51,7 +51,7 @@ from altero.models import (
     StorageUpload,
     Tag,
 )
-from altero.services import duplicates, storage, storelayout, writes
+from altero.services import duplicates, itemdata, storage, storelayout, writes
 
 #: Bumped when the archive layout changes in a way an older altero cannot read.
 FORMAT_VERSION = 1
@@ -663,6 +663,8 @@ async def _restore(
                     "sort_title": record["sortTitle"],
                     "sort_creator": record["sortCreator"],
                     "sort_date": record["sortDate"],
+                    # Derived from it rather than carried, as archives predate it.
+                    "sort_date_sql": itemdata.sort_date_sql(record["sortDate"]),
                     "date_added": _parse(record["dateAdded"]),
                     "date_modified": _parse(record["dateModified"]),
                     "server_date_modified": _parse(record["serverDateModified"]),
