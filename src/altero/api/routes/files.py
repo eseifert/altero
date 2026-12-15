@@ -12,7 +12,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.datastructures import UploadFile
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse, PlainTextResponse, Response
+from starlette.responses import FileResponse, PlainTextResponse, Response
 
 from altero.api.bodylimit import UPLOAD_OVERHEAD
 from altero.api.deps import (
@@ -25,6 +25,7 @@ from altero.api.deps import (
     refuse_key_in_url,
 )
 from altero.api.fileserving import attachment_response
+from altero.api.jsonresponse import JSONResponse
 from altero.api.responses import library_headers
 from altero.errors import (
     InvalidInputError,

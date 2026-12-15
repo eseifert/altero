@@ -15,11 +15,12 @@ from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import Response
 
 from altero import serializers
 from altero.api.deps import PathId, SessionDep
 from altero.api.jsonbody import JsonRoute
+from altero.api.jsonresponse import JSONResponse
 from altero.api.local_auth import SsoOnlyDep, require_local_auth
 from altero.api.routes.web import (
     AuthenticatedDep,

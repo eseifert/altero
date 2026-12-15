@@ -20,10 +20,11 @@ from typing import Annotated
 from fastapi import APIRouter, Body
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession
-from starlette.responses import JSONResponse, Response
+from starlette.responses import Response
 
 from altero.api.deps import PathId, SessionDep
 from altero.api.jsonbody import JsonRoute
+from altero.api.jsonresponse import JSONResponse
 from altero.api.responses import library_headers
 from altero.api.routes.web import CsrfDep, CurrentUserDep
 from altero.errors import ForbiddenError, NotFoundError

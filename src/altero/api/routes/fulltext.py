@@ -9,11 +9,12 @@ from typing import Any
 from fastapi import APIRouter
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import Response
 
 from altero.api.batch import batch_write
 from altero.api.deps import AccessDep, ReadableLibraryDep, SessionDep, WritableLibraryDep
 from altero.api.jsonbody import read_json
+from altero.api.jsonresponse import JSONResponse
 from altero.api.responses import library_headers
 from altero.errors import InvalidInputError
 from altero.models import Library

@@ -21,12 +21,13 @@ from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import select
 from starlette.background import BackgroundTask
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse, RedirectResponse, Response
+from starlette.responses import FileResponse, RedirectResponse, Response
 
 from altero import __version__, cite, serializers
 from altero.api.deps import BaseUrlDep, PathId, SessionDep, UploadLimitDep
 from altero.api.fileserving import attachment_response
 from altero.api.jsonbody import JsonRoute
+from altero.api.jsonresponse import JSONResponse
 from altero.api.local_auth import SsoOnlyDep
 from altero.api.responses import CONTENT_TYPES
 from altero.api.routes.web import AuthenticatedDep, CurrentUserDep

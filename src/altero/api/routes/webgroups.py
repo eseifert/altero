@@ -17,11 +17,12 @@ from fastapi import APIRouter, Body
 from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from starlette.responses import JSONResponse, Response
+from starlette.responses import Response
 
 from altero import serializers
 from altero.api.deps import PathId, SessionDep
 from altero.api.jsonbody import JsonRoute
+from altero.api.jsonresponse import JSONResponse
 from altero.api.routes.web import CsrfDep, CurrentUserDep
 from altero.errors import InvalidInputError, NotFoundError
 from altero.models import (

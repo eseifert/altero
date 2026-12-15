@@ -9,9 +9,10 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
-from starlette.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response
+from starlette.responses import HTMLResponse, PlainTextResponse, Response
 
 from altero import atom
+from altero.api.jsonresponse import JSONResponse
 from altero.cite import formats
 from altero.pagination import build_page_links, format_link_header
 from altero.query import Format, ListQuery

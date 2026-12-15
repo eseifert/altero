@@ -25,11 +25,12 @@ from typing import Any
 from fastapi import APIRouter
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import Response
 
 from altero import serializers
 from altero.api.deps import ApiKeyDep, BaseUrlDep, LibraryDep, PathId, SessionDep
 from altero.api.jsonbody import read_json
+from altero.api.jsonresponse import JSONResponse
 from altero.api.responses import library_headers, object_response
 from altero.api.routes.webaccount import send_invitation, serialise_invitation
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError

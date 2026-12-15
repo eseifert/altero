@@ -15,6 +15,7 @@ from altero.api.bodylimit import BodyLimitMiddleware
 from altero.api.compression import DecompressionMiddleware
 from altero.api.errors import register_error_handlers
 from altero.api.head import HeadMiddleware
+from altero.api.jsonresponse import JSONResponse
 from altero.api.ratelimit import RateLimitMiddleware
 from altero.api.routes import (
     collections,
@@ -164,6 +165,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         # Never on: the client logs the whole response body, so a traceback
         # would end up in the user's debug output and in bug reports.
         debug=False,
+        # Routes that return plain values answer through esjson too.
+        default_response_class=JSONResponse,
     )
     app.state.settings = settings
     app.state.database = database

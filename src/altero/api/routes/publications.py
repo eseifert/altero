@@ -20,9 +20,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import Response
 
 from altero.api.deps import AccessDep, ApiKeyDep, BaseUrlDep, LibraryDep, SessionDep
+from altero.api.jsonresponse import JSONResponse
 from altero.api.responses import library_headers, not_modified
 from altero.api.routes.items import item_query, item_response, render_listing
 from altero.errors import ForbiddenError, NotFoundError

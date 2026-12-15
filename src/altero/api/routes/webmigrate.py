@@ -34,10 +34,11 @@ from fastapi import APIRouter, Body
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import async_sessionmaker
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import Response
 
 from altero.api.deps import SessionDep
 from altero.api.jsonbody import JsonRoute
+from altero.api.jsonresponse import JSONResponse
 from altero.api.local_auth import SsoOnlyDep
 from altero.api.routes.web import AuthenticatedDep, CsrfDep, CurrentUserDep
 from altero.errors import AlteroError, ForbiddenError, InvalidInputError

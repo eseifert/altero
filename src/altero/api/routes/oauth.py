@@ -31,9 +31,10 @@ from urllib.parse import unquote
 
 from fastapi import APIRouter, Form, Query
 from starlette.requests import Request
-from starlette.responses import JSONResponse, RedirectResponse, Response
+from starlette.responses import RedirectResponse, Response
 
 from altero.api.deps import SessionDep, get_credential
+from altero.api.jsonresponse import JSONResponse
 from altero.api.routes.web import SESSION_COOKIE, clear_session_cookies
 from altero.api.spa import MOUNT_PATH
 from altero.errors import ForbiddenError, OAuthError

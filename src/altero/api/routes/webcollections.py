@@ -26,10 +26,11 @@ from typing import Annotated, Any
 from fastapi import APIRouter, Body
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
-from starlette.responses import JSONResponse, Response
+from starlette.responses import Response
 
 from altero.api.deps import BaseUrlDep, PathId, SessionDep
 from altero.api.jsonbody import JsonRoute
+from altero.api.jsonresponse import JSONResponse
 from altero.api.responses import library_headers
 from altero.api.routes.collections import render_collection
 from altero.api.routes.web import CsrfDep, CurrentUserDep

@@ -13,8 +13,9 @@ from fastapi.exceptions import RequestValidationError
 from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
-from starlette.responses import JSONResponse, PlainTextResponse, Response
+from starlette.responses import PlainTextResponse, Response
 
+from altero.api.jsonresponse import JSONResponse
 from altero.errors import (
     AlteroError,
     ConfirmationRequiredError,

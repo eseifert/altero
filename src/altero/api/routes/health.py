@@ -7,9 +7,10 @@ learn by making an ordinary request.
 
 from fastapi import APIRouter
 from sqlalchemy.exc import SQLAlchemyError
-from starlette.responses import JSONResponse, Response
+from starlette.responses import Response
 
 from altero.api.deps import SessionDep
+from altero.api.jsonresponse import JSONResponse
 from altero.services import health
 
 router = APIRouter(tags=["health"])

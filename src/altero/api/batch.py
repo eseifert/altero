@@ -5,10 +5,11 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import Response
 
 from altero.api.errors import status_for
 from altero.api.jsonbody import read_json
+from altero.api.jsonresponse import JSONResponse
 from altero.api.responses import library_headers
 from altero.errors import AlteroError
 from altero.models import ActivityKind, Library

@@ -28,9 +28,9 @@ through a memory stream.
 import re
 
 from starlette.datastructures import Headers, MutableHeaders
-from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from altero.api.jsonresponse import JSONResponse
 from altero.api.spa import MOUNT_PATH
 
 #: The interface's own policy: its script, its styles and its fonts, all from
