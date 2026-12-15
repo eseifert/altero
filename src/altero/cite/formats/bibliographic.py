@@ -22,7 +22,7 @@ class BibTeX(TextWriter):
     biblatex = False
 
     def __init__(self) -> None:
-        self.taken: set[str] = set()
+        self.taken: dict[str, int] = {}
         self.written = 0
 
     def entries(self, items: Sequence[ExportItem]) -> str:

@@ -539,6 +539,51 @@ class TestExportFormats:
         assert "@article{doe2019studyaa," in written
         assert "@article{doe2019studyac," in written
 
+    def test_many_collisions_get_the_keys_trying_from_a_would_give(self) -> None:
+        """Each item with a stem already taken goes on from where the last
+        one's suffixes stopped rather than from ``a``, which is quadratic in
+        the items one author wrote in one year. The keys must not change: here
+        the same stems, among them stems that are another's suffixed key, are
+        given the keys trying every suffix from ``a`` gives."""
+        import random
+
+        from altero.cite.export import _suffix, citation_key
+
+        def entry(title: str, number: int) -> dict[str, Any]:
+            return {
+                "id": f"1/{number:08d}",
+                "type": "article-journal",
+                "title": title,
+                "author": [{"family": "Doe", "given": "Jane"}],
+                "issued": {"date-parts": [[2019]]},
+            }
+
+        titles = random.Random(5).choices(["Study", "Studya", "Studyb", "Studyaa"], k=1500)
+        entries = [entry(title, number) for number, title in enumerate(titles)]
+
+        expected, seen = [], set()
+        for item in entries:
+            stem = candidate = citation_key(item, {})
+            index = 0
+            while candidate in seen:
+                candidate = f"{stem}{_suffix(index)}"
+                index += 1
+            seen.add(candidate)
+            expected.append(candidate)
+
+        class Taken(dict[str, int]):
+            lookups = 0
+
+            def __contains__(self, key: object) -> bool:
+                Taken.lookups += 1
+                return super().__contains__(key)
+
+        taken = Taken()
+        assert [citation_key(item, taken) for item in entries] == expected
+        assert len(set(expected)) == len(entries)
+        # Trying from ``a`` each time takes some 300,000.
+        assert Taken.lookups < 3 * len(entries)
+
     def test_a_key_never_begins_with_a_digit(self) -> None:
         """Legal in BibTeX, and refused by enough tools downstream to matter."""
         written = bibtex(
@@ -599,7 +644,7 @@ class TestExportFormats:
             "}\n"
         )
         # A file written in batches puts the blank line between them itself.
-        taken: set[str] = set()
+        taken: dict[str, int] = {}
         batches = (
             bibtex([article], keywords=[["whales", "sea"]], taken=taken)
             + "\n"

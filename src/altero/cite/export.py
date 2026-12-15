@@ -193,7 +193,7 @@ def _suffix(index: int) -> str:
         index -= 1
 
 
-def citation_key(csl: dict[str, Any], taken: set[str]) -> str:
+def citation_key(csl: dict[str, Any], taken: dict[str, int]) -> str:
     """Return a citation key for an item, unique within one export.
 
     Built the way people write them by hand -- first author, year, first real
@@ -201,6 +201,13 @@ def citation_key(csl: dict[str, Any], taken: set[str]) -> str:
     document. Collisions within the export get a letter, and an item with
     nothing to build from falls back to its own key, which is unique by
     definition.
+
+    Args:
+        taken: The keys used so far, each with how many of the suffixes on it
+            are known to be taken: a key only ever becomes taken, so the next
+            item with the same stem starts there rather than at ``a``, and a
+            thousand items by one author in one year cost a thousand tries
+            rather than half a million.
     """
     author = (csl.get("author") or csl.get("editor") or [{}])[0]
     surname = _KEY_CHARACTERS.sub(
@@ -218,11 +225,12 @@ def citation_key(csl: dict[str, Any], taken: set[str]) -> str:
         stem = str(csl.get("id", "")).rpartition("/")[2] or "item"
 
     candidate = stem
-    index = 0
+    index = taken.get(stem, 0)
     while candidate in taken:
         candidate = f"{stem}{_suffix(index)}"
         index += 1
-    taken.add(candidate)
+    taken[stem] = index
+    taken.setdefault(candidate, 0)
     return candidate
 
 
@@ -373,7 +381,7 @@ def _latex_name(name: dict[str, str]) -> str:
 
 
 def _bibtex_entry(
-    csl: dict[str, Any], keywords: Sequence[str], taken: set[str], *, biblatex: bool
+    csl: dict[str, Any], keywords: Sequence[str], taken: dict[str, int], *, biblatex: bool
 ) -> dict[str, str]:
     csl_type = str(csl.get("type", "document"))
     entry_type = _BIBTEX_TYPES.get(csl_type, "misc")
@@ -452,7 +460,7 @@ def bibtex(
     *,
     keywords: Sequence[Sequence[str]] | None = None,
     biblatex: bool = False,
-    taken: set[str] | None = None,
+    taken: dict[str, int] | None = None,
 ) -> str:
     """Return items as a BibTeX or BibLaTeX file.
 
@@ -461,15 +469,15 @@ def bibtex(
         keywords: Tags for each item, in the same order. Tags are not part of
             CSL, so they are carried alongside rather than folded into it.
         biblatex: Use BibLaTeX's larger set of entry types.
-        taken: Citation keys already spoken for, added to as more are made. A
-            file written in several passes -- an export longer than one batch --
-            passes one set through all of them, because a citation key is unique
-            within a file and not within a call.
+        taken: Citation keys already spoken for, added to as more are made; see
+            :func:`citation_key`. A file written in several passes -- an export
+            longer than one batch -- passes one through all of them, because a
+            citation key is unique within a file and not within a call.
     """
     import bibtexparser
     from bibtexparser.model import Entry, Field
 
-    taken = set() if taken is None else taken
+    taken = {} if taken is None else taken
     # Written in the order asked for, which is the order the request sorted by,
     # with each entry's fields in name order and every value in braces but the
     # month, a macro that braces would make text.
