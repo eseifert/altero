@@ -12,6 +12,13 @@
  * a note keeps only what Zotero's note editor writes: no form to type a
  * password into, no frame, no stylesheet, and no class or style that could
  * borrow this interface's own and lay something over it.
+ *
+ * Nor anything the browser would fetch by showing it. An image from this server
+ * would be requested with the reader's session -- whatever a `/web` address
+ * does, a note could have every reader's browser do it on every render -- and
+ * one from elsewhere would tell its author who read the note and when. An image
+ * pasted into a note is inline data, which is all that is kept; one the desktop
+ * stored as an attachment is named by its key and has no address to keep.
  */
 import DOMPurify from 'dompurify'
 
@@ -75,7 +82,18 @@ const FORBID_TAGS = [
   'fieldset',
   'dialog',
   'template',
+  'video',
+  'audio',
+  'source',
+  'track',
+  'picture',
 ]
+
+/** Attributes that make the browser fetch something, other than an image's own `src`. */
+const FORBID_ATTR = ['srcset', 'poster', 'background']
+
+/** The one image source kept: inline data, as a pasted image is. */
+const INLINE_IMAGE = /^data:image\//i
 
 /** A value with no function in it but a colour. No `url()`, no `var()`. */
 const PLAIN_VALUE = /^[\w\s#%.,+-]*$/
@@ -114,6 +132,8 @@ function cleaner(policy: Policy): (html: string | null | undefined) => string {
         .join(' ')
     } else if (data.attrName === 'style') {
       data.attrValue = keepStyles(data.attrValue, policy.styles)
+    } else if (data.attrName === 'src') {
+      if (!INLINE_IMAGE.test(data.attrValue.trim())) data.attrValue = ''
     } else {
       return
     }
@@ -135,6 +155,7 @@ function cleaner(policy: Policy): (html: string | null | undefined) => string {
       ? purify.sanitize(html, {
           USE_PROFILES: { html: true },
           FORBID_TAGS,
+          FORBID_ATTR,
           SANITIZE_NAMED_PROPS: true,
         })
       : ''

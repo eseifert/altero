@@ -56,6 +56,27 @@ describe('cleaning a note', () => {
     expect(cleaned).toContain('rel="noopener noreferrer"')
   })
 
+  it.each([
+    ['an image from this server', '<img src="/web/libraries/1/archive">'],
+    ['an image from another', '<img src="https://example.org/pixel.png">'],
+    ['an image set', '<img src="data:image/png;base64,AAAA" srcset="/web/libraries/1/archive 2x">'],
+    ['a video', '<video src="/web/libraries/1/archive" poster="/web/libraries/1/archive"></video>'],
+    ['an audio source', '<audio><source src="/web/libraries/1/archive"></audio>'],
+    ['a picture source', '<picture><source srcset="/web/libraries/1/archive"><img alt=""></picture>'],
+    ['a table background', '<table background="/web/libraries/1/archive"><tr><td>x</td></tr></table>'],
+  ])('fetches nothing for %s', (_, html) => {
+    const root = document.createElement('div')
+    root.innerHTML = cleanNote(html)
+    expect(root.innerHTML).not.toMatch(/\/web\/|example\.org/)
+    expect(root.querySelector('video, audio, source, track, [poster], [background], [srcset]')).toBeNull()
+  })
+
+  it('keeps an image pasted into the note', () => {
+    const cleaned = cleanNote('<p><img src="data:image/png;base64,AAAA" alt="figure"></p>')
+
+    expect(cleaned).toContain('<img src="data:image/png;base64,AAAA" alt="figure">')
+  })
+
   it('answers an empty string for no note', () => {
     expect(cleanNote(undefined)).toBe('')
     expect(cleanNote('')).toBe('')
@@ -79,5 +100,9 @@ describe('cleaning a bibliography', () => {
     expect(cleanBibliography('<div class="csl-entry"><img src=x onerror="alert(1)"></div>')).not.toMatch(
       /onerror/i,
     )
+  })
+
+  it('fetches nothing for an image', () => {
+    expect(cleanBibliography('<div class="csl-entry"><img src="/web/libraries/1/archive"></div>')).not.toContain('/web/')
   })
 })

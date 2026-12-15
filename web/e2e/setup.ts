@@ -146,7 +146,9 @@ export default async function setup(): Promise<() => void> {
       parentItem: book,
       inPublications: true,
       // Whatever a client synced, including what it should not have.
-      note: '<p>The engine weaves algebraic patterns.</p><img src="x" onerror="window.__ran=1">',
+      note:
+        '<p>The engine weaves algebraic patterns.</p><img src="x" onerror="window.__ran=1">' +
+        '<img src="/web/auth/session"><video poster="/web/auth/session"></video>',
     },
     { itemType: 'attachment', linkMode: 'imported_file', title: 'A page', parentItem: book },
   ])
