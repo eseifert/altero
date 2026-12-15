@@ -796,6 +796,12 @@ class TestManyConnections:
         with http.websocket_connect(STREAM_PATH) as socket:
             assert receive(socket)[0]["event"] == "connected"
 
+    def test_an_address_is_not_limited_unless_the_operator_says(self) -> None:
+        """Behind a proxy whose headers are not believed, every client has its
+        address, and one limited to a few would leave the rest without live
+        updates, retrying in silence."""
+        assert Settings.model_fields["streaming_max_connections_per_address"].default == 0
+
     async def test_the_server_holds_only_so_many(
         self, account, app: FastAPI, http: TestClient, monkeypatch: pytest.MonkeyPatch
     ) -> None:

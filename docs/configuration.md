@@ -133,7 +133,7 @@ registration and account password forms read the configured minimum from
 | `ALTERO_RATE_LIMIT_WINDOW`   | `60`      | Length of that window, in seconds.                                                                                                                                                                                                    |
 | `ALTERO_FORWARDED_ALLOW_IPS` | *(empty)* | Proxies whose `X-Forwarded-For` and `X-Forwarded-Proto` may be believed, comma separated, or `*` for any peer. Only ever name a proxy that overwrites the header. See [Behind a reverse proxy](deployment.md#behind-a-reverse-proxy). |
 | `ALTERO_STREAMING_MAX_CONNECTIONS` | `1000` | Streaming connections held open at once. One more is closed with code 4429, and Zotero retries later. Zero disables the limit. |
-| `ALTERO_STREAMING_MAX_CONNECTIONS_PER_ADDRESS` | `20` | Streaming connections one client address may hold open, counted as the rate limiter counts addresses. Zotero opens one per client; raise this when many clients share an address. Zero disables the limit. |
+| `ALTERO_STREAMING_MAX_CONNECTIONS_PER_ADDRESS` | `0` | Streaming connections one client address may hold open, counted as the rate limiter counts addresses; zero disables the limit. Zotero opens one per client. Set it only when clients reach the server with their own addresses: behind a proxy not named in `ALTERO_FORWARDED_ALLOW_IPS`, or a shared NAT, all clients share one address, and those refused lose live updates without an error. |
 
 ## Retention
 

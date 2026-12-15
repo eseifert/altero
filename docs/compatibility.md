@@ -502,7 +502,7 @@ Served at `/stream`, not on a separate host, and the client is pointed at it wit
 
 - Close code **4400** for a message that is not JSON or asks for something unknown, continuing the documented 4403, 4409 and 4413.
 - At most **50 subscriptions per connection**. The documentation says a limit exists but not what it is; the desktop holds one.
-- **Connections are limited**, in all and per client address; see [configuration](configuration.md#rate-limiting-and-proxies). One over a limit is closed with **4429**, after which the desktop reconnects with its usual backoff.
+- **Connections are limited** in all, and per client address if the operator sets that limit; see [configuration](configuration.md#rate-limiting-and-proxies). One over a limit is closed with **4429**, after which the desktop reconnects with its usual backoff.
 - **`topicAdded`** goes only to subscriptions that named no topics. A client that chose its topics is not given new ones.
 - **A credential that stops working loses its subscriptions.** When a key is deleted, a token revoked or an account suspended, each of its topics is sent `topicRemoved` and the subscription ends: at once when this server made the change, otherwise within about a minute, as the credential is looked up again before the next event.
 - **A library that stops being readable is removed** from every subscription naming it, with `topicRemoved`: a group a member leaves, and for a connection without a key a group made private. The same timing applies.

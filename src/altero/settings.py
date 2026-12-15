@@ -173,13 +173,15 @@ class Settings(BaseSettings):
         ),
     )
     streaming_max_connections_per_address: int = Field(
-        default=20,
+        default=0,
         ge=0,
         description=(
             "Streaming connections one client address may hold open at once, "
-            "counted by the address the rate limiter uses. A Zotero client "
-            "opens one; raise this when many clients share an address. Zero "
-            "disables the limit."
+            "counted by the address the rate limiter uses. Zero, the default, "
+            "disables the limit: behind a proxy not named in forwarded_allow_ips "
+            "every client has the proxy's address, as has every client behind "
+            "one NAT, and a Zotero client refused here only retries, silently "
+            "without live updates. A Zotero client opens one."
         ),
     )
 
