@@ -53,6 +53,7 @@ gained a capability worth naming.
 - Escape LaTeX's special characters and balance braces in BibTeX and BibLaTeX exports, as Zotero's translators do.
 - Keep only inline images in a displayed note or bibliography, so showing one makes the reader's browser fetch nothing.
 - Drop data attributes from a displayed note other than those Zotero's note editor writes, so a note cannot act as a drop target.
+- Refuse browser-interface routes loaded as an image, stylesheet, script or media, except attachment files.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

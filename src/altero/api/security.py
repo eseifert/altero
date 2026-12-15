@@ -15,13 +15,20 @@ sandboxed document may not use a plugin and Chrome's PDF viewer is one -- the
 reader would see a refusal instead of the paper. PDF viewers run a document's
 own script apart from the page, if at all.
 
+The browser interface's own routes under ``/web`` answer its script and the
+reader's navigation, never markup: a page that names one as an image or a
+stylesheet would have the reader's browser ask it with the session cookie.
+Those requests are refused by what the browser says they are for, except an
+attachment's file, which the note editor shows as an image.
+
 Plain ASGI, like the other middleware here, so a large download is not relayed
 through a memory stream.
 """
 
 import re
 
-from starlette.datastructures import MutableHeaders
+from starlette.datastructures import Headers, MutableHeaders
+from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from altero.api.spa import MOUNT_PATH
@@ -60,6 +67,38 @@ DATA_POLICY = "sandbox"
 UNSANDBOXED = re.compile(r"application/pdf(?:\s*;\s*charset=[0-9a-z._-]+)?", re.IGNORECASE)
 
 
+#: ``Sec-Fetch-Dest`` values that mean markup is loading the address rather than
+#: the interface's script fetching it or the reader opening it.
+SUBRESOURCES = frozenset(
+    {
+        "audio",
+        "audioworklet",
+        "embed",
+        "font",
+        "image",
+        "manifest",
+        "object",
+        "paintworklet",
+        "script",
+        "serviceworker",
+        "sharedworker",
+        "style",
+        "track",
+        "video",
+        "worker",
+        "xslt",
+    }
+)
+
+
+def _embedded(scope: Scope) -> bool:
+    """Whether markup is loading one of the interface's routes."""
+    path: str = scope["path"]
+    if not path.startswith("/web/") or path.endswith("/file"):
+        return False
+    return Headers(scope=scope).get("sec-fetch-dest", "") in SUBRESOURCES
+
+
 def _interface(path: str) -> bool:
     """Whether ``path`` is the interface. The root serves its page too."""
     return path in ("/", MOUNT_PATH) or path.startswith(f"{MOUNT_PATH}/")
@@ -94,4 +133,8 @@ class SecurityHeadersMiddleware:
                         headers["Content-Security-Policy"] = DATA_POLICY
             await send(message)
 
+        if _embedded(scope):
+            refusal = JSONResponse({"detail": "Not loaded as a subresource"}, status_code=403)
+            await refusal(scope, receive, secured)
+            return
         await self.app(scope, receive, secured)

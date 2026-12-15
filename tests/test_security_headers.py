@@ -252,6 +252,48 @@ class TestTheApiIsData:
         assert "sandbox" in policy(response)
 
 
+class TestMarkupCannotDriveTheInterface:
+    """A page that embeds a ``/web`` address as an image or a stylesheet asks
+    with the reader's session; nothing the interface reads is loaded that way."""
+
+    @pytest.mark.parametrize(
+        "destination", ["image", "video", "audio", "style", "script", "object"]
+    )
+    async def test_a_subresource_is_refused(
+        self, client: httpx2.AsyncClient, destination: str
+    ) -> None:
+        from tests.test_web_routes import register
+
+        await register(client)
+        response = await client.get("/web/auth/session", headers={"Sec-Fetch-Dest": destination})
+
+        assert response.status_code == 403
+
+    @pytest.mark.parametrize("destination", [None, "empty", "document"])
+    async def test_a_fetch_or_a_page_is_answered(
+        self, client: httpx2.AsyncClient, destination: str | None
+    ) -> None:
+        from tests.test_web_routes import register
+
+        await register(client)
+        headers = {"Sec-Fetch-Dest": destination} if destination else {}
+        response = await client.get("/web/auth/session", headers=headers)
+
+        assert response.status_code == 200
+
+    async def test_a_note_image_is_answered(self, client: httpx2.AsyncClient) -> None:
+        """The note editor shows an image stored as an attachment by its file."""
+        from tests.test_web_routes import register
+
+        await register(client)
+        library = (await client.get("/web/libraries")).json()[0]["id"]
+        response = await client.get(
+            f"/web/libraries/{library}/items/ABCD2345/file", headers={"Sec-Fetch-Dest": "image"}
+        )
+
+        assert response.status_code == 404
+
+
 @pytest.fixture
 async def interface(  # type: ignore[no-untyped-def]
     settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch

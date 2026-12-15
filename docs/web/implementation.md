@@ -27,6 +27,11 @@ revalidation for the schema.
 Routes that require session CSRF protection compare the header with the
 cookie. A non-ASCII value in either field returns HTTP 403.
 
+Load `/web` routes with `fetch`, `EventSource` or navigation. A request whose
+`Sec-Fetch-Dest` says markup is loading it, such as an image, stylesheet,
+script or media element, returns HTTP 403. Attachment `/file` routes are the
+exception, because the note editor shows stored images through them.
+
 ## Browser support
 
 Keep the build target at ES2020, Safari 14 (including iOS 14.6), Chrome 87,
