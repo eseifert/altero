@@ -133,7 +133,7 @@ async def replace_setting(
     previous = library.version
     version = await writes.bump_library_version(session, library)
     saved = await settings_service.save_setting(
-        session, library, name, payload, version, permit=access
+        session, library, name, payload, version, permit=access, single=True
     )
     return await finish_write(session, saved is not None, previous, version)
 
@@ -145,13 +145,13 @@ async def delete_setting(
 ) -> Response:
     """Remove one setting."""
     library = await writes.lock_library(session, library)
-    expected = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
-    writes.check_library_version(library, expected, required=True)
-
     # ``permit`` reaches this lookup for the reason it reaches the tag rename's:
     # a confined credential sees no settings at all, so every name must answer
-    # 404 rather than 404 for an absent one and 403 for a stored one.
+    # 404 rather than 404 for an absent one and 403 for a stored one. Asked
+    # before the version, as upstream asks it.
     await settings_service.get_setting(session, library, name, permit=access)
+    expected = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
+    writes.check_library_version(library, expected, required=True)
     await _refuse_admin_only(session, library, access, [name])
     version = await writes.bump_library_version(session, library)
     await settings_service.delete_settings(session, library, [name], version, permit=access)

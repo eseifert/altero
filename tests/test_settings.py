@@ -155,6 +155,25 @@ class TestWriting:
 
         assert response.status_code == 412
 
+    async def test_a_version_for_a_setting_never_stored_is_refused(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        """Upstream's settings.test.js: only version 0 creates one."""
+        refused = await client.put(
+            "/users/1/settings/tagColors",
+            headers=JSON | {"If-Unmodified-Since-Version": "1"},
+            json={"value": TAG_COLORS},
+        )
+        created = await client.put(
+            "/users/1/settings/tagColors",
+            headers=JSON | {"If-Unmodified-Since-Version": "0"},
+            json={"value": TAG_COLORS},
+        )
+
+        assert refused.status_code == 412
+        assert refused.text == "Setting not found (expected version 1)"
+        assert created.status_code == 204
+
     async def test_creating_one_that_exists_is_refused_in_a_batch(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:
@@ -301,6 +320,16 @@ class TestDeleting:
 
         assert response.status_code == 204
         assert (await client.get("/users/1/settings/thing", headers=AUTH)).status_code == 404
+
+    async def test_deleting_one_never_stored_is_a_404(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        response = await client.delete(
+            "/users/1/settings/nonexistentSetting",
+            headers=AUTH | {"If-Unmodified-Since-Version": "0"},
+        )
+
+        assert response.status_code == 404
 
     async def test_deleting_without_a_version_is_rejected(
         self, client: httpx2.AsyncClient, library: Library

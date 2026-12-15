@@ -8,7 +8,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.db import chunked
-from altero.errors import InvalidInputError, NotFoundError
+from altero.errors import InvalidInputError, NotFoundError, PreconditionFailedError
 from altero.models import DeletedObjectType, GroupMember, Library, LibraryType, Setting
 from altero.services import groups
 from altero.services.auth import Access
@@ -156,6 +156,7 @@ async def save_setting(
     *,
     require_version: bool = False,
     permit: Access | None = None,
+    single: bool = False,
 ) -> Setting | None:
     """Create or replace one setting, returning ``None`` if it already held the value.
 
@@ -167,6 +168,11 @@ async def save_setting(
     A setting belongs to the library rather than to whoever wrote it -- tag
     colours are the one the desktop client uses -- so it follows the same rule
     as the collections and saved searches beside it.
+
+    Args:
+        single: Whether the setting is written on its own, by ``PUT``. A
+            version given for a setting never stored is refused either way,
+            as upstream refuses it: 412 on its own, 404 in a batch.
     """
     if permit is not None:
         permit.require_change_structure()
@@ -186,6 +192,10 @@ async def save_setting(
         select(Setting).where(Setting.library_id == library.id, Setting.name == name)
     )
     if setting is None:
+        supplied = payload.get("version")
+        if single and isinstance(supplied, int) and supplied > 0:
+            raise PreconditionFailedError(f"Setting not found (expected version {supplied})")
+        check_object_version(0, supplied, required=False, object_type="setting")
         setting = Setting(library_id=library.id, name=name)
         session.add(setting)
     else:
