@@ -624,7 +624,7 @@ Everything a client can set counts as a change: type, fields, creators and their
 
 Settings follow the same rule: a setting is changed only if its value differs, so `3` and `3.0` differ but `3` and `3` do not. A request that changes no setting answers 204 with the library version unchanged; in a batch, only the settings that changed get the new version.
 
-The current dataserver advances the library version for each object in a batch, even an unchanged one. altero advances it once per request that changes something. Object versions and the reported results still agree; only the library's version number can differ between the two servers.
+The current dataserver advances the library version for each object in a batch, even an unchanged one, and for every delete request, even one naming only objects, tags or settings that do not exist. altero advances it once per request that changes something; such a delete answers 204 with the library's version as it was. Object versions and the reported results still agree; only the library's version number can differ between the two servers.
 
 Two places skip this check, as on zotero.org: a single-object `PUT` or `PATCH`, which has no report to put the answer in, and the full-text batch.
 

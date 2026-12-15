@@ -1793,8 +1793,10 @@ async def delete_items(
     version: int,
     *,
     permit: Access | None = None,
-) -> None:
+) -> bool:
     """Remove items outright and record the deletions for ``/deleted``.
+
+    Returns whether any of them was there.
 
     Every named item is asked about before any of them goes, so a batch a
     restricted member is only partly entitled to takes none of it: the
@@ -1849,3 +1851,4 @@ async def delete_items(
         await _remove(
             session, library, {item_id: key for key, (item_id, _author) in found.items()}, version
         )
+    return bool(found)

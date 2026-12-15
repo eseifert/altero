@@ -178,8 +178,10 @@ async def delete_settings(
         )
     await _refuse_admin_only(session, library, access, names)
 
+    previous = library.version
     version = await writes.bump_library_version(session, library)
-    await settings_service.delete_settings(session, library, names, version, permit=access)
-    await session.commit()
-
-    return Response(status_code=204, headers=library_headers(version))
+    removed = await settings_service.delete_settings(
+        session, library, names, version, permit=access
+    )
+    # Names that no setting has delete nothing, and take no version for it.
+    return await finish_write(session, removed, previous, version)

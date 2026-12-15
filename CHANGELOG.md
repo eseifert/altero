@@ -71,6 +71,7 @@ gained a capability worth naming.
 - Refuse linked-file attachments in group libraries, which stop desktop sync there, as zotero.org does; browser copies skip them.
 - Give every item that carried a deleted tag a new version, so other desktops learn the tag is gone, as zotero.org does.
 - Refuse filing child notes and attachments into collections from the browser, which stopped desktop sync, and stop offering the drop.
+- Stop advancing the library version for deletes that name only items, collections, searches, tags or settings that do not exist.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

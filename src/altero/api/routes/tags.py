@@ -20,6 +20,7 @@ from altero.api.jsonbody import read_json
 from altero.api.responses import (
     AtomFeed,
     entry_response,
+    finish_write,
     library_headers,
     listing_response,
     not_modified,
@@ -408,8 +409,8 @@ async def delete_tags(
     if len(names) > writes.MAX_OBJECTS:
         raise RequestTooLargeError(f"Cannot delete more than {writes.MAX_OBJECTS} tags at a time")
 
+    previous = library.version
     version = await writes.bump_library_version(session, library)
-    await object_writes.delete_tags(session, library, names, version, permit=access)
-    await session.commit()
-
-    return Response(status_code=204, headers=library_headers(version))
+    removed = await object_writes.delete_tags(session, library, names, version, permit=access)
+    # Names that no tag has delete nothing, and take no version for it.
+    return await finish_write(session, removed, previous, version)

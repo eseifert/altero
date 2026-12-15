@@ -687,9 +687,10 @@ async def delete_items(
     if len(keys) > writes.MAX_OBJECTS:
         raise RequestTooLargeError(f"Cannot delete more than {writes.MAX_OBJECTS} items at a time")
 
+    previous = library.version
     version = await writes.bump_library_version(session, library)
     named = await groupactivity.name_items(session, library, keys)
-    await item_writes.delete_items(session, library, keys, version, permit=access)
+    removed = await item_writes.delete_items(session, library, keys, version, permit=access)
     await groupactivity.record(
         session,
         library,
@@ -698,6 +699,5 @@ async def delete_items(
         count=len(keys),
         objects=named,
     )
-    await session.commit()
-
-    return Response(status_code=204, headers=library_headers(version))
+    # Keys that name nothing delete nothing, and take no version for it.
+    return await finish_write(session, removed, previous, version)

@@ -344,11 +344,12 @@ async def delete_collections(
     version: int,
     *,
     permit: Access | None = None,
-) -> None:
-    """Remove collections and record the deletions."""
+) -> bool:
+    """Remove collections, record the deletions, and say whether any was there."""
     if permit is not None:
         permit.require_remove_structure()
 
+    removed = False
     for key in keys:
         collection = await session.scalar(
             select(Collection).where(Collection.library_id == library.id, Collection.key == key)
@@ -375,6 +376,8 @@ async def delete_collections(
         await shares.revoke_for_collections(session, [collection.id])
         await session.delete(collection)
         await record_deletion(session, library, DeletedObjectType.COLLECTION, key, version)
+        removed = True
+    return removed
 
 
 async def save_search(
@@ -487,11 +490,12 @@ async def delete_searches(
     version: int,
     *,
     permit: Access | None = None,
-) -> None:
-    """Remove saved searches and record the deletions."""
+) -> bool:
+    """Remove saved searches, record the deletions, and say whether any was there."""
     if permit is not None:
         permit.require_remove_structure()
 
+    removed = False
     for key in keys:
         search = await session.scalar(
             select(SavedSearch).where(SavedSearch.library_id == library.id, SavedSearch.key == key)
@@ -500,6 +504,8 @@ async def delete_searches(
             continue
         await session.delete(search)
         await record_deletion(session, library, DeletedObjectType.SEARCH, key, version)
+        removed = True
+    return removed
 
 
 #: Longest a tag name may be, which is the width of the column the dataserver
@@ -739,8 +745,10 @@ async def delete_tags(
     version: int,
     *,
     permit: Access | None = None,
-) -> None:
+) -> bool:
     """Remove tags by name, detaching them from every item first.
+
+    Returns whether any of them was there.
 
     A name may exist twice, once manual and once automatic, and deleting by name
     removes both.
@@ -755,6 +763,7 @@ async def delete_tags(
         permit.require_remove_structure()
 
     now = datetime.now(UTC).replace(tzinfo=None, microsecond=0)
+    any_removed = False
     for name in names:
         tags = await session.scalars(
             select(Tag).where(Tag.library_id == library.id, Tag.name == name)
@@ -773,3 +782,5 @@ async def delete_tags(
 
         if removed:
             await record_deletion(session, library, DeletedObjectType.TAG, name, version)
+            any_removed = True
+    return any_removed

@@ -557,6 +557,34 @@ class TestDeletingSeveralObjects:
         listing = query.split("?")[0]
         assert (await client.get(f"/users/1/{listing}", headers=AUTH)).json() == []
 
+    @pytest.mark.parametrize(
+        "query",
+        [
+            "items?itemKey=ZZZZ2345",
+            "collections?collectionKey=ZZZZ2345",
+            "searches?searchKey=ZZZZ2345",
+            "tags?tag=nowhere",
+            "settings?settingKey=tagColors",
+        ],
+    )
+    async def test_deleting_what_is_not_there_takes_no_version(
+        self, client: httpx2.AsyncClient, library: Library, query: str
+    ) -> None:
+        """A request that changes nothing must not send every client syncing."""
+        response = await client.delete(f"/users/1/{query}", headers=VERSIONED)
+
+        assert response.status_code == 204
+        assert response.headers["Last-Modified-Version"] == "10"
+        listing = await client.get("/users/1/items?format=versions", headers=AUTH)
+        assert listing.headers["Last-Modified-Version"] == "10"
+        assert (await client.get("/users/1/deleted?since=0", headers=AUTH)).json() == {
+            "collections": [],
+            "items": [],
+            "searches": [],
+            "settings": [],
+            "tags": [],
+        }
+
     async def test_tags_still_need_one(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:

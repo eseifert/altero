@@ -224,11 +224,12 @@ async def delete_settings(
     version: int,
     *,
     permit: Access | None = None,
-) -> None:
-    """Remove settings by name and record the deletions."""
+) -> bool:
+    """Remove settings by name, record the deletions, and say whether any was there."""
     if permit is not None:
         permit.require_remove_structure()
 
+    removed = False
     for name in names:
         setting = await session.scalar(
             select(Setting).where(Setting.library_id == library.id, Setting.name == name)
@@ -237,3 +238,5 @@ async def delete_settings(
             continue
         await session.delete(setting)
         await record_deletion(session, library, DeletedObjectType.SETTING, name, version)
+        removed = True
+    return removed

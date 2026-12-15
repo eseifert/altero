@@ -509,8 +509,8 @@ async def delete_collections(
             f"Cannot delete more than {writes.MAX_OBJECTS} collections at a time"
         )
 
+    previous = library.version
     version = await writes.bump_library_version(session, library)
-    await object_writes.delete_collections(session, library, keys, version, permit=access)
-    await session.commit()
-
-    return Response(status_code=204, headers=library_headers(version))
+    removed = await object_writes.delete_collections(session, library, keys, version, permit=access)
+    # Keys that name nothing delete nothing, and take no version for it.
+    return await finish_write(session, removed, previous, version)
