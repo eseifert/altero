@@ -10,8 +10,8 @@ from altero.models import FullText, Item, ItemField, Library
 from altero.services.auth import Access
 from altero.services.items import confined_to_collections, get_item
 
-#: Counts the client may report alongside the content. Only those it sends are
-#: stored, and only those stored are returned.
+#: Counts the client may report alongside the content. Only those it sent with
+#: the latest upload are stored, and only those stored are returned.
 STATISTICS = ("indexedChars", "totalChars", "indexedPages", "totalPages")
 
 #: The largest count a full-text column holds.
@@ -89,10 +89,13 @@ async def save_content(
         stored = FullText(item_id=item.id, library_id=library.id)
         session.add(stored)
 
+    # An upload replaces what was stored, as upstream's does: a count it
+    # leaves out is cleared rather than kept from the last one.
     stored.content = str(payload["content"])
     stored.version = version
     for name, column in _COLUMNS.items():
         value = payload.get(name)
+        setattr(stored, column, None)
         if value is not None:
             try:
                 number = int(value)

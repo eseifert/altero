@@ -72,6 +72,27 @@ class TestStoringContent:
         body = (await client.get("/users/1/items/AAAA2345/fulltext", headers=AUTH)).json()
         assert body["content"] == "second"
 
+    async def test_statistics_left_out_of_a_replacement_are_dropped(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """Upstream stores each upload whole: a PDF's page counts do not
+        survive text re-extracted with character counts instead."""
+        await make_item(session, library, key="AAAA2345", item_type="attachment")
+
+        await client.put(
+            "/users/1/items/AAAA2345/fulltext",
+            headers=JSON,
+            json={"content": "first", "indexedPages": 1, "totalPages": 2},
+        )
+        await client.put(
+            "/users/1/items/AAAA2345/fulltext",
+            headers=JSON,
+            json={"content": "second", "indexedChars": 6, "totalChars": 6},
+        )
+
+        body = (await client.get("/users/1/items/AAAA2345/fulltext", headers=AUTH)).json()
+        assert body == {"content": "second", "indexedChars": 6, "totalChars": 6}
+
     async def test_storing_advances_the_library_version(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:
