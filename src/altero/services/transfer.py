@@ -533,6 +533,38 @@ async def import_library(
     client that synced past that point will not notice what changed underneath
     it; see "After recreating the database" in docs/administration.md.
     """
+    stored: dict[str, int] = {}
+    try:
+        return await _restore(
+            session,
+            archive=archive,
+            storage_root=storage_root,
+            replace=replace,
+            into=into,
+            file_limit=file_limit,
+            stored=stored,
+        )
+    except BaseException:
+        # The files it brought into the store, which nothing references now
+        # that it failed: an archive's records are found malformed only once
+        # its files are stored, and a few hundred kilobytes of one left
+        # hundreds of megabytes behind. Done here rather than awaited, as a
+        # cancelled task should not have to wait for it.
+        storage.discard_stored(storage_root, stored)
+        raise
+
+
+async def _restore(
+    session: AsyncSession,
+    *,
+    archive: Path,
+    storage_root: Path,
+    replace: bool,
+    into: Library | None,
+    file_limit: int | None,
+    stored: dict[str, int],
+) -> Library:
+    """:func:`import_library`, recording in ``stored`` the files it brings into the store."""
     manifest = read_manifest(archive)
     await storelayout.ensure_current(session, storage_root)
 
@@ -588,6 +620,7 @@ async def import_library(
             storage_root,
             wanted={name for record in item_records if (name := _file_name(record))},
             limit=file_limit,
+            stored=stored,
         )
 
         library = await writes.lock_library(session, library)
@@ -985,6 +1018,7 @@ async def _unpack_files(
     *,
     wanted: set[str],
     limit: int | None = None,
+    stored: dict[str, int] | None = None,
 ) -> dict[str, tuple[str, bool]]:
     """Put every file the archive carries for an item into the store, by its own digest.
 
@@ -1014,7 +1048,7 @@ async def _unpack_files(
             raise RequestTooLargeError(f"A file in the archive is larger than {limit} bytes")
         try:
             with bundle.open(entry) as source:
-                digest = await storage.store_by_content(storage_root, source)
+                digest = await storage.store_by_content(storage_root, source, stored=stored)
         except _DAMAGED as error:
             # Nothing of it is kept: the store takes a file whole or not at all.
             raise InvalidInputError(f"The archive's {entry} is damaged") from error

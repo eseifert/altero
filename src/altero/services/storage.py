@@ -276,7 +276,9 @@ def stored_digest(upload: StorageUpload) -> str:
     return upload.zip_md5 or upload.md5
 
 
-async def store_by_content(root: Path, source: IO[bytes]) -> str:
+async def store_by_content(
+    root: Path, source: IO[bytes], *, stored: dict[str, int] | None = None
+) -> str:
     """:func:`receive_bytes` for a file read from ``source``. Returns its digest.
 
     For bytes whose name came from somebody else -- an archive's ``files/``
@@ -289,11 +291,17 @@ async def store_by_content(root: Path, source: IO[bytes]) -> str:
         while chunk := await asyncio.to_thread(source.read, WRITE_BUFFER_BYTES):
             yield chunk
 
-    md5, _ = await receive_bytes(root, chunks(), limit=1 << 62)
+    md5, _ = await receive_bytes(root, chunks(), limit=1 << 62, stored=stored)
     return md5
 
 
-async def receive_bytes(root: Path, chunks: AsyncIterator[bytes], *, limit: int) -> tuple[str, int]:
+async def receive_bytes(
+    root: Path,
+    chunks: AsyncIterator[bytes],
+    *,
+    limit: int,
+    stored: dict[str, int] | None = None,
+) -> tuple[str, int]:
     """Write bytes nobody described in advance into the store. Returns their digest and size.
 
     :func:`receive_file` for an upload with no authorization step before it,
@@ -308,6 +316,10 @@ async def receive_bytes(root: Path, chunks: AsyncIterator[bytes], *, limit: int)
     :func:`authorize` answers ``{"exists": 1}`` for them. The two are the same
     file -- or the held one is an archive of it, a snapshot, which is what the
     desktop asked to keep.
+
+    Args:
+        stored: Where to record bytes new to the store, by digest, with the
+            time they were written in nanoseconds, for :func:`discard_stored`.
 
     Raises:
         RequestTooLargeError: As soon as more than ``limit`` bytes arrive.
@@ -333,13 +345,40 @@ async def receive_bytes(root: Path, chunks: AsyncIterator[bytes], *, limit: int)
         path = file_path(root, md5)
         if await asyncio.to_thread(_reuse, path):
             _abandon(handle, staged)
+            if stored is not None and md5 in stored:
+                # Its own bytes again, which are no reuse by anybody else.
+                stored[md5] = path.stat().st_mtime_ns
         else:
             await asyncio.to_thread(path.parent.mkdir, parents=True, exist_ok=True)
             await asyncio.to_thread(_put_in_place, handle, staged, path)
+            if stored is not None:
+                stored[md5] = path.stat().st_mtime_ns
     except BaseException:
         _abandon(handle, staged)
         raise
     return md5, size
+
+
+def discard_stored(root: Path, stored: dict[str, int]) -> None:
+    """Remove the files :func:`receive_bytes` recorded in ``stored``, unless reused since.
+
+    For a request that stored them and then failed, so that nothing it wrote
+    references them. Another request may have reused one meanwhile, which
+    touches it: each is moved aside before its time is compared, and put back
+    if it changed, so a request reusing it either kept it or finds it gone and
+    sends its bytes again.
+    """
+    for digest, written in stored.items():
+        path = file_path(root, digest)
+        aside = path.with_name(f"{STAGING_PREFIX}{digest}")
+        try:
+            os.rename(path, aside)
+            if aside.stat().st_mtime_ns == written:
+                aside.unlink()
+            else:
+                os.replace(aside, path)
+        except OSError:
+            logger.warning("Could not remove %s", path)
 
 
 #: Characters the desktop takes out of a file name, and what it does with the rest.

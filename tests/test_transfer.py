@@ -43,7 +43,7 @@ from altero.models import (
     Setting,
     Tag,
 )
-from altero.services import storage, storelayout, transfer, writes
+from altero.services import storage, storagestats, storelayout, transfer, writes
 from altero.services.auth import get_library
 from altero.settings import Settings
 from tests.factories import (
@@ -516,9 +516,9 @@ class TestTheFilesAreCopiedWithoutTheLock:
         seen: list[bool] = []
         store = storage.store_by_content
 
-        async def watched(root: Path, source: Any) -> str:
+        async def watched(root: Path, source: Any, **named: Any) -> str:
             seen.append(_writable(tmp_path / "target.sqlite"))
-            return await store(root, source)
+            return await store(root, source, **named)
 
         monkeypatch.setattr(storage, "store_by_content", watched)
         await transfer.import_library(target_session, archive=archive, storage_root=target_storage)
@@ -831,6 +831,67 @@ class TestRestoringFiles:
         layout = {storelayout.MARKER, storelayout.LOCK}
         left = [path for path in target_storage.rglob("*") if path.is_file()]
         assert [path for path in left if path.name not in layout] == []
+
+    @staticmethod
+    def break_a_record(archive: Path, name: str) -> None:
+        """Rewrite ``archive`` with ``name``'s first record missing its key."""
+        with zipfile.ZipFile(archive) as bundle:
+            entries = {entry: bundle.read(entry) for entry in bundle.namelist()}
+        records = json.loads(entries[name])
+        del records[0]["key"]
+        entries[name] = json.dumps(records).encode()
+        with zipfile.ZipFile(archive, "w") as bundle:
+            for entry, body in entries.items():
+                bundle.writestr(entry, body)
+
+    async def test_a_restore_that_fails_takes_the_files_it_brought(
+        self, session: AsyncSession, tmp_path: Path, target: tuple[AsyncSession, Path]
+    ) -> None:
+        """Stored before the records were read, they were left behind with
+        nothing to reference them: a few hundred kilobytes of archive left
+        hundreds of megabytes."""
+        archive = await self.make_archive(session, tmp_path)
+        self.break_a_record(archive, "collections.json")
+        target_session, target_storage = target
+        await make_user(target_session, user_id=1, username="octocat")
+
+        with pytest.raises(KeyError):
+            await transfer.import_library(
+                target_session, archive=archive, storage_root=target_storage
+            )
+
+        assert storagestats.scan_store(target_storage) == {}
+        assert not list(target_storage.rglob(f"{storage.STAGING_PREFIX}*"))
+
+    async def test_a_restore_that_fails_keeps_files_it_found_there(
+        self, session: AsyncSession, tmp_path: Path, target: tuple[AsyncSession, Path]
+    ) -> None:
+        archive = await self.make_archive(session, tmp_path)
+        self.break_a_record(archive, "collections.json")
+        target_session, target_storage = target
+        await make_user(target_session, user_id=1, username="octocat")
+        await storelayout.ensure_current(target_session, target_storage)
+        digest = storage.file_digest(SNAPSHOT)
+        storage.store_file(target_storage, digest, SNAPSHOT)
+
+        with pytest.raises(KeyError):
+            await transfer.import_library(
+                target_session, archive=archive, storage_root=target_storage
+            )
+
+        assert storage.file_path(target_storage, digest).read_bytes() == SNAPSHOT
+
+    def test_a_file_reused_since_it_was_stored_is_kept(self, tmp_path: Path) -> None:
+        """Another upload of the same bytes, meanwhile, touched it to keep it."""
+        root = tmp_path / "store"
+        digest = storage.file_digest(SNAPSHOT)
+        storage.store_file(root, digest, SNAPSHOT)
+        path = storage.file_path(root, digest)
+
+        storage.discard_stored(root, {digest: path.stat().st_mtime_ns - 1})
+
+        assert path.read_bytes() == SNAPSHOT
+        assert not list(root.rglob(f"{storage.STAGING_PREFIX}*"))
 
     async def test_a_restored_file_is_kept_even_when_its_digest_disagrees(
         self,
