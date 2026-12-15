@@ -97,6 +97,7 @@ gained a capability worth naming.
 - Name the collection, saved search or setting in a refused version, which was always called an item.
 - Refuse a version given for a setting never stored, and answer 404 before 412 when deleting a missing one.
 - Report the object's version in `Last-Modified-Version` when refusing a stale write to one object with 412.
+- Refuse a write to one object whose `If-Unmodified-Since-Version` and body `version` disagree, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

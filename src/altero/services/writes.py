@@ -174,6 +174,24 @@ def parse_version_header(value: str | None) -> int | None:
         raise InvalidInputError("Invalid If-Unmodified-Since-Version value") from None
 
 
+def with_stated_version(payload: dict[str, Any], header: int | None) -> dict[str, Any]:
+    """Return a single object's body with the version its write states.
+
+    The version may come from ``If-Unmodified-Since-Version`` or from the
+    body's own ``version``. Given both, they have to agree, as upstream
+    requires: a write naming two versions does not say which it means.
+    """
+    if header is None:
+        return payload
+    stated = payload.get("version")
+    if stated is not None and str(stated) != str(header):
+        raise InvalidInputError(
+            "If-Unmodified-Since-Version value does not match JSON 'version' property "
+            f"({header} != {stated})"
+        )
+    return {**payload, "version": header}
+
+
 def check_library_version(library: Library, expected: int | None, *, required: bool) -> None:
     """Fail unless the library is still at the version the client last saw.
 

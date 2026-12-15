@@ -6,6 +6,7 @@ desktop application depends on them, so they are mirrored deliberately.
 """
 
 import logging
+from typing import Any
 
 import httpx2
 import pytest
@@ -359,6 +360,43 @@ class TestOneObjectsVersion:
 
         assert response.status_code == 412
         assert response.headers["Last-Modified-Version"] == "4"
+
+    @pytest.mark.parametrize(
+        ("path", "body"),
+        [
+            ("items/AAAA2345", {"title": "New"}),
+            ("collections/CCCC2345", {"name": "New"}),
+            ("searches/SSSS2345", {"name": "New"}),
+            ("settings/tagColors", {"value": [{"name": "a", "color": "#FF6666"}]}),
+        ],
+    )
+    async def test_a_header_and_body_that_disagree_are_refused(
+        self,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        library: Library,
+        path: str,
+        body: dict[str, Any],
+    ) -> None:
+        """Upstream's version.test.js: which version is meant is unclear, so
+        neither is taken, and no version is reported with the 400."""
+        await make_item(session, library, key="AAAA2345", version=4)
+        await make_collection(session, library, key="CCCC2345", version=4)
+        await make_search(session, library, key="SSSS2345", version=4)
+
+        # A setting is only ever written whole.
+        response = await client.request(
+            "PUT" if path.startswith("settings") else "PATCH",
+            f"/users/1/{path}",
+            headers=AUTH | {"If-Unmodified-Since-Version": "3"},
+            json=body | {"version": 4},
+        )
+
+        assert response.status_code == 400
+        assert response.text == (
+            "If-Unmodified-Since-Version value does not match JSON 'version' property (3 != 4)"
+        )
+        assert "Last-Modified-Version" not in response.headers
 
     async def test_reading_one_setting_reports_its_own_version(
         self, client: httpx2.AsyncClient, library: Library

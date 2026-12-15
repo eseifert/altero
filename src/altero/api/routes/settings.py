@@ -127,8 +127,8 @@ async def replace_setting(
     library = await writes.lock_library(session, library)
     await _refuse_admin_only(session, library, access, [name])
     header_version = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
-    if isinstance(payload, dict) and header_version is not None:
-        payload = {"version": header_version, **payload}
+    if isinstance(payload, dict):
+        payload = writes.with_stated_version(payload, header_version)
 
     previous = library.version
     version = await writes.bump_library_version(session, library)
