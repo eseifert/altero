@@ -247,6 +247,15 @@ async def test_current_timestamp_is_the_time_of_the_write(
     assert served[:4].isdigit()
 
 
+@pytest.mark.parametrize("name", ["dateAdded", "dateModified"])
+async def test_a_timestamp_with_an_offset_is_moved_to_utc(
+    client: httpx2.AsyncClient, library: Library, name: str
+) -> None:
+    body = await post(client, {"itemType": "book", name: "2014-02-05T01:30:00+02:00"})
+
+    assert body["successful"]["0"]["data"][name] == "2014-02-04T23:30:00Z"
+
+
 @pytest.mark.parametrize("given", ["yesterday", "2020-13-01", "2020-01-02T10:00"])
 async def test_an_access_date_that_is_not_a_date_is_refused(
     client: httpx2.AsyncClient, library: Library, given: str

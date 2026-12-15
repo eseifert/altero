@@ -85,6 +85,7 @@ gained a capability worth naming.
 - Mark trashed collections and saved searches `deleted: true` rather than `1`, as zotero.org does.
 - Read dates such as `Sept 18, 2012` and `5/2/2014` into `meta.parsedDate`, as zotero.org does.
 - Clear an attachment's `lastRead` when a write sets it to `null`, as zotero.org does.
+- Store a `dateAdded` or `dateModified` given with a UTC offset in UTC instead of dropping the offset.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

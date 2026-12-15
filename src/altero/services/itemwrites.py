@@ -190,13 +190,18 @@ def _parse_timestamp(value: Any, name: str) -> datetime | None:
 
     Clients round-trip their own ``dateAdded`` and ``dateModified``; dropping
     them would rewrite a library's history to the moment it was uploaded.
+    Timestamps are stored in UTC, so one given with an offset is moved there,
+    as upstream does.
     """
     if value is None or value == "":
         return None
     try:
-        return datetime.fromisoformat(str(value).replace("Z", "+00:00")).replace(tzinfo=None)
+        parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
     except ValueError:
         raise InvalidInputError(f"Invalid '{name}' value '{value}'") from None
+    if parsed.tzinfo is not None:
+        parsed = parsed.astimezone(UTC)
+    return parsed.replace(tzinfo=None)
 
 
 #: What PHP's ``trim`` strips, which is what upstream asks a name to be more than.

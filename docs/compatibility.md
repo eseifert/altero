@@ -218,7 +218,7 @@ If a write is refused with `Invalid field`, this is the first thing to check.
 
 ### Timestamps
 
-`dateAdded` and `dateModified` come from the client and are stored unchanged, so uploading an existing library keeps its history. `serverDateModified` is always the server's own time, so no client can reorder results by changing its own clock.
+`dateAdded` and `dateModified` come from the client and are stored unchanged, so uploading an existing library keeps its history. A time given with an offset, such as `+02:00`, is stored and served in UTC, as on zotero.org. `serverDateModified` is always the server's own time, so no client can reorder results by changing its own clock.
 
 ### Citations and bibliographies
 
