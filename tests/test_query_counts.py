@@ -17,7 +17,7 @@ from fastapi import FastAPI
 from sqlalchemy import event
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import Library, LibraryType
+from altero.models import ItemCreator, Library, LibraryType
 from altero.services.auth import get_library
 from tests.factories import make_api_key, make_collection, make_item, make_user, tag_item
 
@@ -88,6 +88,32 @@ class TestItemListings:
         assert len(ten_items) == len(one_item), (
             f"a page of ten cost {len(ten_items)} queries against {len(one_item)} for a page of one"
         )
+
+    async def test_creators_are_read_without_orm_objects(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        """A page of items with thousands of creators each spent seconds building them."""
+        creators = [
+            {"creatorType": "author", "firstName": "Ada", "lastName": "Lovelace"},
+            {"creatorType": "editor", "name": "Royal Society"},
+        ]
+        await client.post(
+            "/users/1/items", headers=AUTH, json=[{"itemType": "book", "creators": creators}] * 2
+        )
+        loaded: list[ItemCreator] = []
+
+        def record(target: ItemCreator, _context: Any) -> None:
+            loaded.append(target)
+
+        event.listen(ItemCreator, "load", record)
+        try:
+            body = (await client.get("/users/1/items", headers=AUTH)).json()
+        finally:
+            event.remove(ItemCreator, "load", record)
+
+        assert not loaded
+        assert [entry["data"]["creators"] for entry in body] == [creators, creators]
+        assert body[0]["meta"]["creatorSummary"] == "Lovelace and Royal Society"
 
     async def test_the_envelope_survives_batching(
         self, client: httpx2.AsyncClient, populated: Library

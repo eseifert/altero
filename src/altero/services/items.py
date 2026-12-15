@@ -4,11 +4,12 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum, auto
-from typing import Any
+from typing import Any, NamedTuple
 
 from sqlalchemy import ColumnElement, Select, and_, distinct, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute, aliased, lazyload
+from sqlalchemy.orm.attributes import set_committed_value
 
 from altero.db import CHUNK, all_of, chunked, id_list, ilike
 from altero.errors import InvalidInputError, NotFoundError
@@ -18,6 +19,7 @@ from altero.models import (
     CollectionItem,
     FullText,
     Item,
+    ItemCreator,
     ItemField,
     ItemTag,
     Library,
@@ -770,6 +772,8 @@ async def list_items(
     """Return one page of items, together with the total number of matches."""
     query = _as_published(query, scope)
     statement = await build_item_query(session, library, query, scope, key, permit=permit)
+    # Read by :func:`_read_creators` instead.
+    statement = statement.options(lazyload(Item.creators))
 
     by_author = await _has_authorship(session, library, query.sort)
 
@@ -783,7 +787,55 @@ async def list_items(
         objects = list(await session.scalars(paginate(order(statement), query)))
         total = await count_matches(session, statement, query, len(objects))
 
+    await _read_creators(session, objects)
     return Page(objects=objects, total=total, library_version=library.version)
+
+
+class ListedCreator(NamedTuple):
+    """A creator of a listed item, read as columns rather than as an :class:`ItemCreator`."""
+
+    position: int
+    creator_type: str
+    first_name: str | None
+    last_name: str | None
+    name: str | None
+
+    @property
+    def sort_name(self) -> str:
+        """Return the name used for display and for sorting by creator."""
+        return self.name or self.last_name or self.first_name or ""
+
+
+async def _read_creators(session: AsyncSession, items: Sequence[Item]) -> None:
+    """Give each of ``items`` its creators as :class:`ListedCreator` rows.
+
+    Building an ORM object for each creator was most of the time a page took,
+    and it ran on the event loop: fifty items with 5,000 creators each held
+    every other request for seconds. A listing only reads them, so they are
+    set as plain values and nothing tracks them. Only for read paths: the
+    session must not write these items afterwards.
+    """
+    creators: dict[int, list[ListedCreator]] = {item.id: [] for item in items}
+    if creators:
+        # On the connection, because the session would pass each row through
+        # the ORM's loading machinery too.
+        connection = await session.connection()
+        rows = await connection.execute(
+            select(
+                ItemCreator.item_id,
+                ItemCreator.position,
+                ItemCreator.creator_type,
+                ItemCreator.first_name,
+                ItemCreator.last_name,
+                ItemCreator.name,
+            )
+            .where(ItemCreator.item_id.in_(id_list(creators)))
+            .order_by(ItemCreator.item_id, ItemCreator.position)
+        )
+        for item_id, *values in rows.tuples():
+            creators[item_id].append(ListedCreator._make(values))
+    for item in items:
+        set_committed_value(item, "creators", creators[item.id])
 
 
 async def ordered_item_ids(
