@@ -56,6 +56,10 @@ class ConfirmationRequiredError(AlteroError):
         self.data = data
 
 
+class ConflictError(AlteroError):
+    """The object is in a state that no longer allows the request."""
+
+
 class ForbiddenError(AlteroError):
     """The credential does not grant the required access."""
 

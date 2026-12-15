@@ -14,10 +14,10 @@ been taken.
 import secrets
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.errors import InvalidInputError, NotFoundError
+from altero.errors import ConflictError, InvalidInputError, NotFoundError
 from altero.models import ApiKey, LoginSession, User
 from altero.services import streaming
 
@@ -129,13 +129,31 @@ async def approve_session(session: AsyncSession, token: str, api_key: ApiKey) ->
 
 
 async def cancel_session(session: AsyncSession, token: str) -> None:
-    """Mark a session cancelled, so the client stops waiting."""
-    login = await session.get(LoginSession, token)
-    if login is None:
-        return
-    login.status = CANCELLED
+    """Mark a pending session cancelled, so the client stops waiting.
+
+    Only a pending one, as upstream has it: a completed session has handed its
+    key over already, and calling it cancelled -- or telling a client that
+    has heard ``loginComplete`` that it was cancelled after all -- would leave
+    the key valid behind a session that said otherwise. The status is changed
+    only where it is still pending, so an approval committed in between is not
+    overwritten either.
+    """
+    if await session.get(LoginSession, token) is None:
+        raise NotFoundError("Login session not found")
+    result = await session.execute(
+        update(LoginSession)
+        .where(
+            LoginSession.token == token,
+            LoginSession.status == PENDING,
+            LoginSession.created >= _cutoff(),
+        )
+        .values(status=CANCELLED)
+        .execution_options(synchronize_session="fetch")
+    )
     await session.commit()
-    _announce(login.token, "loginCancelled", {"status": CANCELLED})
+    if not getattr(result, "rowcount", 0):
+        raise ConflictError("Login session already completed, expired, or cancelled")
+    _announce(token, "loginCancelled", {"status": CANCELLED})
 
 
 async def list_pending(session: AsyncSession) -> list[LoginSession]:

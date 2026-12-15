@@ -11,6 +11,7 @@ import httpx2
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from altero.errors import ConflictError
 from altero.services import admin, login
 from tests.factories import make_api_key, make_user
 
@@ -165,10 +166,51 @@ class TestLoginSession:
         assert (await client.delete(f"/keys/sessions/{token}")).status_code == 204
         assert (await client.get(f"/keys/sessions/{token}")).json() == {"status": "cancelled"}
 
-    async def test_cancelling_an_unknown_session_is_not_an_error(
-        self, client: httpx2.AsyncClient
+    async def test_cancelling_an_unknown_session_is_a_404(self, client: httpx2.AsyncClient) -> None:
+        # As upstream; the client accepts 204, 404 and 409 alike.
+        assert (await client.delete("/keys/sessions/nosuchtoken")).status_code == 404
+
+    async def test_a_completed_session_cannot_be_cancelled(
+        self, client: httpx2.AsyncClient, session: AsyncSession, user: None
     ) -> None:
-        assert (await client.delete("/keys/sessions/nosuchtoken")).status_code == 204
+        """The client already holds the key, so a cancellation would leave the
+        key valid while the session and its stream claimed otherwise."""
+        token = (await client.post("/keys/sessions")).json()["sessionToken"]
+        api_key = await admin.create_api_key(session, username="octocat", name="Zotero")
+        await login.approve_session(session, token, api_key)
+
+        response = await client.delete(f"/keys/sessions/{token}")
+
+        assert response.status_code == 409
+        assert (await client.get(f"/keys/sessions/{token}")).json()["status"] == "completed"
+
+    async def test_a_cancelled_session_cannot_be_cancelled_again(
+        self, client: httpx2.AsyncClient, user: None
+    ) -> None:
+        token = (await client.post("/keys/sessions")).json()["sessionToken"]
+        assert (await client.delete(f"/keys/sessions/{token}")).status_code == 204
+
+        assert (await client.delete(f"/keys/sessions/{token}")).status_code == 409
+
+    async def test_a_completed_session_announces_no_cancellation(
+        self,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        user: None,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        from altero.services import streaming
+
+        token = (await client.post("/keys/sessions")).json()["sessionToken"]
+        api_key = await admin.create_api_key(session, username="octocat", name="Zotero")
+        await login.approve_session(session, token, api_key)
+        published: list[object] = []
+        monkeypatch.setattr(streaming.broker, "publish", published.append)
+
+        with pytest.raises(ConflictError):
+            await login.cancel_session(session, token)
+
+        assert published == []
 
     async def test_a_session_may_name_the_account_it_expects(
         self, client: httpx2.AsyncClient, session: AsyncSession, user: None

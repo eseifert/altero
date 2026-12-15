@@ -33,6 +33,7 @@ gained a capability worth naming.
 - Stop filtering My Publications by tags or ordering it by dates its items are served without; order by version instead.
 - Store only a digest of each collection share link's token, as for invitations; existing links keep working.
 - Stop collection share links made by a suspended account from working until the account is re-enabled.
+- Refuse cancelling a desktop login that has already completed, with 409 as zotero.org, instead of announcing a cancellation.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

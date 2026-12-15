@@ -18,6 +18,7 @@ from starlette.responses import JSONResponse, PlainTextResponse, Response
 from altero.errors import (
     AlteroError,
     ConfirmationRequiredError,
+    ConflictError,
     ForbiddenError,
     InvalidInputError,
     InvalidParentError,
@@ -57,6 +58,7 @@ STATUS_CODES: dict[type[AlteroError], int] = {
     MissingObjectError: 409,
     InvalidParentError: 409,
     ConfirmationRequiredError: 409,
+    ConflictError: 409,
     PreconditionFailedError: 412,
     RequestTooLargeError: 413,
     PreconditionRequiredError: 428,

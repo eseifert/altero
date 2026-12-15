@@ -318,7 +318,9 @@ Viewing an archived snapshot, through `file/view` or in the browser, shows the a
 
 The desktop creates a login session with `POST /keys/sessions`, opens its
 `loginURL`, and polls until approved. A completed response includes `apiKey`,
-`userID`, `username`, `displayName` and `emails`.
+`userID`, `username`, `displayName` and `emails`. As on zotero.org, only a
+pending session can be cancelled: cancelling a completed, expired or cancelled
+one answers 409, an unknown one 404.
 
 Approval in altero requires fresh identity confirmation before issuing a
 long-lived key. The key includes group access so the client does not mistake
