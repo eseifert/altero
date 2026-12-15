@@ -100,7 +100,15 @@ class RegistrationLimitError(AlteroError):
 
 
 class PreconditionFailedError(AlteroError):
-    """The library changed since the version the client last saw."""
+    """The library changed since the version the client last saw.
+
+    ``version`` is the object's own, when one object was found newer than the
+    client said: upstream reports it in ``Last-Modified-Version``.
+    """
+
+    def __init__(self, message: str, *, version: int | None = None) -> None:
+        super().__init__(message)
+        self.version = version
 
 
 class PreconditionRequiredError(AlteroError):

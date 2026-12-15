@@ -126,6 +126,9 @@ async def handle_domain_error(request: Request, exc: Exception) -> Response:
         if isinstance(exc, (LoginBackoffError, RegistrationLimitError))
         else None
     )
+    if isinstance(exc, PreconditionFailedError) and exc.version is not None:
+        # One object newer than the client said: upstream reports its version.
+        headers = {"Last-Modified-Version": str(exc.version)}
     return _reply(
         request, exc.message, status_for(exc), headers=headers, data=getattr(exc, "data", None)
     )

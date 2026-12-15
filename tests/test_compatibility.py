@@ -340,6 +340,26 @@ class TestOneObjectsVersion:
         assert response.status_code == 200
         assert response.headers["Last-Modified-Version"] == "4"
 
+    @pytest.mark.parametrize(
+        "path", ["items/AAAA2345", "collections/CCCC2345", "searches/SSSS2345"]
+    )
+    async def test_a_stale_write_to_one_reports_its_version(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library, path: str
+    ) -> None:
+        """Upstream's version.test.js: the client learns what it is behind."""
+        await make_item(session, library, key="AAAA2345", version=4)
+        await make_collection(session, library, key="CCCC2345", version=4)
+        await make_search(session, library, key="SSSS2345", version=4)
+
+        response = await client.patch(
+            f"/users/1/{path}",
+            headers=AUTH | {"If-Unmodified-Since-Version": "3"},
+            json={"title" if path.startswith("items") else "name": "New"},
+        )
+
+        assert response.status_code == 412
+        assert response.headers["Last-Modified-Version"] == "4"
+
     async def test_reading_one_setting_reports_its_own_version(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:

@@ -248,7 +248,8 @@ def check_object_version(
     if not isinstance(supplied, int) or supplied < current:
         raise PreconditionFailedError(
             f"{object_type.capitalize()} has been modified since specified version "
-            f"(expected {supplied}, found {current})"
+            f"(expected {supplied}, found {current})",
+            version=current,
         )
 
 
