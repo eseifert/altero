@@ -76,26 +76,3 @@ async def test_nor_does_a_group_s_roster(
     )
 
     assert response.status_code == 404
-
-
-@pytest.mark.parametrize(
-    ("user_id", "status"), [(True, 400), (1.0, 400), (HUGE, 404), (2**31, 404)]
-)
-async def test_a_member_is_named_by_an_id_a_column_can_hold(
-    client: httpx2.AsyncClient, session: AsyncSession, user_id: object, status: int
-) -> None:
-    """``True`` is an ``int`` to Python, and named user 1."""
-    await factories.make_user(session, user_id=1, username="ada")
-    await factories.make_user(session, user_id=2, username="bob")
-    await factories.make_api_key(
-        session,
-        key=ADMIN["Zotero-API-Key"],
-        user_id=2,
-        all_groups_read=True,
-        all_groups_write=True,
-    )
-    await factories.make_group(session, group_id=100, owner_id=2)
-
-    response = await client.post("/groups/100/users", headers=ADMIN, json={"userID": user_id})
-
-    assert response.status_code == status

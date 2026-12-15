@@ -9,7 +9,7 @@ async def groups(run: AcceptanceRun) -> None:
     response = await run.request("POST", "/groups", json={"name": "Acceptance Group"})
     group_id = response.json()["id"]
     prefix = f"/groups/{group_id}"
-    await run.request("POST", prefix + "/users", json={"userID": 2})
+    await run.add_member(group_id, 2)
 
     async def phase(name, operations=(), **options):
         return await run.phase(
@@ -82,7 +82,7 @@ async def groups(run: AcceptanceRun) -> None:
     assert {item["key"] for item in (await run.request("GET", prefix + "/items")).json()} == {
         "GRNP2345"
     }
-    await run.request("POST", prefix + "/users", json={"userID": 2})
+    await run.add_member(group_id, 2)
     returned = await phase("B")
     permissions(returned, editable=True, files_editable=True)
     await run.converged(returned, await phase("A"), prefix)

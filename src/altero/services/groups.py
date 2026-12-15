@@ -285,7 +285,7 @@ async def set_role(session: AsyncSession, library: Library, user: User, role: st
 
     member = await membership(session, library, user.id)
     if member is None:
-        raise NotFoundError(f"'{user.username}' is not a member of this group")
+        raise NotFoundError("Not a member of this group")
     if group.owner_id == user.id and role != "admin":
         raise InvalidInputError("The owner of a group is always an administrator")
 
@@ -307,7 +307,7 @@ async def set_permission(
     """
     member = await membership(session, library, user.id)
     if member is None:
-        raise NotFoundError(f"'{user.username}' is not a member of this group")
+        raise NotFoundError("Not a member of this group")
 
     _check_permission(member.role, permission)
     member.permission = permission
@@ -330,7 +330,7 @@ async def remove_member(session: AsyncSession, library: Library, user: User) -> 
 
     member = await membership(session, library, user.id)
     if member is None:
-        raise NotFoundError(f"'{user.username}' is not a member of this group")
+        raise NotFoundError("Not a member of this group")
 
     await session.delete(member)
     streaming.note_access_change(session.sync_session, user.id)
@@ -531,12 +531,11 @@ async def _transfer(
     if not isinstance(new_owner_id, int):
         raise InvalidInputError("'owner' must be a user id")
 
-    successor = await session.get(User, new_owner_id)
-    if successor is None:
-        raise NotFoundError("No such user")
-
-    member = await membership(session, library, successor.id)
-    if member is None:
+    # Membership first, and the same refusal for an id nobody holds: the owner
+    # learns nothing about accounts outside the group.
+    member = await membership(session, library, new_owner_id)
+    successor = await session.get(User, new_owner_id) if member is not None else None
+    if member is None or successor is None:
         raise InvalidInputError("A group can only be handed to one of its members")
 
     member.role = "admin"

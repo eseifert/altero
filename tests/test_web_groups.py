@@ -167,6 +167,26 @@ class TestGroups:
         )
         assert group["numMembers"] == 1
 
+    async def test_a_stranger_and_a_missing_account_look_alike(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """Otherwise the answer names whoever holds an id."""
+        await factories.make_user(session, user_id=2, username="grace", display_name="Grace")
+        group = (await ada.post("/web/groups", json={"name": "Engine"}, headers=csrf(ada))).json()
+
+        for method, body in (("PUT", {"role": "admin"}), ("DELETE", None)):
+            stranger, missing = [
+                await ada.request(
+                    method,
+                    f"/web/groups/{group['id']}/members/{user_id}",
+                    json=body,
+                    headers=csrf(ada),
+                )
+                for user_id in (2, 99)
+            ]
+            assert (stranger.status_code, stranger.text) == (missing.status_code, missing.text)
+            assert "grace" not in stranger.text
+
     async def test_creating_one_needs_the_csrf_token(self, ada: httpx2.AsyncClient) -> None:
         """The whole point of the token: a page on another origin can make the
         browser send the cookie but cannot read it."""

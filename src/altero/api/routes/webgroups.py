@@ -391,7 +391,7 @@ async def set_member_role(
 
     subject = await session.get(User, member_id)
     if subject is None:
-        raise NotFoundError("No such user")
+        raise NotFoundError("Not a member of this group")
     if body.role is None and body.permission is None:
         raise InvalidInputError("Nothing to change")
 
@@ -428,7 +428,7 @@ async def remove_member(
 
     subject = await session.get(User, member_id)
     if subject is None:
-        raise NotFoundError("No such user")
+        raise NotFoundError("Not a member of this group")
 
     library = await writes.lock_library(session, library)
     await groups.remove_member(session, library, subject)

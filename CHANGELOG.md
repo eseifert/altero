@@ -28,6 +28,7 @@ gained a capability worth naming.
 - Refuse a login session whose `userID` is not a user id with 400, instead of failing with 500.
 - Answer an id in a path past what the database can hold with 404, instead of 500, in the browser and group rosters.
 - Refuse `"userID": true` when adding a group member, which added user 1, and answer an id past the database with 404.
+- Invite group members by email through `POST /groups/<id>/users`; nobody joins a group without accepting an invitation.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

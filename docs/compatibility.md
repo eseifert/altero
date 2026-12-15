@@ -647,7 +647,9 @@ zotero.org has endpoints for creating, editing and deleting groups and adding me
 
 altero serves the same paths for ordinary users, with an **API key** and **JSON** in the shape `GET /groups/<id>` already returns, so what was read can be sent back. Inventing a separate administrator credential would have meant a second kind of credential on a server whose permissions are otherwise per library.
 
-`PUT` replaces and `PATCH` updates, as for items. A `PUT` without a `type` makes the group private, the safe default. `POST /groups/<id>/users` adds a member by `userID` or `username`.
+`PUT` replaces and `PATCH` updates, as for items. A `PUT` without a `type` makes the group private, the safe default.
+
+**Members are invited, never added.** `POST /groups/<id>/users` takes an `email`, with optional `role` and `permission`, and sends the same invitation as the browser, within the same limits. It answers `202` with the invitation; the person joins only when they accept it. A `userID` or `username` is refused, because adding an account outright needs no consent from it. The answer does not say whether the address belongs to an account, and member and owner changes answer an id outside the group as they answer an id nobody holds. An operator adds an account directly with `altero group member`.
 
 | To                                       | You need                                        |
 |------------------------------------------|-------------------------------------------------|
@@ -655,7 +657,7 @@ altero serves the same paths for ordinary users, with an **API key** and **JSON*
 | Read one                                 | membership, or a public group                   |
 | Write items to one                       | membership, plus the group's editing setting    |
 | Upload files to one                      | membership, plus the group's file setting       |
-| Change its details, add or remove members | to be an administrator of the group             |
+| Change its details, invite or remove members | to be an administrator of the group         |
 | Leave                                    | nothing but your own decision                   |
 | Hand it over, delete it                  | to be its owner                                 |
 

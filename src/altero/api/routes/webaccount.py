@@ -154,7 +154,7 @@ def _serialise_notification(record: Notification) -> dict:
     }
 
 
-async def _serialise_invitation(session: AsyncSession, record: Invitation) -> dict:
+async def serialise_invitation(session: AsyncSession, record: Invitation) -> dict:
     library = await session.get(Library, record.library_id)
     inviter = await session.get(User, record.invited_by)
     return {
@@ -510,7 +510,7 @@ async def list_notifications(
                 for entry in await notifications.list_for(session, user, limit=limit)
             ],
             "invitations": [
-                await _serialise_invitation(session, entry)
+                await serialise_invitation(session, entry)
                 for entry in await invitations.pending_for_user(session, user)
             ],
         }
@@ -552,7 +552,7 @@ async def accept_invitation(
 ) -> Response:
     record = await _invitation_or_404(session, invitation_id)
     await invitations.accept(session, record, user)
-    return JSONResponse({"invitation": await _serialise_invitation(session, record)})
+    return JSONResponse({"invitation": await serialise_invitation(session, record)})
 
 
 @router.post("/invitations/{invitation_id}/decline")
@@ -561,7 +561,7 @@ async def decline_invitation(
 ) -> Response:
     record = await _invitation_or_404(session, invitation_id)
     await invitations.decline(session, record, user)
-    return JSONResponse({"invitation": await _serialise_invitation(session, record)})
+    return JSONResponse({"invitation": await serialise_invitation(session, record)})
 
 
 @router.post("/libraries/{library_id}/invitations", status_code=201)
@@ -584,11 +584,8 @@ async def invite_to_library(
     if library is None:
         raise NotFoundError("No such library")
 
-    # Asked first, so somebody who may not invite cannot spend an address's
-    # budget and keep the group's real invitation from reaching it.
-    await invitations.require_admin(session, library, user)
-    await invitations.reserve_mail(session, inviter=user, email=body.email)
-    record, token = await invitations.invite_with_token(
+    record = await send_invitation(
+        request,
         session,
         library=library,
         inviter=user,
@@ -596,14 +593,44 @@ async def invite_to_library(
         role=body.role,
         permission=body.permission,
     )
+    return JSONResponse(
+        {"invitation": await serialise_invitation(session, record)}, status_code=201
+    )
+
+
+async def send_invitation(
+    request: Request,
+    session: AsyncSession,
+    *,
+    library: Library,
+    inviter: User,
+    email: str,
+    role: str,
+    permission: str,
+) -> Invitation:
+    """Invite ``email`` and mail the link, within both budgets.
+
+    Shared with ``POST /groups/<id>/users``, so that the API adds members the
+    one way the browser does: by an invitation somebody has to accept.
+    """
+    # Asked first, so somebody who may not invite cannot spend an address's
+    # budget and keep the group's real invitation from reaching it.
+    await invitations.require_admin(session, library, inviter)
+    await invitations.reserve_mail(session, inviter=inviter, email=email)
+    record, token = await invitations.invite_with_token(
+        session,
+        library=library,
+        inviter=inviter,
+        email=email,
+        role=role,
+        permission=permission,
+    )
 
     base = request.app.state.settings.public_url.rstrip("/")
     await request.app.state.mailer.send(
-        _invitation_message(record, library, user, f"{base}/app/invitations#token={token}")
+        _invitation_message(record, library, inviter, f"{base}/app/invitations#token={token}")
     )
-    return JSONResponse(
-        {"invitation": await _serialise_invitation(session, record)}, status_code=201
-    )
+    return record
 
 
 def _invitation_message(record: Invitation, library: Library, inviter: User, link: str):  # type: ignore[no-untyped-def]
@@ -636,7 +663,7 @@ async def list_library_invitations(
     return JSONResponse(
         {
             "invitations": [
-                await _serialise_invitation(session, entry)
+                await serialise_invitation(session, entry)
                 for entry in await invitations.pending_for_library(session, library)
             ]
         }

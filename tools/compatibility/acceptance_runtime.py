@@ -8,8 +8,8 @@ from pathlib import Path
 import httpx2
 from sqlalchemy import select
 
-from altero.models import Library, User
-from altero.services import websessions
+from altero.models import Library, LibraryType, User
+from altero.services import admin, websessions
 from tools.compatibility.desktop import prepare_profile, run_phase
 from tools.compatibility.runtime import TestServer
 
@@ -46,6 +46,20 @@ class AcceptanceRun:
             )
         response.raise_for_status()
         return response
+
+    async def add_member(self, group_id: int, user_id: int) -> None:
+        """Put an account into a group as an operator does; the API only invites."""
+        assert self.server.session_factory is not None
+        async with self.server.session_factory() as session:
+            library = await session.scalar(
+                select(Library).where(
+                    Library.type == LibraryType.GROUP, Library.owner_id == group_id
+                )
+            )
+            user = await session.get(User, user_id)
+            assert library is not None
+            assert user is not None
+            await admin.add_group_member(session, library, username=user.username)
 
     @asynccontextmanager
     async def browser(self) -> AsyncGenerator[httpx2.AsyncClient]:

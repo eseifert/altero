@@ -28,9 +28,10 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
 from altero import serializers
-from altero.api.deps import MAX_ID, ApiKeyDep, BaseUrlDep, LibraryDep, PathId, SessionDep
+from altero.api.deps import ApiKeyDep, BaseUrlDep, LibraryDep, PathId, SessionDep
 from altero.api.jsonbody import read_json
 from altero.api.responses import library_headers, object_response
+from altero.api.routes.webaccount import send_invitation, serialise_invitation
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
 from altero.models import (
     Group,
@@ -378,65 +379,57 @@ async def list_group_users(
     )
 
 
-async def _named_user(session: AsyncSession, payload: dict[str, Any]) -> User:
-    """Return the account a membership request names.
-
-    By id or by username: a caller holding a key knows its own user id, and one
-    working from a list of people knows their names.
-    """
-    if (user_id := payload.get("userID")) is not None:
-        # A boolean is an int to Python, and `true` named user 1.
-        if isinstance(user_id, bool) or not isinstance(user_id, int):
-            raise InvalidInputError("'userID' must be a user id")
-        user = await session.get(User, user_id) if 0 < user_id <= MAX_ID else None
-    elif (username := payload.get("username")) is not None:
-        if not isinstance(username, str):
-            raise InvalidInputError("'username' must be a string")
-        from sqlalchemy import select
-
-        user = await session.scalar(select(User).where(User.username == username))
-    else:
-        raise InvalidInputError("Either 'userID' or 'username' is required")
-
-    if user is None:
-        raise NotFoundError("No such user")
-    return user
-
-
-@router.post("/groups/{group_id}/users", status_code=201)
-async def add_group_user(
+@router.post("/groups/{group_id}/users", status_code=202)
+async def invite_group_user(
     request: Request,
     session: SessionDep,
     library: LibraryDep,
     api_key: ApiKeyDep,
 ) -> Response:
-    """Add somebody to the group. Administrators only.
+    """Invite somebody to the group. Administrators only.
 
-    Adding an account outright rather than inviting it. The invitation flow the
-    web interface uses is the one for an address that may not have an account
-    here yet; this is the direct form, and it is why only an administrator can
-    reach it.
+    By address, exactly as the browser invites: the same budgets, the same mail,
+    and nobody is a member until they accept. Naming an account by id or
+    username is refused rather than looked up. Adding one outright let anybody
+    -- anybody can make a group -- put any account into a library its "all
+    groups" key would then sync, and the answer told them the username behind
+    every id.
+
+    The answer is the same whether or not the address belongs to an account.
     """
-    await _admin(session, library, api_key)
+    inviter = await _admin(session, library, api_key)
     payload = await read_json(request)
     if not isinstance(payload, dict):
         raise InvalidInputError("Uploaded data must be a JSON object")
+    email = payload.get("email")
+    if not isinstance(email, str) or not email.strip():
+        raise InvalidInputError("'email' is required: members are invited, and join by accepting")
 
-    user = await _named_user(session, payload)
-    library = await writes.lock_library(session, library)
-    member = await groups.add_member(
+    record = await send_invitation(
+        request,
         session,
-        library,
-        user,
-        str(payload.get("role", "member")),
-        str(payload.get("permission", MemberPermission.INHERIT.value)),
+        library=library,
+        inviter=inviter,
+        email=email,
+        role=str(payload.get("role", "member")),
+        permission=str(payload.get("permission", MemberPermission.INHERIT.value)),
     )
-    version = await writes.bump_library_version(session, library)
-    await session.commit()
-
     return JSONResponse(
-        _member_payload(user, member), status_code=201, headers=library_headers(version)
+        {"invitation": await serialise_invitation(session, record)},
+        status_code=202,
+        headers=library_headers(library.version),
     )
+
+
+async def _member(session: AsyncSession, library: Library, member_id: int) -> User:
+    """Return the member ``member_id`` names.
+
+    The same answer for an account outside the group as for an id nobody holds,
+    which would otherwise tell an administrator the username behind any id.
+    """
+    if await groups.membership(session, library, member_id) is None:
+        raise NotFoundError("Not a member of this group")
+    return await auth.get_user(session, member_id)
 
 
 @router.put("/groups/{group_id}/users/{member_id}")
@@ -453,7 +446,7 @@ async def set_group_user_role(
     if not isinstance(payload, dict) or not {"role", "permission"} & set(payload):
         raise InvalidInputError("'role' or 'permission' is required")
 
-    user = await auth.get_user(session, member_id)
+    user = await _member(session, library, member_id)
     library = await writes.lock_library(session, library)
 
     # Role first, because promoting somebody clears their permission: a request
@@ -489,7 +482,7 @@ async def remove_group_user(
     if key.user_id != member_id:
         await groups.require_admin(session, library, key.user_id)
 
-    user = await auth.get_user(session, member_id)
+    user = await _member(session, library, member_id)
     library = await writes.lock_library(session, library)
     await groups.remove_member(session, library, user)
     version = await writes.bump_library_version(session, library)

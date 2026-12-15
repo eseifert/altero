@@ -6,7 +6,7 @@ from tools.compatibility.acceptance_runtime import AcceptanceRun
 async def partial_failures(run: AcceptanceRun) -> None:
     group_id = (await run.request("POST", "/groups", json={"name": "Partial results"})).json()["id"]
     prefix = f"/groups/{group_id}"
-    await run.request("POST", prefix + "/users", json={"userID": 2})
+    await run.add_member(group_id, 2)
 
     async def phase(name, operations=(), **options):
         user_id = 1 if name == "A" else 2

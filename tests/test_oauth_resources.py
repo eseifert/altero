@@ -828,7 +828,7 @@ class TestReadingAndWriting:
 
         response = await client.post(
             "/groups/42/users",
-            json={"userID": library.user_id, "role": "member"},
+            json={"email": "someone@example.org", "role": "member"},
             headers=bearer(tokens["access_token"]),
         )
 

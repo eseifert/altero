@@ -8,12 +8,27 @@ the rules are the whole of the protection: a group is a library, and who may
 restructure one is the same question as who may read it.
 """
 
+from datetime import UTC, datetime
+
 import httpx2
 import pytest
+from fastapi import FastAPI
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import Collection, Group, GroupMember, Item, Library, LibraryType, Tag
+from altero.models import (
+    Collection,
+    Group,
+    GroupMember,
+    Invitation,
+    Item,
+    Library,
+    LibraryType,
+    Tag,
+    User,
+)
+from altero.services import admin, invitations
+from altero.services.mail import Message
 from tests import factories
 
 ALICE = "AliceKeyAliceKeyAliceKey"
@@ -42,6 +57,134 @@ async def make(client: httpx2.AsyncClient, **payload: object) -> dict:
     response = await client.post("/groups", json=payload, headers=AS_ALICE)
     assert response.status_code == 201, response.text
     return response.json()
+
+
+async def join(session: AsyncSession, group: dict, username: str, role: str = "member") -> None:
+    """Make somebody a member the way an operator does, without an invitation."""
+    library = await session.scalar(
+        select(Library).where(Library.type == LibraryType.GROUP, Library.owner_id == group["id"])
+    )
+    assert library is not None
+    await admin.add_group_member(session, library, username=username, role=role)
+
+
+async def confirm_address(session: AsyncSession, user_id: int, email: str) -> None:
+    user = await session.get(User, user_id)
+    assert user is not None
+    user.email = email
+    user.email_verified = datetime.now(UTC).replace(tzinfo=None)
+    await session.commit()
+
+
+class Mailbox:
+    def __init__(self) -> None:
+        self.messages: list[Message] = []
+
+    async def send(self, message: Message) -> bool:
+        self.messages.append(message)
+        return True
+
+
+class TestInviting:
+    """Nobody joins a group without accepting.
+
+    Adding an account outright let the administrator of any group -- and anybody
+    can make one -- put any account into it, where a key granting "all groups"
+    would sync it, and hand the group to them. Members are invited by address,
+    as in the browser, and join when they accept.
+    """
+
+    @pytest.fixture(autouse=True)
+    def mailbox(self, app: FastAPI) -> Mailbox:
+        app.state.mailer = Mailbox()
+        return app.state.mailer
+
+    @pytest.mark.parametrize("named", [{"username": "bob"}, {"userID": 2}])
+    async def test_an_account_cannot_be_added_without_accepting(
+        self, people, client: httpx2.AsyncClient, named: dict
+    ) -> None:
+        group = await make(client)
+
+        response = await client.post(f"/groups/{group['id']}/users", json=named, headers=AS_ALICE)
+
+        assert response.status_code == 400
+        assert "bob" not in response.text
+        assert (await client.get(f"/groups/{group['id']}", headers=AS_BOB)).status_code == 404
+
+    async def test_an_address_is_invited(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession, mailbox: Mailbox
+    ) -> None:
+        await confirm_address(session, 2, "bob@example.org")
+        group = await make(client)
+
+        response = await client.post(
+            f"/groups/{group['id']}/users",
+            json={"email": "bob@example.org", "permission": "read"},
+            headers=AS_ALICE,
+        )
+
+        assert response.status_code == 202
+        assert response.json()["invitation"]["permission"] == "read"
+        assert [message.to for message in mailbox.messages] == ["bob@example.org"]
+        assert (await client.get(f"/groups/{group['id']}", headers=AS_BOB)).status_code == 404
+
+        invitation = await session.scalar(select(Invitation))
+        assert invitation is not None
+        bob = await session.get(User, 2)
+        assert bob is not None
+        await invitations.accept(session, invitation, bob)
+        assert (await client.get(f"/groups/{group['id']}", headers=AS_BOB)).status_code == 200
+
+    async def test_the_answer_does_not_say_whether_an_address_has_an_account(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        await confirm_address(session, 2, "bob@example.org")
+        group = await make(client)
+
+        def shape(response: httpx2.Response) -> tuple:
+            body = response.json()["invitation"]
+            return response.status_code, sorted(body), body["role"], body["status"]
+
+        known, unknown = [
+            await client.post(
+                f"/groups/{group['id']}/users", json={"email": address}, headers=AS_ALICE
+            )
+            for address in ("bob@example.org", "nobody@example.org")
+        ]
+
+        assert shape(known) == shape(unknown)
+
+    async def test_a_member_is_not_invited_again(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """The administrator can see the roster, so saying so tells them nothing."""
+        await confirm_address(session, 2, "bob@example.org")
+        group = await make(client)
+        await join(session, group, "bob")
+
+        again = await client.post(
+            f"/groups/{group['id']}/users", json={"email": "bob@example.org"}, headers=AS_ALICE
+        )
+
+        assert again.status_code == 400
+
+    @pytest.mark.parametrize(("method", "body"), [("PUT", {"role": "admin"}), ("DELETE", None)])
+    async def test_a_stranger_and_a_missing_account_look_alike(
+        self, people, client: httpx2.AsyncClient, method: str, body: dict | None
+    ) -> None:
+        """Otherwise the answer names whoever holds an id."""
+        group = await make(client)
+
+        answers = [
+            await client.request(
+                method, f"/groups/{group['id']}/users/{user_id}", json=body, headers=AS_ALICE
+            )
+            for user_id in (2, 99)
+        ]
+
+        assert answers[0].status_code == answers[1].status_code == 404
+        assert answers[0].text == answers[1].text
+        assert "bob" not in answers[0].text
 
 
 class TestCreating:
@@ -162,11 +305,11 @@ class TestMembership:
         assert (await client.get(f"/groups/{group['id']}", headers=AS_BOB)).status_code == 404
         assert (await client.get(f"/groups/{group['id']}/items", headers=AS_BOB)).status_code == 403
 
-    async def test_a_member_reads_and_writes(self, people, client: httpx2.AsyncClient) -> None:
+    async def test_a_member_reads_and_writes(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
         group = await make(client)
-        await client.post(
-            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
-        )
+        await join(session, group, "bob")
 
         assert (await client.get(f"/groups/{group['id']}", headers=AS_BOB)).status_code == 200
         written = await client.post(
@@ -176,49 +319,23 @@ class TestMembership:
         )
         assert written.json()["successful"]
 
-    async def test_a_member_can_be_named_by_id(self, people, client: httpx2.AsyncClient) -> None:
-        group = await make(client)
-
-        response = await client.post(
-            f"/groups/{group['id']}/users", json={"userID": 2}, headers=AS_ALICE
-        )
-
-        assert response.status_code == 201
-        assert response.json()["username"] == "bob"
-
-    async def test_only_an_administrator_may_add_somebody(
-        self, people, client: httpx2.AsyncClient
+    async def test_only_an_administrator_may_invite_somebody(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
     ) -> None:
         group = await make(client)
-        await client.post(
-            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
-        )
+        await join(session, group, "bob")
 
         response = await client.post(
-            f"/groups/{group['id']}/users", json={"username": "carol"}, headers=AS_BOB
+            f"/groups/{group['id']}/users", json={"email": "carol@example.org"}, headers=AS_BOB
         )
 
         assert response.status_code == 403
 
-    async def test_adding_the_same_person_twice_is_refused(
-        self, people, client: httpx2.AsyncClient
+    async def test_a_role_can_be_changed(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
     ) -> None:
         group = await make(client)
-        await client.post(
-            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
-        )
-
-        again = await client.post(
-            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
-        )
-
-        assert again.status_code == 400
-
-    async def test_a_role_can_be_changed(self, people, client: httpx2.AsyncClient) -> None:
-        group = await make(client)
-        await client.post(
-            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
-        )
+        await join(session, group, "bob")
 
         response = await client.put(
             f"/groups/{group['id']}/users/2", json={"role": "admin"}, headers=AS_ALICE
@@ -246,25 +363,25 @@ class TestMembership:
 
         assert response.status_code == 400
 
-    async def test_anybody_may_remove_themselves(self, people, client: httpx2.AsyncClient) -> None:
+    async def test_anybody_may_remove_themselves(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
         """Leaving is not an administrative act. A member who had to ask is in
         a group they cannot get out of."""
         group = await make(client)
-        await client.post(
-            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
-        )
+        await join(session, group, "bob")
 
         left = await client.delete(f"/groups/{group['id']}/users/2", headers=AS_BOB)
 
         assert left.status_code == 204
         assert (await client.get(f"/groups/{group['id']}", headers=AS_BOB)).status_code == 404
 
-    async def test_a_member_cannot_remove_another(self, people, client: httpx2.AsyncClient) -> None:
+    async def test_a_member_cannot_remove_another(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
         group = await make(client)
         for name in ("bob", "carol"):
-            await client.post(
-                f"/groups/{group['id']}/users", json={"username": name}, headers=AS_ALICE
-            )
+            await join(session, group, name)
 
         response = await client.delete(f"/groups/{group['id']}/users/3", headers=AS_BOB)
 
@@ -280,12 +397,10 @@ class TestMembership:
 
 class TestPolicy:
     async def test_editing_can_be_reserved_for_administrators(
-        self, people, client: httpx2.AsyncClient
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
     ) -> None:
         group = await make(client, libraryEditing="admins")
-        await client.post(
-            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
-        )
+        await join(session, group, "bob")
 
         assert (await client.get(f"/groups/{group['id']}/items", headers=AS_BOB)).status_code == 200
         refused = await client.post(
@@ -296,14 +411,12 @@ class TestPolicy:
         assert refused.status_code == 403
 
     async def test_file_uploads_have_a_policy_of_their_own(
-        self, people, client: httpx2.AsyncClient
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
     ) -> None:
         """A group can let members add items and still keep the attachments --
         which is where the disk goes -- to its administrators."""
         group = await make(client, fileEditing="admins")
-        await client.post(
-            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
-        )
+        await join(session, group, "bob")
         created = await client.post(
             f"/groups/{group['id']}/items",
             json=[{"itemType": "attachment", "linkMode": "imported_file", "title": "x"}],
@@ -405,12 +518,10 @@ class TestMetadata:
         assert response.headers["Last-Modified-Version"] == str(group["version"] + 1)
 
     async def test_only_an_administrator_may_write(
-        self, people, client: httpx2.AsyncClient
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
     ) -> None:
         group = await make(client)
-        await client.post(
-            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
-        )
+        await join(session, group, "bob")
 
         response = await client.patch(
             f"/groups/{group['id']}", json={"name": "Bobs"}, headers=AS_BOB
@@ -440,12 +551,10 @@ class TestMetadata:
 
 class TestOwnership:
     async def test_the_owner_can_hand_the_group_on(
-        self, people, client: httpx2.AsyncClient
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
     ) -> None:
         group = await make(client)
-        await client.post(
-            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
-        )
+        await join(session, group, "bob")
 
         response = await client.patch(f"/groups/{group['id']}", json={"owner": 2}, headers=AS_ALICE)
 
@@ -453,13 +562,11 @@ class TestOwnership:
         members = (await client.get(f"/groups/{group['id']}/users", headers=AS_BOB)).json()
         assert {entry["id"]: entry["role"] for entry in members}[2] == "admin"
 
-    async def test_another_administrator_cannot(self, people, client: httpx2.AsyncClient) -> None:
+    async def test_another_administrator_cannot(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
         group = await make(client)
-        await client.post(
-            f"/groups/{group['id']}/users",
-            json={"username": "bob", "role": "admin"},
-            headers=AS_ALICE,
-        )
+        await join(session, group, "bob", role="admin")
 
         response = await client.patch(f"/groups/{group['id']}", json={"owner": 2}, headers=AS_BOB)
 
@@ -474,6 +581,18 @@ class TestOwnership:
 
         assert response.status_code == 400
 
+    async def test_a_stranger_and_a_missing_account_look_alike(
+        self, people, client: httpx2.AsyncClient
+    ) -> None:
+        group = await make(client)
+
+        stranger, missing = [
+            await client.patch(f"/groups/{group['id']}", json={"owner": owner}, headers=AS_ALICE)
+            for owner in (3, 99)
+        ]
+
+        assert (stranger.status_code, stranger.text) == (missing.status_code, missing.text)
+
 
 class TestDeleting:
     async def test_the_owner_deletes_it(self, people, client: httpx2.AsyncClient) -> None:
@@ -483,14 +602,10 @@ class TestDeleting:
         assert (await client.get(f"/groups/{group['id']}", headers=AS_ALICE)).status_code == 404
 
     async def test_an_administrator_who_does_not_own_it_cannot(
-        self, people, client: httpx2.AsyncClient
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
     ) -> None:
         group = await make(client)
-        await client.post(
-            f"/groups/{group['id']}/users",
-            json={"username": "bob", "role": "admin"},
-            headers=AS_ALICE,
-        )
+        await join(session, group, "bob", role="admin")
 
         assert (await client.delete(f"/groups/{group['id']}", headers=AS_BOB)).status_code == 403
 
@@ -524,12 +639,10 @@ class TestDeleting:
         assert await session.get(Library, library_id) is None
 
     async def test_it_disappears_from_the_members_group_list(
-        self, people, client: httpx2.AsyncClient
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
     ) -> None:
         group = await make(client)
-        await client.post(
-            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
-        )
+        await join(session, group, "bob")
 
         await client.delete(f"/groups/{group['id']}", headers=AS_ALICE)
 
