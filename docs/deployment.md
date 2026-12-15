@@ -117,6 +117,13 @@ Some older upgrades rebuild search indexes or rename stored files. Allow time
 and free disk space. A rollback may require restoring **both** the database and
 storage backup; running an older image alone is not a recovery plan.
 
+Roll back by restoring that backup, not with `alembic downgrade`: not every
+migration can be undone. Collection share links are stored only as digests of
+their addresses, and a database taken back past the migration that made them so
+keeps the digests, which an older release reads as addresses: every share link
+made before the rollback stops working. Links made after the backup was taken
+are lost with the backup either way.
+
 ### Update PostgreSQL within a major version
 
 The database has its own security updates; pulling only the altero image leaves
