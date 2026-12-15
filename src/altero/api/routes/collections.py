@@ -35,7 +35,13 @@ from altero.api.routes.items import (
     render_key_listing,
     render_page,
 )
-from altero.errors import InvalidInputError, PreconditionRequiredError, RequestTooLargeError
+from altero.errors import (
+    InvalidInputError,
+    NotFoundError,
+    PreconditionRequiredError,
+    RequestTooLargeError,
+)
+from altero.keys import is_valid_key
 from altero.models import ActivityKind, Collection, Library
 from altero.query import (
     NAMED_SORT_FIELDS,
@@ -431,6 +437,12 @@ async def _write_single(
     *,
     replace: bool,
 ) -> Response:
+    # As for items and saved searches: an invalid key is a 404 before anything
+    # else, and a valid one that names nothing is created, as upstream's
+    # "create object by PUT" has it.
+    if not is_valid_key(collection_key):
+        raise NotFoundError("Collection not found")
+
     payload = await read_json(request)
     if not isinstance(payload, dict):
         raise InvalidInputError("Uploaded data must be a JSON object")
@@ -440,7 +452,6 @@ async def _write_single(
         payload = {"version": header_version, **payload}
 
     library = await writes.lock_library(session, library)
-    await collections_service.get_collection(session, library, collection_key, permit=access)
     previous = library.version
     version = await writes.bump_library_version(session, library)
     saved = await object_writes.save_collection(

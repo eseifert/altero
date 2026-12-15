@@ -236,6 +236,35 @@ class TestCollectionWrites:
         assert created["data"]["parentCollection"] is False
         assert created["version"] == 11
 
+    @pytest.mark.parametrize("method", ["PUT", "PATCH"])
+    async def test_one_is_created_by_its_key_at_version_0(
+        self, client: httpx2.AsyncClient, library: Library, method: str
+    ) -> None:
+        """As items and saved searches are (object.test.js "should create object
+        by PUT", version.test.js "... patch missing object with version 0")."""
+        response = await client.request(
+            method,
+            "/users/1/collections/AAAA2345",
+            headers=JSON | {"If-Unmodified-Since-Version": "0"},
+            json={"name": "Fiction"},
+        )
+
+        assert response.status_code == 204, response.text
+        assert response.headers["Last-Modified-Version"] == "11"
+        created = (await client.get("/users/1/collections/AAAA2345", headers=AUTH)).json()
+        assert created["data"]["name"] == "Fiction"
+
+    async def test_one_named_by_key_at_a_later_version_is_404(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        response = await client.patch(
+            "/users/1/collections/AAAA2345",
+            headers=JSON | {"If-Unmodified-Since-Version": "5"},
+            json={"name": "Fiction"},
+        )
+
+        assert response.status_code == 404
+
     async def test_a_nested_collection_is_created(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:

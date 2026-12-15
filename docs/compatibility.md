@@ -601,7 +601,7 @@ In a `POST` to `/items`, `/collections` or `/searches`:
 
 **An entry with a version above 0 must name an existing object.** If the object is gone, that entry fails with 404, even if it is complete. The desktop needs the 404 to settle an edit made against an object deleted elsewhere; recreating the object silently would undo the deletion. New objects use version 0 or no version.
 
-**An entry naming a `key` must state its `version` when the request does not.** Without `If-Unmodified-Since-Version`, such an entry fails alone with 428, whether or not the object exists, as on zotero.org; a new one states version 0. An entry without a key needs neither. The desktop always sends the header. A single-object `PUT` or `PATCH` to an existing object needs one of the two.
+**An entry naming a `key` must state its `version` when the request does not.** Without `If-Unmodified-Since-Version`, such an entry fails alone with 428, whether or not the object exists, as on zotero.org; a new one states version 0. An entry without a key needs neither. The desktop always sends the header. A single-object `PUT` or `PATCH` to an existing object needs one of the two; one with version 0 to a key nothing has creates the object there, a collection as well as an item or a saved search.
 
 This is the desktop's normal way of uploading: it remembers the last synced copy of each object and sends only the difference. Two common cases:
 

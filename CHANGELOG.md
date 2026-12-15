@@ -76,6 +76,7 @@ gained a capability worth naming.
 - Keep who created a deleted group item when it is created again under its key, as zotero.org does.
 - Delete an attachment's `lastPageIndex` page position with it, for every member of a group, as zotero.org does.
 - Answer 428 for a batch entry that names a key without a version when the request sends no `If-Unmodified-Since-Version`, as zotero.org does.
+- Create a collection by `PUT` or `PATCH` to a new key at version 0, as items and saved searches already were.
 
 ## [1.0.0-rc.5] — 2026-12-05
 
