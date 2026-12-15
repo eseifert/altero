@@ -75,10 +75,13 @@ async def list_tags(
     *,
     item_scope: Select[Any] | None = None,
     permit: Access | None = None,
+    name: str | None = None,
 ) -> Page[TagSummary]:
     """Return one page of tags.
 
     Args:
+        name: The name every tag listed must have, exactly. A manual and an
+            automatic tag may share one.
         item_scope: A ``SELECT`` of item ids the tags must be attached to. When
             omitted, every tag in the library is considered.
         permit: What the caller may see. A tag has no existence apart from the
@@ -94,6 +97,8 @@ async def list_tags(
         filters.append(Tag.version > query.since)
     if (names := _named(query)) is not None:
         filters.append(Tag.name.in_(names))
+    if name is not None:
+        filters.append(Tag.name == name)
     dialect = session.get_bind().dialect.name
     if (name_filter := _name_filter(query, dialect=dialect)) is not None:
         filters.append(name_filter)

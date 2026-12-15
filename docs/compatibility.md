@@ -207,6 +207,7 @@ All three matter because this is how a sync downloads changed objects: by key, i
 These were confirmed against a live library.
 
 - **A tag has no version of its own.** Its envelope is `{tag, links, meta}`, with `type` and `numItems` in `meta`. Clients learn tag versions from `format=versions`.
+- **`tags/<name>` is a listing.** It answers with every tag of that name, as a list or an Atom feed: a manual and an automatic tag may share a name, and each is a tag of its own.
 - **`meta` leaves out what does not apply.** `creatorSummary` is absent without creators, `parsedDate` without a date, and a child attachment's `meta` is `{}`. `numChildren` is always present. A summary reads `Smith`, `Smith and Myers` or `Ranganathan et al.`; `parsedDate` contains only the parts present, such as `2016` or `2018-05`. Dates are read as zotero.org reads them: `Sept 18, 2012` is `2012-09-18`, `5/2/2014` is month first, and a date whose year is not written in full, such as `5/2/14`, has none.
 - **A write response shows each object as it was just written.** A parent created in the same batch as its children reports the `numChildren` it had at that moment, as on zotero.org.
 - **Error messages name the object**: `Item does not exist`, `Collection not found`, `Search not found`, `Invalid itemType 'bogus'`, `Invalid 'sort' value 'bogus'`.
@@ -484,7 +485,7 @@ Served at `/stream`, not on a separate host, and the client is pointed at it wit
 
 ### Atom
 
-`format=atom` is served for items, collections, saved searches and tags, both for lists and single objects. `content` chooses what goes inside: `html` by default, or `json`, `bib`, `citation`, `csljson`, an export format, `none`, or several at once. The shapes were copied from zotero.org.
+`format=atom` is served for items, collections, saved searches and tags, both for lists and single objects; a tag's name is a feed, as its JSON is a list. `content` chooses what goes inside: `html` by default, or `json`, `bib`, `citation`, `csljson`, an export format, `none`, or several at once. The shapes were copied from zotero.org.
 
 As on zotero.org, a request that names no `format` is answered in Atom when it gives `content`, or when its `Accept` header lists `application/atom+xml` on its own, without a quality value. A feed of items is sorted by `dateAdded` unless `sort` says otherwise; JSON is sorted by `dateModified`.
 

@@ -186,7 +186,7 @@ class TestTags:
 
         assert response.status_code == 200
         if path == "/tags/shared":
-            assert response.json()["meta"]["numItems"] == 2
+            assert response.json()[0]["meta"]["numItems"] == 2
         else:
             assert {tag["tag"]: tag["meta"]["numItems"] for tag in response.json()} == {
                 "shared": 2,
@@ -225,7 +225,26 @@ class TestTags:
         response = await client.get("/users/1/tags/fiction", headers=AUTH)
 
         assert response.status_code == 200
-        assert response.json()["tag"] == "fiction"
+        assert [tag["tag"] for tag in response.json()] == ["fiction"]
+
+    async def test_a_name_is_every_tag_of_that_name(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """Upstream answers with a listing: a manual and an automatic tag may
+        share a name, and each is its own tag."""
+        one = await make_item(session, library, key="AAAA2345")
+        two = await make_item(session, library, key="BBBB2345")
+        await tag_item(session, library, one, "fiction")
+        await tag_item(session, library, two, "fiction", tag_type=1)
+        await tag_item(session, library, two, "Fiction")
+
+        response = await client.get("/users/1/tags/fiction", headers=AUTH)
+
+        assert sorted((tag["tag"], tag["meta"]["type"]) for tag in response.json()) == [
+            ("fiction", 0),
+            ("fiction", 1),
+        ]
+        assert response.headers["Total-Results"] == "2"
 
     async def test_an_unknown_tag_is_a_404(
         self, client: httpx2.AsyncClient, library: Library

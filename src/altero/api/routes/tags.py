@@ -20,19 +20,16 @@ from altero.api.deps import (
 from altero.api.jsonbody import read_json
 from altero.api.responses import (
     AtomFeed,
-    entry_response,
     finish_write,
     library_headers,
     listing_response,
     not_modified,
-    object_response,
 )
 from altero.errors import InvalidInputError, RequestTooLargeError
 from altero.models import Item, Library
 from altero.query import (
     ITEM_SORT_FIELDS,
     OBJECT_FORMATS,
-    SINGLE_NAMED_FORMATS,
     TAG_SORT_FIELDS,
     Format,
     ListQuery,
@@ -66,9 +63,10 @@ def _tag_feed(
     page: Page[TagSummary],
     library: Library,
     base_url: str,
+    describes: str,
 ) -> AtomFeed:
     return AtomFeed(
-        describes="Tags",
+        describes=describes,
         author=atom.author_for(library, base_url),
         entries=tuple(
             atom.tag_entry(envelope, query.content, updated=_updated(summary))
@@ -84,6 +82,7 @@ def _render_tags(
     page: Page[TagSummary],
     library: Library,
     base_url: str,
+    describes: str = "Tags",
 ) -> Response:
     """Render a page of tags in the requested format."""
     objects: list[Any] = []
@@ -96,7 +95,7 @@ def _render_tags(
         if query.response_format is Format.JSON:
             objects = envelopes
         else:
-            feed = _tag_feed(query, envelopes, page, library, base_url)
+            feed = _tag_feed(query, envelopes, page, library, base_url, describes)
 
     return listing_response(
         request,
@@ -150,18 +149,22 @@ async def get_tag(
     access: AccessDep,
     base_url: BaseUrlDep,
 ) -> Response:
-    query = tag_query(request, SINGLE_NAMED_FORMATS, listing=False)
-    summary = await tags_service.get_tag(session, library, tag_name, permit=access)
-    envelope = serializers.tag(summary.name, summary.type, summary.num_items, library, base_url)
+    """List the tags with one name.
 
-    if query.response_format is Format.ATOM:
-        return entry_response(
-            atom.tag_entry(envelope, query.content, updated=_updated(summary)),
-            atom.author_for(library, base_url),
-            library.version,
-        )
+    A listing, as upstream answers it: a manual and an automatic tag may share
+    a name, and each is a tag of its own. The other tag parameters apply.
+    """
+    query = tag_query(request)
+    if (response := not_modified(request, library.version)) is not None:
+        return response
 
-    return object_response(envelope, library.version)
+    # Not found only when no tag has the name, as upstream decides it before
+    # the other parameters are applied.
+    await tags_service.get_tag(session, library, tag_name, permit=access)
+    page = await tags_service.list_tags(session, library, query, permit=access, name=tag_name)
+    # Upstream's curly quotes, character for character.
+    describes = f"Tags matching \u2018{tag_name}\u2019"
+    return _render_tags(request, query, page, library, base_url, describes)
 
 
 @router.patch("/users/{user_id}/tags/{tag_name}")
