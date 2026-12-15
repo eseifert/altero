@@ -503,7 +503,7 @@ async def play_item_file(
     request: Request,
     session: SessionDep,
     sso_only: SsoOnlyDep,
-    session_id: int,
+    session_id: PathId,
     library_id: PathId,
     expires: int,
     signature: str,

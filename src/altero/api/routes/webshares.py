@@ -545,7 +545,7 @@ async def download_shared_file(
 async def show_shared_file(
     request: Request,
     session: SessionDep,
-    share_id: int,
+    share_id: PathId,
     expires: int,
     signature: str,
     item_key: str,

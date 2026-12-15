@@ -31,7 +31,10 @@ def test_every_id_in_a_path_is_held_to_the_range() -> None:
         for route in importlib.import_module(f"{routes.__name__}.{module.name}").router.routes
         if isinstance(route, APIRoute)
         for param in route.dependant.path_params
-        if param.field_info.annotation is int
+        # An id is looked up in a column; a number that is only compared, as
+        # a signed address's expiry is, can be as large as it likes.
+        if param.name.endswith("id")
+        and param.field_info.annotation is int
         and param.field_info.metadata != list(typing.get_args(PathId)[1:])
     ]
 
@@ -76,3 +79,16 @@ async def test_nor_does_a_group_s_roster(
     )
 
     assert response.status_code == 404
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        f"/web/shared-files/{HUGE}/1/signature/ABCD2345/file",
+        f"/web/library-files/{HUGE}/1/1/signature/ABCD2345/file",
+    ],
+)
+async def test_a_signed_file_address_names_an_id_a_column_can_hold(
+    client: httpx2.AsyncClient, path: str
+) -> None:
+    assert (await client.get(path)).status_code == 404
