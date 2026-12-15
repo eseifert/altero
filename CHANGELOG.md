@@ -77,6 +77,7 @@ gained a capability worth naming.
 - Delete an attachment's `lastPageIndex` page position with it, for every member of a group, as zotero.org does.
 - Answer 428 for a batch entry that names a key without a version when the request sends no `If-Unmodified-Since-Version`, as zotero.org does.
 - Create a collection by `PUT` or `PATCH` to a new key at version 0, as items and saved searches already were.
+- Read the deprecated `order` and `newer` parameters as `sort` and `since`, as zotero.org still does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

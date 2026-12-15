@@ -161,6 +161,31 @@ class TestParameterQuirks:
         assert query.sort == "dateModified"
         assert query.direction is Direction.ASCENDING
 
+    @pytest.mark.parametrize(
+        ("params", "sort", "direction"),
+        [
+            # `order` is API v2's name for `sort`, still read as `sort` in v3.
+            ([("order", "title")], "title", Direction.ASCENDING),
+            # ... with the direction it used to be paired with moved across.
+            ([("order", "dateAdded"), ("sort", "asc")], "dateAdded", Direction.ASCENDING),
+            # A direction given as `order` is a direction, whatever `sort` says.
+            ([("sort", "dateAdded"), ("order", "asc")], "dateAdded", Direction.ASCENDING),
+        ],
+    )
+    async def test_order_is_the_deprecated_name_for_sort(
+        self, params: list[tuple[str, str]], sort: str, direction: Direction
+    ) -> None:
+        query = parse_list_query(params, sort_fields=ITEM_SORT_FIELDS)
+
+        assert (query.sort, query.direction) == (sort, direction)
+
+    async def test_newer_is_the_deprecated_name_for_since(self) -> None:
+        query = parse_list_query([("newer", "5")], sort_fields=ITEM_SORT_FIELDS)
+        assert query.since == 5
+
+        query = parse_list_query([("newer", "5"), ("since", "7")], sort_fields=ITEM_SORT_FIELDS)
+        assert query.since == 7
+
     async def test_sort_asc_is_accepted_over_http(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:

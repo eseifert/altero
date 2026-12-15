@@ -104,7 +104,7 @@ INCLUDE_VALUES = frozenset({"data", "bib", "citation", "csljson", "none"}) | {
 
 #: Parameters that describe a page of results and so cannot apply to a
 #: bibliography, which is one rendered document.
-_PAGING_PARAMS = ("sort", "direction", "start", "limit", "order")
+_PAGING_PARAMS = ("sort", "direction", "start", "limit")
 
 
 class QuickSearchMode(StrEnum):
@@ -390,6 +390,21 @@ def parse_list_query(
         )
     single = {name: value for name, value in params}
     repeated = [value for name, value in params if name == "tag"]
+
+    # `order` and `newer` are API v2's names for `sort` and `since`, still read
+    # in v3 as upstream reads them: an `order` that is a direction sets the
+    # direction, any other is the sort, taking along a direction that was
+    # passed as `sort`; `newer` yields to an explicit `since`.
+    if "order" in single:
+        order = single.pop("order")
+        if order in (Direction.ASCENDING, Direction.DESCENDING):
+            single["direction"] = order
+        else:
+            if single.get("sort") in (Direction.ASCENDING, Direction.DESCENDING):
+                single["direction"] = single["sort"]
+            single["sort"] = order
+    if "newer" in single:
+        single.setdefault("since", single.pop("newer"))
 
     if len([name for name, _ in params if name == "itemType"]) > 1:
         raise InvalidInputError("Cannot specify 'itemType' more than once")
