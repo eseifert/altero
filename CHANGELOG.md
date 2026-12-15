@@ -65,6 +65,7 @@ gained a capability worth naming.
 - Write a group invitation's creation and expiry times alike, in whole seconds, as item timestamps are written.
 - Hand a desktop login's token to its approval page after `#` and on in request bodies, so the page's requests log no token.
 - Play audio and video attachments opened from the library, at an hour-long address of their own that ends with signing out.
+- Use an item's own citation key, from Extra's `Citation Key:` line or its `citationKey` field, in BibTeX and BibLaTeX.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

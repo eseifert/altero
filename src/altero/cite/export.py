@@ -176,6 +176,31 @@ def _names(csl: dict[str, Any], variable: str) -> list[str]:
     return [written for name in csl.get(variable) or [] if (written := _name(name))]
 
 
+#: What an item's own citation key may not hold: what BibTeX.js keeps out of
+#: the keys it makes, and white space. BibTeX.js writes an item's own key as it
+#: is, and any of these would end the key or the entry, letting the rest be
+#: read as fields or entries of its own.
+_KEY_UNSAFE = re.compile(r"[\s\"#%'(),={}~\\]+")
+
+
+def _extra(csl: dict[str, Any]) -> tuple[str, str]:
+    """Return the ``Citation Key:`` an item's Extra names, and Extra without it.
+
+    Read as BibTeX.js and BibLaTeX.js read Extra: line by line, blank lines
+    dropped, the first line labelled ``Citation Key`` in any case giving the
+    key and being left out of what is written as the note.
+    """
+    key, kept = "", []
+    for line in re.split(r"[\r\n]+", str(csl.get("note") or "")):
+        label, _, value = line.strip().partition(":")
+        named = not key and len(label) > 1 and label.strip().lower() == "citation key"
+        if named and (key := value.strip()):
+            continue
+        if line:
+            kept.append(line)
+    return key, "\n".join(kept)
+
+
 def _suffix(index: int) -> str:
     """Return the ``index``-th disambiguating letter: ``a`` … ``z``, then ``aa``.
 
@@ -388,7 +413,16 @@ def _bibtex_entry(
     if biblatex:
         entry_type = _BIBLATEX_TYPES.get(csl_type, entry_type)
 
-    entry: dict[str, str] = {"ENTRYTYPE": entry_type, "ID": citation_key(csl, taken)}
+    # An item's own key, from Extra or else from its field, is used as it is,
+    # as the translators use it: neither made unique nor counted as taken.
+    explicit, note = _extra(csl)
+    explicit = _KEY_UNSAFE.sub("", explicit or str(csl.get("citation-key") or ""))
+    entry: dict[str, str] = {
+        "ENTRYTYPE": entry_type,
+        "ID": explicit or citation_key(csl, taken),
+    }
+    if note:
+        entry["note"] = note
 
     # BibLaTeX.js writes the names of an item with a literal among them as
     # they are, protecting capitals in none of them.
@@ -423,7 +457,6 @@ def _bibtex_entry(
         "ISSN": "issn",
         "URL": "url",
         "abstract": "abstract",
-        "note": "note",
         "genre": "type",
         "number-of-pages": "pages",
         "language": "language",
@@ -500,11 +533,15 @@ def bibtex(
 
     layout = bibtexparser.BibtexFormat()
     layout.indent = "  "
-    # Each entry ends in a newline already; this makes the blank line between two.
-    layout.block_separator = "\n"
-    # No middleware: the values are written as they are given.
-    return bibtexparser.write_string(
-        bibtexparser.Library(entries), unparse_stack=[], bibtex_format=layout
+    # No middleware: the values are written as they are given. One library per
+    # entry, as a library refuses two entries with one key, and two items may
+    # have been given the same key of their own. Each entry ends in a newline
+    # already; the one joining two makes the blank line between them.
+    return "\n".join(
+        bibtexparser.write_string(
+            bibtexparser.Library([entry]), unparse_stack=[], bibtex_format=layout
+        )
+        for entry in entries
     )
 
 

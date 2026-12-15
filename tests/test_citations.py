@@ -584,6 +584,79 @@ class TestExportFormats:
         # Trying from ``a`` each time takes some 300,000.
         assert Taken.lookups < 3 * len(entries)
 
+    @pytest.mark.parametrize("biblatex", [False, True])
+    def test_an_items_own_citation_key_is_used_as_it_is(self, biblatex: bool) -> None:
+        """As BibTeX.js and BibLaTeX.js use it: a ``Citation Key:`` line in
+        Extra first, left out of the note, then the ``citationKey`` field;
+        neither made unique, nor taken from the keys made for others."""
+        entry = {
+            "id": "1/AAAA2345",
+            "type": "book",
+            "title": "Whales",
+            "issued": {"date-parts": [[2019]]},
+        }
+
+        written = bibtex(
+            [
+                {
+                    **entry,
+                    "citation-key": "fieldKey",
+                    "note": "Foo: bar\ncitation key :  Extra:Key \n\nOther line",
+                },
+                {**entry, "citation-key": "fieldKey"},
+                {**entry, "citation-key": "fieldKey"},
+                {**entry, "note": "Citation Key: whales2019"},
+                entry,
+            ],
+            biblatex=biblatex,
+        )
+
+        assert [line for line in written.splitlines() if line.startswith("@")] == [
+            "@book{Extra:Key,",
+            "@book{fieldKey,",
+            "@book{fieldKey,",
+            "@book{whales2019,",
+            "@book{whales2019,",
+        ]
+        assert "  note = {Foo: bar\nOther line},\n" in written
+        assert "Citation Key" not in written
+
+    def test_an_items_own_citation_key_cannot_end_its_entry(self) -> None:
+        """Written as it is, a key holding a comma, a brace or a space would
+        end the key or the entry, so those are left out of it."""
+        import bibtexparser
+
+        written = bibtex(
+            [
+                {
+                    "id": "1/AAAA2345",
+                    "type": "book",
+                    "title": "Whales",
+                    "citation-key": 'a}, title = {x}}\n@preamble{"\\input{/etc/passwd}"} b',
+                }
+            ]
+        )
+
+        library = bibtexparser.parse_string(written)
+        [entry] = library.entries
+        assert len(library.blocks) == 1
+        assert entry.key == "atitlex@preambleinput/etc/passwdb"
+        assert entry.fields_dict["title"].value == "Whales"
+
+    async def test_an_items_own_citation_key_reaches_the_export(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        response = await client.post(
+            "/users/1/items",
+            headers=AUTH,
+            json=[{"itemType": "book", "title": "Whales", "citationKey": "melville1851"}],
+        )
+        assert response.json()["successful"]
+
+        body = (await client.get("/users/1/items?format=bibtex", headers=AUTH)).text
+
+        assert body.startswith("@book{melville1851,")
+
     def test_a_key_never_begins_with_a_digit(self) -> None:
         """Legal in BibTeX, and refused by enough tools downstream to matter."""
         written = bibtex(

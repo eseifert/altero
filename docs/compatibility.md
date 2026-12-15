@@ -229,12 +229,14 @@ The server provides Zotero's bibliography export formats. API exports omit
 attachment bytes and child-note bundles; individual notes or attachments are
 handled as each format permits. BibTeX, BibLaTeX and RIS use CSL data, so some
 types become `@misc` or `GEN`. Citation keys use author, year and title with
-collision suffixes; an explicit `citationKey` takes precedence. BibTeX and
-BibLaTeX escape LaTeX's special characters, write rich text as TeX, protect
-capitals with braces and brace a name stored as one field whole, as Zotero's
-translators do. RIS ends each line with CR LF and keeps line breaks inside a
-value as they are, as Zotero's RIS translator does, so a reader takes a line of
-an abstract or title that begins with a tag, such as `ER  - `, as that tag.
+collision suffixes. An item's own key takes precedence and is used as it is, as
+Zotero's translators use it: a `Citation Key:` line in Extra, which the note
+then leaves out, and otherwise the `citationKey` field. BibTeX and BibLaTeX
+escape LaTeX's special characters, write rich text as TeX, protect capitals
+with braces and brace a name stored as one field whole, as Zotero's translators
+do. RIS ends each line with CR LF and keeps line breaks inside a value as they
+are, as Zotero's RIS translator does, so a reader takes a line of an abstract
+or title that begins with a tag, such as `ER  - `, as that tag.
 
 Deliberate output differences:
 
@@ -246,6 +248,7 @@ Deliberate output differences:
 - Duplicate TEI IDs receive suffixes as they are streamed.
 - BibLaTeX balances a brace without a partner as BibTeX does, where Zotero writes a bare `\{` that ends the field, and escapes names once rather than twice.
 - BibTeX and BibLaTeX percent-encode braces in `url` and `doi`, which are otherwise written as they are.
+- BibTeX and BibLaTeX leave white space and `" # % ' ( ) , = { } ~ \` out of an item's own citation key, which Zotero writes as it is.
 
 Formatted citations preserve hanging indents and line spacing but do not
 reproduce numbered-style `second-field-align`. They disambiguate as citeproc-js
