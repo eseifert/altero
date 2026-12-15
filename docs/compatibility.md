@@ -222,6 +222,7 @@ These were confirmed against a live library.
 
 - **A tag has no version of its own.** Its envelope is `{tag, links, meta}`, with `type` and `numItems` in `meta`. Clients learn tag versions from `format=versions`.
 - **`tags/<name>` is a listing.** It answers with every tag of that name, as a list or an Atom feed: a manual and an automatic tag may share a name, and each is a tag of its own.
+- **No `attachment` or `enclosure` links.** zotero.org adds to a regular item a link to its best attachment, with that file's type and size, and to an attachment a link to its file. altero's envelopes carry `self` and `up` alone; a client finds the files among the item's children, as the desktop does.
 - **An item's `data` leaves out fields never set.** zotero.org lists every field of the item type, empty ones as `""`. A field that was cleared is served as `""`, so clearing it reaches other clients, and the desktop clears a field missing from what it downloads (*Extra* aside, which it keeps, and which is served as `""` once cleared); only third-party clients that expect every field see the difference.
 - **`meta` leaves out what does not apply.** `creatorSummary` is absent without creators, `parsedDate` without a date, and a child attachment's `meta` is `{}`. `numChildren` is always present. A summary reads `Smith`, `Smith and Myers` or `Ranganathan et al.`; `parsedDate` contains only the parts present, such as `2016` or `2018-05`. Dates are read as zotero.org reads them: `Sept 18, 2012` is `2012-09-18`, `5/2/2014` is month first, and a date whose year is not written in full, such as `5/2/14`, has none.
 - **A write response shows each object as it was just written.** A parent created in the same batch as its children reports the `numChildren` it had at that moment, as on zotero.org.
@@ -366,6 +367,13 @@ shared caching.
 
 The URL never contains the account's long-lived API key. Callers that already
 hold a key can also fetch bytes directly at `<prefix>/items/<key>/file/content`.
+
+`<prefix>/items/<key>/file/view`, the file for reading in a browser, answers
+**200** with the file itself, where zotero.org redirects to a temporary
+address for it and also tells that address at `file/view/url`, which altero
+does not serve. A snapshot is shown as its page, read out of the archive the
+client uploaded; the download location serves the archive as it is, so a
+redirect there would hand a browser a ZIP. No Zotero client reads `file/view`.
 
 #### Telling an archive from a file
 
