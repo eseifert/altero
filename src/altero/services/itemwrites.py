@@ -947,6 +947,25 @@ def _predict(
     )
 
 
+def _edits(before: _State, after: _State) -> bool:
+    """Whether going from ``before`` to ``after`` is an edit of the item.
+
+    Upstream's ``Items::updateFromJSON`` skips "Date Modified" and "Modified
+    By" when only collections, relations or ``inPublications`` change: filing
+    somebody's item, relating it to another or publishing it is not editing
+    it. The item still takes the new version, so clients hear about it.
+
+    Asked of what a client sends, as upstream asks it. The browser's own
+    errands are the desktop's, which stamps both unless it says otherwise:
+    filing and relating say so, in :func:`refile_items` and in the route.
+    """
+
+    def edited(state: _State) -> _State:
+        return state._replace(collections=(), relations=(), in_publications=False)
+
+    return edited(before) != edited(after)
+
+
 def _retype(item: Item, parsed: dict[str, Any]) -> None:
     """Fold upstream's `setType` into a patch that changes ``item``'s type.
 
@@ -1075,6 +1094,7 @@ async def _apply(
     permit: Access | None = None,
     parent_id: int | None = None,
     links: _Links | None = None,
+    stamp: bool = True,
 ) -> None:
     """Write ``parsed`` onto ``item``, adding it to the session if it is new.
 
@@ -1091,6 +1111,8 @@ async def _apply(
             then written again.
         links: The tags and collections the item carries, if already read. A
             new item carries none.
+        stamp: Whether ``dateModified`` becomes now when the write does not
+            set it. See :func:`_edits`.
     """
     relinking = replace or bool({"tags", "collections"} & parsed["mentioned"])
     if links is None and relinking:
@@ -1114,7 +1136,10 @@ async def _apply(
         item.date_added = parsed["date_added"]
     elif item.date_added is None:
         item.date_added = now
-    item.date_modified = parsed["date_modified"] or now
+    if parsed["date_modified"] is not None:
+        item.date_modified = parsed["date_modified"]
+    elif stamp or item.date_modified is None:
+        item.date_modified = now
     item.server_date_modified = now
 
     if replace:
@@ -1403,6 +1428,7 @@ async def save_item(
             session, effective_parent_id, parsed["fields"]["annotationSortIndex"]
         )
 
+    stamp = True
     if detect_unchanged and not creating:
         # Decided by what writing would produce rather than by writing it and
         # looking: the comparison upstream makes, at the cost of reading the
@@ -1410,8 +1436,10 @@ async def save_item(
         links = await _links(session, item)
         before = _state(item, links)
         now = datetime.now(UTC).replace(tzinfo=None, microsecond=0)
-        if before == _predict(before, parsed, replace=replace, parent_id=parent_id, now=now):
+        after = _predict(before, parsed, replace=replace, parent_id=parent_id, now=now)
+        if before == after:
             return None
+        stamp = _edits(before, after)
 
     # Who wrote it is stamped with everything else, so it is not an UPDATE of
     # its own, and only once the write is known to change something: re-sending
@@ -1423,7 +1451,8 @@ async def save_item(
             # Upstream inserts both columns on create, and its serialiser then
             # collapses them because they are equal.
             item.created_by_user_id = actor_id
-        item.last_modified_by_user_id = actor_id
+        if stamp:
+            item.last_modified_by_user_id = actor_id
 
     await _apply(
         session,
@@ -1435,6 +1464,7 @@ async def save_item(
         permit=permit,
         parent_id=parent_id,
         links=links,
+        stamp=stamp,
     )
 
     if permit is not None and permit.collections is not None:
@@ -1462,7 +1492,6 @@ async def refile_items(
     *,
     add: Sequence[str] = (),
     remove: Sequence[str] = (),
-    actor_id: int | None = None,
     permit: Access | None = None,
 ) -> None:
     """File ``items`` into the collections ``add`` and out of those in ``remove``.
@@ -1566,16 +1595,14 @@ async def refile_items(
                 )
             )
 
-    # The items changed, so they take the new version and a fresh timestamp: a
-    # client that has them must hear about this, and where an item is filed is
-    # part of what it syncs.
+    # The items changed, so they take the new version: a client that has them
+    # must hear about this, and where an item is filed is part of what it
+    # syncs. Their `dateModified` and who last changed them stay: filing is
+    # not an edit, as `_edits` has it for the same change made over the API.
     now = datetime.now(UTC).replace(tzinfo=None, microsecond=0)
     for item in items:
         item.version = version
-        item.date_modified = now
         item.server_date_modified = now
-        if library.type is LibraryType.GROUP and actor_id is not None:
-            item.last_modified_by_user_id = actor_id
 
     await session.flush()
 

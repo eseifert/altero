@@ -9,6 +9,7 @@ library is a copy and never a move, and that a selection of rows is one errand
 rather than one errand per row.
 """
 
+from datetime import datetime
 from typing import Any
 
 import httpx2
@@ -175,6 +176,31 @@ class TestFiling:
         )
 
         assert body["data"]["collections"] == [papers]
+
+    async def test_filing_is_nobody_s_edit(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """Upstream stamps neither "Date Modified" nor "Modified By" for a
+        change of collections alone; the item still takes the new version."""
+        grace = await admin.create_user(session, username="grace")
+        group = await factories.make_group(session, group_id=50, owner_id=1, members={})
+        papers = await factories.make_collection(session, group)
+        item = await factories.make_item(session, group, fields={"title": "Theirs"})
+        item.created_by_user_id = item.last_modified_by_user_id = grace.id
+        stamped = item.date_modified = datetime(2020, 1, 2, 3, 4, 5)
+        await session.commit()
+
+        response = await ada.patch(
+            f"/web/libraries/{group.id}/items",
+            json={"items": [item.key], "addCollections": [papers.key]},
+            headers=csrf_headers(ada),
+        )
+
+        assert response.status_code == 200, response.text
+        assert only(response)["version"] == int(response.headers["Last-Modified-Version"])
+        await session.refresh(item)
+        assert item.last_modified_by_user_id == grace.id
+        assert item.date_modified == stamped
 
     async def test_a_child_item_is_not_filed(
         self, ada: httpx2.AsyncClient, session: AsyncSession

@@ -72,6 +72,7 @@ gained a capability worth naming.
 - Give every item that carried a deleted tag a new version, so other desktops learn the tag is gone, as zotero.org does.
 - Refuse filing child notes and attachments into collections from the browser, which stopped desktop sync, and stop offering the drop.
 - Stop advancing the library version for deletes that name only items, collections, searches, tags or settings that do not exist.
+- Keep an item's `dateModified` and last editor when only its collections, relations or `inPublications` change, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

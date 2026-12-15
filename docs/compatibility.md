@@ -134,6 +134,7 @@ In group libraries, an item's `meta` names who created it and who last changed i
 
 - **Group libraries only.** `createdByUser` and `lastModifiedByUser` never appear in a personal library, where there is only one person.
 - **`lastModifiedByUser` is left out when it is the same person as `createdByUser`.** The common case — somebody adds an item and then fixes its title — shows one name, not the same name twice.
+- **Filing is not an edit.** A change limited to collections, relations or `inPublications` gives the item a new version but keeps its `lastModifiedByUser` and `dateModified`, including filing from the browser.
 - **The name shown** is the person's real name, or their username when they have none.
 - **No `alternate` link** to a profile on zotero.org — see [Deliberate differences](#deliberate-differences).
 - **A deleted account breaks nothing.** The block is simply left out.

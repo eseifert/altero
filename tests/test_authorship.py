@@ -23,7 +23,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.models import Library
-from tests.factories import make_api_key, make_group, make_user
+from tests.factories import make_api_key, make_collection, make_group, make_user
 
 ALICE = "AliceKeyAliceKeyAliceKey"
 BOB = "BobKeyBobKeyBobKeyBobKey"
@@ -207,6 +207,55 @@ class TestWhoLastChanged:
         # Alice created it and last changed it, so it collapses to one name.
         assert body["meta"]["createdByUser"]["username"] == "alice"
         assert "lastModifiedByUser" not in body["meta"]
+
+    @pytest.mark.parametrize(
+        "change",
+        [
+            {"collections": ["CCCC2345"]},
+            {"relations": {"dc:relation": "http://zotero.org/groups/100/items/BBBB2345"}},
+        ],
+        ids=["collections", "relations"],
+    )
+    async def test_filing_or_relating_is_nobody_s_edit(
+        self, client: httpx2.AsyncClient, session: AsyncSession, group: Library, change: dict
+    ) -> None:
+        # Upstream's `Items::updateFromJSON` skips "Modified By" and "Date
+        # Modified" when only collections, relations or inPublications change.
+        await make_collection(session, group, key="CCCC2345")
+        created = await create(client, AS_ALICE)
+
+        response = await client.post(
+            "/groups/100/items",
+            headers=AS_BOB | JSON,
+            json=[{"key": created["key"], "version": created["version"], **change}],
+        )
+
+        assert response.json()["successful"]["0"]["version"] > created["version"]
+        body = await read(client, created["key"], AS_ALICE)
+        assert "lastModifiedByUser" not in body["meta"]
+        assert body["data"]["dateModified"] == created["data"]["dateModified"]
+
+    async def test_filing_with_another_change_is_an_edit(
+        self, client: httpx2.AsyncClient, session: AsyncSession, group: Library
+    ) -> None:
+        await make_collection(session, group, key="CCCC2345")
+        created = await create(client, AS_ALICE)
+
+        await client.post(
+            "/groups/100/items",
+            headers=AS_BOB | JSON,
+            json=[
+                {
+                    "key": created["key"],
+                    "version": created["version"],
+                    "collections": ["CCCC2345"],
+                    "title": "Two",
+                }
+            ],
+        )
+
+        body = await read(client, created["key"], AS_ALICE)
+        assert body["meta"]["lastModifiedByUser"]["username"] == "bob"
 
 
 class TestSorting:

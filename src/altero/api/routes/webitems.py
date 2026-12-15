@@ -521,7 +521,6 @@ async def update_items(
             version,
             add=body.add_collections,
             remove=body.remove_collections,
-            actor_id=user.id,
             permit=access,
         )
 
