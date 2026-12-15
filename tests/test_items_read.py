@@ -757,3 +757,34 @@ class TestRenderingOffTheEventLoop:
         assert response.status_code == 200
         assert threads
         assert threading.current_thread() not in threads
+
+
+class TestParsedDate:
+    """``meta.parsedDate`` is what upstream's ``Zotero_Date::strToDate`` reads."""
+
+    @pytest.mark.parametrize(
+        ("written", "parsed"),
+        [
+            # Upstream's own cases (item.test.js, "should handle date").
+            ("Sept 18, 2012", "2012-09-18"),
+            ("Sept 2012", "2012-09"),
+            ("2012", "2012"),
+            ("n.d.", None),
+            ("1851-11-14", "1851-11-14"),
+            ("14 November 1851", "1851-11-14"),
+            ("November 14th, 1851", "1851-11-14"),
+            ("Spring 1999", "1999"),
+            # Slashes are read month first, as in the en-US locale.
+            ("5/2/2014", "2014-05-02"),
+            # A month above twelve is taken for the day.
+            ("2014-13-05", "2014-05-13"),
+            # A year that is not in the text written is not reported.
+            ("5/2/14", None),
+            ("300 BC", None),
+            ("", None),
+        ],
+    )
+    def test_it_reads_the_date_as_upstream_does(self, written: str, parsed: str | None) -> None:
+        from altero.services.itemdata import parsed_date
+
+        assert parsed_date(written) == parsed

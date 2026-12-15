@@ -6,12 +6,27 @@ the summary shown beside it can never disagree.
 
 import re
 from collections.abc import Sequence
+from datetime import UTC, datetime
 
 from altero.itemschema import get_schema
 from altero.models import ItemCreator
 
-#: Leading year, optionally followed by month and day.
-_DATE_PATTERN = re.compile(r"\b(\d{4})(?:-(\d{2}))?(?:-(\d{2}))?\b")
+#: Upstream's ``Zotero_Date`` expressions, which read a date the way the
+#: desktop client's ``Zotero.Date.strToDate`` does. PHP's ``\b`` is ASCII.
+_SLASH_DATE = re.compile(
+    r"^(.*?)\b([0-9]{1,4})(?:([\-/.年])([0-9]{1,2}))?(?:([\-/.月])([0-9]{1,4}))?((?:\b|[^0-9]).*?)$",
+    re.ASCII,
+)
+_YEAR = re.compile(
+    r"^(.*?)\b((?:circa |around |about |c\.? ?)?[0-9]{1,4}"
+    r"(?: ?B\.? ?C\.?(?: ?E\.?)?| ?C\.? ?E\.?| ?A\.? ?D\.?)|[0-9]{3,4})\b(.*?)$",
+    re.ASCII | re.IGNORECASE,
+)
+_MONTHS = tuple(
+    ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+)
+_MONTH = re.compile(rf"^(.*)\b({'|'.join(_MONTHS)})[^ ]*(?: (.*)$|$)", re.ASCII | re.IGNORECASE)
+_DAY = re.compile(r"\b([0-9]{1,2})(?:st|nd|rd|th)?\b(.*)", re.ASCII | re.IGNORECASE)
 
 
 def title_field_for(item_type: str) -> str | None:
@@ -77,18 +92,87 @@ def creator_summary(creators: Sequence[ItemCreator]) -> str:
     return f"{names[0]} et al."
 
 
+def _number(value: str | int) -> int:
+    """The number PHP reads out of a date part, 0 when there is none."""
+    return int(value) if value else 0
+
+
+def _date_parts(text: str) -> tuple[int, int, int]:
+    """Return the year, month and day ``Zotero_Date::strToMultipart`` stores.
+
+    A port of upstream's parser as far as the parts go, in its ``en-US``
+    locale: a date written with slashes is read month first, and a two-digit
+    year is placed in the current century or the last one. A part not found
+    is 0.
+    """
+    text = re.sub(r"\s+", " ", text.strip())
+    year: str | int = ""
+    month: str | int = ""
+    day: str | int = ""
+    part = text
+
+    match = _SLASH_DATE.match(text)
+    groups = [value or "" for value in match.groups()] if match else []
+    # Sane separators, and either every part found or nothing else written.
+    # PHP's `empty()` also counts the string "0".
+    if match and (
+        (not groups[4] or groups[2] == groups[4] or (groups[2], groups[4]) == ("年", "月"))
+        and (
+            all(groups[index] not in ("", "0") for index in (1, 3, 5))
+            or (groups[0] in ("", "0") and groups[6] in ("", "0"))
+        )
+    ):
+        if len(groups[1]) in (3, 4) or groups[2] == "年":
+            year, month, day = groups[1], groups[3], groups[5]
+        else:
+            year, month, day = groups[5], groups[1], groups[3]
+        if _number(month) > 12:
+            month, day = day, month
+        if _number(month) <= 12 and _number(day) <= 31:
+            if 0 < _number(year) < 100:
+                this_year = datetime.now(UTC).year
+                century = this_year - this_year % 100
+                year = _number(year) + (
+                    century if _number(year) <= this_year % 100 else century - 100
+                )
+            part = groups[0] + groups[6]
+        else:
+            year = month = day = ""
+
+    if not _number(year) and (found := _YEAR.match(part)):
+        year = found.group(2)
+        part = found.group(1) + found.group(3)
+
+    if not _number(month) and (found := _MONTH.match(part)):
+        month = _MONTHS.index(found.group(2).lower()) + 1
+        part = found.group(1) + (found.group(3) or "")
+
+    if not _number(day) and (found := _DAY.search(part)) and int(found.group(1)) <= 31:
+        day = int(found.group(1))
+
+    # `strToMultipart` keeps only a plain year: "300 BC" and "circa 1900"
+    # have none it can store.
+    return (
+        _number(year) if re.fullmatch(r"[0-9]{1,4}", str(year)) else 0,
+        _number(month) if _number(month) <= 12 else 0,
+        _number(day) if _number(day) <= 31 else 0,
+    )
+
+
 def parsed_date(raw: str) -> str | None:
     """Return the ``meta.parsedDate`` for a raw date value.
 
     Only the parts actually present are emitted, so a bare year stays a year.
+    As upstream, a date is reported only if the year it was read as appears in
+    the text written: ``5/2/14`` has none.
     """
-    match = _DATE_PATTERN.search(raw or "")
-    if match is None:
+    if not raw:
         return None
-
-    year, month, day = match.groups()
-    if month and day:
-        return f"{year}-{month}-{day}"
-    if month:
-        return f"{year}-{month}"
-    return year
+    year, month, day = _date_parts(raw)
+    if not year or f"{year:04d}" not in raw:
+        return None
+    if not month:
+        return f"{year:04d}"
+    if not day:
+        return f"{year:04d}-{month:02d}"
+    return f"{year:04d}-{month:02d}-{day:02d}"
