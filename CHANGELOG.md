@@ -29,6 +29,7 @@ gained a capability worth naming.
 - Answer an id in a path past what the database can hold with 404, instead of 500, in the browser and group rosters.
 - Refuse `"userID": true` when adding a group member, which added user 1, and answer an id past the database with 404.
 - Invite group members by email through `POST /groups/<id>/users`; nobody joins a group without accepting an invitation.
+- Answer an upload with `{"exists": 1}` only for bytes the caller can already read in the same library; elsewhere ask for them.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

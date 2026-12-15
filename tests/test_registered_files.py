@@ -6,8 +6,8 @@ which only an upload writes. Files here are shared by digest across libraries,
 so a server that served the claim would hand anybody who knew a digest the
 file behind it -- another library's, or a group's they had since left.
 
-What is left of that, as upstream leaves it: an upload authorization naming a
-digest and its exact size is answered ``exists`` and given the file.
+Nor does an upload authorization: one naming a digest and its exact size is
+answered ``exists`` only where the caller can already read those bytes.
 """
 
 import hashlib
@@ -168,19 +168,38 @@ class TestTheUploadsShortcut:
             await client.get(f"/users/1/items/{key}/file/content", headers=ADA)
         ).status_code == 404
 
-    async def test_the_digest_and_its_size_are_taken_as_the_file(
+    async def test_another_librarys_digest_and_size_are_asked_for_the_bytes(
         self, client: httpx2.AsyncClient, secret: str
     ) -> None:
-        """Upstream's own rule, and the reason a second copy is never sent."""
+        """Upstream answers ``exists`` for any file it holds, and so hands it to
+        anybody who has learnt its digest and size. Here the bytes have to be
+        registered in the library being written to, readable by the caller."""
         key = await attachment(client, ADA, "/users/1")
 
         response = await client.post(
             f"/users/1/items/{key}/file", headers=ADA | {"If-None-Match": "*"}, data=authorization()
         )
 
-        assert response.json() == {"exists": 1}
+        assert "exists" not in response.json()
         assert (
             await client.get(f"/users/1/items/{key}/file/content", headers=ADA)
+        ).status_code == 404
+
+    async def test_the_same_librarys_digest_and_size_are_taken_as_the_file(
+        self, client: httpx2.AsyncClient, secret: str
+    ) -> None:
+        """Upstream's own rule, and the reason a second copy is never sent."""
+        key = await attachment(client, GRACE, "/users/2")
+
+        response = await client.post(
+            f"/users/2/items/{key}/file",
+            headers=GRACE | {"If-None-Match": "*"},
+            data=authorization(),
+        )
+
+        assert response.json() == {"exists": 1}
+        assert (
+            await client.get(f"/users/2/items/{key}/file/content", headers=GRACE)
         ).content == SECRET
 
 

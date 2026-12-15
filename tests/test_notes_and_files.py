@@ -307,6 +307,28 @@ class TestWhatIsEmbeddedInAHiddenNoteIsHiddenToo:
         assert written.json()["failed"]["0"]["code"] == 404
         assert deleted.status_code == 404
 
+    async def test_its_bytes_are_not_handed_out_as_already_uploaded(
+        self, client: httpx2.AsyncClient, session: AsyncSession, image: None
+    ) -> None:
+        held = await session.scalar(select(Item).where(Item.key == IMAGE))
+        assert held is not None
+        held.registered_md5 = held.field_values()["md5"]
+        await session.commit()
+
+        response = await client.post(
+            f"/users/1/items/{ATTACHMENT}/file",
+            headers={"Zotero-API-Key": FILES_ONLY, "If-None-Match": "*"},
+            data={
+                "md5": held.registered_md5,
+                "filename": "image.png",
+                "filesize": str(len(IMAGE_BYTES)),
+                "mtime": "1",
+            },
+        )
+
+        assert response.status_code == 200
+        assert "exists" not in response.json()
+
     async def test_a_full_key_still_sees_it(self, client: httpx2.AsyncClient, image: None) -> None:
         response = await client.get(f"/users/1/items/{IMAGE}", headers=WITH)
 

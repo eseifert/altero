@@ -42,6 +42,8 @@ from altero.errors import (
 )
 from altero.keys import generate_api_key
 from altero.models import Item, ItemField, Library, StorageDownload, StorageUpload
+from altero.services.auth import Access
+from altero.services.items import confined_to_collections, note_content
 
 logger = logging.getLogger("altero.storage")
 
@@ -540,6 +542,7 @@ async def authorize(
     base_url: str = "",
     *,
     as_form: bool = False,
+    permit: Access | None = None,
 ) -> dict[str, Any]:
     """Authorize an upload, or report that the bytes are already held.
 
@@ -551,7 +554,7 @@ async def authorize(
     """
     await _require_attachment(session, item)
 
-    if _already_held(root, declared):
+    if _already_held(root, declared) and await _readable_here(session, library, declared, permit):
         # Someone has already uploaded these exact bytes, so only the metadata
         # needs attaching.
         await attach(session, item, declared)
@@ -612,6 +615,30 @@ def _already_held(root: Path, declared: dict[str, Any]) -> bool:
         return path.stat().st_size == declared["filesize"]
     except OSError:
         return False
+
+
+async def _readable_here(
+    session: AsyncSession, library: Library, declared: dict[str, Any], permit: Access | None
+) -> bool:
+    """Whether the caller could already download the file declared.
+
+    Upstream answers ``exists`` for any file its store holds, so anybody who
+    learnt a digest and its size -- from an attachment they may read without
+    file access, or in a group they have left -- could attach the bytes to an
+    item of their own and download them. Here the bytes must be registered to
+    an attachment in the library being written to, one ``permit`` may read.
+    Anywhere else the client is asked to send them, as it would be for a new
+    file: the desktop takes either answer.
+    """
+    statement = select(Item.id).where(
+        Item.library_id == library.id,
+        Item.registered_md5 == (declared.get("zip_md5") or declared["md5"]),
+    )
+    if permit is not None and not permit.notes:
+        statement = statement.where(~note_content())
+    if permit is not None and permit.collections is not None:
+        statement = statement.where(confined_to_collections(permit.collections))
+    return await session.scalar(statement.limit(1)) is not None
 
 
 async def get_upload(session: AsyncSession, key: str, *, fresh: bool = False) -> StorageUpload:

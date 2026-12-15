@@ -115,6 +115,7 @@ async def upload_file(
         _storage_root(request),
         base_url,
         as_form=form.get("params") == "1",
+        permit=access,
     )
 
     if "exists" in result:
