@@ -467,6 +467,8 @@ Served at `/stream`, not on a separate host, and the client is pointed at it wit
 
 `format=atom` is served for items, collections, saved searches and tags, both for lists and single objects. `content` chooses what goes inside: `html` by default, or `json`, `bib`, `citation`, `csljson`, an export format, `none`, or several at once. The shapes were copied from zotero.org.
 
+As on zotero.org, a request that names no `format` is answered in Atom when it gives `content`, or when its `Accept` header lists `application/atom+xml` on its own, without a quality value.
+
 Five differences, most following from decisions elsewhere on this page:
 
 - **No `rel="alternate"` links.** See [Deliberate differences](#deliberate-differences).
@@ -477,7 +479,7 @@ Five differences, most following from decisions elsewhere on this page:
 
 A `<content>` element carries both `zapi:type` and a media type, so readers looking for either find it. A bibliography that is not valid XML is escaped and marked as HTML, so one bad entry cannot make the whole feed unreadable.
 
-`content` is refused outside `format=atom`, and a citation is refused for collections, saved searches and tags: an empty answer would look the same as an object without one.
+`content` is refused with any other `format`, and a citation is refused for collections, saved searches and tags: an empty answer would look the same as an object without one.
 
 ### API versions
 

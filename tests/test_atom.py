@@ -329,9 +329,59 @@ class TestTheContentParameter:
 
     async def test_it_is_refused_outside_atom(self, furnished, client: httpx2.AsyncClient) -> None:
         """As ``include`` is refused outside JSON, and for the same reason."""
-        response = await client.get("/users/1/items?content=json", headers=HEADERS)
+        response = await client.get("/users/1/items?format=json&content=json", headers=HEADERS)
 
         assert response.status_code == 400
+
+    async def test_without_a_format_it_asks_for_atom(
+        self, furnished, client: httpx2.AsyncClient
+    ) -> None:
+        """Upstream reads ``content`` alone as ``format=atom``."""
+        response = await client.get("/users/1/items/AAAA1111?content=json", headers=HEADERS)
+
+        assert response.status_code == 200
+        assert response.headers["content-type"] == "application/atom+xml"
+        content = parse(response).find("atom:content", NS)
+        assert content is not None
+        assert content.get(ZAPI_TYPE) == "json"
+
+
+class TestTheAcceptHeader:
+    #: What a feed reader sends, from upstream's own test.
+    FEED_READER = (
+        "application/atom+xml,application/rdf+xml,application/rss+xml,application/xml,text/xml,*/*"
+    )
+
+    async def test_accepting_atom_asks_for_atom(
+        self, furnished, client: httpx2.AsyncClient
+    ) -> None:
+        response = await client.get(
+            "/users/1/items", headers=HEADERS | {"Accept": self.FEED_READER}
+        )
+
+        assert response.status_code == 200
+        assert response.headers["content-type"] == "application/atom+xml"
+
+    async def test_an_explicit_format_still_wins(
+        self, furnished, client: httpx2.AsyncClient
+    ) -> None:
+        response = await client.get(
+            "/users/1/items?format=json", headers=HEADERS | {"Accept": self.FEED_READER}
+        )
+
+        assert response.status_code == 200
+        assert response.headers["content-type"] == "application/json"
+
+    async def test_atom_among_weighted_types_is_not_asked_for(
+        self, furnished, client: httpx2.AsyncClient
+    ) -> None:
+        """Upstream looks for the bare media type and nothing else."""
+        response = await client.get(
+            "/users/1/items",
+            headers=HEADERS | {"Accept": "application/json, application/atom+xml;q=0.5"},
+        )
+
+        assert response.headers["content-type"] == "application/json"
 
     async def test_a_citation_form_is_refused_on_a_collection(
         self, furnished, client: httpx2.AsyncClient

@@ -402,6 +402,10 @@ def parse_list_query(
     single = {name: value for name, value in params}
     repeated = [value for name, value in params if name == "tag"]
 
+    # Asking for Atom's `content` without a format asks for Atom.
+    if "content" in single and "format" not in single:
+        single["format"] = Format.ATOM
+
     # `order` and `newer` are API v2's names for `sort` and `since`, still read
     # in v3 as upstream reads them: an `order` that is a direction sets the
     # direction, any other is the sort, taking along a direction that was

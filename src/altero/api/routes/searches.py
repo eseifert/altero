@@ -16,6 +16,7 @@ from altero.api.deps import (
     ReadableLibraryDep,
     SessionDep,
     WritableLibraryDep,
+    query_params,
 )
 from altero.api.jsonbody import read_json
 from altero.api.responses import (
@@ -54,7 +55,7 @@ def search_query(
     request: Request, formats: frozenset[Format] = OBJECT_FORMATS, *, listing: bool = True
 ) -> ListQuery:
     return parse_list_query(
-        list(request.query_params.multi_items()),
+        query_params(request),
         sort_fields=NAMED_SORT_FIELDS,
         default_sort="title",
         formats=formats,

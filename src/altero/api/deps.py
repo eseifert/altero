@@ -4,6 +4,7 @@ These adapt HTTP requests to the service layer: they pull credentials and path
 parameters out of the request and hand plain values to :mod:`altero.services`.
 """
 
+import re
 from collections.abc import AsyncIterator
 from typing import Annotated
 
@@ -233,6 +234,20 @@ async def get_file_writable_library(
 
 
 FileWritableLibraryDep = Annotated[Library, Depends(get_file_writable_library)]
+
+
+def query_params(request: Request) -> list[tuple[str, str]]:
+    """Return a listing request's parameters, with the format its headers ask for.
+
+    A client listing ``application/atom+xml`` in ``Accept`` is served Atom
+    unless ``format`` names something, as upstream does. Like upstream, only
+    the bare media type counts, not one carrying a quality or a wildcard.
+    """
+    params = list(request.query_params.multi_items())
+    accepted = re.split(r"\s*,\s*", request.headers.get("accept", ""))
+    if "application/atom+xml" in accepted and not request.query_params.get("format"):
+        params.append(("format", "atom"))
+    return params
 
 
 def get_base_url(request: Request) -> str:
