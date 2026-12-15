@@ -8,6 +8,7 @@ not a constant.
 
 from typing import Any
 
+import esjson
 from sqlalchemy import select, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -72,4 +73,7 @@ async def check(session: AsyncSession) -> dict[str, Any]:
         "apiVersion": API_VERSION,
         "schemaVersion": get_schema().version,
         "revision": await migration_revision(session),
+        # esjson falls back to the standard library, silently, when its native
+        # library cannot load; the probe says which one this process runs.
+        "jsonBackend": "native" if esjson.NATIVE else "fallback",
     }

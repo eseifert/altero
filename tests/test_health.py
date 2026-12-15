@@ -35,6 +35,8 @@ class TestHealthEndpoint:
         # Which Zotero item schema this server serves is the thing that changes
         # under an operator, so the probe reports it.
         assert isinstance(body["schemaVersion"], int)
+        # The wheels carry esjson's native library for every platform tested.
+        assert body["jsonBackend"] == "native"
 
     async def test_it_needs_no_credentials(self, client: httpx2.AsyncClient) -> None:
         # A probe runs before anyone has issued a key, and an orchestrator has

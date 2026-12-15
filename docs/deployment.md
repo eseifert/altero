@@ -302,7 +302,10 @@ each path before restarting the upgrade.
 
 `GET /health` returns `200` and `status: "ok"` when the database is reachable.
 The response also reports the application, API and schema versions and migration
-revision. Use it for readiness monitoring.
+revision. Use it for readiness monitoring. `jsonBackend` is `native` when esjson's
+compiled library is in use; `fallback` means it could not be loaded and JSON is
+handled more slowly by Python's own implementation. Set `ESJSON_REQUIRE_NATIVE=1`
+to refuse to start instead.
 
 An unavailable database returns `503` with `{"status": "error"}`. Inspect the
 server logs for details.
