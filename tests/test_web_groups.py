@@ -282,6 +282,24 @@ class TestInvitations:
         listed = (await ada.get(f"/web/groups/{group['id']}")).json()["invitations"]
         assert [entry["email"] for entry in listed] == ["grace@example.org"]
 
+    async def test_its_times_are_written_in_whole_seconds(self, ada: httpx2.AsyncClient) -> None:
+        """``created`` comes from the database and ``expires`` from Python; both
+        are written the same way, in whole seconds like items' timestamps."""
+        group = (await ada.post("/web/groups", json={"name": "Engine"}, headers=csrf(ada))).json()
+
+        invitation = (
+            await ada.post(
+                f"/web/libraries/{group['id']}/invitations",
+                json={"email": "grace@example.org"},
+                headers=csrf(ada),
+            )
+        ).json()["invitation"]
+        listed = (await ada.get(f"/web/groups/{group['id']}")).json()["invitations"]
+
+        for stamp in (invitation["created"], invitation["expires"], listed[0]["expires"]):
+            assert len(stamp) == len("2026-01-01T00:00:00Z"), stamp
+            assert stamp.endswith("Z")
+
     async def test_one_can_be_withdrawn(self, ada: httpx2.AsyncClient) -> None:
         group = (await ada.post("/web/groups", json={"name": "Engine"}, headers=csrf(ada))).json()
         invitation = (

@@ -228,7 +228,7 @@ async def read_group(session: SessionDep, user: CurrentUserDep, library_id: Path
                 "email": record.email,
                 "role": record.role,
                 "permission": record.permission,
-                "expires": record.expires.isoformat() + "Z",
+                "expires": serializers.timestamp(record.expires),
             }
             for record in await invitations.pending_for_library(session, library)
         ]
@@ -514,7 +514,7 @@ async def read_invitation(
             "role": record.role,
             "permission": record.permission,
             "status": record.status,
-            "expires": record.expires.isoformat() + "Z",
+            "expires": serializers.timestamp(record.expires),
             "invitedBy": (inviter.display_name or inviter.username) if inviter else "",
             # Decides whether the link offers a sign-in or a registration form.
             "hasAccount": registered is not None,

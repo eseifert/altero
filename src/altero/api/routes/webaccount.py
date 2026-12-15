@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
 
+from altero import serializers
 from altero.api.deps import PathId, SessionDep
 from altero.api.jsonbody import JsonRoute
 from altero.api.local_auth import SsoOnlyDep, require_local_auth
@@ -167,8 +168,8 @@ async def serialise_invitation(session: AsyncSession, record: Invitation) -> dic
         "permission": record.permission,
         "invitedBy": (inviter.display_name or inviter.username) if inviter else "",
         "status": record.status,
-        "created": record.created.isoformat() + "Z",
-        "expires": record.expires.isoformat() + "Z",
+        "created": serializers.timestamp(record.created),
+        "expires": serializers.timestamp(record.expires),
     }
 
 

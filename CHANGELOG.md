@@ -62,6 +62,7 @@ gained a capability worth naming.
 - End RIS lines with CR LF and follow every record with a blank line, as Zotero's RIS translator does.
 - Speed up BibTeX and BibLaTeX exports of many items whose citation keys collide, keeping the same keys.
 - Add what `include` asks for to an item's JSON in name order, as upstream does, rather than in an order that varied.
+- Write a group invitation's creation and expiry times alike, in whole seconds, as item timestamps are written.
 
 ## [1.0.0-rc.5] — 2026-12-05
 
