@@ -59,6 +59,7 @@ def search_query(
         default_sort="title",
         formats=formats,
         listing=listing,
+        key_list_sort="searchKeyList",
     )
 
 

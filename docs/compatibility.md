@@ -170,6 +170,7 @@ Every other format keeps a default of 25 and a maximum of 100.
 - **Malformed keys are dropped, not refused.** They could not have matched anything anyway.
 - **The page size is always 100**, whatever `limit` says. `format=keys` and `format=versions` are exempt and still answer with everything.
 - **Each object type filters on its own parameter**: `collectionKey` for collections, `searchKey` for saved searches.
+- **`sort=itemKeyList`** (`collectionKeyList`, `searchKeyList`) returns the objects in the order they were named. It is refused without the matching key parameter.
 
 All three matter because this is how a sync downloads changed objects: by key, in batches of 100. A library with fewer than 25 changes would hide any mistake here; one with hundreds would not.
 

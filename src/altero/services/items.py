@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 from enum import StrEnum, auto
 from typing import Any, NamedTuple
 
-from sqlalchemy import ColumnElement, Select, and_, distinct, func, or_, select
+from sqlalchemy import ColumnElement, Select, and_, case, distinct, func, literal, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute, aliased, lazyload
 from sqlalchemy.orm.attributes import set_committed_value
@@ -185,6 +185,20 @@ def _author_name_sort(column: InstrumentedAttribute[int | None]) -> ColumnElemen
     )
 
 
+def key_list_order(column: InstrumentedAttribute[str], keys: Sequence[str]) -> ColumnElement[Any]:
+    """Return a sort expression placing each key where the request named it.
+
+    MySQL's ``FIELD()``, which upstream sorts by: a key named twice counts where
+    it was first named.
+    """
+    positions: dict[str, int] = {}
+    for position, key in enumerate(keys):
+        positions.setdefault(key, position)
+    if not positions:
+        return literal(0)
+    return case(positions, value=column)
+
+
 def _apply_sort(statement: Select[Any], query: ListQuery, *, by_author: bool = True) -> Select[Any]:
     """Order a listing.
 
@@ -195,7 +209,9 @@ def _apply_sort(statement: Select[Any], query: ListQuery, *, by_author: bool = T
             ``dateAdded`` instead, which is what ``False`` produces.
     """
     author_column = _AUTHOR_SORTS.get(query.sort)
-    if author_column is not None:
+    if query.sort == "itemKeyList":
+        column = key_list_order(Item.key, query.item_keys)
+    elif author_column is not None:
         column = _author_name_sort(author_column) if by_author else Item.date_added
     elif (mapped := _COLUMN_SORTS.get(query.sort)) is not None:
         column = mapped

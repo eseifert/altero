@@ -78,6 +78,7 @@ gained a capability worth naming.
 - Answer 428 for a batch entry that names a key without a version when the request sends no `If-Unmodified-Since-Version`, as zotero.org does.
 - Create a collection by `PUT` or `PATCH` to a new key at version 0, as items and saved searches already were.
 - Read the deprecated `order` and `newer` parameters as `sort` and `since`, as zotero.org still does.
+- Accept `sort=itemKeyList`, `collectionKeyList` and `searchKeyList`, returning objects in the order they were named.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

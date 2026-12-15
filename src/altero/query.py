@@ -161,6 +161,14 @@ NAMED_SORT_FIELDS = frozenset({"dateAdded", "dateModified", "title", "name"})
 #: Sort fields accepted by the tag endpoints.
 TAG_SORT_FIELDS = frozenset({"title", "numItems"})
 
+#: Sorts that keep objects in the order a request named them, with the
+#: parameter naming them. Each is valid only where that parameter is read.
+KEY_LIST_SORTS = {
+    "itemKeyList": "itemKey",
+    "collectionKeyList": "collectionKey",
+    "searchKeyList": "searchKey",
+}
+
 
 @dataclass(frozen=True, slots=True)
 class ListQuery:
@@ -356,6 +364,7 @@ def parse_list_query(
     formats: frozenset[Format] = OBJECT_FORMATS,
     content_values: frozenset[str] | None = None,
     listing: bool = True,
+    key_list_sort: str | None = None,
 ) -> ListQuery:
     """Build a :class:`ListQuery` from a request's query parameters.
 
@@ -373,6 +382,8 @@ def parse_list_query(
             reduced one otherwise.
         listing: Whether the request lists objects rather than naming one.
             Only a listing is held to :data:`MAX_LIST_START`.
+        key_list_sort: The :data:`KEY_LIST_SORTS` entry this endpoint
+            accepts, if any.
 
     Raises:
         InvalidInputError: if a listing asks to start beyond
@@ -425,7 +436,13 @@ def parse_list_query(
     if sort in (Direction.ASCENDING, Direction.DESCENDING):
         direction_override = sort
         sort = default_sort
-    if sort not in sort_fields:
+    if sort in KEY_LIST_SORTS:
+        # Upstream's wording, which still calls the parameter `order`.
+        if sort != key_list_sort:
+            raise InvalidInputError(f"order={sort} is not valid for this request")
+        if KEY_LIST_SORTS[sort] not in single:
+            raise InvalidInputError(f"order={sort} requires the {KEY_LIST_SORTS[sort]} parameter")
+    elif sort not in sort_fields:
         raise InvalidInputError(f"Invalid 'sort' value '{sort}'")
 
     direction = _parse_enum(Direction, direction_override, default_direction(sort), "direction")

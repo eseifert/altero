@@ -9,7 +9,7 @@ from altero.errors import NotFoundError
 from altero.models import Library, SavedSearch
 from altero.query import Direction, ListQuery
 from altero.services.auth import Access
-from altero.services.items import Page, count_matches, paginate
+from altero.services.items import Page, count_matches, key_list_order, paginate
 
 _COLUMN_SORTS = {
     "title": SavedSearch.name,
@@ -20,7 +20,11 @@ _COLUMN_SORTS = {
 
 
 def _apply_sort(statement: Select[Any], query: ListQuery) -> Select[Any]:
-    column = _COLUMN_SORTS.get(query.sort, SavedSearch.name)
+    column = (
+        key_list_order(SavedSearch.key, query.search_keys)
+        if query.sort == "searchKeyList"
+        else _COLUMN_SORTS.get(query.sort, SavedSearch.name)
+    )
     ordering = column.desc() if query.direction is Direction.DESCENDING else column.asc()
     return statement.order_by(ordering, SavedSearch.key.asc())
 

@@ -10,7 +10,7 @@ from altero.errors import NotFoundError
 from altero.models import Collection, CollectionItem, Item, Library
 from altero.query import Direction, ListQuery
 from altero.services.auth import Access
-from altero.services.items import Page, count_matches, paginate
+from altero.services.items import Page, count_matches, key_list_order, paginate
 
 #: Sort parameters that map straight onto a column of ``collections``.
 _COLUMN_SORTS = {
@@ -24,7 +24,11 @@ _COLUMN_SORTS = {
 def _apply_sort(statement: Select[Any], query: ListQuery) -> Select[Any]:
     # Collections carry no timestamps of their own, so a request to sort by one
     # falls back to the version, which moves in the same direction.
-    column = _COLUMN_SORTS.get(query.sort, Collection.name)
+    column = (
+        key_list_order(Collection.key, query.collection_keys)
+        if query.sort == "collectionKeyList"
+        else _COLUMN_SORTS.get(query.sort, Collection.name)
+    )
     ordering = column.desc() if query.direction is Direction.DESCENDING else column.asc()
     return statement.order_by(ordering, Collection.key.asc())
 

@@ -14,7 +14,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from altero.models import Library, LibraryType
 from altero.query import ITEM_SORT_FIELDS, Direction, Format, parse_list_query
 from altero.services.auth import get_library
-from tests.factories import make_api_key, make_collection, make_item, make_user, tag_item
+from tests.factories import (
+    make_api_key,
+    make_collection,
+    make_item,
+    make_search,
+    make_user,
+    tag_item,
+)
 
 KEY = "P9NiFoyLeZu2bZNvvuQPDWsd"
 AUTH = {"Zotero-API-Key": KEY}
@@ -185,6 +192,48 @@ class TestParameterQuirks:
 
         query = parse_list_query([("newer", "5"), ("since", "7")], sort_fields=ITEM_SORT_FIELDS)
         assert query.since == 7
+
+    @pytest.mark.parametrize(
+        ("path", "parameter"),
+        [("items", "itemKey"), ("collections", "collectionKey"), ("searches", "searchKey")],
+    )
+    async def test_a_key_list_sort_keeps_the_order_the_keys_were_named_in(
+        self,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        library: Library,
+        path: str,
+        parameter: str,
+    ) -> None:
+        keys = ["CCCC2345", "AAAA2345", "BBBB2345"]
+        for key in keys:
+            if path == "items":
+                await make_item(session, library, key=key)
+            elif path == "collections":
+                await make_collection(session, library, key=key)
+            else:
+                await make_search(session, library, key=key)
+
+        response = await client.get(
+            f"/users/1/{path}?{parameter}={','.join(keys)}&sort={parameter}List&format=keys",
+            headers=AUTH,
+        )
+
+        assert response.status_code == 200
+        assert response.text.split() == keys
+
+    async def test_a_key_list_sort_needs_its_own_keys(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        response = await client.get("/users/1/items?sort=itemKeyList", headers=AUTH)
+        assert response.status_code == 400
+        assert response.text == "order=itemKeyList requires the itemKey parameter"
+
+        response = await client.get(
+            "/users/1/items?collectionKey=AAAA2345&sort=collectionKeyList", headers=AUTH
+        )
+        assert response.status_code == 400
+        assert response.text == "order=collectionKeyList is not valid for this request"
 
     async def test_sort_asc_is_accepted_over_http(
         self, client: httpx2.AsyncClient, library: Library

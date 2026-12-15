@@ -113,6 +113,7 @@ def item_query(
         sort_fields=ITEM_SORT_FIELDS,
         formats=formats,
         listing=listing,
+        key_list_sort="itemKeyList",
     )
 
 
