@@ -16,14 +16,14 @@ from altero.services.items import Page, count_matches, key_list_order, paginate
 _COLUMN_SORTS = {
     "title": Collection.name,
     "name": Collection.name,
-    "dateAdded": Collection.key,
+    "dateAdded": Collection.date_added,
     "dateModified": Collection.version,
 }
 
 
 def _apply_sort(statement: Select[Any], query: ListQuery) -> Select[Any]:
-    # Collections carry no timestamps of their own, so a request to sort by one
-    # falls back to the version, which moves in the same direction.
+    # A write leaves a collection's own dateModified as it was, so a sort by
+    # it goes by the version, which moves when the collection does.
     column = (
         key_list_order(Collection.key, query.collection_keys)
         if query.sort == "collectionKeyList"

@@ -14,7 +14,7 @@ from altero.services.items import Page, count_matches, key_list_order, paginate
 _COLUMN_SORTS = {
     "title": SavedSearch.name,
     "name": SavedSearch.name,
-    "dateAdded": SavedSearch.key,
+    "dateAdded": SavedSearch.date_added,
     "dateModified": SavedSearch.version,
 }
 

@@ -1,5 +1,7 @@
 """Reading collections, saved searches and tags."""
 
+from datetime import datetime
+
 import httpx2
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -97,15 +99,40 @@ class TestCollections:
 
         assert body["meta"]["numItems"] == 1
 
-    async def test_collections_sort_by_name_by_default(
-        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    @pytest.mark.parametrize("kind", ["collections", "searches"])
+    async def test_the_last_modified_come_first_by_default(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library, kind: str
     ) -> None:
-        await make_collection(session, library, key="AAAA2345", name="Zebra")
-        await make_collection(session, library, key="BBBB2345", name="Apple")
+        """Upstream's default sort is `dateModified`, descending, for every listing."""
+        make = make_collection if kind == "collections" else make_search
+        await make(session, library, key="AAAA2345", name="Apple", version=3)
+        await make(session, library, key="BBBB2345", name="Zebra", version=7)
+        await make(session, library, key="CCCC2345", name="Mango", version=5)
 
-        body = (await client.get("/users/1/collections", headers=AUTH)).json()
+        listed = (await client.get(f"/users/1/{kind}", headers=AUTH)).json()
+        by_title = (await client.get(f"/users/1/{kind}?sort=title", headers=AUTH)).json()
 
-        assert [c["data"]["name"] for c in body] == ["Apple", "Zebra"]
+        assert [c["data"]["name"] for c in listed] == ["Zebra", "Mango", "Apple"]
+        assert [c["data"]["name"] for c in by_title] == ["Apple", "Mango", "Zebra"]
+
+    @pytest.mark.parametrize("kind", ["collections", "searches"])
+    async def test_sorting_by_date_added_goes_by_when_each_was_added(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library, kind: str
+    ) -> None:
+        """What an Atom feed of them is sorted by when no sort is asked for."""
+        make = make_collection if kind == "collections" else make_search
+        for key, name, day in [
+            ("ZZZZ2345", "Old", 1),
+            ("AAAA2345", "New", 3),
+            ("MMMM2345", "Mid", 2),
+        ]:
+            added = await make(session, library, key=key, name=name)
+            added.date_added = datetime(2026, 1, day)
+        await session.commit()
+
+        listed = (await client.get(f"/users/1/{kind}?sort=dateAdded", headers=AUTH)).json()
+
+        assert [c["data"]["name"] for c in listed] == ["New", "Mid", "Old"]
 
     async def test_an_unknown_collection_is_a_404(
         self, client: httpx2.AsyncClient, library: Library

@@ -57,7 +57,6 @@ def search_query(
     return parse_list_query(
         query_params(request),
         sort_fields=NAMED_SORT_FIELDS,
-        default_sort="title",
         formats=formats,
         listing=listing,
         key_list_sort="searchKeyList",

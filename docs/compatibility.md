@@ -204,6 +204,7 @@ All three matter because this is how a sync downloads changed objects: by key, i
 |---------------------------------------------------------------------------------------------|
 | `limit=0` or a negative limit falls back to the default rather than erroring                |
 | A limit above the maximum is lowered to it, not refused                                     |
+| Items, collections and saved searches sort by `dateModified`, newest first, by default      |
 | `sort=asc` / `sort=desc` sets the direction and keeps the default sort                      |
 | The deprecated `order` is read as `sort` (or as `direction`), and `newer` as `since`        |
 | `qmode` ignores case, so `startsWith` and `startswith` both work                            |
