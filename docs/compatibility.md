@@ -322,6 +322,8 @@ Viewing an archived snapshot, through `file/view` or in the browser, shows the a
 
 An attachment opened as a page runs no script and loads nothing from other sites: a saved page shows its inline styles, fonts and images, while remote images and stylesheets stay blocked so that opening it does not tell their host who read it. PDFs are left to the browser's viewer.
 
+An audio or video file opened from the library plays at an address of its own that needs no session cookie, because the browser's player fetches the file again from a page with no origin, which the cookie does not accompany. That address opens only that file, for an hour at most, and stops working when the browser signs out.
+
 ## Authentication and client login
 
 ### Obtaining a key

@@ -621,6 +621,137 @@ class TestFiles:
         assert response.headers["content-type"].startswith("text/plain")
 
 
+class TestPlayingAFile:
+    """Audio and video, which a browser fetches a second time to play.
+
+    The file opens in a tab as a page the sandbox gives no origin, and the
+    player in that page asks for the file again from there: a cross-site
+    request, which the session cookie does not go with. So these are shown at
+    an address of their own, which names one file for one browser session.
+    """
+
+    SOUND = b"RIFF\x24\x00\x00\x00WAVEfmt " + bytes(28)
+
+    async def played(self, client: httpx2.AsyncClient) -> tuple[int, str]:
+        from tests.test_web_files import upload
+
+        await register(client)
+        library_id = (await client.get("/web/libraries")).json()[0]["id"]
+        response = await upload(
+            client, library_id, self.SOUND, content_type="audio/wav", filename="tone.wav"
+        )
+        assert response.status_code == 201, response.text
+        return library_id, response.json()["key"]
+
+    async def test_it_is_shown_at_an_address_that_needs_no_cookie(
+        self, client: httpx2.AsyncClient, app: Any
+    ) -> None:
+        library_id, item_key = await self.played(client)
+
+        response = await client.get(f"/web/libraries/{library_id}/items/{item_key}/file")
+
+        assert response.status_code == 303
+        location = response.headers["location"]
+        assert location.startswith("/web/")
+        assert location.endswith(f"/{item_key}/file")
+        # As the player asks for it: from a page with no origin, so no cookie.
+        transport = httpx2.ASGITransport(app=app)
+        async with httpx2.AsyncClient(transport=transport, base_url="http://testserver") as player:
+            played = await player.get(location, headers={"Sec-Fetch-Dest": "audio"})
+        assert played.status_code == 200
+        assert played.content == self.SOUND
+        assert played.headers["content-type"] == "audio/wav"
+        assert "sandbox" in played.headers["content-security-policy"]
+
+    async def test_a_download_and_other_files_are_answered_directly(
+        self, client: httpx2.AsyncClient
+    ) -> None:
+        """Saved, or shown as what the tab itself holds, nothing asks again."""
+        from tests.test_web_files import CONTENT, upload
+
+        library_id, item_key = await self.played(client)
+        paper = (await upload(client, library_id)).json()["key"]
+
+        saved = await client.get(f"/web/libraries/{library_id}/items/{item_key}/file?download=1")
+        shown = await client.get(f"/web/libraries/{library_id}/items/{paper}/file")
+
+        assert saved.status_code == 200
+        assert saved.content == self.SOUND
+        assert shown.status_code == 200
+        assert shown.content == CONTENT
+
+    async def test_the_address_reaches_that_file_alone(self, client: httpx2.AsyncClient) -> None:
+        from tests.test_web_files import upload
+
+        library_id, item_key = await self.played(client)
+        other = (
+            await upload(client, library_id, self.SOUND, content_type="audio/wav", filename="b.wav")
+        ).json()["key"]
+        location = (await client.get(f"/web/libraries/{library_id}/items/{item_key}/file")).headers[
+            "location"
+        ]
+
+        *start, expires, signature, _, _ = location.split("/")
+        elsewhere = "/".join([*start, expires, signature, other, "file"])
+        later = "/".join([*start, str(int(expires) + 3600), signature, item_key, "file"])
+        forged = "/".join([*start, expires, signature[:-2] + "AA", item_key, "file"])
+        garbled = "/".join([*start, expires, "%C3%A9", item_key, "file"])
+
+        assert (await client.get(location)).status_code == 200
+        for address in (elsewhere, later, forged, garbled):
+            assert (await client.get(address)).status_code == 404
+
+    async def test_the_address_ends_with_the_session(self, client: httpx2.AsyncClient) -> None:
+        library_id, item_key = await self.played(client)
+        location = (await client.get(f"/web/libraries/{library_id}/items/{item_key}/file")).headers[
+            "location"
+        ]
+
+        await client.post("/web/auth/logout", headers=csrf_headers(client))
+
+        assert (await client.get(location)).status_code == 404
+
+    async def test_the_address_expires(self, client: httpx2.AsyncClient, monkeypatch: Any) -> None:
+        from datetime import timedelta
+
+        from altero.services import websessions
+
+        library_id, item_key = await self.played(client)
+        monkeypatch.setattr(websessions, "FILE_ADDRESS_LIFETIME", timedelta(seconds=-1))
+        location = (await client.get(f"/web/libraries/{library_id}/items/{item_key}/file")).headers[
+            "location"
+        ]
+
+        assert (await client.get(location)).status_code == 404
+
+    async def test_the_library_is_asked_again(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """A member who has left the group since cannot go on playing its files."""
+        from altero.models import Library, User
+        from altero.services import groups
+        from tests.test_web_files import group_with_ada, upload
+
+        await register(client)
+        group = await group_with_ada(session)
+        item_key = (
+            await upload(client, group.id, self.SOUND, content_type="audio/wav", filename="t.wav")
+        ).json()["key"]
+        location = (await client.get(f"/web/libraries/{group.id}/items/{item_key}/file")).headers[
+            "location"
+        ]
+        assert (await client.get(location)).status_code == 200
+
+        library = await session.get(Library, group.id)
+        ada = await session.get(User, 1)
+        assert library is not None
+        assert ada is not None
+        await groups.remove_member(session, library, ada)
+        await session.commit()
+
+        assert (await client.get(location)).status_code in (403, 404)
+
+
 class TestTheCostOfTheLibraryList:
     async def test_every_group_is_asked_about_at_once(
         self, app: Any, client: httpx2.AsyncClient, session: AsyncSession

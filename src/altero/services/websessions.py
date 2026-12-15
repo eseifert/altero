@@ -8,9 +8,18 @@ the presented token rather than comparing anything reversible.
 A plain SHA-256 is right here and would be wrong for a password: the token is
 256 bits of output from ``secrets``, so there is no guessable input to grind
 against, and the fast digest is exactly what a per-request lookup wants.
+
+An audio or video file is played at an address **without the cookie**. The
+browser opens it in a tab the sandbox gives no origin, and the player there
+asks for the file again: a cross-site request, which the cookie does not go
+with. That address names one file of one library for one session, is signed
+with what is stored for the session, and lasts an hour; following it asks
+the session everything the cookie would.
 """
 
+import base64
 import hashlib
+import hmac
 import secrets
 from datetime import UTC, datetime, timedelta
 
@@ -18,6 +27,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.db import hold
+from altero.errors import NotFoundError
 from altero.models import User, WebSession
 
 #: How long a session lives before it must be created again.
@@ -25,6 +35,10 @@ LIFETIME_DAYS = 30
 
 #: Bytes of entropy in a session token.
 TOKEN_BYTES = 32
+
+#: How long the address of one played file answers, as long as a shared
+#: link's: the library hands out a fresh one every time the file is opened.
+FILE_ADDRESS_LIFETIME = timedelta(hours=1)
 
 
 def _now() -> datetime:
@@ -139,3 +153,52 @@ async def revoke_all(
         statement = statement.where(WebSession.id != keep.id)
     await session.execute(statement)
     await session.commit()
+
+
+def _file_signature(record: WebSession, library_id: int, item_key: str, expires: int) -> str:
+    message = f"{record.id}/{library_id}/{item_key}/{expires}".encode()
+    digest = hmac.digest(record.token_hash.encode(), message, "sha256")
+    return base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
+
+
+def file_address(record: WebSession, library_id: int, item_key: str) -> tuple[int, str]:
+    """Return when an address for one file of a library expires, and its signature."""
+    expires = int((datetime.now(UTC) + FILE_ADDRESS_LIFETIME).timestamp())
+    return expires, _file_signature(record, library_id, item_key, expires)
+
+
+async def resolve_file_address(
+    session: AsyncSession,
+    session_id: int,
+    library_id: int,
+    item_key: str,
+    expires: int,
+    signature: str,
+) -> tuple[WebSession, User]:
+    """Return the live session an address from :func:`file_address` was made
+    for, and its owner, or refuse.
+
+    One 404 for an address that was never made, has expired, or belongs to a
+    session that has ended, as :func:`lookup` would no longer find it.
+    """
+    row = (
+        await session.execute(
+            select(WebSession, User)
+            .join(User, User.id == WebSession.user_id)
+            .where(WebSession.id == session_id)
+        )
+    ).first()
+    if row is None or expires <= datetime.now(UTC).timestamp():
+        raise NotFoundError("Not found")
+    record, owner = row
+    if (
+        owner.disabled_at is not None
+        or record.expires < _now()
+        or not is_authenticated(record)
+        or not hmac.compare_digest(
+            signature.encode(), _file_signature(record, library_id, item_key, expires).encode()
+        )
+    ):
+        raise NotFoundError("Not found")
+    hold(session, owner)
+    return record, owner

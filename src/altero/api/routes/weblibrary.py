@@ -21,17 +21,18 @@ from fastapi import APIRouter, HTTPException, Query
 from sqlalchemy import select
 from starlette.background import BackgroundTask
 from starlette.requests import Request
-from starlette.responses import FileResponse, JSONResponse, Response
+from starlette.responses import FileResponse, JSONResponse, RedirectResponse, Response
 
 from altero import __version__, cite, serializers
 from altero.api.deps import BaseUrlDep, PathId, SessionDep, UploadLimitDep
 from altero.api.fileserving import attachment_response
 from altero.api.jsonbody import JsonRoute
+from altero.api.local_auth import SsoOnlyDep
 from altero.api.responses import CONTENT_TYPES
-from altero.api.routes.web import CurrentUserDep
+from altero.api.routes.web import AuthenticatedDep, CurrentUserDep
 from altero.errors import NotFoundError
 from altero.itemschema import get_schema
-from altero.models import Item, Library, LibraryType
+from altero.models import Item, Library, LibraryType, User
 from altero.query import (
     ITEM_SORT_FIELDS,
     Direction,
@@ -49,7 +50,9 @@ from altero.services import (
     itemexport,
     items,
     settings,
+    storage,
     tags,
+    websessions,
 )
 
 router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
@@ -450,11 +453,26 @@ async def list_item_children(
     )
 
 
+async def _file_item(session: SessionDep, user: User, library_id: int, item_key: str) -> Item:
+    """Return an attachment whose file this user may read."""
+    library = await _readable_library(session, user, library_id)
+    if not (await auth.user_access(session, library, user.id)).files:
+        raise HTTPException(status_code=403, detail="You cannot read this library's files")
+    return await items.get_item(session, library, item_key)
+
+
+def _played(item: Item) -> bool:
+    """Whether a browser plays this file, asking for it again to do so."""
+    media = storage.served_content_type(item.field_values(), charset=False)
+    return media.startswith(("audio/", "video/"))
+
+
 @router.get("/libraries/{library_id}/items/{item_key}/file")
 async def download_item_file(
     request: Request,
     session: SessionDep,
     user: CurrentUserDep,
+    browser: AuthenticatedDep,
     library_id: PathId,
     item_key: str,
     download: bool = False,
@@ -464,15 +482,41 @@ async def download_item_file(
     Served here rather than by redirecting to the v3 file endpoint, which would
     need an API key. ``download`` chooses between showing the file in the
     browser and saving it, which is the difference between reading a PDF and
-    filing it away.
+    filing it away. An audio or video file shown is answered at an address
+    that needs no cookie, because the player asks for it again from a page
+    with no origin; see :mod:`altero.services.websessions`.
     """
-    library = await _readable_library(session, user, library_id)
-    if not (await auth.user_access(session, library, user.id)).files:
-        raise HTTPException(status_code=403, detail="You cannot read this library's files")
-    item = await items.get_item(session, library, item_key)
+    item = await _file_item(session, user, library_id, item_key)
+    if not download and _played(item):
+        expires, signature = websessions.file_address(browser, library_id, item.key)
+        return RedirectResponse(
+            f"/web/library-files/{browser.id}/{library_id}/{expires}/{signature}/{item.key}/file",
+            status_code=303,
+        )
     return await attachment_response(
         item, Path(request.app.state.settings.storage_path), download=download
     )
+
+
+@router.get("/library-files/{session_id}/{library_id}/{expires}/{signature}/{item_key}/file")
+async def play_item_file(
+    request: Request,
+    session: SessionDep,
+    sso_only: SsoOnlyDep,
+    session_id: int,
+    library_id: PathId,
+    expires: int,
+    signature: str,
+    item_key: str,
+) -> Response:
+    """Play an audio or video file, at the address the library sent the browser to."""
+    record, user = await websessions.resolve_file_address(
+        session, session_id, library_id, item_key, expires, signature
+    )
+    if sso_only and not record.sso_authenticated:
+        raise NotFoundError("Not found")
+    item = await _file_item(session, user, library_id, item_key)
+    return await attachment_response(item, Path(request.app.state.settings.storage_path))
 
 
 @router.get("/libraries/{library_id}/collections")

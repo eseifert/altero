@@ -150,6 +150,9 @@ EXPECTED = [
     ("/web/libraries/{library_id}/items/{item_key}", "GET"),
     ("/web/libraries/{library_id}/items/{item_key}/children", "GET"),
     ("/web/libraries/{library_id}/items/{item_key}/file", "GET"),
+    # An audio or video file played at an address without the cookie, which
+    # that route redirects to.
+    ("/web/library-files/{session_id}/{library_id}/{expires}/{signature}/{item_key}/file", "GET"),
     ("/web/libraries/{library_id}/collections", "GET"),
     ("/web/libraries/{library_id}/tags", "GET"),
     ("/web/libraries/{library_id}/events", "GET"),
