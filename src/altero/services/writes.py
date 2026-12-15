@@ -268,9 +268,13 @@ async def claim_write_token(
 
     # Tokens are only worth remembering for as long as a client might retry.
     # Clearing the expired ones here keeps the table bounded without a
-    # scheduled job.
+    # scheduled job. Only this library's: the caller holds its lock until the
+    # commit, and deleting another library's rows would make that library's
+    # writers wait on their row locks for as long.
     cutoff = datetime.now(UTC).replace(tzinfo=None) - timedelta(hours=WRITE_TOKEN_LIFETIME_HOURS)
-    await session.execute(delete(WriteToken).where(WriteToken.created < cutoff))
+    await session.execute(
+        delete(WriteToken).where(WriteToken.library_id == library.id, WriteToken.created < cutoff)
+    )
 
     try:
         async with session.begin_nested():

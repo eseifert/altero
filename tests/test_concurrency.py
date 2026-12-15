@@ -196,6 +196,54 @@ async def test_the_same_write_token_is_honoured_once(
         assert len(list(await session.scalars(select(Item)))) == 1
 
 
+async def test_a_write_token_does_not_wait_for_another_library(database: Database) -> None:
+    """Clearing expired tokens must stay inside the library being written.
+
+    A writer holds its library's lock until it commits. Had it also deleted the
+    expired tokens of every other library, a writer to one of those would wait
+    on the row locks for as long as the first request ran.
+    """
+    from datetime import UTC, datetime, timedelta
+
+    from sqlalchemy import text
+
+    from altero.models import WriteToken
+    from altero.services import writes
+
+    expired = datetime.now(UTC).replace(tzinfo=None) - timedelta(
+        hours=writes.WRITE_TOKEN_LIFETIME_HOURS + 1
+    )
+    async with database.session_factory() as session:
+        session.add(User(id=2, username="hubot"))
+        await session.flush()
+        session.add(Library(type=LibraryType.USER, owner_id=2, version=0))
+        await session.flush()
+        for library in await session.scalars(select(Library)):
+            session.add(WriteToken(library_id=library.id, token="e" * 32, created=expired))
+        await session.commit()
+
+    async with database.session_factory() as first, database.session_factory() as second:
+        one, two = sorted(await first.scalars(select(Library)), key=lambda each: each.id)
+        await writes.lock_library(first, one)
+        await writes.claim_write_token(first, one, "a" * 32)
+
+        # Still inside the first request's transaction: the second must not
+        # need anything it holds.
+        await second.execute(text("SET LOCAL lock_timeout = '2s'"))
+        other = await second.get(Library, two.id)
+        assert other is not None
+        await writes.lock_library(second, other)
+        await writes.claim_write_token(second, other, "b" * 32)
+        await second.commit()
+        await first.commit()
+
+    async with database.session_factory() as session:
+        remaining = {
+            (token.library_id, token.token) for token in await session.scalars(select(WriteToken))
+        }
+    assert remaining == {(one.id, "a" * 32), (two.id, "b" * 32)}
+
+
 async def test_the_same_new_tag_is_created_once(
     client: httpx2.AsyncClient, database: Database
 ) -> None:

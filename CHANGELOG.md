@@ -39,6 +39,7 @@ gained a capability worth naming.
 - Warn on the desktop link page against links sent by others, and show when, from where and by what the request was made.
 - Email a notice when a passkey, API key, linked Zotero client or newly approved application gains access to an account.
 - Offer to remove API keys, passkeys and connections on a password change or reset, and say in the notice what still works.
+- Stop a write with a `Zotero-Write-Token` from waiting for writes to unrelated libraries on PostgreSQL.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

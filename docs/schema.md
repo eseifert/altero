@@ -314,7 +314,9 @@ than as foreign keys to an ID table.
 
 `write_tokens` records a `Zotero-Write-Token` for as long as a client might
 retry with it, so a repeated request does not create the objects twice. The
-dataserver caches these outside the database.
+dataserver caches these outside the database. A write with a token clears its
+own library's expired tokens, never another library's, so writers to different
+libraries do not wait for each other.
 
 `item_fulltext` holds the text a client extracted from an attachment, matching
 the dataserver's table of the same purpose, without the reindexing bookkeeping
