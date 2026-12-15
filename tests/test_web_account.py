@@ -702,8 +702,8 @@ class TestManagingKeys:
         await register(client)
         token = (await client.post("/keys/sessions", json={})).json()["sessionToken"]
         await client.post(
-            f"/web/link/{token}/approve",
-            json={"currentPassword": PASSWORD},
+            "/web/link/approve",
+            json={"token": token, "currentPassword": PASSWORD},
             headers=csrf_headers(client),
         )
 

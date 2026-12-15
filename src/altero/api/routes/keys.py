@@ -132,7 +132,9 @@ async def login_session_page(token: str, session: SessionDep) -> Response:
     await login_service.get_session(session, token)
 
     if is_built():
-        return RedirectResponse(f"{MOUNT_PATH}/link?token={token}", status_code=303)
+        # The token goes on after #, which the browser keeps to itself: the
+        # page sends it in request bodies, so it reaches no further access log.
+        return RedirectResponse(f"{MOUNT_PATH}/link#token={token}", status_code=303)
 
     return PlainTextResponse(
         "Approve this login from the command line on the server:\n\n"

@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 
+import { withoutClientLink } from '@/linktoken'
 import { useAuthStore } from '@/stores/auth'
 
 const routes = [
@@ -196,7 +197,7 @@ router.beforeEach(async (to: RouteLocationNormalized) => {
     // A fresh instance has nobody to sign in as, so send the first visitor to
     // the form that can actually get them in.
     const destination = auth.registrationOpen ? 'register' : 'sign-in'
-    return { name: destination, query: { next: to.fullPath } }
+    return { name: destination, query: { next: withoutClientLink(to) } }
   }
 
   /* Signed in, but not for this. The library rather than the sign-in form:

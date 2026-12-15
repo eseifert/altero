@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 
 import { ApiError, request } from '@/api/client'
 import AppButton from '@/components/AppButton.vue'
 import ConfirmIdentity from '@/components/ConfirmIdentity.vue'
 import { formatDateTime } from '@/formats'
+import { forgetClientLink, rememberClientLink, rememberedClientLink, takeLinkToken } from '@/linktoken'
 import { useAuthStore } from '@/stores/auth'
 
 const { t } = useI18n()
@@ -27,8 +28,9 @@ interface LinkRequest {
 
 const auth = useAuthStore()
 const route = useRoute()
+const router = useRouter()
 
-const token = computed(() => (typeof route.query.token === 'string' ? route.query.token : ''))
+const token = ref('')
 
 const details = ref<LinkRequest | null>(null)
 const password = ref('')
@@ -39,13 +41,19 @@ const failure = ref<string | null>(null)
 const busy = ref(false)
 
 onMounted(async () => {
+  const taken = await takeLinkToken(route, router)
+  if (taken) rememberClientLink(taken)
+  token.value = taken || rememberedClientLink() || ''
   if (!token.value) {
     failure.value = t('That link is missing its token.')
     state.value = 'failed'
     return
   }
   try {
-    details.value = await request<LinkRequest>(`/web/link/${encodeURIComponent(token.value)}`)
+    details.value = await request<LinkRequest>('/web/link/lookup', {
+      method: 'POST',
+      body: { token: token.value },
+    })
     state.value = 'asking'
   } catch (thrown) {
     failure.value =
@@ -64,10 +72,11 @@ async function approve(): Promise<void> {
   busy.value = true
   failure.value = null
   try {
-    await request(`/web/link/${encodeURIComponent(token.value)}/approve`, {
+    await request('/web/link/approve', {
       method: 'POST',
-      body: { currentPassword: password.value },
+      body: { token: token.value, currentPassword: password.value },
     })
+    forgetClientLink()
     state.value = 'approved'
   } catch (thrown) {
     failure.value = message(thrown)
@@ -82,7 +91,8 @@ async function approve(): Promise<void> {
 async function decline(): Promise<void> {
   busy.value = true
   try {
-    await request(`/web/link/${encodeURIComponent(token.value)}/deny`, { method: 'POST' })
+    await request('/web/link/deny', { method: 'POST', body: { token: token.value } })
+    forgetClientLink()
     state.value = 'declined'
   } catch (thrown) {
     failure.value = message(thrown)

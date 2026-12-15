@@ -335,7 +335,9 @@ one answers 409, an unknown one 404.
 Approval in altero requires fresh identity confirmation before issuing a
 long-lived key. The key includes group access so the client does not mistake
 unreadable groups for lost libraries. Shell approval remains available when
-the browser interface is not built.
+the browser interface is not built. `loginURL` sends the browser on to the
+approval page with the session token after `#`, which browsers do not send;
+the page passes it on in request bodies, so its own requests log no token.
 
 A profile requesting one account number cannot be approved for another: the
 client would offer to reset its data directory. Changing the username alone

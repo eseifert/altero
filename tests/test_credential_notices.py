@@ -85,8 +85,8 @@ async def test_creating_an_api_key(client: httpx2.AsyncClient, outbox: Outbox) -
 async def test_linking_a_desktop_client(client: httpx2.AsyncClient, outbox: Outbox) -> None:
     token = await start_session(client)
     response = await client.post(
-        f"/web/link/{token}/approve",
-        json={"currentPassword": PASSWORD},
+        "/web/link/approve",
+        json={"token": token, "currentPassword": PASSWORD},
         headers=csrf_headers(client),
     )
     assert response.status_code == 204, response.text

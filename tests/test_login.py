@@ -103,7 +103,7 @@ class TestLoginSession:
             response = await client.get(opened)
 
             assert response.status_code == 303
-            assert response.headers["location"] == f"/app/link?token={body['sessionToken']}"
+            assert response.headers["location"] == f"/app/link#token={body['sessionToken']}"
 
     async def test_a_fresh_session_is_pending(self, client: httpx2.AsyncClient, user: None) -> None:
         token = (await client.post("/keys/sessions")).json()["sessionToken"]
@@ -137,7 +137,7 @@ class TestLoginSession:
         response = await client.get(f"/keys/sessions/{token}/login")
 
         assert response.status_code == 303
-        assert response.headers["location"] == f"/app/link?token={token}"
+        assert response.headers["location"] == f"/app/link#token={token}"
 
     async def test_the_login_page_names_the_command_when_nothing_is_built(
         self, client: httpx2.AsyncClient, user: None, as_if_not_built: None

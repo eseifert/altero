@@ -38,7 +38,14 @@ from altero.services import login as login_service
 router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
 
 
-class Approval(BaseModel):
+class LinkToken(BaseModel):
+    """The session token, sent in a body rather than an address, which would
+    leave it in every access log on the way."""
+
+    token: str
+
+
+class Approval(LinkToken):
     current_password: str | None = Field(default=None, alias="currentPassword")
 
 
@@ -91,17 +98,21 @@ async def _refusal(session: SessionDep, record: LoginSession, user: User) -> str
     return None
 
 
-@router.get("/link/{token}")
+@router.post("/link/lookup")
 async def read_link_request(
-    request: Request, session: SessionDep, user: CurrentUserDep, token: str
+    request: Request,
+    session: SessionDep,
+    user: CurrentUserDep,
+    body: Annotated[LinkToken, Body()],
 ) -> Response:
     """Describe a pending client login, for the confirmation screen.
 
     Including when and from where it was started. Anybody can start one and
     send its link to somebody signed in here, so the screen says what it can
     to tell a request made on this person's own computer from somebody else's.
+    A POST only so that the token travels in the body; it changes nothing.
     """
-    record = await _pending(session, token)
+    record = await _pending(session, body.token)
     reason = await _refusal(session, record, user)
     here = request.client.host if request.client else ""
 
@@ -120,19 +131,18 @@ async def read_link_request(
     )
 
 
-@router.post("/link/{token}/approve", status_code=204)
+@router.post("/link/approve", status_code=204)
 async def approve_link_request(
     request: Request,
     sso_only: SsoOnlyDep,
     session: SessionDep,
     user: CurrentUserDep,
     browser: AuthenticatedDep,
-    token: str,
     body: Annotated[Approval, Body()],
     _csrf: CsrfDep,
 ) -> Response:
     """Issue a key for this account and complete the client's login."""
-    record = await _pending(session, token)
+    record = await _pending(session, body.token)
 
     await account.require_proof(
         session, user, browser, password=body.current_password, sso_only=sso_only
@@ -157,16 +167,16 @@ async def approve_link_request(
         all_groups_write=True,
     )
     await login_service.approve_session(
-        session, token, api_key, notify=request.app.state.mailer.send
+        session, body.token, api_key, notify=request.app.state.mailer.send
     )
     return Response(status_code=204)
 
 
-@router.post("/link/{token}/deny", status_code=204)
+@router.post("/link/deny", status_code=204)
 async def deny_link_request(
-    session: SessionDep, user: CurrentUserDep, token: str, _csrf: CsrfDep
+    session: SessionDep, user: CurrentUserDep, body: Annotated[LinkToken, Body()], _csrf: CsrfDep
 ) -> Response:
     """Refuse the request, so the client stops waiting instead of timing out."""
-    await _pending(session, token)
-    await login_service.cancel_session(session, token)
+    await _pending(session, body.token)
+    await login_service.cancel_session(session, body.token)
     return Response(status_code=204)

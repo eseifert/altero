@@ -35,13 +35,17 @@ class TestThePageTheClientOpens:
     async def test_it_sends_a_browser_to_the_interface(
         self, client: httpx2.AsyncClient, as_if_built: object
     ) -> None:
-        """The client opens loginURL in a browser; that is where the flow lives."""
+        """The client opens loginURL in a browser; that is where the flow lives.
+
+        With the token after #, which the browser does not send: the page
+        hands it over in request bodies, out of every access log on the way.
+        """
         token = await start_session(client)
 
         response = await client.get(f"/keys/sessions/{token}/login")
 
         assert response.status_code in (302, 303, 307)
-        assert response.headers["location"] == f"/app/link?token={token}"
+        assert response.headers["location"] == f"/app/link#token={token}"
 
     async def test_an_unknown_session_is_still_a_404(self, client: httpx2.AsyncClient) -> None:
         assert (await client.get("/keys/sessions/nope/login")).status_code == 404
@@ -52,7 +56,7 @@ class TestReadingTheRequest:
         await register(client)
         token = await start_session(client)
 
-        body = (await client.get(f"/web/link/{token}")).json()
+        body = (await client.post("/web/link/lookup", json={"token": token})).json()
 
         assert body["status"] == "pending"
         assert body["canApprove"] is True
@@ -72,7 +76,7 @@ class TestReadingTheRequest:
             )
         token = started.json()["sessionToken"]
 
-        body = (await client.get(f"/web/link/{token}")).json()
+        body = (await client.post("/web/link/lookup", json={"token": token})).json()
 
         assert body["address"] == "203.0.113.9"
         assert body["sameAddress"] is False
@@ -85,7 +89,7 @@ class TestReadingTheRequest:
         await register(client)
         token = await start_session(client)
 
-        body = (await client.get(f"/web/link/{token}")).json()
+        body = (await client.post("/web/link/lookup", json={"token": token})).json()
 
         assert body["sameAddress"] is True
 
@@ -93,12 +97,12 @@ class TestReadingTheRequest:
         """Otherwise the page would say what exists before anyone has signed in."""
         token = await start_session(client)
 
-        assert (await client.get(f"/web/link/{token}")).status_code == 401
+        assert (await client.post("/web/link/lookup", json={"token": token})).status_code == 401
 
     async def test_an_unknown_token_is_a_404(self, client: httpx2.AsyncClient) -> None:
         await register(client)
 
-        assert (await client.get("/web/link/nope")).status_code == 404
+        assert (await client.post("/web/link/lookup", json={"token": "nope"})).status_code == 404
 
     async def test_a_session_for_another_account_cannot_be_approved(
         self, client: httpx2.AsyncClient, session: AsyncSession
@@ -114,7 +118,7 @@ class TestReadingTheRequest:
         grace = await admin.create_user(session, username="grace")
         token = await start_session(client, user_id=grace.id)
 
-        body = (await client.get(f"/web/link/{token}")).json()
+        body = (await client.post("/web/link/lookup", json={"token": token})).json()
 
         assert body["canApprove"] is False
         assert body["requestedUserId"] == grace.id
@@ -133,7 +137,7 @@ class TestReadingTheRequest:
         await register(client)
         token = await start_session(client, user_id=7654321)
 
-        body = (await client.get(f"/web/link/{token}")).json()
+        body = (await client.post("/web/link/lookup", json={"token": token})).json()
 
         assert body["canApprove"] is False
         assert body["requestedUserId"] == 7654321
@@ -145,12 +149,12 @@ class TestReadingTheRequest:
         await register(client)
         token = await start_session(client)
         await client.post(
-            f"/web/link/{token}/approve",
-            json={"currentPassword": PASSWORD},
+            "/web/link/approve",
+            json={"token": token, "currentPassword": PASSWORD},
             headers=csrf_headers(client),
         )
 
-        body = (await client.get(f"/web/link/{token}")).json()
+        body = (await client.post("/web/link/lookup", json={"token": token})).json()
 
         assert body["status"] == "completed"
         assert body["canApprove"] is False
@@ -163,8 +167,8 @@ class TestApproving:
         token = await start_session(client)
 
         approved = await client.post(
-            f"/web/link/{token}/approve",
-            json={"currentPassword": PASSWORD},
+            "/web/link/approve",
+            json={"token": token, "currentPassword": PASSWORD},
             headers=csrf_headers(client),
         )
         assert approved.status_code == 204
@@ -182,8 +186,8 @@ class TestApproving:
         await register(client)
         token = await start_session(client)
         await client.post(
-            f"/web/link/{token}/approve",
-            json={"currentPassword": PASSWORD},
+            "/web/link/approve",
+            json={"token": token, "currentPassword": PASSWORD},
             headers=csrf_headers(client),
         )
         key = (await client.get(f"/keys/sessions/{token}")).json()["apiKey"]
@@ -201,8 +205,8 @@ class TestApproving:
         library = await admin.create_group(session, name="Analytical Engine", owner_username="ada")
         token = await start_session(client)
         await client.post(
-            f"/web/link/{token}/approve",
-            json={"currentPassword": PASSWORD},
+            "/web/link/approve",
+            json={"token": token, "currentPassword": PASSWORD},
             headers=csrf_headers(client),
         )
         key = (await client.get(f"/keys/sessions/{token}")).json()["apiKey"]
@@ -218,8 +222,8 @@ class TestApproving:
         token = await start_session(client)
 
         response = await client.post(
-            f"/web/link/{token}/approve",
-            json={"currentPassword": "not it"},
+            "/web/link/approve",
+            json={"token": token, "currentPassword": "not it"},
             headers=csrf_headers(client),
         )
 
@@ -232,7 +236,7 @@ class TestApproving:
         token = await start_session(client)
 
         response = await client.post(
-            f"/web/link/{token}/approve", json={"currentPassword": PASSWORD}
+            "/web/link/approve", json={"token": token, "currentPassword": PASSWORD}
         )
 
         assert response.status_code == 403
@@ -242,7 +246,7 @@ class TestApproving:
         token = await start_session(client)
 
         response = await client.post(
-            f"/web/link/{token}/approve", json={"currentPassword": PASSWORD}
+            "/web/link/approve", json={"token": token, "currentPassword": PASSWORD}
         )
 
         assert response.status_code in (401, 403)
@@ -251,14 +255,14 @@ class TestApproving:
         await register(client)
         token = await start_session(client)
         await client.post(
-            f"/web/link/{token}/approve",
-            json={"currentPassword": PASSWORD},
+            "/web/link/approve",
+            json={"token": token, "currentPassword": PASSWORD},
             headers=csrf_headers(client),
         )
 
         again = await client.post(
-            f"/web/link/{token}/approve",
-            json={"currentPassword": PASSWORD},
+            "/web/link/approve",
+            json={"token": token, "currentPassword": PASSWORD},
             headers=csrf_headers(client),
         )
 
@@ -272,8 +276,8 @@ class TestApproving:
         token = await start_session(client, user_id=grace.id)
 
         response = await client.post(
-            f"/web/link/{token}/approve",
-            json={"currentPassword": PASSWORD},
+            "/web/link/approve",
+            json={"token": token, "currentPassword": PASSWORD},
             headers=csrf_headers(client),
         )
 
@@ -294,8 +298,8 @@ class TestApproving:
         await session.commit()
 
         response = await client.post(
-            f"/web/link/{token}/approve",
-            json={"currentPassword": PASSWORD},
+            "/web/link/approve",
+            json={"token": token, "currentPassword": PASSWORD},
             headers=csrf_headers(client),
         )
 
@@ -308,8 +312,8 @@ class TestApproving:
         await register(client)
         token = await start_session(client)
         await client.post(
-            f"/web/link/{token}/approve",
-            json={"currentPassword": PASSWORD},
+            "/web/link/approve",
+            json={"token": token, "currentPassword": PASSWORD},
             headers=csrf_headers(client),
         )
 
@@ -324,7 +328,9 @@ class TestDeclining:
         await register(client)
         token = await start_session(client)
 
-        response = await client.post(f"/web/link/{token}/deny", headers=csrf_headers(client))
+        response = await client.post(
+            "/web/link/deny", json={"token": token}, headers=csrf_headers(client)
+        )
 
         assert response.status_code == 204
         assert (await client.get(f"/keys/sessions/{token}")).json()["status"] == "cancelled"
@@ -335,14 +341,14 @@ class TestDeclining:
         token = await start_session(client)
 
         assert (
-            await client.post(f"/web/link/{token}/deny", headers=csrf_headers(client))
+            await client.post("/web/link/deny", json={"token": token}, headers=csrf_headers(client))
         ).status_code == 204
 
     async def test_it_still_needs_the_csrf_token(self, client: httpx2.AsyncClient) -> None:
         await register(client)
         token = await start_session(client)
 
-        assert (await client.post(f"/web/link/{token}/deny")).status_code == 403
+        assert (await client.post("/web/link/deny", json={"token": token})).status_code == 403
 
     async def test_no_key_is_issued(
         self, client: httpx2.AsyncClient, session: AsyncSession
@@ -350,6 +356,6 @@ class TestDeclining:
         await register(client)
         token = await start_session(client)
 
-        await client.post(f"/web/link/{token}/deny", headers=csrf_headers(client))
+        await client.post("/web/link/deny", json={"token": token}, headers=csrf_headers(client))
 
         assert await admin.list_api_keys(session) == []

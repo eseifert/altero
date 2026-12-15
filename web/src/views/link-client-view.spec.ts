@@ -30,9 +30,9 @@ const THROUGH_A_DIRECTORY: Proof = {
 
 /** Answer the page's requests: the link request, then whatever proof is current. */
 function serve(...proofs: Proof[]): void {
-  requestMock.mockImplementation(async (path: string, options?: { method?: string }) => {
+  requestMock.mockImplementation(async (path: string, options?: { method?: string; body?: unknown }) => {
     if (path === '/web/account/proof') return proofs.length > 1 ? proofs.shift() : proofs[0]
-    if (path === '/web/link/abc' && !options?.method) {
+    if (path === '/web/link/lookup' && (options?.body as { token?: string })?.token === 'abc') {
       return {
         status: 'pending',
         requestedUserId: null,
@@ -52,6 +52,7 @@ function serve(...proofs: Proof[]): void {
 beforeEach(() => {
   setActivePinia(createPinia())
   i18n.global.locale.value = 'en-US'
+  sessionStorage.clear()
   requestMock.mockReset()
 })
 
@@ -60,7 +61,7 @@ async function flush(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve))
 }
 
-async function open(): Promise<ReturnType<typeof mount>> {
+async function open(target = '/link#token=abc'): Promise<ReturnType<typeof mount>> {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -68,13 +69,16 @@ async function open(): Promise<ReturnType<typeof mount>> {
       { path: '/library', name: 'library', component: { template: '<div />' } },
     ],
   })
-  await router.push('/link?token=abc')
+  await router.push(target)
   await router.isReady()
 
   const wrapper = mount(LinkClientView, { global: { plugins: [i18n, router] } })
   await flush()
+  opened = router
   return wrapper
 }
+
+let opened: ReturnType<typeof createRouter>
 
 const connect = (wrapper: ReturnType<typeof mount>) =>
   wrapper.findAll('button').find((button) => button.text() === 'Connect')!
@@ -91,11 +95,41 @@ describe('connecting Zotero', () => {
     await connect(wrapper).trigger('click')
     await flush()
 
-    expect(requestMock).toHaveBeenCalledWith('/web/link/abc/approve', {
+    expect(requestMock).toHaveBeenCalledWith('/web/link/approve', {
       method: 'POST',
-      body: { currentPassword: 'correct horse' },
+      body: { token: 'abc', currentPassword: 'correct horse' },
     })
     expect(wrapper.text()).toContain('Done.')
+  })
+
+  it('takes the token out of the address and sends it only in a body', async () => {
+    serve(WITH_A_PASSWORD)
+    const wrapper = await open()
+
+    expect(opened.currentRoute.value.fullPath).toBe('/link')
+    expect(wrapper.text()).toContain('203.0.113.9')
+  })
+
+  it('finds its token again on coming back without it', async () => {
+    serve(WITH_A_PASSWORD)
+    // As signing in or a trip to a directory leaves it: set aside in the tab.
+    sessionStorage.setItem('altero.client-link', 'abc')
+    const wrapper = await open('/link')
+
+    expect(wrapper.text()).toContain('203.0.113.9')
+    await wrapper.find('input[type="password"]').setValue('correct horse')
+    await connect(wrapper).trigger('click')
+    await flush()
+
+    expect(sessionStorage.getItem('altero.client-link')).toBeNull()
+  })
+
+  it('still reads a token from the query', async () => {
+    serve(WITH_A_PASSWORD)
+    const wrapper = await open('/link?token=abc')
+
+    expect(opened.currentRoute.value.fullPath).toBe('/link')
+    expect(wrapper.text()).toContain('203.0.113.9')
   })
 
   it('warns against a link somebody sent and says where the request came from', async () => {
@@ -121,7 +155,7 @@ describe('connecting Zotero', () => {
     await flush()
     // Back to this very request, which is what makes the trip worth taking.
     expect(requestMock).toHaveBeenCalledWith('/web/auth/sso/campus/start', {
-      method: 'POST', body: { purpose: 'reauth', next: '/link?token=abc' },
+      method: 'POST', body: { purpose: 'reauth', next: '/link' },
     })
   })
 
@@ -136,9 +170,9 @@ describe('connecting Zotero', () => {
     await connect(wrapper).trigger('click')
     await flush()
 
-    expect(requestMock).toHaveBeenCalledWith('/web/link/abc/approve', {
+    expect(requestMock).toHaveBeenCalledWith('/web/link/approve', {
       method: 'POST',
-      body: { currentPassword: '' },
+      body: { token: 'abc', currentPassword: '' },
     })
   })
 
@@ -147,7 +181,7 @@ describe('connecting Zotero', () => {
     const wrapper = await open()
     const approve = requestMock.getMockImplementation()!
     requestMock.mockImplementation(async (path: string, options?: { method?: string }) => {
-      if (path === '/web/link/abc/approve') {
+      if (path === '/web/link/approve') {
         throw new ApiError('This needs you to confirm it is you before it can go ahead', 403)
       }
       return approve(path, options)

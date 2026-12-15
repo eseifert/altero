@@ -63,6 +63,7 @@ gained a capability worth naming.
 - Speed up BibTeX and BibLaTeX exports of many items whose citation keys collide, keeping the same keys.
 - Add what `include` asks for to an item's JSON in name order, as upstream does, rather than in an order that varied.
 - Write a group invitation's creation and expiry times alike, in whole seconds, as item timestamps are written.
+- Hand a desktop login's token to its approval page after `#` and on in request bodies, so the page's requests log no token.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

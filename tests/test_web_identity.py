@@ -814,7 +814,7 @@ class TestAnAccountWithNoPasswordConnectsZotero:
         token = await start_session(client)
 
         response = await client.post(
-            f"/web/link/{token}/approve", json={}, headers=csrf_headers(client)
+            "/web/link/approve", json={"token": token}, headers=csrf_headers(client)
         )
 
         assert response.status_code == 403
@@ -824,21 +824,23 @@ class TestAnAccountWithNoPasswordConnectsZotero:
         self, client: httpx2.AsyncClient, session: AsyncSession, directory: Directory
     ) -> None:
         await signed_in_through_the_directory(client, directory, session)
-        token = await start_session(client)
+        await start_session(client)
 
-        response = await reauthenticate(client, directory, f"/link?token={token}")
+        response = await reauthenticate(client, directory, "/link")
 
-        assert response.headers["location"].endswith(f"/app/link?token={token}")
+        # Back to the page, which kept the token in the tab rather than in the
+        # address it returns to.
+        assert response.headers["location"].endswith("/app/link")
 
     async def test_it_is_approved_after_going_back_through_the_directory(
         self, client: httpx2.AsyncClient, session: AsyncSession, directory: Directory
     ) -> None:
         await signed_in_through_the_directory(client, directory, session)
         token = await start_session(client)
-        await reauthenticate(client, directory, f"/link?token={token}")
+        await reauthenticate(client, directory, "/link")
 
         approved = await client.post(
-            f"/web/link/{token}/approve", json={}, headers=csrf_headers(client)
+            "/web/link/approve", json={"token": token}, headers=csrf_headers(client)
         )
 
         assert approved.status_code == 204
