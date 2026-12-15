@@ -106,22 +106,64 @@ INVITER_BUDGET = registrationlimits.Budget("invitation-sender", "", 30, timedelt
 ADDRESS_BUDGET = registrationlimits.Budget("invitation-address", "", 5, timedelta(days=1))
 
 
+async def _reserve(
+    session: AsyncSession, inviter: User, recipient: registrationlimits.Budget
+) -> None:
+    try:
+        await registrationlimits.reserve(
+            session, replace(INVITER_BUDGET, value=str(inviter.id)), recipient
+        )
+    except RegistrationLimitError as error:
+        raise RegistrationLimitError(
+            error.retry_after, "Too many invitations. Try again later."
+        ) from error
+
+
 async def reserve_mail(session: AsyncSession, *, inviter: User, email: str) -> None:
     """Spend one invitation from the inviter's budget and the address's.
 
     Raises:
         RegistrationLimitError: If either is spent, with when to try again.
     """
-    try:
-        await registrationlimits.reserve(
-            session,
-            replace(INVITER_BUDGET, value=str(inviter.id)),
-            replace(ADDRESS_BUDGET, value=emailverify.normalise(email)),
+    await _reserve(session, inviter, replace(ADDRESS_BUDGET, value=emailverify.normalise(email)))
+
+
+def _check_offer(library: Library, role: str, permission: str) -> None:
+    """Raise unless ``library`` can be offered at ``role`` and ``permission``."""
+    if library.type is not LibraryType.GROUP:
+        raise InvalidInputError("Only a group library has members")
+    if role not in ROLES:
+        raise InvalidInputError(f"A role must be one of {', '.join(ROLES)}")
+    if permission not in MEMBER_PERMISSIONS:
+        raise InvalidInputError(f"A permission must be one of {', '.join(MEMBER_PERMISSIONS)}")
+    if role == "admin" and permission != MemberPermission.INHERIT:
+        raise InvalidInputError("An administrator of a group cannot be restricted")
+
+
+async def _require_not_member(session: AsyncSession, library: Library, user: User) -> None:
+    existing_member = await session.scalar(
+        select(GroupMember).where(
+            GroupMember.library_id == library.id, GroupMember.user_id == user.id
         )
-    except RegistrationLimitError as error:
-        raise RegistrationLimitError(
-            error.retry_after, "Too many invitations. Try again later."
-        ) from error
+    )
+    if existing_member is not None:
+        raise InvalidInputError("They are already a member of this group")
+
+
+async def _notify(
+    session: AsyncSession, invitation: Invitation, invited: User, inviter: User, library: Library
+) -> None:
+    await notifications.raise_for(
+        session,
+        invited,
+        kind="invitation",
+        subject=f"{inviter.display_name or inviter.username} invited you to “{library.name}”",
+        body=(
+            f"You have been invited to join the group library “{library.name}” "
+            f"as {described(invitation.role, invitation.permission)}."
+        ),
+        invitation_id=invitation.id,
+    )
 
 
 async def invite_with_token(
@@ -139,15 +181,7 @@ async def invite_with_token(
     the same address is reused rather than duplicated, so sending a reminder
     does not leave two live tokens and two rows to answer.
     """
-    if library.type is not LibraryType.GROUP:
-        raise InvalidInputError("Only a group library has members")
-    if role not in ROLES:
-        raise InvalidInputError(f"A role must be one of {', '.join(ROLES)}")
-    if permission not in MEMBER_PERMISSIONS:
-        raise InvalidInputError(f"A permission must be one of {', '.join(MEMBER_PERMISSIONS)}")
-    if role == "admin" and permission != MemberPermission.INHERIT:
-        raise InvalidInputError("An administrator of a group cannot be restricted")
-
+    _check_offer(library, role, permission)
     await require_admin(session, library, inviter)
     address = emailverify.normalise(email)
 
@@ -158,13 +192,7 @@ async def invite_with_token(
     if invited is not None and not emailverify.is_verified(invited):
         invited = None
     if invited is not None:
-        existing_member = await session.scalar(
-            select(GroupMember).where(
-                GroupMember.library_id == library.id, GroupMember.user_id == invited.id
-            )
-        )
-        if existing_member is not None:
-            raise InvalidInputError("They are already a member of this group")
+        await _require_not_member(session, library, invited)
 
     outstanding = await session.scalar(
         select(Invitation).where(
@@ -201,17 +229,7 @@ async def invite_with_token(
     await session.commit()
 
     if invited is not None:
-        await notifications.raise_for(
-            session,
-            invited,
-            kind="invitation",
-            subject=f"{inviter.display_name or inviter.username} invited you to “{library.name}”",
-            body=(
-                f"You have been invited to join the group library “{library.name}” "
-                f"as {described(role, permission)}."
-            ),
-            invitation_id=invitation.id,
-        )
+        await _notify(session, invitation, invited, inviter, library)
 
     return invitation, token
 
