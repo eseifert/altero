@@ -119,6 +119,7 @@ gained a capability worth naming.
 - Read and write JSON with esjson, a faster drop-in for Python's json module; responses and stored data are byte for byte unchanged.
 - Leave streaming connections per client address unlimited unless configured, so clients behind one proxy or NAT keep live updates.
 - Skip re-sending a file copied between two libraries whose files the uploader may read, while still asking strangers for the bytes.
+- Let operators raise the browser restore's data file limits with `ALTERO_RESTORE_DOCUMENT_MB` and `ALTERO_RESTORE_DOCUMENTS_MB`.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

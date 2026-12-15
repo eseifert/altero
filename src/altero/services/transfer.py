@@ -70,15 +70,17 @@ DOCUMENTS = (
     "deleted.json",
 )
 
-#: The largest JSON document an uploaded archive may hold, uncompressed. An
+#: The largest JSON document an uploaded archive may hold, uncompressed, unless
+#: the operator sets ``restore_document_mb``. An
 #: item is about 2.5 KB of it, written as an export writes it and with an
 #: abstract, so this holds the items of a library of 100,000. Each is parsed
 #: whole and held, at several times its size and some 25 times for a document
 #: of nothing but empty objects.
 DOCUMENT_LIMIT = 256 * 1024 * 1024
 
-#: The most all of an uploaded archive's documents may hold together: they are
-#: all parsed before any is restored.
+#: The most all of an uploaded archive's documents may hold together, unless
+#: the operator sets ``restore_documents_mb``: they are all parsed before any
+#: is restored.
 DOCUMENTS_LIMIT = 384 * 1024 * 1024
 
 #: The largest manifest any archive may hold. One names a library and counts
@@ -531,14 +533,17 @@ async def import_library(
     replace: bool = False,
     into: Library | None = None,
     file_limit: int | None = None,
+    document_limit: int = DOCUMENT_LIMIT,
+    documents_limit: int = DOCUMENTS_LIMIT,
 ) -> Library:
     """Restore an archive into the library it names, and return it.
 
     ``file_limit``, when given, holds every file the archive carries to that
-    many bytes and each of its JSON documents to :data:`DOCUMENT_LIMIT`, by
-    their uncompressed size: an archive uploaded from a browser is somebody
-    else's file, and a few megabytes of it can inflate to fill the disk or the
-    memory. The command line, restoring the operator's own archive, gives none.
+    many bytes, each of its JSON documents to ``document_limit`` and all of
+    them together to ``documents_limit``, by their uncompressed size: an
+    archive uploaded from a browser is somebody else's file, and a few
+    megabytes of it can inflate to fill the disk or the memory. The command
+    line, restoring the operator's own archive, gives none.
 
     ``into`` overrides that: the archive is restored into the library the
     caller chose, whatever the manifest says. Keys and versions are per library,
@@ -561,6 +566,8 @@ async def import_library(
             replace=replace,
             into=into,
             file_limit=file_limit,
+            document_limit=document_limit,
+            documents_limit=documents_limit,
             stored=stored,
         )
     except BaseException:
@@ -581,6 +588,8 @@ async def _restore(
     replace: bool,
     into: Library | None,
     file_limit: int | None,
+    document_limit: int,
+    documents_limit: int,
     stored: dict[str, int],
 ) -> Library:
     """:func:`import_library`, recording in ``stored`` the files it brings into the store."""
@@ -591,14 +600,14 @@ async def _restore(
         if file_limit is not None:
             _check_expansion(bundle)
             declared = (entry for entry in bundle.infolist() if entry.filename in DOCUMENTS)
-            if sum(entry.file_size for entry in declared) > DOCUMENTS_LIMIT:
+            if sum(entry.file_size for entry in declared) > documents_limit:
                 raise RequestTooLargeError("The archive's documents are too large together")
         documents = {}
         for name in DOCUMENTS:
             try:
                 # The size the entry declares is the most zipfile will inflate
                 # of it, so it can be judged before anything is read.
-                if file_limit is not None and bundle.getinfo(name).file_size > DOCUMENT_LIMIT:
+                if file_limit is not None and bundle.getinfo(name).file_size > document_limit:
                     raise RequestTooLargeError(f"The archive's {name} is too large")
                 # Off the event loop: a large library's items take long enough
                 # to parse to hold up every other request this process serves.

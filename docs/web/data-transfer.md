@@ -62,7 +62,10 @@ when this check fails.
 
 Each file in an archive restored from the browser is held to the server's
 upload limit (`ALTERO_MAX_UPLOAD_MB`), each data file to 256 MiB, about
-100,000 items, and all data files together to 384 MiB. No entry may expand to
+100,000 items (`ALTERO_RESTORE_DOCUMENT_MB`), and all data files together to
+384 MiB (`ALTERO_RESTORE_DOCUMENTS_MB`). Raise those two for a larger library
+if the server has the memory: each data file is read whole, at several times
+its size. No entry may expand to
 more than 100 times its compressed size, or 1 MiB if that is more, and the
 whole archive to no more than 100 times its compressed size plus 1 MiB. To
 restore an archive beyond any of these, use `altero library import` on the

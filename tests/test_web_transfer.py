@@ -16,6 +16,7 @@ import io
 import json
 import zipfile
 from collections.abc import AsyncIterator
+from typing import Any
 
 import httpx2
 import pytest
@@ -24,6 +25,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.models import Item, Library, LibraryType, User
 from altero.services import passwords, transfer
+from altero.settings import Settings
 from tests import factories
 
 PASSWORD = "correct horse battery"
@@ -170,6 +172,35 @@ async def make_signed_in_existing(
     await session.commit()
     await client.post("/web/auth/logout", headers=csrf(client))
     await sign_in(client, username)
+
+
+class TestTheOperatorSetsTheRestoreLimits:
+    @pytest.fixture
+    def settings(self, settings: Settings) -> Settings:
+        return settings.model_copy(update={"restore_document_mb": 3, "restore_documents_mb": 5})
+
+    async def test_a_browser_restore_is_held_to_them(
+        self, ada: httpx2.AsyncClient, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """A library larger than the defaults allow can be restored where the
+        server has the memory for it."""
+        given: dict[str, Any] = {}
+        original = transfer.import_library
+
+        async def recording(*args: Any, **kwargs: Any) -> Library:
+            given.update(kwargs)
+            return await original(*args, **kwargs)
+
+        monkeypatch.setattr(transfer, "import_library", recording)
+        library = await personal(session, 1)
+        content = (await ada.get(f"/web/libraries/{library.id}/archive")).content
+
+        response = await ada.post(
+            f"/web/libraries/{library.id}/archive", headers=csrf(ada), **upload(content)
+        )
+
+        assert response.status_code == 200, response.text
+        assert (given["document_limit"], given["documents_limit"]) == (3 * 2**20, 5 * 2**20)
 
 
 class TestRestore:

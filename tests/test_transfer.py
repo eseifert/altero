@@ -298,16 +298,18 @@ class TestAnUploadedArchiveIsBounded:
         session: AsyncSession,
         tmp_path: Path,
         target: tuple[AsyncSession, Path],
-        monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         archive = await self.exported(session, tmp_path)
         target_session, target_storage = target
         await make_user(target_session, user_id=1, username="octocat")
-        monkeypatch.setattr(transfer, "DOCUMENT_LIMIT", 10)
 
         with pytest.raises(RequestTooLargeError, match="too large"):
             await transfer.import_library(
-                target_session, archive=archive, storage_root=target_storage, file_limit=10**9
+                target_session,
+                archive=archive,
+                storage_root=target_storage,
+                file_limit=10**9,
+                document_limit=10,
             )
 
     async def test_a_large_manifest_is_refused_unread(
@@ -373,19 +375,21 @@ class TestAnUploadedArchiveIsBounded:
         session: AsyncSession,
         tmp_path: Path,
         target: tuple[AsyncSession, Path],
-        monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         """Each document is parsed and held at once, at many times its size."""
         archive = await self.exported(session, tmp_path)
         with zipfile.ZipFile(archive) as bundle:
             largest = max(bundle.getinfo(name).file_size for name in transfer.DOCUMENTS)
-        monkeypatch.setattr(transfer, "DOCUMENTS_LIMIT", largest + 1, raising=False)
         target_session, target_storage = target
         await make_user(target_session, user_id=1, username="octocat")
 
         with pytest.raises(RequestTooLargeError, match="too large"):
             await transfer.import_library(
-                target_session, archive=archive, storage_root=target_storage, file_limit=10**9
+                target_session,
+                archive=archive,
+                storage_root=target_storage,
+                file_limit=10**9,
+                documents_limit=largest + 1,
             )
 
     async def test_a_damaged_carried_file_is_refused(

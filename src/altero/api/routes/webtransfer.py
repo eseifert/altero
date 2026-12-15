@@ -174,6 +174,8 @@ async def restore_archive(
                 # The file came from a browser, so what it unpacks to is held to
                 # what an upload from one could have been.
                 file_limit=request.app.state.settings.max_upload_bytes,
+                document_limit=request.app.state.settings.restore_document_mb * 1024 * 1024,
+                documents_limit=request.app.state.settings.restore_documents_mb * 1024 * 1024,
             )
         except (KeyError, TypeError, ValueError) as error:
             # A record missing what an export writes, or holding the wrong kind

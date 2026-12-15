@@ -60,6 +60,25 @@ class Settings(BaseSettings):
             "syncing client's and the browser's."
         ),
     )
+    restore_document_mb: int = Field(
+        default=256,
+        ge=1,
+        description=(
+            "Largest JSON document, uncompressed and in mebibytes, that an "
+            "archive restored from the browser may hold. An item takes about "
+            "2.5 KB of one, so the default holds a library of 100,000 items. "
+            "Each document is parsed whole, at several times its size in "
+            "memory; the command line has no limit."
+        ),
+    )
+    restore_documents_mb: int = Field(
+        default=384,
+        ge=1,
+        description=(
+            "The most, in mebibytes, that all of a browser restore's JSON "
+            "documents may hold together, as all of them are in memory at once."
+        ),
+    )
 
     sso_only: bool = Field(
         default=False,

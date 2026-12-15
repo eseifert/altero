@@ -86,6 +86,8 @@ Booleans accept `true`, `1`, `yes` and `on`, and their opposites, in any case. D
 | `ALTERO_PORT`                  | `8000`                              | Port to bind, 1–65535.                                                                                   |
 | `ALTERO_STORAGE_PATH`          | `./storage`                         | Directory holding attachment files. The container sets `/data/storage`.                                  |
 | `ALTERO_MAX_UPLOAD_MB`         | `1024`                              | Largest attachment file accepted, in MiB, from a sync client or the browser. Larger uploads get `413`.   |
+| `ALTERO_RESTORE_DOCUMENT_MB`  | `256`                               | Largest data file, such as `items.json`, in MiB, in an archive restored from the browser: about 100,000 items. Read whole, at several times its size in memory. |
+| `ALTERO_RESTORE_DOCUMENTS_MB` | `384`                               | Most, in MiB, all data files of such an archive may hold together. The command line has neither limit. |
 | `ALTERO_DEBUG`                 | `false`                             | Debug behavior, SQL echoing and auto-reload. Never enable in production.                                 |
 
 ## Accounts
