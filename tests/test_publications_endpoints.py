@@ -8,6 +8,7 @@ and ``publications/searches`` answer 404.
 There is no group equivalent. My Publications belongs to a person.
 """
 
+from datetime import datetime
 from typing import Any
 
 import httpx2
@@ -210,6 +211,39 @@ class TestWhatStaysPrivate:
         assert "Shown" in response.text
         assert "private tag" not in response.text
         assert added not in response.text
+
+    async def test_a_tag_it_leaves_out_does_not_filter_it(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """Upstream still filters by the tags it leaves out, which tells anybody
+        which published item carries a private one. The filter is ignored, as
+        ``includeTrashed`` is."""
+        item = await make_item(session, library, key="SHWN2345", in_publications=True)
+        await tag_item(session, library, item, "private tag")
+        await make_item(session, library, key="OTHR2345", in_publications=True)
+        await session.commit()
+
+        for query in ("tag=private tag", "tag=-private tag"):
+            response = await client.get(f"/users/1/publications/items?format=keys&{query}")
+            assert set(response.text.split()) == {"SHWN2345", "OTHR2345"}, query
+
+    @pytest.mark.parametrize("sort", ["dateAdded", "dateModified"])
+    async def test_a_date_it_leaves_out_does_not_order_it(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library, sort: str
+    ) -> None:
+        """Ordered by the version every item shows instead."""
+        older = await make_item(session, library, key="OLDR2345", version=2, in_publications=True)
+        newer = await make_item(session, library, key="NEWR2345", version=3, in_publications=True)
+        # The dates run against the versions, so the two orders differ.
+        older.date_added = older.date_modified = datetime(2020, 1, 1)
+        newer.date_added = newer.date_modified = datetime(2010, 1, 1)
+        await session.commit()
+
+        response = await client.get(
+            f"/users/1/publications/items?format=keys&sort={sort}&direction=asc"
+        )
+
+        assert response.text.split() == ["OLDR2345", "NEWR2345"]
 
     async def test_a_trashed_item_is_not_found(
         self, client: httpx2.AsyncClient, library: Library, secret: None

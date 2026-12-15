@@ -1,7 +1,7 @@
 """Reading items out of a library."""
 
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from enum import StrEnum, auto
 from typing import Any
@@ -46,7 +46,16 @@ _COLUMN_SORTS = {
     "creator": Item.sort_creator,
     "date": Item.sort_date,
     "serverDateModified": Item.server_date_modified,
+    # Not a sort a client can name: what My Publications orders by instead of
+    # the dates it leaves out. See :func:`_as_published`.
+    "version": Item.version,
 }
+
+#: Sorts by what a published item is served without: its two dates, and the
+#: people behind it, which fall back to ``dateAdded`` in a personal library.
+_WITHHELD_SORTS = frozenset(
+    {"dateAdded", "dateModified", "serverDateModified", "addedBy", "editedBy"}
+)
 
 
 class Scope(StrEnum):
@@ -595,6 +604,21 @@ _TOP_SCOPES = frozenset(
 )
 
 
+def _as_published(query: ListQuery, scope: Scope) -> ListQuery:
+    """Return ``query`` as My Publications answers it.
+
+    A published item is served without its tags and dates, as upstream serves
+    it. Upstream still filters by those tags and orders by those dates, which
+    tells anybody which published item carries a private tag and in what order
+    the owner added things. Here the tags are ignored, as ``includeTrashed`` is,
+    and a date order becomes the order of the versions every item shows.
+    """
+    if scope not in (Scope.PUBLICATIONS, Scope.PUBLICATIONS_TOP):
+        return query
+    sort = "version" if query.sort in _WITHHELD_SORTS else query.sort
+    return replace(query, tags=(), sort=sort)
+
+
 def _matches_child_items(query: ListQuery) -> bool:
     """Whether ``query`` can be satisfied by a child item.
 
@@ -639,6 +663,7 @@ async def build_item_query(
             so nothing outside can surface a parent it matched, and every count,
             total and page boundary is computed over what the caller may see.
     """
+    query = _as_published(query, scope)
     to_parents = scope in _TOP_SCOPES and _matches_child_items(query)
     # My Publications never shows the trash, whatever was asked for: upstream
     # turns `includeTrashed` off for every publications request.
@@ -743,6 +768,7 @@ async def list_items(
     permit: Access | None = None,
 ) -> Page[Item]:
     """Return one page of items, together with the total number of matches."""
+    query = _as_published(query, scope)
     statement = await build_item_query(session, library, query, scope, key, permit=permit)
 
     by_author = await _has_authorship(session, library, query.sort)
@@ -774,6 +800,7 @@ async def ordered_item_ids(
     One column, with neither a count nor an offset: for a caller that wants
     every match and fetches the items itself, a batch at a time.
     """
+    query = _as_published(query, scope)
     statement = await build_item_query(session, library, query, scope, key, permit=permit)
     by_author = await _has_authorship(session, library, query.sort)
     ordered = _apply_sort(statement, query, by_author=by_author)
@@ -796,6 +823,7 @@ async def list_item_versions(
     loading each item whole -- every field, creator and relation -- to read two
     of its columns made that the slowest request it sends.
     """
+    query = _as_published(query, scope)
     statement = await build_item_query(session, library, query, scope, key, permit=permit)
 
     by_author = await _has_authorship(session, library, query.sort)
