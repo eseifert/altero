@@ -131,6 +131,8 @@ async def test_a_scalar_field_value_is_text_as_php_writes_it(
         ({"creatorType": "author", "name": "Ada", "role": "x"}, "Invalid creator property 'role'"),
         ({"name": "Ada"}, "creator object must contain 'creatorType'"),
         ({"creatorType": "nobody", "name": "Ada"}, "'nobody' is not a valid creator type"),
+        ({"creatorType": ["author"], "name": "Ada"}, "'['author']' is not a valid creator type"),
+        ({"creatorType": {"a": 1}, "name": "Ada"}, "'{'a': 1}' is not a valid creator type"),
     ],
 )
 async def test_a_creator_upstream_would_not_read_is_refused(

@@ -447,7 +447,8 @@ def _validate_creators(item_type: str, creators: Any, *, creating: bool) -> list
         for part in creator:
             if part == "creatorType":
                 creator_type = creator[part]
-                if creator_type not in known:
+                # A list or an object is no type either, rather than a TypeError.
+                if not isinstance(creator_type, str) or creator_type not in known:
                     raise InvalidInputError(f"'{creator_type}' is not a valid creator type")
                 # Upstream allows `author` in every item type, and so altero.
                 if creator_type not in valid and creator_type != "author":
