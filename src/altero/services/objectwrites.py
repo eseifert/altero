@@ -265,7 +265,10 @@ async def save_collection(
         if target_key:
             # As in `save_item`: a batch entry naming a key states its version.
             check_object_version(
-                0, payload.get("version"), required=require_version and key is None
+                0,
+                payload.get("version"),
+                required=require_version and key is None,
+                object_type="collection",
             )
         new_key = coerce_key(target_key)
         if target_key:
@@ -275,7 +278,12 @@ async def save_collection(
         collection = Collection(library_id=library.id, key=new_key, version=version)
         session.add(collection)
     else:
-        check_object_version(collection.version, payload.get("version"), required=require_version)
+        check_object_version(
+            collection.version,
+            payload.get("version"),
+            required=require_version,
+            object_type="collection",
+        )
         if detect_unchanged:
             before = _collection_state(collection)
 
@@ -425,7 +433,10 @@ async def save_search(
         if target_key:
             # As in `save_item`: a batch entry naming a key states its version.
             check_object_version(
-                0, payload.get("version"), required=require_version and key is None
+                0,
+                payload.get("version"),
+                required=require_version and key is None,
+                object_type="search",
             )
         new_key = coerce_key(target_key)
         if target_key:
@@ -435,7 +446,9 @@ async def save_search(
         search = SavedSearch(library_id=library.id, key=new_key, version=version)
         session.add(search)
     else:
-        check_object_version(search.version, payload.get("version"), required=require_version)
+        check_object_version(
+            search.version, payload.get("version"), required=require_version, object_type="search"
+        )
         if detect_unchanged:
             before = _search_state(search)
 

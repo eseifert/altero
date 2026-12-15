@@ -94,6 +94,7 @@ gained a capability worth naming.
 - Refuse a full-text upload not sent as `Content-Type: application/json`, as zotero.org does.
 - Describe and revoke an API key named in `/keys/<key>` without another credential, and answer 404 for an unknown one.
 - Report a single item's, collection's, search's or setting's own version in `Last-Modified-Version`, as zotero.org does.
+- Name the collection, saved search or setting in a refused version, which was always called an item.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

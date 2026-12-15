@@ -217,6 +217,7 @@ def check_object_version(
     supplied: int | None,
     *,
     required: bool = True,
+    object_type: str = "item",
 ) -> None:
     """Fail when ``supplied`` is older than the object's stored version.
 
@@ -226,6 +227,10 @@ def check_object_version(
 
     The dataserver accepts higher versions: after an unchanged upload, Desktop
     can cache the response's library version instead of the object's version.
+
+    Args:
+        object_type: What the refusal calls the object, as upstream names it:
+            ``item``, ``collection``, ``search`` or ``setting``.
     """
     if supplied is None:
         if required:
@@ -236,11 +241,14 @@ def check_object_version(
         return
 
     if current == 0 and isinstance(supplied, int) and supplied > 0:
-        raise NotFoundError(f"Object doesn't exist (expected version {supplied}; use 0 instead)")
+        raise NotFoundError(
+            f"{object_type.capitalize()} doesn't exist (expected version {supplied}; use 0 instead)"
+        )
 
     if not isinstance(supplied, int) or supplied < current:
         raise PreconditionFailedError(
-            f"Item has been modified since specified version (expected {supplied}, found {current})"
+            f"{object_type.capitalize()} has been modified since specified version "
+            f"(expected {supplied}, found {current})"
         )
 
 

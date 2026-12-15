@@ -189,7 +189,9 @@ async def save_setting(
         setting = Setting(library_id=library.id, name=name)
         session.add(setting)
     else:
-        check_object_version(setting.version, payload.get("version"), required=require_version)
+        check_object_version(
+            setting.version, payload.get("version"), required=require_version, object_type="setting"
+        )
 
     try:
         value = json.dumps(payload["value"])

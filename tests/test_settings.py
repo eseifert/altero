@@ -155,6 +155,23 @@ class TestWriting:
 
         assert response.status_code == 412
 
+    async def test_creating_one_that_exists_is_refused_in_a_batch(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        body = {"tagColors": {"value": TAG_COLORS, "version": 0}}
+        await client.post("/users/1/settings", headers=JSON, json=body)
+
+        response = await client.post(
+            "/users/1/settings",
+            headers=JSON,
+            json={"tagColors": {"value": [{"name": "b", "color": "#CC9933"}], "version": 0}},
+        )
+
+        assert response.status_code == 412
+        assert response.text == (
+            "Setting has been modified since specified version (expected 0, found 11)"
+        )
+
     async def test_a_higher_version_is_accepted_without_adopting_the_client_counter(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:

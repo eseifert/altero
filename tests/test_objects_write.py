@@ -354,6 +354,23 @@ class TestCollectionWrites:
         )
 
         assert response.status_code == 412
+        # Upstream names the kind of object, which altero once called an item.
+        assert response.text == (
+            "Collection has been modified since specified version (expected 2, found 10)"
+        )
+
+    async def test_a_version_for_a_collection_never_stored_names_it(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        response = await client.post(
+            "/users/1/collections",
+            headers=JSON,
+            json=[{"key": "AAAA2345", "name": "New", "version": 5}],
+        )
+
+        assert response.json()["failed"]["0"]["message"] == (
+            "Collection doesn't exist (expected version 5; use 0 instead)"
+        )
 
     async def test_a_collection_is_deleted(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library

@@ -493,7 +493,7 @@ async def delete_collection(
     )
     # The object's own version, as upstream compares for a single object:
     # the library having moved on since says nothing about this one.
-    writes.check_object_version(collection.version, expected)
+    writes.check_object_version(collection.version, expected, object_type="collection")
     version = await writes.bump_library_version(session, library)
     await object_writes.delete_collections(
         session, library, [collection_key], version, permit=access

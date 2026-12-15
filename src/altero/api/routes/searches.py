@@ -272,7 +272,7 @@ async def delete_search(
     search = await searches_service.get_search(session, library, search_key, permit=access)
     # The object's own version, as upstream compares for a single object:
     # the library having moved on since says nothing about this one.
-    writes.check_object_version(search.version, expected)
+    writes.check_object_version(search.version, expected, object_type="search")
     version = await writes.bump_library_version(session, library)
     await object_writes.delete_searches(session, library, [search_key], version, permit=access)
     await session.commit()
