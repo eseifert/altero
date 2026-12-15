@@ -60,9 +60,9 @@ Choose:
 - whether readers can open attachment files;
 - an expiry date, or no expiry.
 
-Create the link and copy it immediately. It is shown only once. If copying
-fails, select the displayed URL and copy it manually. Replace a lost link
-with a new one.
+Create the link and copy it immediately. It is shown only once: the server
+keeps only a digest of it. If copying fails, select the displayed URL and copy
+it manually. Replace a lost link with a new one.
 
 <img src="../assets/screenshots/share-collection-light.png#gh-light-mode-only" width="417" alt="The share dialog with a new link, its Copy button and the collection's existing links">
 <img src="../assets/screenshots/share-collection-dark.png#gh-dark-mode-only" width="417" alt="The share dialog with a new link, its Copy button and the collection's existing links">

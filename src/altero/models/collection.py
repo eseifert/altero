@@ -69,8 +69,9 @@ class CollectionShare(Base):
     __table_args__ = (Index("ix_collection_shares_collection", "collection_id"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    #: The whole credential: ``secrets.token_urlsafe(32)``, unguessable and
-    #: never derived from anything about the collection.
+    #: The SHA-256 of the whole credential, ``secrets.token_urlsafe(32)``,
+    #: which is unguessable and never derived from anything about the
+    #: collection. The token itself is not kept, as an invitation's is not.
     token: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     library_id: Mapped[int] = mapped_column(ForeignKey("libraries.id"), index=True)
     collection_id: Mapped[int] = mapped_column(ForeignKey("collections.id"))

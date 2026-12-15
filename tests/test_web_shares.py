@@ -117,6 +117,20 @@ class TestMakingALink:
         assert "url" not in listing["shares"][0]
         assert "token" not in listing["shares"][0]
 
+    async def test_only_a_digest_of_the_token_is_stored(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """As an invitation's: a copy of the database is not a set of links."""
+        library_id = await personal_library(ada)
+        key = await make_collection(ada, library_id, "Papers")
+        token = token_of(await share(ada, library_id, key))
+
+        stored = await session.scalar(select(CollectionShare.token))
+
+        assert stored is not None
+        assert token not in stored
+        assert (await ada.get(f"/web/shared/{token}")).status_code == 200
+
     async def test_no_library_version_moves(self, ada: httpx2.AsyncClient) -> None:
         """A share changes no object, so telling every syncing client that
         something happened would be a lie to all of them."""

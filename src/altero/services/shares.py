@@ -34,6 +34,7 @@ The trash is never shown. A shared collection is somebody's reading list, and
 what they threw away is not on it.
 """
 
+import hashlib
 import secrets
 from datetime import UTC, datetime
 
@@ -55,6 +56,11 @@ MAX_PER_COLLECTION = 50
 
 def _now() -> datetime:
     return datetime.now(UTC).replace(tzinfo=None, microsecond=0)
+
+
+def hash_token(token: str) -> str:
+    """What is stored of a token: its digest, as for an invitation's."""
+    return hashlib.sha256(token.encode()).hexdigest()
 
 
 async def create_share(
@@ -88,7 +94,7 @@ async def create_share(
 
     token = secrets.token_urlsafe(TOKEN_BYTES)
     share = CollectionShare(
-        token=token,
+        token=hash_token(token),
         library_id=library.id,
         collection_id=collection.id,
         created_by_user_id=creator.id,
@@ -199,7 +205,9 @@ async def resolve(session: AsyncSession, token: str) -> tuple[CollectionShare, L
     if not token:
         raise NotFoundError("No such link")
 
-    share = await session.scalar(select(CollectionShare).where(CollectionShare.token == token))
+    share = await session.scalar(
+        select(CollectionShare).where(CollectionShare.token == hash_token(token))
+    )
     if share is None:
         raise NotFoundError("No such link")
     if share.expires is not None and share.expires <= _now():
