@@ -107,6 +107,7 @@ gained a capability worth naming.
 - Restrict a tag listing to the names given in `tag=a || b`, as zotero.org does.
 - Answer `tags/<name>` with a list of every tag of that name, manual and automatic, as zotero.org does.
 - Tell the requester in `meta.isAdmin` whether they administer a group, as zotero.org does.
+- Link published items to their My Publications address rather than into the library, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

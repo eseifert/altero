@@ -430,7 +430,15 @@ def item(
         "key": obj.key,
         "version": obj.version,
         "library": library_block(library, base_url),
-        "links": _object_links(library, base_url, "items", obj.key, parent_key),
+        # Published, it is reached through My Publications, and so are its
+        # parent and children: a reader there may have no key to the library.
+        "links": _object_links(
+            library,
+            base_url,
+            "publications/items" if published else "items",
+            obj.key,
+            parent_key,
+        ),
         "meta": meta,
         "data": data,
     }

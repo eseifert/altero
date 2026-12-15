@@ -101,6 +101,24 @@ class TestReadingWithoutAKey:
         assert response.status_code == 200
         assert response.json()["data"]["title"] == "Published"
 
+    async def test_its_links_stay_in_my_publications(
+        self, client: httpx2.AsyncClient, published: dict[str, Any]
+    ) -> None:
+        """Upstream's publications.test.js: a reader without a key could not
+        follow a link into the library itself."""
+        one = await client.get(f"/users/1/publications/items/{published['child']}")
+        listing = await client.get("/users/1/publications/items/top")
+
+        assert one.json()["links"]["self"]["href"].endswith(
+            f"/users/1/publications/items/{published['child']}"
+        )
+        assert one.json()["links"]["up"]["href"].endswith(
+            f"/users/1/publications/items/{published['public']}"
+        )
+        assert listing.json()[0]["links"]["self"]["href"].endswith(
+            f"/users/1/publications/items/{published['public']}"
+        )
+
     async def test_a_private_item_is_not_reachable_by_key(
         self, client: httpx2.AsyncClient, published: dict[str, Any]
     ) -> None:
