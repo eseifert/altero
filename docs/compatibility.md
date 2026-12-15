@@ -211,6 +211,7 @@ All three matter because this is how a sync downloads changed objects: by key, i
 | `itemType` may not be repeated                                                              |
 | `numItems` is a valid sort only for tags                                                    |
 | A `since` above any version returns nothing newer; a `start` past the end, an empty page    |
+| A `since` that is not a number is refused with 400; a fraction counts as one                |
 | `extra` and `serverDateModified` are valid item sorts                                       |
 | Empty values sort last ascending and first descending, except for `title` and `date`        |
 | Equal values are ordered by version, then by creation, in the sort's direction              |
@@ -227,7 +228,7 @@ These were confirmed against a live library.
 - **`meta` leaves out what does not apply.** `creatorSummary` is absent without creators, `parsedDate` without a date, and a child attachment's `meta` is `{}`. `numChildren` is always present. A summary reads `Smith`, `Smith and Myers` or `Ranganathan et al.`; `parsedDate` contains only the parts present, such as `2016` or `2018-05`. Dates are read as zotero.org reads them: `Sept 18, 2012` is `2012-09-18`, `5/2/2014` is month first, and a date whose year is not written in full, such as `5/2/14`, has none.
 - **A write response shows each object as it was just written.** A parent created in the same batch as its children reports the `numChildren` it had at that moment, as on zotero.org.
 - **Error messages name the object**: `Item does not exist`, `Collection not found`, `Search not found`, `Invalid itemType 'bogus'`, `Invalid 'sort' value 'bogus'`.
-- **An unreadable number is ignored.** `limit=abc` answers 200 with the default page size. Only a value the server understands and disagrees with, such as an unknown sort, is a 400.
+- **An unreadable number is ignored.** `limit=abc` answers 200 with the default page size. Only a value the server understands and disagrees with, such as an unknown sort, is a 400 — and `since`, which must be a number.
 - **`HEAD` answers with the headers alone.** Wherever the API answers `GET`, `HEAD` gives the same status and headers, such as `Last-Modified-Version` and `Total-Results`, without the body.
 - **A batch is an array**, even of one object; a single object is refused with 400. An entry that is not an object fails on its own in the write report, and the rest are saved.
 - **What a read returned can be written back whole.** A write given a response envelope, `{key, version, library, links, meta, data}`, writes its `data`, as on zotero.org.

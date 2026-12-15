@@ -95,11 +95,40 @@ async def test_a_start_beyond_any_listing_is_refused_not_failed(
     assert response.status_code == 400
 
 
-async def test_settings_refuse_a_since_that_is_not_a_number(
-    client: httpx2.AsyncClient, library: Library
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/users/1/items",
+        "/users/1/items?format=versions",
+        "/users/1/collections",
+        "/users/1/searches",
+        "/users/1/tags",
+        "/users/1/deleted",
+        "/users/1/fulltext",
+        "/users/1/settings",
+    ],
+)
+@pytest.mark.parametrize("parameter", ["since", "newer"])
+async def test_a_since_that_is_not_a_number_is_refused(
+    client: httpx2.AsyncClient, library: Library, path: str, parameter: str
 ) -> None:
-    """Upstream checks it is numeric; here it failed with a 500."""
-    response = await client.get("/users/1/settings?since=abc", headers=AUTH)
+    """Upstream checks every request's `since` is numeric, under either name."""
+    separator = "&" if "?" in path else "?"
+
+    response = await client.get(f"{path}{separator}{parameter}=abc", headers=AUTH)
 
     assert response.status_code == 400
-    assert response.text == "Invalid 'since' value 'abc'"
+    assert response.text == "Invalid value for 'since' parameter"
+
+
+@pytest.mark.parametrize(
+    ("since", "expected"), [("4.5", ["BOOK2345"]), ("5e0", []), (" 4", ["BOOK2345"])]
+)
+async def test_a_since_is_read_as_any_number(
+    client: httpx2.AsyncClient, library: Library, since: str, expected: list[str]
+) -> None:
+    """PHP's `is_numeric` decides, so a fraction or an exponent is a number too."""
+    response = await client.get(f"/users/1/items?format=keys&since={since}", headers=AUTH)
+
+    assert response.status_code == 200, response.text
+    assert response.text.split() == expected

@@ -17,7 +17,7 @@ from altero.api.jsonbody import read_json
 from altero.api.responses import library_headers
 from altero.errors import InvalidInputError
 from altero.models import Library
-from altero.query import clamp_version
+from altero.query import parse_since
 from altero.services import fulltext as fulltext_service
 from altero.services import items as items_service
 from altero.services import writes
@@ -49,11 +49,8 @@ async def list_fulltext_versions(
     exactly the shape a confinement has to reach: it names objects. It is
     narrowed by the same ``permit`` an item listing is.
     """
-    raw = request.query_params.get("since")
-    try:
-        since = clamp_version(int(raw)) if raw else 0
-    except ValueError:
-        raise InvalidInputError(f"Invalid 'since' value '{raw}'") from None
+    # `newer` is API v2's name for it, still read in v3.
+    since = parse_since(request.query_params.get("since") or request.query_params.get("newer"))
 
     versions = await fulltext_service.list_versions(session, library, since, permit=access)
     return JSONResponse(versions, headers=library_headers(library.version))

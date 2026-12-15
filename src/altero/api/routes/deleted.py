@@ -7,7 +7,7 @@ from starlette.responses import Response
 from altero.api.deps import AccessDep, ReadableLibraryDep, SessionDep
 from altero.api.responses import object_response
 from altero.errors import InvalidInputError
-from altero.query import clamp_version
+from altero.query import parse_since
 from altero.services import deletions
 
 router = APIRouter(tags=["deleted"])
@@ -27,13 +27,11 @@ async def list_deleted(
     it last saw; without this it could not tell a deletion from an object it
     simply had not fetched.
     """
-    raw = request.query_params.get("since")
-    if raw is None:
-        raise InvalidInputError("'since' parameter not provided")
-    try:
-        since = clamp_version(int(raw))
-    except ValueError:
-        raise InvalidInputError(f"Invalid 'since' value '{raw}'") from None
+    # `newer` is API v2's name for it, still read in v3.
+    raw = request.query_params.get("since") or request.query_params.get("newer")
+    if not raw:
+        raise InvalidInputError("'since' parameter must be provided")
+    since = parse_since(raw)
 
     grouped = await deletions.list_deletions(session, library, since, permit=access)
     return object_response(grouped, library.version)

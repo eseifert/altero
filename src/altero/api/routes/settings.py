@@ -16,7 +16,7 @@ from altero.api.jsonbody import read_json
 from altero.api.responses import finish_write, library_headers, not_modified
 from altero.errors import ForbiddenError, InvalidInputError, RequestTooLargeError
 from altero.models import Library
-from altero.query import clamp_version
+from altero.query import parse_since
 from altero.services import settings as settings_service
 from altero.services import writes
 from altero.services.auth import Access
@@ -37,11 +37,8 @@ async def list_settings(
     if (response := not_modified(request, library.version)) is not None:
         return response
 
-    raw = request.query_params.get("since")
-    try:
-        since = clamp_version(int(raw)) if raw else 0
-    except ValueError:
-        raise InvalidInputError(f"Invalid 'since' value '{raw}'") from None
+    # `newer` is API v2's name for it, still read in v3.
+    since = parse_since(request.query_params.get("since") or request.query_params.get("newer"))
     stored = await settings_service.list_settings(session, library, since, permit=access)
 
     return JSONResponse(

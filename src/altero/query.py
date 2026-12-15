@@ -4,6 +4,8 @@ Parsing lives here rather than in the API layer so the rules are testable
 without a request, and so a different HTTP layer only has to hand over strings.
 """
 
+import math
+import re
 from dataclasses import dataclass, field
 from enum import StrEnum
 
@@ -252,6 +254,29 @@ def clamp_version(value: int) -> int:
     which still asks for everything.
     """
     return max(-1, min(value, MAX_VERSION))
+
+
+#: What PHP's ``is_numeric`` takes for a number: surrounding whitespace, a
+#: sign, a fraction and an exponent are all allowed, hexadecimal is not.
+_NUMERIC = re.compile(r"[ \t\n\r\v\f]*[+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?[ \t\n\r\v\f]*")
+
+
+def parse_since(value: str | None) -> int:
+    """Return a requested ``since`` as a version, ``0`` if none was given.
+
+    Upstream checks it on every request and refuses one that is not a number,
+    rather than ignoring it as it does an unreadable ``limit``. It compares
+    what is left with the version column, so a fraction asks for the versions
+    above it.
+
+    Raises:
+        InvalidInputError: if ``value`` is not a number.
+    """
+    if value is None or value == "":
+        return 0
+    if _NUMERIC.fullmatch(value) is None:
+        raise InvalidInputError("Invalid value for 'since' parameter")
+    return clamp_version(math.floor(max(-MAX_VERSION, min(float(value), MAX_VERSION))))
 
 
 def _parse_int[T: int | None](value: str | None, default: T, name: str) -> int | T:
@@ -511,7 +536,7 @@ def parse_list_query(
         tags=parse_expressions(repeated),
         q=single.get("q") or None,
         qmode=_parse_qmode(single.get("qmode"), tag_endpoint=tag_endpoint),
-        since=clamp_version(_parse_int(single.get("since"), 0, "since")),
+        since=parse_since(single.get("since")),
         sort=sort,
         direction=direction,
         limit=limit,

@@ -110,6 +110,7 @@ gained a capability worth naming.
 - Link published items to their My Publications address rather than into the library, as zotero.org does.
 - Serve one published item in the `format` and with the `include` asked for, as a library item is served.
 - List a published item's published children at `publications/items/<key>/children`, as zotero.org does.
+- Refuse a `since` or `newer` that is not a number with 400 on every listing, as zotero.org does, instead of ignoring it.
 
 ## [1.0.0-rc.5] — 2026-12-05
 
