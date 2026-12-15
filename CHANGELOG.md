@@ -44,6 +44,7 @@ gained a capability worth naming.
 - Answer pages of items with many creators about four times faster, rendering them without holding up other requests.
 - Limit streaming connections overall and per address, and share credential rechecks between connections.
 - Answer `404` rather than `500` when a snapshot registered with `zipMD5` is no archive or its page cannot be read out.
+- Refuse to view a snapshot whose archive lists more than 1 MiB of contents, which every view had to read in full.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

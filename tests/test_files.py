@@ -17,6 +17,7 @@ from fastapi import FastAPI
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from altero.api import fileserving
 from altero.api.deps import get_upload_limit
 from altero.api.routes.files import FORM_FIELD_BYTES
 from altero.models import Library, LibraryType, StorageDownload
@@ -1560,6 +1561,24 @@ class TestASnapshotIsServedAsWhatItIs:
                 archive[start + offset] |= 1
                 start = archive.find(signature, start + 1)
         await upload_snapshot(client, attachment, bytes(archive))
+
+        response = await client.get(f"/users/1/items/{attachment}/file/view", headers=AUTH)
+
+        assert response.status_code == 404
+
+    async def test_an_archive_listing_too_much_is_not_read_for_its_page(
+        self, client: httpx2.AsyncClient, attachment: str, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """zipfile reads an archive's whole directory, an object per entry, to
+        find one: a snapshot of a million empty entries took 21 seconds and a
+        gigabyte to view, anonymously where it was shared, on every view."""
+        monkeypatch.setattr(fileserving, "DIRECTORY_BYTES", 4096, raising=False)
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w") as bundle:
+            bundle.writestr("page.html", PAGE)
+            for number in range(200):
+                bundle.writestr(f"empty/{number}", b"")
+        await upload_snapshot(client, attachment, buffer.getvalue())
 
         response = await client.get(f"/users/1/items/{attachment}/file/view", headers=AUTH)
 
