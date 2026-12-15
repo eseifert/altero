@@ -27,10 +27,11 @@ async def test_a_changed_address_requires_a_new_proof(
     session: AsyncSession, verified: bool
 ) -> None:
     record = await submit(session)
+    key = record.id
     first = await token_for(session, record)
     if verified:
         assert await consume(session, first)
-    assert await change(session, record.id, " NEW@EXAMPLE.ORG ")
+    assert await change(session, key, " NEW@EXAMPLE.ORG ")
     await session.refresh(record)
     assert record.email == record.reserved_email == "new@example.org"
     assert record.status == RegistrationStatus.EMAIL_PENDING
@@ -46,10 +47,11 @@ async def test_the_same_normalized_address_keeps_its_proof_and_review_state(
     session: AsyncSession,
 ) -> None:
     record = await submit(session)
+    key, email = record.id, record.email
     token = await token_for(session, record)
-    assert not await change(session, record.id, " ADA@EXAMPLE.ORG ")
+    assert not await change(session, key, " ADA@EXAMPLE.ORG ")
     assert await consume(session, token)
-    assert not await change(session, record.id, record.email)
+    assert not await change(session, key, email)
     await session.refresh(record)
     assert record.status == RegistrationStatus.REVIEW_PENDING
     assert record.email_verified == NOW

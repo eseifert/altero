@@ -122,6 +122,7 @@ gained a capability worth naming.
 - Let operators raise the browser restore's data file limits with `ALTERO_RESTORE_DOCUMENT_MB` and `ALTERO_RESTORE_DOCUMENTS_MB`.
 - Tick removing API keys, passkeys and connections by default when resetting a forgotten password; it can be unticked.
 - Invite a group member by `username` or `userID` as well as by email; the answer does not reveal whether the account exists.
+- Refresh Python dependencies, among them FastAPI 0.168, uvicorn 0.57, SQLAlchemy 2.0.59, cryptography 51 and pypdf 7.4.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

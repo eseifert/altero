@@ -125,12 +125,13 @@ async def test_unknown_tokens_and_request_ids_do_not_advance_a_request(
     session: AsyncSession,
 ) -> None:
     record = await submit(session)
+    key = record.id
     token = await token_for(session, record)
-    assert await issue(session, record.id + 100) is None
-    for invalid in ["", "unknown", str(record.id), token + "x"]:
+    assert await issue(session, key + 100) is None
+    for invalid in ["", "unknown", str(key), token + "x"]:
         assert not await consume(session, invalid)
     assert await consume(session, token)
-    assert await issue(session, record.id) is None
+    assert await issue(session, key) is None
 
 
 @pytest.mark.parametrize("transition", ["cancel", "record_email_verification"])
