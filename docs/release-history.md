@@ -21,6 +21,7 @@ These notes retain requirements that may matter when upgrading an older instance
 | rc.1 registration | Existing accounts remain admitted. Approval-based registration is opt-in and requires SMTP/public URL; new-password policy applies without changing existing passwords. See [Accounts](configuration.md#accounts). |
 | rc.2 | Database migrations preserve long item sort values and add an opt-in OIDC email-verification setting. Browser migration now accepts only zotero.org. See [Provider settings](administration.md#provider-recipes). |
 | rc.5 | A migration removes deletion records of items, collections and searches that exist again and gives those objects a new library version, so every desktop downloads them once more. Existing OAuth applications keep the device grant; new ones need `--device`. |
+| rc.6 | Six migrations, none of which changes library versions. Usernames that differ only in case keep signing in by their exact spelling. Collection share links are stored as digests, which a downgrade cannot undo: restore the backup instead. `POST /groups/<id>/users` sends an invitation rather than adding the account. |
 | OIDC issuer saved under beta.7 | If its trailing slash was removed, re-save the exact issuer from provider discovery after upgrading. Existing values cannot be repaired automatically. |
 
 An old password-reset message with an incorrect host is not revoked by upgrading.
@@ -52,6 +53,33 @@ compatibility, downgrade safety or a full desktop acceptance run.
 
 
 ## Recorded release checks
+
+### Release candidate 6 validation
+
+Local checks on 2026-12-15 targeted `1.0.0-rc.6` on Linux with SQLite and
+PostgreSQL 18.4, except where noted. CI requires PostgreSQL 18.7; the hosted
+run is the maintainer's after pushing.
+
+- All 4,923 backend tests passed with PostgreSQL, Keycloak and SimpleSAMLphp
+  enabled, with no skips, on the refreshed dependencies.
+- All 1,505 frontend unit tests, template types, Ruff, Ty 1.4 and the strict
+  documentation build passed. The catalog validator checked 59 catalogs with
+  zero errors or warnings.
+- All 296 Chromium desktop and phone cases passed on Playwright 1.66, and the
+  ten registration cases passed with a local SMTP sink.
+- All 354 desktop source-replay checks passed against the pinned Zotero 10.0.10
+  sources. Verification covered 31 original client functions and the
+  dataserver source pinned at `c767845`. The network consumer review check
+  also passed, with no errors or stale reviews among 89 consumers.
+- Desktop acceptance with the official Zotero build was **not** repeated for
+  this candidate; the most recent run is the one recorded for rc.5 below.
+- All 26 populated upgrade cells passed, from beta.1 through rc.5 on both
+  SQLite and PostgreSQL.
+- The wheel, extracted on its own ahead of the editable checkout, reported
+  `1.0.0rc6` and the native JSON backend in `/health`, served `/app/`, its
+  script, stylesheet and a font, and answered authenticated API writes and
+  reads, a bibliography among them, over real HTTP. The release metadata and
+  artifact checks passed for the wheel and source archive.
 
 ### Release candidate 5 validation
 

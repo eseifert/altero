@@ -7,6 +7,38 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+## [1.0.0-rc.6] — 2026-12-15
+
+This release candidate fixes what a second review before 1.0.0 found, answers
+many requests as zotero.org does, and reads and writes JSON with esjson. Group
+members now join only by accepting an invitation, also when added through the
+API. A note can no longer make its reader's browser send requests to altero.
+The owner is told of a changed email address and of every new key, passkey,
+connected account and application. Several requests that could exhaust memory
+or hold a library locked for minutes are now bounded.
+
+Three sync defects are fixed. A tag deleted by a client other than the desktop
+stayed on every desktop, a linked file added to a group stopped every member's
+sync, and a child item filed into a collection from the browser stopped
+desktop sync too.
+
+This upgrade adds six database migrations, none of which makes clients download
+anything again. One stores collection share links only as digests of their
+addresses and cannot be undone: to go back, restore the backup instead of
+downgrading. Back up the database and attachment storage together before
+following the [upgrade instructions][upgrade]; source installations must run
+`alembic upgrade head` first.
+
+Some requests now answer differently. `POST /groups/<id>/users` invites an email
+address, username or user id instead of adding the account. As on zotero.org, a
+batch entry naming a key but no version, sent without
+`If-Unmodified-Since-Version`, gets `428`, a `since` that is not a number gets
+`400`, and full-text uploads need `Content-Type: application/json`. Password
+reset, confirmation and invitation links carry their token after `#`; links
+already sent keep working. Collections and saved searches list most recently
+modified first. BibTeX, BibLaTeX and RIS exports follow Zotero's translators
+more closely, so their text changes.
+
 - Show the browser interface in light and dark screenshots in the guides, retaken by `npm run screenshots` before each release.
 - Show altero's logo in the documentation's header and its mark as the tab icon, in place of the theme's generic book.
 - Fix pyzotero attachment uploads by sending the `key` form field that it requires. Reported by [@Dukko] in [Issue#81].
@@ -795,6 +827,7 @@ The first release meant to be used by somebody other than its author.
 [config]: docs/configuration.md
 [@orshih6]: https://github.com/orshih6
 [GHSA-75xw-v7vm-5v6r]: https://github.com/eseifert/altero/security/advisories/GHSA-75xw-v7vm-5v6r
+[1.0.0-rc.6]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.6
 [1.0.0-rc.5]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.5
 [1.0.0-rc.4]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.4
 [1.0.0-rc.3]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.3
