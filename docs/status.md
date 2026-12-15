@@ -88,6 +88,8 @@ Basic OP. altero is not OpenID-certified; see [results and limits](oidc-conforma
 - Legacy password-to-key creation (`POST /keys`); use desktop browser linking or an API key.
 - Adding items to a collection by posting their keys to `/collections/{key}/items` (answered with 405); set each item's `collections` instead.
 - Legacy `removestoragefiles`; synced attachment removal follows item deletion.
+- Partial file uploads (`PATCH <prefix>/items/<key>/file` with `algorithm=`), which send a binary diff against the stored file; no Zotero client uses them, and every upload sends the whole file.
+- `GET <prefix>/fulltext/index` and the `Zotero-Full-Text-Reindexing` header, which report zotero.org's search-index rebuilds; altero searches the database directly and has no index to rebuild.
 
 ## Client requests without a reference server implementation
 

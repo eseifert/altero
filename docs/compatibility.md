@@ -121,6 +121,20 @@ that analyzer comparison is an inference, not a direct measurement.
 `itemType`. All words must match the same item. `since` does not promote a
 child to its parent. Neither a trashed match nor a trashed parent is returned.
 
+For `tag` this differs from zotero.org, which matches only the top-level
+item's own tags there: its `/top?tag=-b` leaves out an item tagged *b* even
+when a child lacks *b*, and its `/top?tag=a` does not find an item whose note
+alone is tagged *a*. altero matches children too, so the browser interface can
+show an item whose note carries the tag, as the desktop does. No Zotero client
+sends `tag` to `/top` while syncing.
+
+`collections/<key>/items`, its `tags` and a search in it cover the items filed
+in the collection, not their notes and attachments, which zotero.org adds.
+Children are reached through their parent, `items/<key>/children`. The
+browser interface's collection views and shared collection links are built on
+the same listing, so it is kept as it is rather than widened under them; the
+desktop does not read collection listings to sync.
+
 Tag-name search is case-sensitive: `/tags?q=fic` does not find *Fiction*.
 On a tag listing, `tag=a || b` keeps the tags named exactly `a` and `b`, as on
 zotero.org; unlike on items, a leading hyphen is part of the name there.
@@ -208,6 +222,7 @@ These were confirmed against a live library.
 
 - **A tag has no version of its own.** Its envelope is `{tag, links, meta}`, with `type` and `numItems` in `meta`. Clients learn tag versions from `format=versions`.
 - **`tags/<name>` is a listing.** It answers with every tag of that name, as a list or an Atom feed: a manual and an automatic tag may share a name, and each is a tag of its own.
+- **An item's `data` leaves out fields never set.** zotero.org lists every field of the item type, empty ones as `""`. A field that was cleared is served as `""`, so clearing it reaches other clients, and the desktop clears a field missing from what it downloads (*Extra* aside, which it keeps, and which is served as `""` once cleared); only third-party clients that expect every field see the difference.
 - **`meta` leaves out what does not apply.** `creatorSummary` is absent without creators, `parsedDate` without a date, and a child attachment's `meta` is `{}`. `numChildren` is always present. A summary reads `Smith`, `Smith and Myers` or `Ranganathan et al.`; `parsedDate` contains only the parts present, such as `2016` or `2018-05`. Dates are read as zotero.org reads them: `Sept 18, 2012` is `2012-09-18`, `5/2/2014` is month first, and a date whose year is not written in full, such as `5/2/14`, has none.
 - **A write response shows each object as it was just written.** A parent created in the same batch as its children reports the `numChildren` it had at that moment, as on zotero.org.
 - **Error messages name the object**: `Item does not exist`, `Collection not found`, `Search not found`, `Invalid itemType 'bogus'`, `Invalid 'sort' value 'bogus'`.
@@ -516,6 +531,8 @@ An empty array is accepted in place of an empty object, as zotero.org allows.
 Not copied: zotero.org accepts only certain relation types and requires Zotero addresses as values. altero accepts any. That is the permissive direction, so no client breaks, but a library moved from altero to zotero.org could carry a relation zotero.org refuses.
 
 A relation type longer than 64 characters or a value longer than 255 fails its object with `400`, because altero cannot store it.
+
+Also not copied: zotero.org serves a `dc:relation` (and an `owl:sameAs`) on the item it points to as well, giving that item a new version, and drops relations to an item when it is deleted. altero serves the relations each item was sent and nothing else. The desktop writes both sides of a related-item relation, and removes relations to an item it deletes, before uploading, so a library it syncs ends up the same; so does the browser interface. A client writing through the API alone has to write both items, and a relation to a deleted item stays until a client removes it. Doing it on the server would change other items' versions inside a write, which the desktop's sync would then have to reconcile.
 
 ### Backoff and Retry-After
 
@@ -1037,7 +1054,7 @@ person or assertion.
 
 ### Deliberate differences
 
-Eight places where altero does not copy zotero.org:
+Eight places where altero does not copy zotero.org, besides narrower ones explained where they apply, such as [`/top` with `tag`](#quick-search-and-full-text-search), [empty item fields](#response-shapes) and [reverse relations](#the-relations-map):
 
 - **No `alternate` links.** zotero.org links every object to its page on zotero.org. altero will not send clients to somebody else's copy of the data, and its own interface has no page per object, so envelopes carry only `self` and `up`. A single-page response therefore has no `Link` header — except group listings, which carry `self` because the desktop needs the header (see [Who the client finds in a group](#who-the-client-finds-in-a-group)).
 - **An unknown `locale` falls back to `en-US`**, as does a value that is not shaped like a language tag. zotero.org answers 500.
