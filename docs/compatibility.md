@@ -39,6 +39,13 @@ has not been updated yet. Values of the settings zotero.org knows, such as tag
 colours, page positions and the file-renaming options, are checked as it checks
 them.
 
+Deleting a file attachment also deletes the page position kept for it, as on
+zotero.org: `lastPageIndex_u_<key>` in a personal library, and
+`lastPageIndex_g<group>_<key>` in every group member's personal library. As
+there, the setting simply goes: no deletion is recorded and no member's library
+version changes, so other clients keep their copy until they remove it
+themselves, as the desktop does when it deletes the attachment.
+
 ### Long names
 
 As on zotero.org, a name longer than 255 characters fails only its object, with

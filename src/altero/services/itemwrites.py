@@ -46,7 +46,7 @@ from altero.models import (
     Tag,
     TagType,
 )
-from altero.services import itemdata
+from altero.services import itemdata, settings
 from altero.services.auth import Access
 from altero.services.deletions import forget_deletion, record_deletions
 from altero.services.items import (
@@ -1754,12 +1754,29 @@ async def _remove(
     # Kept in the delete log for a group item, so that re-creating it under
     # its key keeps who created it.
     creators: dict[str, int | None] = {}
+    # File attachments, whose place in the reader goes with them.
+    files: list[str] = []
     for chunk in chunked(everything):
         if library.type is LibraryType.GROUP:
             rows = await session.execute(
                 select(Item.key, Item.created_by_user_id).where(Item.id.in_(chunk))
             )
             creators.update(rows.tuples().all())
+        files.extend(
+            await session.scalars(
+                select(Item.key).where(
+                    Item.id.in_(chunk),
+                    Item.item_type == "attachment",
+                    ~select(ItemField.item_id)
+                    .where(
+                        ItemField.item_id == Item.id,
+                        ItemField.field == "linkMode",
+                        ItemField.value == "linked_url",
+                    )
+                    .exists(),
+                )
+            )
+        )
         tag_ids.update(
             await session.scalars(select(ItemTag.tag_id).where(ItemTag.item_id.in_(chunk)))
         )
@@ -1786,6 +1803,7 @@ async def _remove(
             await session.execute(delete(Item).where(Item.id.in_(chunk)))
 
     await _drop_unused_tags(session, sorted(tag_ids))
+    await settings.forget_pages(session, library, files)
     await record_deletions(
         session,
         library,

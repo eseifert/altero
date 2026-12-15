@@ -74,6 +74,7 @@ gained a capability worth naming.
 - Stop advancing the library version for deletes that name only items, collections, searches, tags or settings that do not exist.
 - Keep an item's `dateModified` and last editor when only its collections, relations or `inPublications` change, as zotero.org does.
 - Keep who created a deleted group item when it is created again under its key, as zotero.org does.
+- Delete an attachment's `lastPageIndex` page position with it, for every member of a group, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

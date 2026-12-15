@@ -1,14 +1,15 @@
 """Reading and writing library settings."""
 
 import json
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from altero.db import chunked
 from altero.errors import InvalidInputError, NotFoundError
-from altero.models import DeletedObjectType, Library, LibraryType, Setting
+from altero.models import DeletedObjectType, GroupMember, Library, LibraryType, Setting
 from altero.services import groups
 from altero.services.auth import Access
 from altero.services.deletions import forget_deletion, record_deletion
@@ -240,3 +241,30 @@ async def delete_settings(
         await record_deletion(session, library, DeletedObjectType.SETTING, name, version)
         removed = True
     return removed
+
+
+async def forget_pages(session: AsyncSession, library: Library, keys: Sequence[str]) -> None:
+    """Delete the ``lastPageIndex`` settings of the file attachments ``keys``.
+
+    The page a reader was on is kept in that reader's own library, so for a
+    group attachment it is in every member's: ``lastPageIndex_g<group>_<key>``
+    beside ``lastPageIndex_u_<key>`` for a personal one. Upstream's
+    ``Zotero_DataObjects::delete`` removes them with the attachment, recording
+    no deletion and moving no library's version; the desktop that deleted the
+    attachment clears its own copy, and other clients keep theirs, as they
+    would upstream.
+    """
+    if library.type is LibraryType.GROUP:
+        members = select(GroupMember.user_id).where(GroupMember.library_id == library.id)
+        owners = select(Library.id).where(
+            Library.type == LibraryType.USER, Library.owner_id.in_(members)
+        )
+        prefix = f"lastPageIndex_g{library.owner_id}_"
+    else:
+        owners = select(Library.id).where(Library.id == library.id)
+        prefix = "lastPageIndex_u_"
+    # In chunks: emptying a trash can remove thousands of attachments at once.
+    for chunk in chunked([prefix + key for key in keys]):
+        await session.execute(
+            delete(Setting).where(Setting.library_id.in_(owners), Setting.name.in_(chunk))
+        )

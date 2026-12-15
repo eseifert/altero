@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.models import Library, LibraryType
 from altero.services.auth import get_library
-from tests.factories import make_api_key, make_user
+from tests.factories import make_api_key, make_group, make_item, make_user
 
 KEY = "P9NiFoyLeZu2bZNvvuQPDWsd"
 AUTH = {"Zotero-API-Key": KEY}
@@ -328,3 +328,83 @@ class TestDeleting:
         body = (await client.get("/users/1/deleted?since=10", headers=AUTH)).json()
 
         assert body["settings"] == ["thing"]
+
+
+class TestAnAttachmentsPage:
+    """Deleting a file attachment deletes its `lastPageIndex` setting too.
+
+    Upstream's `Zotero_DataObjects::delete`, for every member of a group,
+    without a delete-log entry (item.test.js "should delete last page index
+    setting ..."). The desktop clears its own copy when it deletes the item;
+    this is what clears it after a deletion by anybody else.
+    """
+
+    async def test_one_in_a_personal_library_goes(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        attachment = await make_item(
+            session,
+            library,
+            item_type="attachment",
+            fields={"linkMode": "imported_file", "contentType": "application/pdf"},
+        )
+        name = f"lastPageIndex_u_{attachment.key}"
+        await client.put(f"/users/1/settings/{name}", headers=JSON, json={"value": 123})
+        await client.put(
+            "/users/1/settings/lastPageIndex_u_ZZZZ2345", headers=JSON, json={"value": 1}
+        )
+
+        response = await client.delete(
+            f"/users/1/items/{attachment.key}",
+            headers=AUTH | {"If-Unmodified-Since-Version": str(attachment.version)},
+        )
+
+        assert response.status_code == 204
+        assert (await client.get(f"/users/1/settings/{name}", headers=AUTH)).status_code == 404
+        assert (
+            await client.get("/users/1/settings/lastPageIndex_u_ZZZZ2345", headers=AUTH)
+        ).status_code == 200
+        log = (await client.get("/users/1/deleted?since=0", headers=AUTH)).json()
+        assert log["settings"] == []
+
+    async def test_one_for_a_group_goes_for_every_member(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        await make_user(session, user_id=2, username="second")
+        await make_api_key(session, key="SecondKeySecondKeySecond", user_id=2)
+        await make_api_key(
+            session,
+            key="GroupKeyGroupKeyGroupKey",
+            user_id=1,
+            all_groups_read=True,
+            all_groups_write=True,
+        )
+        group = await make_group(session, group_id=100, owner_id=1, members={2: "member"})
+        attachment = await make_item(
+            session,
+            group,
+            item_type="attachment",
+            fields={"linkMode": "imported_file", "contentType": "application/pdf"},
+        )
+        name = f"lastPageIndex_g100_{attachment.key}"
+        await client.put(f"/users/1/settings/{name}", headers=JSON, json={"value": 1})
+        second = {"Zotero-API-Key": "SecondKeySecondKeySecond"}
+        await client.put(f"/users/2/settings/{name}", headers=second, json={"value": 2})
+        before = (await client.get("/users/2/settings", headers=second)).headers
+
+        response = await client.delete(
+            f"/groups/100/items/{attachment.key}",
+            headers={
+                "Zotero-API-Key": "GroupKeyGroupKeyGroupKey",
+                "If-Unmodified-Since-Version": str(attachment.version),
+            },
+        )
+
+        assert response.status_code == 204
+        assert (await client.get(f"/users/1/settings/{name}", headers=AUTH)).status_code == 404
+        other = await client.get(f"/users/2/settings/{name}", headers=second)
+        assert other.status_code == 404
+        # Nothing else changed there, so nothing tells that library's clients
+        # to sync, which is upstream's answer as well.
+        after = (await client.get("/users/2/settings", headers=second)).headers
+        assert after["Last-Modified-Version"] == before["Last-Modified-Version"]
