@@ -58,6 +58,7 @@ gained a capability worth naming.
 - Show a shared link's files at an hour-long address of their own, so an opened page cannot pass the link on to another site.
 - Have browsers check for a new interface page on every visit, so an update to the browser interface reaches them at once.
 - Write a name stored as one field, such as an institution's, in braces in BibTeX and BibLaTeX, so it stays one name.
+- Write BibTeX's month as a macro such as `mar` and BibLaTeX's date as one ISO `date` field, as Zotero's translators do.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

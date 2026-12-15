@@ -584,7 +584,7 @@ class TestExportFormats:
             "  author = {Doe, Jane},\n"
             "  journal = {Journal of Tests},\n"
             "  keywords = {whales, sea},\n"
-            "  month = {3},\n"
+            "  month = mar,\n"
             "  note = {50\\% Ümlaut 漢字},\n"
             "  pages = {1--10},\n"
             "  title = {Of \\{{DNA}\\} and whales},\n"
@@ -665,6 +665,32 @@ class TestExportFormats:
         assert sorted(entry.fields_dict) == ["author", "doi", "title", "url"]
         for value in entry.fields_dict.values():
             assert value.value.count("{") == value.value.count("}")
+
+    @pytest.mark.parametrize(
+        ("parts", "bibtex_fields", "biblatex_field"),
+        [
+            ([2019, 3, 2], "  month = mar,\n  title = {Whales},\n  year = {2019}\n", "2019-03-02"),
+            ([2019, 11], "  month = nov,\n  title = {Whales},\n  year = {2019}\n", "2019-11"),
+            # A stored 2019-00-00 is a year alone.
+            ([2019, 0, 0], "  title = {Whales},\n  year = {2019}\n", "2019"),
+        ],
+    )
+    def test_a_date_is_written_as_each_translator_writes_it(
+        self, parts: list[int], bibtex_fields: str, biblatex_field: str
+    ) -> None:
+        """BibTeX.js writes the year and the month's macro, unbraced, which a
+        style can print in any language; BibLaTeX.js writes one ISO date."""
+        entry = {
+            "id": "1/AAAA2345",
+            "type": "book",
+            "title": "Whales",
+            "issued": {"date-parts": [parts]},
+        }
+
+        assert bibtex([entry]) == "@book{whales2019,\n" + bibtex_fields + "}\n"
+        assert bibtex([entry], biblatex=True) == (
+            "@book{whales2019,\n  date = {" + biblatex_field + "},\n  title = {Whales}\n}\n"
+        )
 
     @pytest.mark.parametrize("biblatex", [False, True])
     def test_a_name_stored_as_one_field_is_braced_whole(self, biblatex: bool) -> None:

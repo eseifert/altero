@@ -134,9 +134,32 @@ def _year(csl: dict[str, Any]) -> str:
     return str(parts[0][0]) if parts[0] else ""
 
 
+#: BibTeX's month macros, which BibTeX.js writes rather than a number.
+_MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+
+
+def _date_parts(csl: dict[str, Any]) -> list[int]:
+    """Return the issued date's parts, up to the first that is no month or day.
+
+    A stored ``2019-00-00`` means a year alone, which is how Zotero reads it.
+    """
+    parts = [int(part) for part in ((csl.get("issued") or {}).get("date-parts") or [[]])[0]]
+    for index, last in ((1, 12), (2, 31)):
+        if len(parts) > index and not 1 <= parts[index] <= last:
+            return parts[:index]
+    return parts
+
+
 def _month(csl: dict[str, Any]) -> str:
-    parts = (csl.get("issued") or {}).get("date-parts") or [[]]
-    return str(parts[0][1]) if len(parts[0]) > 1 else ""
+    parts = _date_parts(csl)
+    return _MONTHS[parts[1] - 1] if len(parts) > 1 else ""
+
+
+def _date(csl: dict[str, Any]) -> str:
+    """Return the issued date in ISO 8601, to the day or as much of it as there is."""
+    return "-".join(
+        f"{part:02d}" if index else f"{part:04d}" for index, part in enumerate(_date_parts(csl))
+    )
 
 
 def _name(name: dict[str, str]) -> str:
@@ -405,10 +428,15 @@ def _bibtex_entry(
         # BibTeX's range is an en dash written as two hyphens.
         entry["pages"] = re.sub(r"\s*-+\s*", "--", str(page))
 
-    if year := _year(csl):
-        entry["year"] = year
-    if month := _month(csl):
-        entry["month"] = month
+    # BibTeX.js writes a year and a month macro, BibLaTeX.js one ISO date.
+    if biblatex:
+        if date := _date(csl):
+            entry["date"] = date
+    else:
+        if year := _year(csl):
+            entry["year"] = year
+        if month := _month(csl):
+            entry["month"] = month
     if keywords:
         entry["keywords"] = ", ".join(keywords)
 
@@ -443,7 +471,8 @@ def bibtex(
 
     taken = set() if taken is None else taken
     # Written in the order asked for, which is the order the request sorted by,
-    # with each entry's fields in name order and every value in braces.
+    # with each entry's fields in name order and every value in braces but the
+    # month, a macro that braces would make text.
     entries = []
     for index, csl in enumerate(items):
         fields = _bibtex_entry(
@@ -451,7 +480,14 @@ def bibtex(
         )
         entry_type, key = fields.pop("ENTRYTYPE"), fields.pop("ID")
         entries.append(
-            Entry(entry_type, key, [Field(name, f"{{{fields[name]}}}") for name in sorted(fields)])
+            Entry(
+                entry_type,
+                key,
+                [
+                    Field(name, fields[name] if name == "month" else f"{{{fields[name]}}}")
+                    for name in sorted(fields)
+                ],
+            )
         )
 
     layout = bibtexparser.BibtexFormat()
