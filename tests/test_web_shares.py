@@ -489,12 +489,14 @@ class TestFiles:
                 data=authorization(),
             )
         ).json()
-        await client.post(authorized["url"], content=CONTENT)
-        await client.post(
-            f"/users/1/items/{created['key']}/file",
-            headers=auth | {"If-None-Match": "*"},
-            data={"upload": authorized["uploadKey"]},
-        )
+        # A second attachment with the same bytes is handed the stored file.
+        if "exists" not in authorized:
+            await client.post(authorized["url"], content=CONTENT)
+            await client.post(
+                f"/users/1/items/{created['key']}/file",
+                headers=auth | {"If-None-Match": "*"},
+                data={"upload": authorized["uploadKey"]},
+            )
 
         library = await session.get(Library, library_id)
         assert library is not None
@@ -513,10 +515,95 @@ class TestFiles:
         item_key = await self.attach(ada, session, library_id, key)
 
         token = token_of(await share(ada, library_id, key))
-        response = await ada.get(f"/web/shared/{token}/items/{item_key}/file")
+        response = await ada.get(
+            f"/web/shared/{token}/items/{item_key}/file", follow_redirects=True
+        )
 
         assert response.status_code == 200
         assert response.content == CONTENT
+
+    async def test_a_file_is_shown_at_an_address_without_the_token(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """A file opened as a page can be somebody else's writing, and a page
+        can have the browser tell the next site it links to its own address."""
+        library_id = await personal_library(ada)
+        key = await make_collection(ada, library_id, "Papers")
+        item_key = await self.attach(ada, session, library_id, key)
+        token = token_of(await share(ada, library_id, key))
+
+        response = await ada.get(f"/web/shared/{token}/items/{item_key}/file")
+
+        assert response.status_code == 303
+        location = response.headers["location"]
+        assert token not in location
+        assert location.startswith("/web/")
+        assert location.endswith(f"/{item_key}/file")
+
+    async def test_a_download_is_answered_directly(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """Saved rather than shown, so no page ever has the address."""
+        from tests.test_files import CONTENT
+
+        library_id = await personal_library(ada)
+        key = await make_collection(ada, library_id, "Papers")
+        item_key = await self.attach(ada, session, library_id, key)
+        token = token_of(await share(ada, library_id, key))
+
+        response = await ada.get(f"/web/shared/{token}/items/{item_key}/file?download=true")
+
+        assert response.status_code == 200
+        assert response.content == CONTENT
+
+    async def test_the_address_reaches_that_file_alone(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        library_id = await personal_library(ada)
+        key = await make_collection(ada, library_id, "Papers")
+        item_key = await self.attach(ada, session, library_id, key)
+        other_key = await self.attach(ada, session, library_id, key)
+        token = token_of(await share(ada, library_id, key))
+        location = (await ada.get(f"/web/shared/{token}/items/{item_key}/file")).headers["location"]
+
+        *start, expires, signature, _, _ = location.split("/")
+        elsewhere = "/".join([*start, expires, signature, other_key, "file"])
+        later = "/".join([*start, str(int(expires) + 3600), signature, item_key, "file"])
+        forged = "/".join([*start, expires, signature[:-2] + "AA", item_key, "file"])
+        garbled = "/".join([*start, expires, "%C3%A9", item_key, "file"])
+
+        assert (await ada.get(location)).status_code == 200
+        for address in (elsewhere, later, forged, garbled):
+            assert (await ada.get(address)).status_code == 404
+
+    async def test_the_address_goes_with_the_link(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        library_id = await personal_library(ada)
+        key = await make_collection(ada, library_id, "Papers")
+        item_key = await self.attach(ada, session, library_id, key)
+        created = await share(ada, library_id, key)
+        location = (
+            await ada.get(f"/web/shared/{token_of(created)}/items/{item_key}/file")
+        ).headers["location"]
+
+        await ada.delete(f"/web/shares/{created['id']}", headers=csrf_headers(ada))
+
+        assert (await ada.get(location)).status_code == 404
+
+    async def test_the_address_lasts_a_while(
+        self, ada: httpx2.AsyncClient, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from altero.services import shares
+
+        library_id = await personal_library(ada)
+        key = await make_collection(ada, library_id, "Papers")
+        item_key = await self.attach(ada, session, library_id, key)
+        token = token_of(await share(ada, library_id, key))
+        monkeypatch.setattr(shares, "FILE_ADDRESS_LIFETIME", timedelta(seconds=-1))
+        location = (await ada.get(f"/web/shared/{token}/items/{item_key}/file")).headers["location"]
+
+        assert (await ada.get(location)).status_code == 404
 
     async def test_a_metadata_only_link_refuses_the_bytes(
         self, ada: httpx2.AsyncClient, session: AsyncSession

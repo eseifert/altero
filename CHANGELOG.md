@@ -55,6 +55,7 @@ gained a capability worth naming.
 - Drop data attributes from a displayed note other than those Zotero's note editor writes, so a note cannot act as a drop target.
 - Refuse browser-interface routes loaded as an image, stylesheet, script or media, except attachment files.
 - Stop an attachment opened as a page, such as a web snapshot, from loading images or stylesheets from other sites.
+- Show a shared link's files at an hour-long address of their own, so an opened page cannot pass the link on to another site.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

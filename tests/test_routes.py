@@ -220,6 +220,9 @@ EXPECTED = [
     ("/web/shared/{token}/items/{item_key}", "GET"),
     ("/web/shared/{token}/items/{item_key}/children", "GET"),
     ("/web/shared/{token}/items/{item_key}/file", "GET"),
+    # A file of a link shown at an address without the token, which that route
+    # redirects to.
+    ("/web/shared-files/{share_id}/{expires}/{signature}/{item_key}/file", "GET"),
     ("/web/shared/{token}/items/{item_key}/citation", "GET"),
     ("/web/schema", "GET"),
     ("/keys/{key}", "GET"),

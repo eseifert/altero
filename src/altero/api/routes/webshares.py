@@ -40,7 +40,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import JSONResponse, RedirectResponse, Response
 
 from altero import cite, serializers
 from altero.api.deps import BaseUrlDep, PathId, SessionDep
@@ -499,24 +499,63 @@ async def list_shared_children(
     )
 
 
+async def _shared_file(
+    session: AsyncSession,
+    share: CollectionShare,
+    library: Library,
+    collection: Collection,
+    item_key: str,
+) -> Item:
+    """Return an attachment whose bytes this link hands out.
+
+    The one thing on this page that is refused rather than merely absent, and
+    it is refused with a 404 like everything else here: a reader who was given
+    a metadata-only link has no page on which the file exists.
+    """
+    if not share.files:
+        raise NotFoundError("Item does not exist")
+    return await _in_share(session, share, library, collection, item_key)
+
+
 @router.get("/shared/{token}/items/{item_key}/file")
 async def download_shared_file(
     request: Request, session: SessionDep, token: str, item_key: str, download: bool = False
 ) -> Response:
     """Return an attachment's bytes, if the link was made to carry them.
 
-    The one thing on this page that is refused rather than merely absent, and
-    it is refused with a 404 like everything else here: a reader who was given
-    a metadata-only link has no page on which the file exists.
+    Saved, the file is answered here. Shown, it is answered at an address
+    without the token, because the page it becomes may be somebody else's
+    writing and can tell the next site it links to where it was read; see
+    :mod:`altero.services.shares`.
     """
     share, library, collection = await _shared(session, token)
-    if not share.files:
-        raise NotFoundError("Item does not exist")
+    item = await _shared_file(session, share, library, collection, item_key)
+    if download:
+        return await attachment_response(
+            item, Path(request.app.state.settings.storage_path), download=True
+        )
 
-    item = await _in_share(session, share, library, collection, item_key)
-    return await attachment_response(
-        item, Path(request.app.state.settings.storage_path), download=download
+    expires, signature = shares.file_address(share, item.key)
+    return RedirectResponse(
+        f"/web/shared-files/{share.id}/{expires}/{signature}/{item.key}/file", status_code=303
     )
+
+
+@router.get("/shared-files/{share_id}/{expires}/{signature}/{item_key}/file")
+async def show_shared_file(
+    request: Request,
+    session: SessionDep,
+    share_id: int,
+    expires: int,
+    signature: str,
+    item_key: str,
+) -> Response:
+    """Show one attachment of a link, at the address the link handed out for it."""
+    share, library, collection = await shares.resolve_file_address(
+        session, share_id, item_key, expires, signature
+    )
+    item = await _shared_file(session, share, library, collection, item_key)
+    return await attachment_response(item, Path(request.app.state.settings.storage_path))
 
 
 @router.get("/shared/{token}/items/{item_key}/citation")

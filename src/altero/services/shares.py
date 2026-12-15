@@ -32,11 +32,20 @@ a flag would leave the row for somebody to un-flag.
 
 The trash is never shown. A shared collection is somebody's reading list, and
 what they threw away is not on it.
+
+A file shown as a page is shown at an address **without the token**. The page
+may be somebody else's writing -- a saved website, an HTML file a member
+synced -- and a page can have the browser tell the next site it links to its
+own address. That address names one file of one link, is signed with what
+the server stores for the token, and lasts an hour; following it still asks
+the link everything the token would.
 """
 
+import base64
 import hashlib
+import hmac
 import secrets
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -52,6 +61,11 @@ TOKEN_BYTES = 32
 #: Most links one collection may carry at once. A share is a deliberate act and
 #: a collection with fifty of them is a mistake or an attack, not a use.
 MAX_PER_COLLECTION = 50
+
+
+#: How long the address of one shared file answers. Long enough to read a
+#: paper opened from the page; the page hands out a fresh one on every click.
+FILE_ADDRESS_LIFETIME = timedelta(hours=1)
 
 
 def _now() -> datetime:
@@ -213,6 +227,13 @@ async def resolve(session: AsyncSession, token: str) -> tuple[CollectionShare, L
     share = await session.scalar(
         select(CollectionShare).where(CollectionShare.token == hash_token(token))
     )
+    return await _working(session, share)
+
+
+async def _working(
+    session: AsyncSession, share: CollectionShare | None
+) -> tuple[CollectionShare, Library, Collection]:
+    """Return ``share`` with what it shows, if it still works."""
     if share is None:
         raise NotFoundError("No such link")
     if share.expires is not None and share.expires <= _now():
@@ -228,6 +249,38 @@ async def resolve(session: AsyncSession, token: str) -> tuple[CollectionShare, L
         raise NotFoundError("No such link")
 
     return share, library, collection
+
+
+def _file_signature(share: CollectionShare, item_key: str, expires: int) -> str:
+    message = f"{share.id}/{item_key}/{expires}".encode()
+    digest = hmac.digest(share.token.encode(), message, "sha256")
+    return base64.urlsafe_b64encode(digest).rstrip(b"=").decode()
+
+
+def file_address(share: CollectionShare, item_key: str) -> tuple[int, str]:
+    """Return when an address for one shared file expires, and its signature."""
+    expires = int((datetime.now(UTC) + FILE_ADDRESS_LIFETIME).timestamp())
+    return expires, _file_signature(share, item_key, expires)
+
+
+async def resolve_file_address(
+    session: AsyncSession, share_id: int, item_key: str, expires: int, signature: str
+) -> tuple[CollectionShare, Library, Collection]:
+    """Return the link an address from :func:`file_address` was made for, or refuse.
+
+    The same 404 as :func:`resolve` for an address that was never made, has
+    expired, or belongs to a link that no longer works.
+    """
+    share = await session.get(CollectionShare, share_id)
+    if (
+        share is None
+        or expires <= datetime.now(UTC).timestamp()
+        or not hmac.compare_digest(
+            signature.encode(), _file_signature(share, item_key, expires).encode()
+        )
+    ):
+        raise NotFoundError("No such link")
+    return await _working(session, share)
 
 
 async def note_use(session: AsyncSession, share: CollectionShare) -> None:

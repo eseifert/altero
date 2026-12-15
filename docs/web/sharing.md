@@ -71,6 +71,10 @@ Anyone holding a working link can read the shared collection without an
 account. The view follows changes to that collection, but does not provide
 sync access or reveal the rest of the library or its Trash.
 
+A file opened from the shared page appears at its own address, which works for
+an hour and does not contain the link. Anyone given that address can open only
+that file, and only while the link still works.
+
 Review existing links in the same dialog and revoke those you no longer need.
 Expired, revoked or deleted links stop working, and so do the links of a
 suspended account until it is re-enabled. Deleting the collection also removes
