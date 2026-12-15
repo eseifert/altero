@@ -43,6 +43,7 @@ async def batch_write(
     library: Library,
     save: Saver,
     *,
+    object_type: str,
     require_version: bool = False,
     kind: ActivityKind | None = None,
     actor_id: int | None = None,
@@ -54,6 +55,8 @@ async def batch_write(
     leaves the library version where it was.
 
     Args:
+        object_type: What upstream calls an entry, to name one that is not
+            an object: ``item``, ``collection``, ``search`` or ``full-text``.
         require_version: Whether ``If-Unmodified-Since-Version`` must be
             supplied. The full-text upload requires it; the object writes accept
             a request without one.
@@ -81,6 +84,10 @@ async def batch_write(
     # Applied in the order sent, so an object may refer to one created earlier
     # in the same request.
     for index, payload in enumerate(payloads):
+        if not isinstance(payload, dict):
+            refusal = writes.not_an_object(index, object_type)
+            results.add_failure(index, "", status_for(refusal), refusal.message)
+            continue
         key = str(payload.get("key") or "")
         savepoint = await session.begin_nested()
         try:

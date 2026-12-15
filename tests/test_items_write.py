@@ -153,13 +153,43 @@ class TestCreate:
         assert response.headers["Last-Modified-Version"] == "11"
         assert {obj["version"] for obj in response.json()["successful"].values()} == {11}
 
-    async def test_a_single_object_may_be_sent_unwrapped(
-        self, client: httpx2.AsyncClient, library: Library
+    @pytest.mark.parametrize("kind", ["items", "collections", "searches", "fulltext"])
+    async def test_a_single_object_must_still_be_in_an_array(
+        self, client: httpx2.AsyncClient, library: Library, kind: str
     ) -> None:
-        response = await client.post("/users/1/items", headers=JSON, json={"itemType": "book"})
+        response = await client.post(
+            f"/users/1/{kind}",
+            headers=JSON | {"If-Unmodified-Since-Version": "10"},
+            json={"itemType": "book"},
+        )
+
+        assert response.status_code == 400
+        assert response.text == "Uploaded data must be a JSON array"
+
+    @pytest.mark.parametrize(
+        ("kind", "name"),
+        [
+            ("items", "item"),
+            ("collections", "collection"),
+            ("searches", "search"),
+            ("fulltext", "full-text"),
+        ],
+    )
+    async def test_an_entry_that_is_not_an_object_fails_alone(
+        self, client: httpx2.AsyncClient, library: Library, kind: str, name: str
+    ) -> None:
+        """Upstream fails that entry in the report and saves the rest."""
+        response = await client.post(
+            f"/users/1/{kind}",
+            headers=JSON | {"If-Unmodified-Since-Version": "10"},
+            json=[{"itemType": "book"}, "book"],
+        )
 
         assert response.status_code == 200
-        assert len(response.json()["successful"]) == 1
+        assert response.json()["failed"]["1"] == {
+            "code": 400,
+            "message": f"Invalid value for index 1 in uploaded data; expected JSON {name} object",
+        }
 
     async def test_a_client_supplied_key_is_kept(
         self, client: httpx2.AsyncClient, library: Library

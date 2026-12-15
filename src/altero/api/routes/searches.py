@@ -181,7 +181,7 @@ async def create_searches(
             return None
         return serializers.saved_search(search, library, base_url)
 
-    return await batch_write(request, session, library, save)
+    return await batch_write(request, session, library, save, object_type="search")
 
 
 @router.put("/users/{user_id}/searches/{search_key}")

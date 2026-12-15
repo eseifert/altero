@@ -201,6 +201,7 @@ These were confirmed against a live library.
 - **A write response shows each object as it was just written.** A parent created in the same batch as its children reports the `numChildren` it had at that moment, as on zotero.org.
 - **Error messages name the object**: `Item does not exist`, `Collection not found`, `Search not found`, `Invalid itemType 'bogus'`, `Invalid 'sort' value 'bogus'`.
 - **An unreadable number is ignored.** `limit=abc` answers 200 with the default page size. Only a value the server understands and disagrees with, such as an unknown sort, is a 400.
+- **A batch is an array**, even of one object; a single object is refused with 400. An entry that is not an object fails on its own in the write report, and the rest are saved.
 - **What a read returned can be written back whole.** A write given a response envelope, `{key, version, library, links, meta, data}`, writes its `data`, as on zotero.org.
 - **A header and a body that disagree are refused.** A write to one object may give its version in `If-Unmodified-Since-Version` or in the body's `version`; given both, they have to match, or the write fails with 400.
 - **One object answers with its own version.** `Last-Modified-Version` on a request for one item, collection, saved search or setting is that object's version, and so is it on a 412 refusing a write to one that is newer than the client said; a listing gives the library's.

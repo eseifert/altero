@@ -565,6 +565,7 @@ async def create_items(
         session,
         library,
         save,
+        object_type="item",
         kind=ActivityKind.ITEMS_CHANGED,
         actor_id=api_key.user_id if api_key else None,
     )

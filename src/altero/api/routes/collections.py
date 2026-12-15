@@ -400,6 +400,7 @@ async def create_collections(
         session,
         library,
         save,
+        object_type="collection",
         kind=ActivityKind.COLLECTIONS_CHANGED,
         actor_id=api_key.user_id if api_key else None,
     )

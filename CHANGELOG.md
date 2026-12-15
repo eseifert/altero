@@ -99,6 +99,7 @@ gained a capability worth naming.
 - Report the object's version in `Last-Modified-Version` when refusing a stale write to one object with 412.
 - Refuse a write to one object whose `If-Unmodified-Since-Version` and body `version` disagree, as zotero.org does.
 - Accept a whole response envelope sent back in a write and write its `data`, as zotero.org does.
+- Refuse a batch write that is not an array, and fail an entry that is not an object alone, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

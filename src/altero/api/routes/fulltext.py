@@ -80,7 +80,9 @@ async def upload_fulltext(
         )
 
     _require_json(request)
-    return await batch_write(request, session, library, save, require_version=True)
+    return await batch_write(
+        request, session, library, save, object_type="full-text", require_version=True
+    )
 
 
 @router.get("/users/{user_id}/items/{item_key}/fulltext")

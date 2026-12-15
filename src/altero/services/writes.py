@@ -146,22 +146,25 @@ async def bump_library_version(session: AsyncSession, library: Library) -> int:
     return version
 
 
-def parse_object_list(payload: Any) -> list[dict[str, Any]]:
-    """Return the objects of a write request body.
+def parse_object_list(payload: Any) -> list[Any]:
+    """Return the entries of a write request body.
 
-    A single object is accepted in place of a one-element array, which is what
-    the API does for convenience.
+    The body is an array even for one object, as upstream requires. An entry
+    that is not an object fails on its own, in the report: see
+    :func:`not_an_object`.
     """
-    if isinstance(payload, dict):
-        payload = [payload]
     if not isinstance(payload, list):
-        raise InvalidInputError("Uploaded data must be a JSON array or object")
+        raise InvalidInputError("Uploaded data must be a JSON array")
     if len(payload) > MAX_OBJECTS:
         raise RequestTooLargeError(f"Cannot process more than {MAX_OBJECTS} objects at a time")
-    for entry in payload:
-        if not isinstance(entry, dict):
-            raise InvalidInputError("Invalid object")
     return payload
+
+
+def not_an_object(index: int, object_type: str) -> InvalidInputError:
+    """The refusal of a batch entry that is not a JSON object, in upstream's words."""
+    return InvalidInputError(
+        f"Invalid value for index {index} in uploaded data; expected JSON {object_type} object"
+    )
 
 
 def parse_version_header(value: str | None) -> int | None:
