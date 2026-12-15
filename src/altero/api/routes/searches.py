@@ -138,10 +138,11 @@ async def get_search(
         return entry_response(
             atom.search_entry(envelope, query.content, timestamps=_timestamps(search)),
             atom.author_for(library, base_url),
-            library.version,
+            search.version,
         )
 
-    return object_response(envelope, library.version)
+    # The search's own version, which upstream reports for one object.
+    return object_response(envelope, search.version)
 
 
 @router.post("/users/{user_id}/searches")

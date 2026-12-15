@@ -201,6 +201,7 @@ These were confirmed against a live library.
 - **A write response shows each object as it was just written.** A parent created in the same batch as its children reports the `numChildren` it had at that moment, as on zotero.org.
 - **Error messages name the object**: `Item does not exist`, `Collection not found`, `Search not found`, `Invalid itemType 'bogus'`, `Invalid 'sort' value 'bogus'`.
 - **An unreadable number is ignored.** `limit=abc` answers 200 with the default page size. Only a value the server understands and disagrees with, such as an unknown sort, is a 400.
+- **One object answers with its own version.** `Last-Modified-Version` on a request for one item, collection, saved search or setting is that object's version; a listing gives the library's.
 - **Links to the first page omit `start=0`**: `?limit=2`, not `?limit=2&start=0`.
 - **Field order decides whether an attachment can be saved.** The desktop processes an attachment's fields in the order they arrive, and fails if `filename` comes before `linkMode`. The failure is not reported once: the item is retried and fails on every later sync. altero therefore always serves fields in the schema's order — for an attachment `linkMode`, `title`, `accessDate`, `url`, `contentType`, `charset`, `filename`, `md5`, `mtime`, `note` — which is also the order zotero.org uses.
 

@@ -134,7 +134,7 @@ async def get_published_item(
         raise NotFoundError("Item does not exist")
 
     rendered = await render_item(session, item, library, base_url, published=True)
-    return object_response(rendered, library.version)
+    return object_response(rendered, item.version)
 
 
 @router.get("/users/{user_id}/publications/settings")

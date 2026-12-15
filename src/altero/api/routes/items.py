@@ -476,7 +476,7 @@ async def get_item(
         return entry_response(
             atom.item_entry(envelope, query.content),
             atom.author_for(library, base_url),
-            library.version,
+            item.version,
         )
 
     if query.response_format is Format.CSLJSON:
@@ -493,7 +493,8 @@ async def get_item(
     else:
         payload = await render_item(session, item, library, base_url, query, permit=access)
 
-    return object_response(payload, library.version, query.response_format)
+    # The item's own version, which upstream reports for one object.
+    return object_response(payload, item.version, query.response_format)
 
 
 @router.get("/users/{user_id}/items/{item_key}/children")

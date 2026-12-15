@@ -233,10 +233,11 @@ async def get_collection(
         return entry_response(
             atom.collection_entry(envelope, query.content, timestamps=_timestamps(collection)),
             atom.author_for(library, base_url),
-            library.version,
+            collection.version,
         )
 
-    return object_response(envelope, library.version)
+    # The collection's own version, which upstream reports for one object.
+    return object_response(envelope, collection.version)
 
 
 @router.get("/users/{user_id}/collections/{collection_key}/collections")

@@ -315,6 +315,46 @@ class TestFormatDefaults:
         assert limit_maximum(Format.JSON) == 100
 
 
+class TestOneObjectsVersion:
+    """``Last-Modified-Version`` on a request for one object is that object's
+    version, as upstream's controllers set it, not the library's."""
+
+    @pytest.mark.parametrize(
+        "path", ["items/AAAA2345", "collections/CCCC2345", "searches/SSSS2345"]
+    )
+    @pytest.mark.parametrize("query", ["", "?format=atom"])
+    async def test_reading_one_reports_its_own_version(
+        self,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        library: Library,
+        path: str,
+        query: str,
+    ) -> None:
+        await make_item(session, library, key="AAAA2345", version=4)
+        await make_collection(session, library, key="CCCC2345", version=4)
+        await make_search(session, library, key="SSSS2345", version=4)
+
+        response = await client.get(f"/users/1/{path}{query}", headers=AUTH)
+
+        assert response.status_code == 200
+        assert response.headers["Last-Modified-Version"] == "4"
+
+    async def test_reading_one_setting_reports_its_own_version(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        await client.put(
+            "/users/1/settings/tagColors",
+            headers=AUTH | {"Content-Type": "application/json"},
+            json={"value": [{"name": "a", "color": "#FF6666"}]},
+        )
+        await client.post("/users/1/items", headers=AUTH, json=[{"itemType": "book"}])
+
+        response = await client.get("/users/1/settings/tagColors", headers=AUTH)
+
+        assert response.headers["Last-Modified-Version"] == "11"
+
+
 class TestAVersionAheadOfTheLibraryIsAccepted:
     """A client may assert a version the library has never reached.
 

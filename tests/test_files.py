@@ -1459,7 +1459,8 @@ class TestRegistrationChecksTheStoredFile:
         item = await client.get(f"/users/1/items/{attachment}", headers=AUTH)
         assert "md5" not in item.json()["data"]
         # And the library version the failed write took is given back.
-        assert item.headers["Last-Modified-Version"] == "10"
+        listing = await client.get("/users/1/items?limit=1", headers=AUTH)
+        assert listing.headers["Last-Modified-Version"] == "10"
 
 
 PAGE = b"<!doctype html><title>Saved</title><link rel=stylesheet href=style.css>"

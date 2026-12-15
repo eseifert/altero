@@ -158,7 +158,8 @@ class TestSingleItem:
 
         assert response.status_code == 200
         assert response.json()["data"]["title"] == "T"
-        assert response.headers["Last-Modified-Version"] == "10"
+        # The item's own version, not the library's 10.
+        assert response.headers["Last-Modified-Version"] == "1"
 
     async def test_an_unknown_key_is_a_404(
         self, client: httpx2.AsyncClient, library: Library

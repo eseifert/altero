@@ -56,7 +56,8 @@ async def get_setting(
 ) -> Response:
     """Return one setting."""
     setting = await settings_service.get_setting(session, library, name, permit=access)
-    return JSONResponse(settings_service.render(setting), headers=library_headers(library.version))
+    # The setting's own version, which upstream reports for one object.
+    return JSONResponse(settings_service.render(setting), headers=library_headers(setting.version))
 
 
 @router.post("/users/{user_id}/settings")
