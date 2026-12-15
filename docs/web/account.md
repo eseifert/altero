@@ -33,6 +33,7 @@ clear the pause.
    followed by your provider's name.
 3. Complete the provider's sign-in in the same browser. When you return to
    altero, check that the provider appears under **Connected accounts**.
+   If your email address is confirmed, altero also sends you a notice.
 
 You can then choose the provider on the altero sign-in page. The connection
 must be made even if both accounts use the same email address. If you cannot

@@ -90,10 +90,19 @@ async def configure(browser: httpx2.AsyncClient, base: str, **overrides: object)
 
 
 async def answer(browser: httpx2.AsyncClient, base: str, **parameters: str) -> httpx2.Request:
-    started = await browser.get(f"/web/auth/sso/{SLUG}/start", params=parameters)
-    assert started.status_code == 303
-    assert started.headers["location"].startswith(f"{base}/")
-    page = await browser.get(started.headers["location"], follow_redirects=True)
+    if parameters.get("purpose", "login") == "login":
+        started = await browser.get(f"/web/auth/sso/{SLUG}/start", params=parameters)
+        assert started.status_code == 303
+        location = started.headers["location"]
+    else:
+        # Attaching and proving again start from script with the CSRF token.
+        started = await browser.post(
+            f"/web/auth/sso/{SLUG}/start", json=parameters, headers=csrf_headers(browser)
+        )
+        assert started.status_code == 200
+        location = started.json()["redirect"]
+    assert location.startswith(f"{base}/")
+    page = await browser.get(location, follow_redirects=True)
     assert page.status_code == 200
     login = Form(page.text, identifier="f")
     action = urljoin(str(page.url), login.action)

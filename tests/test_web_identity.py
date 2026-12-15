@@ -207,7 +207,7 @@ async def follow(
 ) -> httpx2.Response:
     """Start a sign-in, play the directory's part, and come back."""
     started = await client.get("/web/auth/sso/campus/start")
-    parameters = parse_qs(urlparse(started.headers["location"]).query)
+    parameters = parse_qs(urlparse(destination(started)).query)
     state = parameters["state"][0]
     directory.nonce = parameters["nonce"][0]
     return await client.get(f"/web/auth/sso/campus/callback?code=an-auth-code&state={state}")
@@ -436,7 +436,7 @@ class TestTheCallbackRefusesWhatItShould:
         await add_provider(client)
         client.cookies.clear()
         started = await client.get("/web/auth/sso/campus/start")
-        parameters = parse_qs(urlparse(started.headers["location"]).query)
+        parameters = parse_qs(urlparse(destination(started)).query)
         directory.nonce = parameters["nonce"][0]
         original = httpx2.Cookies(client.cookies)
         client.cookies.clear()
@@ -477,7 +477,7 @@ class TestTheCallbackRefusesWhatItShould:
         await add_provider(client)
         client.cookies.clear()
         started = await client.get("/web/auth/sso/campus/start")
-        parameters = parse_qs(urlparse(started.headers["location"]).query)
+        parameters = parse_qs(urlparse(destination(started)).query)
         state = parameters["state"][0]
         directory.nonce = parameters["nonce"][0]
         await client.get(f"/web/auth/sso/campus/callback?code=a&state={state}")
@@ -495,7 +495,7 @@ class TestTheCallbackRefusesWhatItShould:
         await add_provider(client)
         client.cookies.clear()
         started = await client.get("/web/auth/sso/campus/start")
-        state = parse_qs(urlparse(started.headers["location"]).query)["state"][0]
+        state = parse_qs(urlparse(destination(started)).query)["state"][0]
         directory.nonce = "the-nonce-from-somebody-elses-sign-in"
 
         response = await client.get(f"/web/auth/sso/campus/callback?code=a&state={state}")
@@ -530,8 +530,8 @@ class TestAnAccountsOwnConnections:
         await register(client)
         await add_provider(client, createAccounts=False)
 
-        started = await client.get("/web/auth/sso/campus/start?purpose=link")
-        parameters = parse_qs(urlparse(started.headers["location"]).query)
+        started = await begin(client, "link")
+        parameters = parse_qs(urlparse(destination(started)).query)
         directory.nonce = parameters["nonce"][0]
         await client.get(f"/web/auth/sso/campus/callback?code=a&state={parameters['state'][0]}")
 
@@ -549,7 +549,7 @@ class TestAnAccountsOwnConnections:
         await session.execute(update(WebSession).values(reauthenticated=None))
         await session.commit()
 
-        refused = await client.get("/web/auth/sso/campus/start?purpose=link")
+        refused = await begin(client, "link")
         assert refused.status_code == 403
         assert refused.json()["message"] == "This needs your password"
 
@@ -561,9 +561,9 @@ class TestAnAccountsOwnConnections:
             "/web/account/proof", json={"currentPassword": PASSWORD}, headers=csrf_headers(client)
         )
         assert proved.status_code == 204
-        started = await client.get("/web/auth/sso/campus/start?purpose=link")
-        assert started.status_code == 303
-        assert started.headers["location"].startswith("https://")
+        started = await begin(client, "link")
+        assert started.status_code == 200
+        assert started.json()["redirect"].startswith("https://")
 
     async def test_attaching_one_is_not_itself_a_proof(
         self, client: httpx2.AsyncClient, session: AsyncSession, directory: Directory
@@ -572,11 +572,11 @@ class TestAnAccountsOwnConnections:
         account, so it must not open the operations that ask for proof."""
         await register(client)
         await add_provider(client, createAccounts=False)
-        started = await client.get("/web/auth/sso/campus/start?purpose=link")
+        started = await begin(client, "link")
         stale = datetime.now(UTC).replace(tzinfo=None) - timedelta(hours=1)
         await session.execute(update(WebSession).values(reauthenticated=stale))
         await session.commit()
-        parameters = parse_qs(urlparse(started.headers["location"]).query)
+        parameters = parse_qs(urlparse(destination(started)).query)
         directory.nonce = parameters["nonce"][0]
         await client.get(f"/web/auth/sso/campus/callback?code=a&state={parameters['state'][0]}")
         assert len((await client.get("/web/account/identities")).json()["identities"]) == 1
@@ -596,9 +596,9 @@ class TestAnAccountsOwnConnections:
         await register(client)
         await add_provider(client)
 
-        started = await client.get("/web/auth/sso/campus/start?purpose=reauth")
+        started = await begin(client, "reauth")
 
-        assert parse_qs(urlparse(started.headers["location"]).query)["prompt"] == ["login"]
+        assert parse_qs(urlparse(destination(started)).query)["prompt"] == ["login"]
 
     async def test_a_stranger_cannot_start_a_link(
         self, client: httpx2.AsyncClient, directory: Directory
@@ -607,17 +607,33 @@ class TestAnAccountsOwnConnections:
         await add_provider(client)
         client.cookies.clear()
 
-        response = await client.get("/web/auth/sso/campus/start?purpose=link")
+        response = await begin(client, "link")
 
-        assert "error=not-signed-in" in response.headers["location"]
+        assert response.status_code == 401
+
+    async def test_another_site_cannot_start_a_link(
+        self, client: httpx2.AsyncClient, session: AsyncSession, directory: Directory
+    ) -> None:
+        """A navigation is something any site can send a browser on. One that
+        started a link would attach whatever directory account the browser is
+        signed in to there -- perhaps somebody else's -- to this account."""
+        await register(client)
+        await add_provider(client, createAccounts=False)
+
+        navigated = await client.get("/web/auth/sso/campus/start?purpose=link")
+        forged = await client.post("/web/auth/sso/campus/start", json={"purpose": "link"})
+
+        assert navigated.status_code == 400
+        assert forged.status_code == 403
+        assert list(await session.scalars(select(AuthRequest))) == []
 
     async def test_it_can_be_detached(
         self, client: httpx2.AsyncClient, session: AsyncSession, directory: Directory
     ) -> None:
         await register(client)
         await add_provider(client, createAccounts=False)
-        started = await client.get("/web/auth/sso/campus/start?purpose=link")
-        parameters = parse_qs(urlparse(started.headers["location"]).query)
+        started = await begin(client, "link")
+        parameters = parse_qs(urlparse(destination(started)).query)
         directory.nonce = parameters["nonce"][0]
         await client.get(f"/web/auth/sso/campus/callback?code=a&state={parameters['state'][0]}")
         identity = (await client.get("/web/account/identities")).json()["identities"][0]
@@ -632,14 +648,27 @@ class TestAnAccountsOwnConnections:
         assert (await client.get("/web/account/identities")).json()["identities"] == []
 
 
+async def begin(
+    client: httpx2.AsyncClient, purpose: str, next_path: str | None = None
+) -> httpx2.Response:
+    """Start attaching an identity or proving this browser, as the interface does."""
+    body = {"purpose": purpose} | ({"next": next_path} if next_path else {})
+    return await client.post("/web/auth/sso/campus/start", json=body, headers=csrf_headers(client))
+
+
+def destination(started: httpx2.Response) -> str:
+    """Return where a started request sends the browser, by either route."""
+    if started.status_code == 200:
+        return started.json()["redirect"]
+    return started.headers["location"]
+
+
 async def reauthenticate(
     client: httpx2.AsyncClient, directory: Directory, next_path: str = "/library"
 ) -> httpx2.Response:
     """Go back through the directory to prove this browser again."""
-    started = await client.get(
-        "/web/auth/sso/campus/start", params={"purpose": "reauth", "next": next_path}
-    )
-    parameters = parse_qs(urlparse(started.headers["location"]).query)
+    started = await begin(client, "reauth", next_path)
+    parameters = parse_qs(urlparse(destination(started)).query)
     directory.nonce = parameters["nonce"][0]
     return await client.get(f"/web/auth/sso/campus/callback?code=a&state={parameters['state'][0]}")
 
@@ -716,9 +745,9 @@ class TestWhatABrowserCanProveItselfWith:
         await register(client)
         await add_provider(client)
 
-        started = await client.get("/web/auth/sso/campus/start?purpose=reauth")
+        started = await begin(client, "reauth")
 
-        assert parse_qs(urlparse(started.headers["location"]).query)["max_age"] == ["0"]
+        assert parse_qs(urlparse(destination(started)).query)["max_age"] == ["0"]
 
     async def test_a_directory_the_account_is_not_connected_to_is_not_offered(
         self, client: httpx2.AsyncClient, directory: Directory
@@ -762,10 +791,10 @@ class TestReauthenticatingThroughSaml:
             certificates=CERTIFICATE,
         )
 
-        reauth = await client.get("/web/auth/sso/campus/start?purpose=reauth")
+        reauth = await begin(client, "reauth")
         login = await client.get("/web/auth/sso/campus/start")
 
-        assert 'ForceAuthn="true"' in authn_request(reauth.headers["location"])
+        assert 'ForceAuthn="true"' in authn_request(destination(reauth))
         assert "ForceAuthn" not in authn_request(login.headers["location"])
 
 

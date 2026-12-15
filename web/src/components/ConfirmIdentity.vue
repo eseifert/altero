@@ -18,6 +18,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
 import { request } from '@/api/client'
+import { goToDirectory } from '@/api/directory'
 import AppTextField from '@/components/AppTextField.vue'
 import { useAuthStore } from '@/stores/auth'
 
@@ -62,10 +63,17 @@ const nothingToOffer = computed(
     !proof.value.providers.length,
 )
 
-/* A navigation rather than a fetch: the directory has to see the browser, and
-   sends it back to this very page. */
-const reauthHref = (slug: string) =>
-  `/web/auth/sso/${encodeURIComponent(slug)}/start?purpose=reauth&next=${encodeURIComponent(route.fullPath)}`
+const failure = ref<string | null>(null)
+
+/* The directory has to see the browser, and sends it back to this very page. */
+async function reauthenticate(slug: string): Promise<void> {
+  failure.value = null
+  try {
+    await goToDirectory(slug, 'reauth', route.fullPath)
+  } catch (thrown) {
+    failure.value = thrown instanceof Error ? thrown.message : String(thrown)
+  }
+}
 </script>
 
 <template>
@@ -86,14 +94,16 @@ const reauthHref = (slug: string) =>
         {{ t('Confirm it is you by signing in again.') }}
       </p>
 
-      <a
+      <button
         v-for="provider in proof.providers"
         :key="provider.slug"
+        type="button"
         class="auth-form__provider"
-        :href="reauthHref(provider.slug)"
+        @click="reauthenticate(provider.slug)"
       >
         {{ t('Confirm with {provider}', { provider: provider.displayName }) }}
-      </a>
+      </button>
+      <p v-if="failure" class="auth-form__error" role="alert">{{ failure }}</p>
 
       <p v-if="nothingToOffer" class="auth-form__error" role="alert">
         {{

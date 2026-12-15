@@ -10,7 +10,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.models import WebSession
 from altero.services import admin, passwordreset, reauth
-from tests.test_web_identity import Directory, reauthenticate, signed_in_through_the_directory
+from tests.test_web_identity import (
+    Directory,
+    begin,
+    reauthenticate,
+    signed_in_through_the_directory,
+)
 from tests.test_web_identity import directory as directory
 from tests.test_web_identity import settings as settings
 from tests.test_web_routes import PASSWORD, csrf_headers, register
@@ -252,7 +257,7 @@ async def test_connecting_another_identity_requires_existing_sso_proof(
 ) -> None:
     await signed_in_through_the_directory(client, directory, session)
     enable(app)
-    response = await client.get("/web/auth/sso/campus/start?purpose=link")
+    response = await begin(client, "link")
     assert response.status_code == 403
 
 
@@ -271,9 +276,9 @@ async def test_identity_linking_never_extends_the_existing_sso_proof(
     await signed_in_through_the_directory(client, directory, session)
     enable(app)
     await reauthenticate(client, directory)
-    started = await client.get("/web/auth/sso/campus/start?purpose=link")
-    assert started.status_code == 303
-    parameters = parse_qs(urlparse(started.headers["location"]).query)
+    started = await begin(client, "link")
+    assert started.status_code == 200
+    parameters = parse_qs(urlparse(started.json()["redirect"]).query)
     record = await websessions.lookup(session, client.cookies.get("altero_session"))
     assert record is not None
     assert record.sso_reauthenticated is not None

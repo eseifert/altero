@@ -101,12 +101,14 @@ describe('connecting Zotero', () => {
     expect(wrapper.find('input[type="password"]').exists()).toBe(false)
     expect(connect(wrapper).attributes('disabled')).toBeDefined()
 
-    const link = wrapper.find('a.auth-form__provider')
-    expect(link.text()).toBe('Confirm with Campus')
+    const button = wrapper.get('button.auth-form__provider')
+    expect(button.text()).toBe('Confirm with Campus')
+    await button.trigger('click')
+    await flush()
     // Back to this very request, which is what makes the trip worth taking.
-    expect(link.attributes('href')).toBe(
-      '/web/auth/sso/campus/start?purpose=reauth&next=%2Flink%3Ftoken%3Dabc',
-    )
+    expect(requestMock).toHaveBeenCalledWith('/web/auth/sso/campus/start', {
+      method: 'POST', body: { purpose: 'reauth', next: '/link?token=abc' },
+    })
   })
 
   it('asks nothing of a browser that has just proved itself', async () => {
@@ -114,7 +116,7 @@ describe('connecting Zotero', () => {
     const wrapper = await open()
 
     expect(wrapper.find('input[type="password"]').exists()).toBe(false)
-    expect(wrapper.find('a.auth-form__provider').exists()).toBe(false)
+    expect(wrapper.find('.auth-form__provider').exists()).toBe(false)
     expect(wrapper.text()).toContain('You have just confirmed it is you.')
 
     await connect(wrapper).trigger('click')
@@ -141,7 +143,7 @@ describe('connecting Zotero', () => {
     await flush()
 
     expect(wrapper.text()).toContain('This needs you to confirm it is you before it can go ahead')
-    expect(wrapper.find('a.auth-form__provider').exists()).toBe(true)
+    expect(wrapper.find('button.auth-form__provider').exists()).toBe(true)
     expect(connect(wrapper).attributes('disabled')).toBeDefined()
   })
 

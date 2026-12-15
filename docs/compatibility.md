@@ -957,6 +957,11 @@ identity confirmation also require the same fully signed-in account. Handles
 are single-use and stored in the database for worker independence.
 No browser cookie acquires Zotero API access.
 
+Only signing in starts with a navigation. Connecting a provider account and
+confirming identity start with a `POST` carrying the CSRF token, which answers
+with the provider's address: otherwise another site could send a signed-in
+browser to connect whatever provider account it is signed in to there.
+
 ### Directory values longer than altero stores
 
 A provider can assert values of any length. A display name longer than 255

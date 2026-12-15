@@ -465,5 +465,9 @@ it('offers a provider confirmation link before an SSO-only administrator acts', 
   await wrapper.findAll('.accounts__row')[1].trigger('click')
   await flush()
   expect(button(wrapper, 'Suspend').attributes('disabled')).toBeDefined()
-  expect(wrapper.get('a[href*="purpose=reauth"]').attributes('href')).toContain('next=%2Fadmin%2Faccounts')
+  await wrapper.get('button.auth-form__provider').trigger('click')
+  await flush()
+  expect(requestMock).toHaveBeenCalledWith('/web/auth/sso/campus/start', {
+    method: 'POST', body: { purpose: 'reauth', next: '/admin/accounts' },
+  })
 })

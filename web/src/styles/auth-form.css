@@ -48,7 +48,12 @@
   color: var(--md-sys-color-primary);
   font-size: var(--md-sys-typescale-label-large-size);
   font-weight: var(--md-sys-typescale-weight-medium);
+  font-family: inherit;
   text-decoration: none;
+  /* A button where the action changes the account, a link where it signs in. */
+  background: transparent;
+  border: 0;
+  cursor: pointer;
 }
 
 /* A fingertip needs about a centimetre, as AppButton says. */

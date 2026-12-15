@@ -11,7 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from altero.models import AuthRequest, FederatedIdentity, IdentityProvider
 from altero.services import websessions
 from tests.test_saml import CERTIFICATE, IDP, OTHER_KEY, authn_request, signed
-from tests.test_web_identity import add_provider
+from tests.test_web_identity import add_provider, begin, destination
 from tests.test_web_identity import settings as settings
 from tests.test_web_routes import register
 
@@ -51,10 +51,13 @@ async def prepare(
         assert record is not None
         record.reauthenticated = None
         await session.commit()
-    started = await client.get(
-        "/web/auth/sso/campus/start", params={"purpose": purpose, "next": "/settings/security"}
-    )
-    document = etree.fromstring(authn_request(started.headers["location"]).encode())
+    if purpose == "login":
+        started = await client.get(
+            "/web/auth/sso/campus/start", params={"next": "/settings/security"}
+        )
+    else:
+        started = await begin(client, purpose, "/settings/security")
+    document = etree.fromstring(authn_request(destination(started)).encode())
     request_id = document.get("ID")
     assertion = signed(
         issuer=IDP,

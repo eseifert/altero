@@ -108,12 +108,17 @@ async def link(
     user: User,
     provider: IdentityProvider,
     assertion: Assertion,
+    *,
+    notify: webauth.Notifier | None = None,
 ) -> FederatedIdentity:
     """Attach a directory identity to an account that is already signed in.
 
     Refused when the subject already belongs to somebody else here: one
     identity, one account, or signing in through the directory would have two
     answers and pick one of them arbitrarily.
+
+    The owner is told of a new one, as of any other lasting way in: it keeps
+    working after the password is changed.
     """
     assertion = _storable(assertion)
     existing = await find(session, provider, assertion.subject)
@@ -136,6 +141,20 @@ async def link(
     )
     session.add(identity)
     await session.commit()
+
+    known_as = f" as '{assertion.display_name}'" if assertion.display_name else ""
+    await webauth.notify_security(
+        user,
+        notify,
+        subject="An account was connected to your altero account",
+        body=(
+            f"The altero account '{user.username}' can now be signed in to through "
+            f"{provider.display_name or provider.slug}{known_as}. "
+            "That keeps working after a password change.\n\n"
+            "If this was not you, remove the connection under Settings, Security, "
+            "and change your password.\n"
+        ),
+    )
     return identity
 
 

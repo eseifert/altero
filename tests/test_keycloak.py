@@ -93,10 +93,20 @@ async def answer(
     browser: httpx2.AsyncClient, realm: str, kind: str, **parameters: str
 ) -> httpx2.Request:
     """Obtain Keycloak's real answer without yet submitting it to altero."""
-    started = await browser.get(f"/web/auth/sso/{kind}/start", params=parameters)
-    assert started.status_code == 303
-    assert started.headers["location"].startswith(f"{realm}/protocol/")
-    page = await browser.get(started.headers["location"])
+    if parameters.get("purpose", "login") == "login":
+        started = await browser.get(f"/web/auth/sso/{kind}/start", params=parameters)
+        assert started.status_code == 303
+        location = started.headers["location"]
+    else:
+        # Attaching and proving again act on the signed-in account, so they
+        # start from script with the CSRF token, as the interface does.
+        started = await browser.post(
+            f"/web/auth/sso/{kind}/start", json=parameters, headers=csrf_headers(browser)
+        )
+        assert started.status_code == 200
+        location = started.json()["redirect"]
+    assert location.startswith(f"{realm}/protocol/")
+    page = await browser.get(location)
     assert page.status_code == 200
     login = Form(page.text, identifier="kc-form-login")
     action = urljoin(str(page.url), login.action)

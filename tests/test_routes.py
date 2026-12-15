@@ -37,6 +37,9 @@ EXPECTED = [
     # altero/api/routes/webidentity.py.
     ("/web/auth/sso/{slug}/start", "GET"),
     ("/web/auth/sso/{slug}/callback", "GET"),
+    # Connecting an identity or proving a session again: a signed-in browser
+    # with the CSRF token, answering with where to send it.
+    ("/web/auth/sso/{slug}/start", "POST"),
     # Where a SAML assertion is posted back. Answers with no cookie and no
     # CSRF token because it cannot have either: the HTTP-POST binding makes it
     # a cross-site POST, and SameSite=Lax sends nothing with one. The signed

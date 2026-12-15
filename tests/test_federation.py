@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from altero.errors import ForbiddenError
 from altero.models import ApiKey, FederatedIdentity, IdentityProvider, User
 from altero.services import admin, emailverify, federation, webauth
+from altero.services.mail import Message
 from altero.services.oidc import Assertion
 from tests.test_web_routes import PASSWORD
 
@@ -284,6 +285,23 @@ class TestLinkingAnExistingAccount:
         await federation.link(session, user, provider, asserts())
 
         assert len(await federation.identities_for(session, user)) == 1
+
+    async def test_attaching_one_tells_the_owner(self, session: AsyncSession) -> None:
+        """A connected directory account is a way in that outlives a password
+        change, so its owner hears of it, and only once."""
+        user = await local_account(session)
+        provider = await make_provider(session)
+        sent: list[Message] = []
+
+        async def record(message: Message) -> bool:
+            sent.append(message)
+            return True
+
+        await federation.link(session, user, provider, asserts(), notify=record)
+        await federation.link(session, user, provider, asserts(), notify=record)
+
+        assert [message.to for message in sent] == ["ada@example.org"]
+        assert "Campus" in sent[0].body
 
 
 class TestDetachingOne:

@@ -556,6 +556,7 @@ describe('Connecting an account at a directory', () => {
       if (path === '/web/config') return Promise.resolve({ ssoOnly: false, providers: [{ slug: 'campus', displayName: 'Campus' }] })
       if (path === '/web/account/proof' && !options) return Promise.resolve({ password: true, fresh, providers: [] })
       if (path === '/web/account/identities') return Promise.resolve({ identities: [] })
+      if (path === '/web/auth/sso/campus/start') return Promise.resolve({ redirect: 'https://sso.example.org/authorize?state=s' })
       return answer(path, options)
     })
     return open('security')
@@ -563,7 +564,7 @@ describe('Connecting an account at a directory', () => {
 
   it('asks for the password before it offers a connection', async () => {
     const { wrapper } = await security(false)
-    expect(wrapper.find('a.settings__connect').exists()).toBe(false)
+    expect(wrapper.find('.settings__connect').exists()).toBe(false)
     expect(wrapper.find('input[type="password"]').exists()).toBe(true)
   })
 
@@ -577,13 +578,17 @@ describe('Connecting an account at a directory', () => {
       await password.setValue('correct horse')
       await settle(wrapper)
 
-      await wrapper.get('a.settings__connect').trigger('click')
+      await wrapper.get('button.settings__connect').trigger('click')
       await settle(wrapper)
 
       expect(requestMock).toHaveBeenCalledWith('/web/account/proof', {
         method: 'POST', body: { currentPassword: 'correct horse' },
       })
-      expect(assign).toHaveBeenCalledWith('/web/auth/sso/campus/start?purpose=link&next=/settings/security')
+      // Started with the CSRF token rather than by a link any site could send.
+      expect(requestMock).toHaveBeenCalledWith('/web/auth/sso/campus/start', {
+        method: 'POST', body: { purpose: 'link', next: '/settings/security' },
+      })
+      expect(assign).toHaveBeenCalledWith('https://sso.example.org/authorize?state=s')
     } finally {
       Object.defineProperty(window, 'location', { value: original, writable: true })
     }
@@ -596,11 +601,15 @@ describe('Connecting an account at a directory', () => {
     try {
       const { wrapper } = await security(true)
 
-      await wrapper.get('a.settings__connect').trigger('click')
+      await wrapper.get('button.settings__connect').trigger('click')
       await settle(wrapper)
 
       expect(requestMock).not.toHaveBeenCalledWith('/web/account/proof', expect.objectContaining({ method: 'POST' }))
-      expect(assign).toHaveBeenCalledWith('/web/auth/sso/campus/start?purpose=link&next=/settings/security')
+      // Started with the CSRF token rather than by a link any site could send.
+      expect(requestMock).toHaveBeenCalledWith('/web/auth/sso/campus/start', {
+        method: 'POST', body: { purpose: 'link', next: '/settings/security' },
+      })
+      expect(assign).toHaveBeenCalledWith('https://sso.example.org/authorize?state=s')
     } finally {
       Object.defineProperty(window, 'location', { value: original, writable: true })
     }
@@ -616,6 +625,7 @@ describe('SSO-only settings', () => {
     requestMock.mockImplementation((path: string, options: unknown) => {
       if (path === '/web/config') return Promise.resolve({ ssoOnly: true, providers: [{ slug: 'campus', displayName: 'Campus' }] })
       if (path === '/web/account/proof') return Promise.resolve({ password: false, fresh, providers: [{ slug: 'campus', displayName: 'Campus' }] })
+      if (path === '/web/auth/sso/campus/start') return Promise.resolve({ redirect: 'https://sso.example.org/authorize?state=s' })
       return answer(path, options)
     })
     return open(section)
@@ -634,8 +644,20 @@ describe('SSO-only settings', () => {
   it.each(['keys', 'import-export', 'migrate'])('offers provider proof for %s without a local password', async (section) => {
     const { wrapper } = await sso(section)
     expect(wrapper.find('input[type="password"]').exists()).toBe(false)
-    expect(wrapper.find('a[href*="purpose=reauth"]').exists()).toBe(true)
-    expect(wrapper.get('a[href*="purpose=reauth"]').attributes('href')).toContain(encodeURIComponent(`/settings/${section}`))
+    const original = window.location
+    const assign = vi.fn()
+    Object.defineProperty(window, 'location', { value: { assign }, writable: true })
+    try {
+      await wrapper.get('button.auth-form__provider').trigger('click')
+      await settle(wrapper)
+
+      expect(requestMock).toHaveBeenCalledWith('/web/auth/sso/campus/start', {
+        method: 'POST', body: { purpose: 'reauth', next: `/settings/${section}` },
+      })
+      expect(assign).toHaveBeenCalledWith('https://sso.example.org/authorize?state=s')
+    } finally {
+      Object.defineProperty(window, 'location', { value: original, writable: true })
+    }
   })
 
   it('creates a key after fresh provider proof without sending a local password', async () => {

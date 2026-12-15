@@ -11,6 +11,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { request } from '@/api/client'
+import { goToDirectory } from '@/api/directory'
 import AppButton from '@/components/AppButton.vue'
 import AppTextField from '@/components/AppTextField.vue'
 import ConfirmIdentity from '@/components/ConfirmIdentity.vue'
@@ -87,11 +88,6 @@ onMounted(async () => {
   await loadPasskeys().catch(() => undefined)
 })
 
-/* A navigation rather than a fetch: the server sends the browser to the
-   directory and it comes back here. */
-const connectHref = (slug: string) =>
-  `/web/auth/sso/${encodeURIComponent(slug)}/start?purpose=link&next=/settings/security`
-
 /* Only the ones not already connected: a second link to the same directory
    would be refused, and offering it invites the refusal. */
 const connectable = computed(() =>
@@ -110,7 +106,8 @@ const connect = (slug: string) =>
       })
       identityPassword.value = ''
     }
-    window.location.assign(connectHref(slug))
+    // The server sends the browser on to the directory, which brings it back.
+    await goToDirectory(slug, 'link', '/settings/security')
   }, '')
 
 const disconnect = (id: number) =>
@@ -383,15 +380,15 @@ function when(iso: string | null): string {
     </ul>
 
     <template v-if="confirmed">
-      <a
+      <button
         v-for="provider in connectable"
         :key="provider.slug"
+        type="button"
         class="settings__connect"
-        :href="connectHref(provider.slug)"
-        @click.prevent="connect(provider.slug)"
+        @click="connect(provider.slug)"
       >
         {{ t('Connect {provider}', { provider: provider.displayName }) }}
-      </a>
+      </button>
     </template>
   </section>
 
@@ -439,6 +436,10 @@ function when(iso: string | null): string {
   color: var(--md-sys-color-primary);
   font-size: var(--md-sys-typescale-label-large-size);
   font-weight: var(--md-sys-typescale-weight-medium);
+  font-family: inherit;
   text-decoration: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
 }
 </style>

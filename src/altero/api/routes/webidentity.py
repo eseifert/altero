@@ -11,9 +11,11 @@ Two routes here answer with **no session and no CSRF token**, and both are
 navigations rather than fetches:
 
 ``/auth/sso/{slug}/start``
-    A browser being sent to the directory. It creates an
+    A browser being sent to the directory to sign in. It creates an
     :class:`~altero.models.AuthRequest` row and redirects; it grants nothing,
-    and the state it mints is what the callback will insist on.
+    and the state it mints is what the callback will insist on. Attaching an
+    identity or proving a session again starts with a ``POST`` to the same
+    path instead, which takes the session and the CSRF token.
 
 ``/auth/sso/{slug}/callback``
     The browser coming back. It arrives as a top-level ``GET``, so
@@ -187,101 +189,137 @@ async def start_sign_in(
     next: str = "/library",
     purpose: str = "login",
 ) -> Response:
-    """Send the browser to the directory.
+    """Send the browser to the directory to sign in.
 
-    A redirect rather than JSON, so the interface can use a plain link. A
+    A redirect rather than JSON, so the sign-in page can use a plain link. A
     separate browser secret binds the callback even before a session exists.
-    """
-    if purpose not in ("login", "link", "reauth"):
-        raise InvalidInputError("Unknown purpose")
 
+    Only signing in starts here. Attaching an identity and proving a session
+    again act on the account a browser is signed in to, and a navigation is
+    something any other site can send it on: they start with
+    :func:`start_for_signed_in`, which takes the CSRF token.
+    """
+    if purpose != "login":
+        raise InvalidInputError("Unknown purpose")
+    location, secret = await _begin(request, session, slug, next, purpose="login", user=None)
+    response = RedirectResponse(location, status_code=303)
+    return ssostate.set_cookie(response, request, secret) if secret else response
+
+
+class StartRequest(BaseModel):
+    purpose: str
+    next: str = "/library"
+
+
+@router.post("/auth/sso/{slug}/start")
+async def start_for_signed_in(
+    request: Request,
+    session: SessionDep,
+    user: CurrentUserDep,
+    record: AuthenticatedDep,
+    _csrf: CsrfDep,
+    slug: str,
+    body: Annotated[StartRequest, Body()],
+) -> Response:
+    """Begin attaching an identity, or proving this browser again.
+
+    Answers with where to send the browser rather than sending it, since the
+    interface calls this from script; it then navigates there itself. Behind
+    the CSRF token because both act on the signed-in account: a link that
+    started a connection from another site would attach whatever directory
+    account that browser is signed in to there -- possibly somebody else's --
+    to the account here.
+    """
+    if body.purpose not in ("link", "reauth"):
+        raise InvalidInputError("Unknown purpose")
+    if body.purpose == "link":
+        # Connecting a directory account is a lasting way in, one that a
+        # password change does not end: it is asked for as any new credential
+        # is, by a browser that has just proved itself.
+        await account.require_proof(
+            session, user, record, sso_only=request.app.state.settings.sso_only
+        )
+    location, secret = await _begin(
+        request, session, slug, body.next, purpose=body.purpose, user=user
+    )
+    response = JSONResponse({"redirect": location})
+    return ssostate.set_cookie(response, request, secret) if secret else response
+
+
+async def _begin(
+    request: Request,
+    session: SessionDep,
+    slug: str,
+    next: str,
+    *,
+    purpose: str,
+    user: User | None,
+) -> tuple[str, str | None]:
+    """Record a request to the directory and return where it is.
+
+    Returns the address to send the browser to, and the browser secret that
+    binds the answer to it -- or, when the directory cannot be used, a page of
+    the interface that says why, and no secret.
+    """
     try:
         provider = await identityproviders.by_slug(session, slug)
     except NotFoundError:
-        return RedirectResponse(_app_url(request, "/sign-in", error="unknown-provider"), 303)
+        return _app_url(request, "/sign-in", error="unknown-provider"), None
     if not provider.enabled:
-        return RedirectResponse(_app_url(request, "/sign-in", error="provider-disabled"), 303)
+        return _app_url(request, "/sign-in", error="provider-disabled"), None
 
     _public_url(request)
-
-    # Only a signed-in browser may attach an identity to an account or prove
-    # itself again; a stranger asking for either gets an ordinary sign-in.
-    user: User | None = None
-    if purpose in ("link", "reauth"):
-        record = await websessions.lookup(session, request.cookies.get("altero_session"))
-        if (
-            record is None
-            or not websessions.is_authenticated(record)
-            or (request.app.state.settings.sso_only and not record.sso_authenticated)
-        ):
-            return RedirectResponse(_app_url(request, "/sign-in", error="not-signed-in"), 303)
-        user = await session.get(User, record.user_id)
-        if purpose == "link":
-            # Connecting a directory account is a lasting way in, one that a
-            # password change does not end: it is asked for as any new
-            # credential is, by a browser that has just proved itself.
-            assert user is not None
-            await account.require_proof(
-                session, user, record, sso_only=request.app.state.settings.sso_only
-            )
+    next_path = next if next.startswith("/") else "/library"
 
     if provider.kind == "saml":
         if not provider.sso_url or not provider.certificates:
-            return RedirectResponse(
-                _app_url(request, "/sign-in", error="provider-unreachable"), 303
-            )
+            return _app_url(request, "/sign-in", error="provider-unreachable"), None
         state, browser_secret = ssostate.create(request)
         pending = await authrequests.create(
             session,
             provider,
-            next_path=next if next.startswith("/") else "/library",
+            next_path=next_path,
             purpose=purpose,
             user_id=user.id if user else None,
             # An xsd:ID rather than a URL-safe token: the value goes into the
             # AuthnRequest's ID attribute, which may not begin with a digit.
             state=state,
         )
-        response = RedirectResponse(
-            saml.authn_request_url(
-                provider,
-                acs_url=acs_url(request, provider.slug),
-                entity_id=entity_id(request),
-                request_id=pending.state,
-                # As `prompt=login` below: the directory must ask again.
-                force_authn=purpose == "reauth",
-            ),
-            status_code=303,
+        location = saml.authn_request_url(
+            provider,
+            acs_url=acs_url(request, provider.slug),
+            entity_id=entity_id(request),
+            request_id=pending.state,
+            # As `prompt=login` below: the directory must ask again.
+            force_authn=purpose == "reauth",
         )
-        return ssostate.set_cookie(response, request, browser_secret)
+        return location, browser_secret
 
     try:
         await _ready(request, session, provider)
     except InvalidInputError:
-        return RedirectResponse(_app_url(request, "/sign-in", error="provider-unreachable"), 303)
+        return _app_url(request, "/sign-in", error="provider-unreachable"), None
 
     state, browser_secret = ssostate.create(request)
     pending = await authrequests.create(
         session,
         provider,
-        next_path=next if next.startswith("/") else "/library",
+        next_path=next_path,
         purpose=purpose,
         user_id=user.id if user else None,
         state=state,
     )
-    response = RedirectResponse(
-        oidc.authorization_url(
-            provider,
-            redirect_uri=redirect_uri(request, provider.slug),
-            state=pending.state,
-            nonce=pending.nonce,
-            verifier=pending.code_verifier,
-            # Re-authentication is asking the directory to establish presence
-            # again, so a session it still holds must not answer for it.
-            prompt="login" if purpose == "reauth" else None,
-        ),
-        status_code=303,
+    location = oidc.authorization_url(
+        provider,
+        redirect_uri=redirect_uri(request, provider.slug),
+        state=pending.state,
+        nonce=pending.nonce,
+        verifier=pending.code_verifier,
+        # Re-authentication is asking the directory to establish presence
+        # again, so a session it still holds must not answer for it.
+        prompt="login" if purpose == "reauth" else None,
     )
-    return ssostate.set_cookie(response, request, browser_secret)
+    return location, browser_secret
 
 
 @router.get("/auth/sso/{slug}/callback")
@@ -548,7 +586,9 @@ async def _finish_for_signed_in(
         if request.app.state.settings.sso_only:
             await account.require_proof(session, user, record, sso_only=True)
         try:
-            await federation.link(session, user, provider, assertion)
+            await federation.link(
+                session, user, provider, assertion, notify=request.app.state.mailer.send
+            )
         except ForbiddenError:
             return RedirectResponse(
                 _app_url(request, "/settings/security", error="already-linked"), 303
