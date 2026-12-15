@@ -15,7 +15,7 @@ from starlette.responses import PlainTextResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from altero import API_VERSION
-from altero.serializers import LAST_READ_VISIBLE, last_read_visible
+from altero.serializers import LAST_READ_VISIBLE, SCHEMA_VERSION, last_read_visible
 
 
 class ApiVersionMiddleware:
@@ -56,13 +56,13 @@ class ApiVersionMiddleware:
             await send(message)
 
         # What this client's items may carry, decided once for the request.
+        schema = request.headers.get("Zotero-Schema-Version")
         visible = LAST_READ_VISIBLE.set(
-            last_read_visible(
-                request.headers.get("User-Agent", ""),
-                request.headers.get("Zotero-Schema-Version"),
-            )
+            last_read_visible(request.headers.get("User-Agent", ""), schema)
         )
+        schema_version = SCHEMA_VERSION.set(int(schema) if schema and schema.isdigit() else 0)
         try:
             await self.app(scope, receive, labelled)
         finally:
+            SCHEMA_VERSION.reset(schema_version)
             LAST_READ_VISIBLE.reset(visible)

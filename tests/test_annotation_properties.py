@@ -102,3 +102,48 @@ async def test_a_new_annotation_without_a_colour_is_yellow(
     body = await post(client, highlight(pdf, annotationColor=""))
 
     assert body["successful"]["0"]["data"]["annotationColor"] == "#ffd400"
+
+
+class TestClientsTooOldToShowOne:
+    """Upstream marks what schema 28 had no annotation for with ``invalidProp``,
+    a property such a client does not know, so it asks its user to upgrade
+    rather than storing an annotation it would draw wrongly."""
+
+    async def annotation_data(
+        self, client: httpx2.AsyncClient, key: str, schema: str
+    ) -> dict[str, Any]:
+        response = await client.get(
+            f"/users/1/items/{key}", headers=JSON | {"Zotero-Schema-Version": schema}
+        )
+        assert response.status_code == 200
+        return dict(response.json()["data"])
+
+    async def test_an_annotation_on_an_epub(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        book = await made(client, {"itemType": "book"})
+        epub = await made(
+            client,
+            {
+                "itemType": "attachment",
+                "linkMode": "imported_file",
+                "parentItem": book,
+                "contentType": "application/epub+zip",
+            },
+        )
+        key = await made(client, highlight(epub, annotationSortIndex="00050|00013029"))
+
+        assert (await self.annotation_data(client, key, "28"))["invalidProp"] == 1
+        assert "invalidProp" not in await self.annotation_data(client, key, "29")
+
+    async def test_an_underline(self, client: httpx2.AsyncClient, pdf: str) -> None:
+        key = await made(client, highlight(pdf, annotationType="underline"))
+
+        assert (await self.annotation_data(client, key, "28"))["invalidProp"] == 1
+
+    async def test_a_highlight_on_a_pdf_is_left_alone(
+        self, client: httpx2.AsyncClient, pdf: str
+    ) -> None:
+        key = await made(client, highlight(pdf))
+
+        assert "invalidProp" not in await self.annotation_data(client, key, "28")

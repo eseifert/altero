@@ -1119,6 +1119,38 @@ async def authors_for(session: AsyncSession, items: Sequence[Item]) -> dict[int,
     return {user.id: user for user in found}
 
 
+#: Annotation types and parent content types schema 28 knew nothing of.
+_NEWER_ANNOTATION_TYPES = frozenset({"underline", "text"})
+_NEWER_ANNOTATED_TYPES = frozenset({"application/epub+zip", "text/html"})
+
+
+async def newer_annotations(session: AsyncSession, items: Sequence[Item]) -> set[int]:
+    """Return the ids of the annotations among ``items`` schema 28 cannot show.
+
+    Underlines and text annotations, and any annotation on an EPUB or an HTML
+    snapshot: what upstream's ``needsInvalidProp`` looks for.
+    """
+    annotations = [item for item in items if item.item_type == "annotation"]
+    parent_ids = {item.parent_id for item in annotations if item.parent_id is not None}
+    if not parent_ids:
+        return set()
+
+    rows = await session.execute(
+        select(ItemField.item_id).where(
+            ItemField.item_id.in_(parent_ids),
+            ItemField.field == "contentType",
+            ItemField.value.in_(_NEWER_ANNOTATED_TYPES),
+        )
+    )
+    newer_parents = set(rows.scalars())
+    return {
+        item.id
+        for item in annotations
+        if item.parent_id in newer_parents
+        or item.field_values().get("annotationType") in _NEWER_ANNOTATION_TYPES
+    }
+
+
 async def parent_keys_for(session: AsyncSession, items: Sequence[Item]) -> dict[int, str]:
     """Return the key of every parent named by ``items``, by parent id.
 

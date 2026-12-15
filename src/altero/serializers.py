@@ -276,6 +276,16 @@ def ordered_fields[V](item_type: str, fields: Mapping[str, V]) -> dict[str, V]:
 #: for a current client.
 LAST_READ_VISIBLE: ContextVar[bool] = ContextVar("last_read_visible", default=True)
 
+#: The schema version the client being answered asked for in
+#: ``Zotero-Schema-Version``, 0 when it named none. Set for each request by
+#: :mod:`altero.api.apiversion`.
+SCHEMA_VERSION: ContextVar[int] = ContextVar("schema_version", default=0)
+
+#: The first schema with annotations on EPUBs and snapshots, underlines and
+#: text annotations. Upstream marks such an annotation with ``invalidProp`` for
+#: a client asking for an older one.
+ANNOTATIONS_UNKNOWN_BEFORE = 29
+
 #: Zotero 7 and 8 desktop, by the ``Gecko`` token beside the version, which keeps
 #: the mobile applications out of it whatever their version numbers reach.
 _OLD_DESKTOP = re.compile(r"Gecko/\d+ Zotero/[78]\.")
@@ -309,6 +319,7 @@ def item(
     parent_key: str | None = None,
     authors: Mapping[int, User] | None = None,
     published: bool = False,
+    unknown_to_client: bool = False,
 ) -> dict[str, Any]:
     """Render an item in the API's envelope.
 
@@ -321,6 +332,10 @@ def item(
             Passed in rather than looked up here, so a page of a hundred items
             costs one query instead of two hundred. Missing ids are simply not
             rendered, which is what upstream does for an account that has gone.
+        unknown_to_client: Whether this is an annotation the client's schema
+            has no place for. Upstream adds a property such a client does not
+            know, ``invalidProp``, so it asks for an upgrade rather than
+            storing the annotation.
     """
     fields: dict[str, Any] = ordered_fields(obj.item_type, obj.field_values())
     if fields.get("linkMode") in STORED_FILE_LINK_MODES:
@@ -336,6 +351,8 @@ def item(
     data: dict[str, Any] = {"key": obj.key, "version": obj.version, "itemType": obj.item_type}
     if parent_key:
         data["parentItem"] = parent_key
+    if unknown_to_client:
+        data["invalidProp"] = 1
     data.update(fields)
     # An attachment's `mtime` is the one field value upstream serves as a
     # number: it keeps it in a column of its own, where altero keeps every

@@ -210,6 +210,13 @@ async def render_items(
     )
     parent_keys = await items_service.parent_keys_for(session, items)
     authors = await items_service.authors_for(session, items)
+    # Asked only for a client old enough to need it, which costs a current one
+    # nothing.
+    newer = (
+        await items_service.newer_annotations(session, items)
+        if 0 < serializers.SCHEMA_VERSION.get() < serializers.ANNOTATIONS_UNKNOWN_BEFORE
+        else set()
+    )
 
     envelopes = await asyncio.to_thread(
         lambda: [
@@ -223,6 +230,7 @@ async def render_items(
                 parent_key=parent_keys.get(item.parent_id) if item.parent_id else None,
                 authors=authors,
                 published=published,
+                unknown_to_client=item.id in newer,
             )
             for item in items
         ]

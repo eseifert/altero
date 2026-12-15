@@ -214,6 +214,8 @@ If a write is refused with `Invalid field`, this is the first thing to check.
 
 **`lastRead`**, which Zotero 9 records when an attachment is opened, is served as a number and only in personal libraries, as on zotero.org. It is left out for clients that cannot read it: Zotero 7 and 8, which fail on a field they do not know, Android clients before schema version 44, and any client asking for a schema before 42. `null`, `""` or `false` clears it.
 
+**`invalidProp: 1`** marks an annotation that a client asking for schema 28 or older cannot show: an underline, a text annotation, or any annotation on an EPUB or a snapshot. As on zotero.org, such a client stops at the unknown property and asks its user to upgrade.
+
 **`md5` and `mtime` are `null` until a file has been uploaded**, on attachments that store a file. A write that sends either as empty does not overwrite a stored value. The Android app depends on this: an empty string instead of `null` stopped it from ever uploading the file.
 
 ### Timestamps

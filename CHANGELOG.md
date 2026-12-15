@@ -89,6 +89,7 @@ gained a capability worth naming.
 - Refuse an embedded image without a parent or an image type, or moved to another parent, as zotero.org does.
 - Serve the `/items/new` template for `linkMode=embedded_image` instead of refusing it.
 - Refuse an attachment `filename` that holds a directory path, as zotero.org does.
+- Mark annotations that clients on schema 28 or older cannot show with `invalidProp`, so they ask to upgrade.
 
 ## [1.0.0-rc.5] — 2026-12-05
 
