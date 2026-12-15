@@ -310,6 +310,63 @@ class TestAttachments:
         await file(client, note, content_type="image/png", link_mode="embedded_image")
 
 
+class TestEmbeddedImages:
+    """Upstream's ``item.test.js`` embedded-image cases."""
+
+    async def test_one_must_have_a_parent(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        refused = failure(
+            await post(
+                client,
+                {
+                    "itemType": "attachment",
+                    "linkMode": "embedded_image",
+                    "contentType": "image/png",
+                },
+            )
+        )
+
+        assert refused["code"] == 400
+        assert refused["message"] == "Embedded-image attachment must have a parent item"
+
+    async def test_one_must_be_an_image(self, client: httpx2.AsyncClient, library: Library) -> None:
+        note = await made(client, {"itemType": "note", "note": "<p/>"})
+        refused = failure(
+            await post(
+                client,
+                {
+                    "itemType": "attachment",
+                    "linkMode": "embedded_image",
+                    "parentItem": note,
+                    "contentType": "application/pdf",
+                },
+            )
+        )
+
+        assert refused["code"] == 400
+        assert refused["message"] == "Embedded-image attachment must have an image content type"
+
+    @pytest.mark.parametrize("moved_to", ["other note", False])
+    async def test_its_parent_cannot_change(
+        self, client: httpx2.AsyncClient, library: Library, moved_to: str | bool
+    ) -> None:
+        note = await made(client, {"itemType": "note", "note": "<p/>"})
+        other = await made(client, {"itemType": "note", "note": "<p>2</p>"})
+        image = await file(client, note, content_type="image/png", link_mode="embedded_image")
+
+        version = (await client.get(f"/users/1/items/{image}", headers=JSON)).json()["version"]
+
+        response = await client.patch(
+            f"/users/1/items/{image}",
+            headers=JSON,
+            json={"version": version, "parentItem": other if moved_to else False},
+        )
+
+        assert response.status_code == 400
+        assert response.text == "Cannot change parent item of embedded-image attachment"
+
+
 class TestAnnotations:
     async def test_an_annotation_must_have_a_parent(
         self, client: httpx2.AsyncClient, library: Library

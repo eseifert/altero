@@ -86,6 +86,7 @@ gained a capability worth naming.
 - Read dates such as `Sept 18, 2012` and `5/2/2014` into `meta.parsedDate`, as zotero.org does.
 - Clear an attachment's `lastRead` when a write sets it to `null`, as zotero.org does.
 - Store a `dateAdded` or `dateModified` given with a UTC offset in UTC instead of dropping the offset.
+- Refuse an embedded image without a parent or an image type, or moved to another parent, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

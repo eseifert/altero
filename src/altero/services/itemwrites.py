@@ -1077,9 +1077,15 @@ async def _check_parent(
             )
         return
 
+    embedded_image = item_type == "attachment" and fields.get("linkMode") == "embedded_image"
+    if embedded_image:
+        # An image pasted into a note: it belongs to the note, and is one.
+        if parent is None:
+            raise InvalidInputError("Embedded-image attachment must have a parent item")
+        if not fields.get("contentType", "").startswith("image/"):
+            raise InvalidInputError("Embedded-image attachment must have an image content type")
     if parent is None:
         return
-    embedded_image = item_type == "attachment" and fields.get("linkMode") == "embedded_image"
     if item_type == "attachment" and parent.parent_id is not None and not embedded_image:
         raise InvalidInputError(f"Parent item {parent.key} cannot be a child attachment")
     regular = parent.item_type not in CHILD_TYPES
@@ -1430,8 +1436,10 @@ async def save_item(
             raise InvalidInputError("Child items cannot be assigned to collections")
         parsed["mentioned"].add("collections")
     if creating or (not keeps_parent and parent_id != item.parent_id):
-        fields = {} if creating else item.field_values()
-        await _check_parent(session, parsed["item_type"], fields | parsed["fields"], parent)
+        fields = ({} if creating else item.field_values()) | parsed["fields"]
+        if not creating and fields.get("linkMode") == "embedded_image":
+            raise InvalidInputError("Cannot change parent item of embedded-image attachment")
+        await _check_parent(session, parsed["item_type"], fields, parent)
     if (
         parsed["item_type"] == "annotation"
         and "annotationSortIndex" in parsed["fields"]

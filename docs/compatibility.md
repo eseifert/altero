@@ -672,6 +672,7 @@ The rules are zotero.org's, and the desktop applies the same ones before it uplo
 | Regular item  | nothing                                                                      |
 | Note          | a regular item                                                               |
 | Attachment    | a regular item; an embedded image (a picture in a note) also a note          |
+| Embedded image | required, and never moved; its `contentType` must be an image type          |
 | Annotation    | a file attachment, required: a highlight, underline or note annotation on a PDF, EPUB or HTML snapshot; an image, ink or text annotation on a PDF |
 
 A note or attachment under a note or attachment fails with 409, `Parent item cannot be a note or attachment`, naming the parent in `data`. The other refusals fail with 400, including an item named as its own parent.
