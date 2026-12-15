@@ -65,11 +65,13 @@ def group(
     *,
     library_editing: str | None = None,
     roster: Sequence[GroupMember] = (),
+    is_admin: bool | None = None,
 ) -> dict[str, Any]:
     """Render a group library.
 
-    ``meta`` is not emitted yet: its ``created``, ``lastModified`` and
-    ``numItems`` values need object timestamps that do not exist so far.
+    Of upstream's ``meta`` only ``isAdmin`` is emitted: its ``created``,
+    ``lastModified`` and ``numItems`` need object timestamps that do not exist
+    so far.
 
     ``admins`` and ``members`` are not decoration. The desktop client's
     ``Zotero.Groups.getPermissionsFromJSON`` makes a library editable for the
@@ -88,6 +90,9 @@ def group(
         roster: The group's memberships, for a requester who is one of them.
             Upstream shows them to anyone who can read the group; altero only
             to its members, since nobody else syncs it.
+        is_admin: Whether the requester owns or administers the group, which
+            upstream tells any requester with an account; ``None`` for one
+            without, who is told nothing.
     """
     data: dict[str, Any] = {
         "id": library.owner_id,
@@ -112,12 +117,15 @@ def group(
     if members:
         data["members"] = members
 
-    return {
+    envelope: dict[str, Any] = {
         "id": library.owner_id,
         "version": library.version,
         "links": {"self": json_link(f"{base_url}/groups/{library.owner_id}")},
-        "data": data,
     }
+    if is_admin is not None:
+        envelope["meta"] = {"isAdmin": is_admin}
+    envelope["data"] = data
+    return envelope
 
 
 def api_key(key: ApiKey, user: User, groups: dict[int, dict[str, bool]]) -> dict[str, Any]:

@@ -732,6 +732,8 @@ Two of these are altero's own rules. A key must be allowed to write to the group
 
 **A key's "all groups" means the groups its owner belongs to**, never every group on the server.
 
+A group read with a credential carries `meta.isAdmin`, saying whether the requester owns or administers it, as on zotero.org. zotero.org's other `meta` values, `created`, `lastModified` and `numItems`, are not served.
+
 Changing a group's details or its members advances the library's version. zotero.org keeps a separate group version; altero reports the library's for both. A role change therefore costs connected clients one sync that finds nothing new — the cheaper mistake, since a client that has not noticed a demotion still believes it may write.
 
 #### Group renames notify connected clients

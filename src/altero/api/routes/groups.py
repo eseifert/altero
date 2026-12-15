@@ -102,6 +102,14 @@ async def _admin(session: AsyncSession, library: Library, api_key: auth.Credenti
     return await auth.get_user(session, key.user_id)
 
 
+def _administers(member: GroupMember | None) -> bool:
+    """Whether a membership is upstream's ``owner`` or ``admin``.
+
+    altero stores the owner as an administrator, so one role answers both.
+    """
+    return member is not None and member.role == "admin"
+
+
 async def _rendered(
     session: AsyncSession,
     library: Library,
@@ -127,6 +135,7 @@ async def _rendered(
         base_url,
         library_editing=groups.editing_for(group, member),
         roster=roster,
+        is_admin=_administers(member) if api_key is not None else None,
     )
 
 
@@ -238,6 +247,7 @@ async def list_user_groups(
                 base_url,
                 library_editing=groups.editing_for(group, member),
                 roster=rosters[library.id],
+                is_admin=_administers(member),
             )
             for library, group, member in memberships
         ],

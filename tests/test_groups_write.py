@@ -468,6 +468,20 @@ class TestPolicy:
 
 
 class TestMetadata:
+    async def test_it_says_whether_the_requester_administers_it(
+        self, people, session: AsyncSession, client: httpx2.AsyncClient
+    ) -> None:
+        """Upstream's group.test.js: ``meta.isAdmin``, for whoever asks."""
+        await factories.make_group(session, group_id=77, owner_id=1, members={2: "member"})
+
+        owner = (await client.get("/groups/77", headers=AS_ALICE)).json()
+        member = (await client.get("/groups/77", headers=AS_BOB)).json()
+        listed = (await client.get("/users/2/groups", headers=AS_BOB)).json()
+
+        assert owner["meta"] == {"isAdmin": True}
+        assert member["meta"] == {"isAdmin": False}
+        assert [group["meta"] for group in listed] == [{"isAdmin": False}]
+
     async def test_put_resets_what_it_leaves_out(self, people, client: httpx2.AsyncClient) -> None:
         group = await make(client, type="PublicOpen", libraryReading="all", description="d")
 

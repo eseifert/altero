@@ -106,6 +106,7 @@ gained a capability worth naming.
 - Choose the items of `items/tags` and similar listings by `itemQ`, `itemQMode` and `itemTag`, as zotero.org does.
 - Restrict a tag listing to the names given in `tag=a || b`, as zotero.org does.
 - Answer `tags/<name>` with a list of every tag of that name, manual and automatic, as zotero.org does.
+- Tell the requester in `meta.isAdmin` whether they administer a group, as zotero.org does.
 
 ## [1.0.0-rc.5] — 2026-12-05
 
