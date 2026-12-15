@@ -28,11 +28,15 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from altero import serializers
-from altero.api.deps import ApiKeyDep, BaseUrlDep, LibraryDep, PathId, SessionDep
+from altero.api.deps import MAX_ID, ApiKeyDep, BaseUrlDep, LibraryDep, PathId, SessionDep
 from altero.api.jsonbody import read_json
 from altero.api.jsonresponse import JSONResponse
 from altero.api.responses import library_headers, object_response
-from altero.api.routes.webaccount import send_invitation, serialise_invitation
+from altero.api.routes.webaccount import (
+    send_account_invitation,
+    send_invitation,
+    serialise_invitation,
+)
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
 from altero.models import (
     Group,
@@ -400,36 +404,65 @@ async def invite_group_user(
     """Invite somebody to the group. Administrators only.
 
     By address, exactly as the browser invites: the same budgets, the same mail,
-    and nobody is a member until they accept. Naming an account by id or
-    username is refused rather than looked up. Adding one outright let anybody
-    -- anybody can make a group -- put any account into a library its "all
-    groups" key would then sync, and the answer told them the username behind
-    every id.
+    and nobody is a member until they accept. Or by ``username`` or ``userID``,
+    for an inviter with no address to send to: an invitation to that account,
+    which it answers in its notifications. Never added outright, which let
+    anybody -- anybody can make a group -- put any account into a library its
+    "all groups" key would then sync.
 
     The answer is the same whether or not the address belongs to an account.
+    For an account named, it is empty, whether or not the account exists:
+    returning the invitation would say that it does, and whose name an id is.
     """
     inviter = await _admin(session, library, api_key)
     payload = await read_json(request)
     if not isinstance(payload, dict):
         raise InvalidInputError("Uploaded data must be a JSON object")
-    email = payload.get("email")
-    if not isinstance(email, str) or not email.strip():
-        raise InvalidInputError("'email' is required: members are invited, and join by accepting")
+    named = [name for name in ("email", "username", "userID") if name in payload]
+    if len(named) != 1:
+        raise InvalidInputError("Exactly one of 'email', 'username' or 'userID' is required")
+    role = str(payload.get("role", "member"))
+    permission = str(payload.get("permission", MemberPermission.INHERIT.value))
 
-    record = await send_invitation(
+    if named == ["email"]:
+        email = payload["email"]
+        if not isinstance(email, str) or not email.strip():
+            raise InvalidInputError("'email' must be an address")
+        record = await send_invitation(
+            request,
+            session,
+            library=library,
+            inviter=inviter,
+            email=email,
+            role=role,
+            permission=permission,
+        )
+        return JSONResponse(
+            {"invitation": await serialise_invitation(session, record)},
+            status_code=202,
+            headers=library_headers(library.version),
+        )
+
+    user_id = payload.get("userID")
+    username = payload.get("username")
+    if named == ["userID"]:
+        # A boolean is an int to Python, and `true` named user 1.
+        if isinstance(user_id, bool) or not isinstance(user_id, int) or not 0 < user_id <= MAX_ID:
+            raise InvalidInputError("'userID' must be a user id")
+    elif not isinstance(username, str) or not username.strip():
+        raise InvalidInputError("'username' must be a username")
+
+    await send_account_invitation(
         request,
         session,
         library=library,
         inviter=inviter,
-        email=email,
-        role=str(payload.get("role", "member")),
-        permission=str(payload.get("permission", MemberPermission.INHERIT.value)),
+        user_id=user_id,
+        username=username,
+        role=role,
+        permission=permission,
     )
-    return JSONResponse(
-        {"invitation": await serialise_invitation(session, record)},
-        status_code=202,
-        headers=library_headers(library.version),
-    )
+    return Response(status_code=202, headers=library_headers(library.version))
 
 
 async def _member(session: AsyncSession, library: Library, member_id: int) -> User:

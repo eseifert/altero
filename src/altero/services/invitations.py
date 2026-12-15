@@ -6,6 +6,11 @@ match an account the invitation is linked to it and raised as a notification,
 so it can be answered in the interface; when it does not, the emailed token is
 the credential and whoever later registers with that address can accept.
 
+An invitation may instead name an account, by username or id, for an inviter
+who has no address to send to. It is addressed to that account alone, answered
+in its notifications, and nobody else learns from it whether the account
+exists -- see :func:`invite_account`.
+
 Only an admin of the library may invite. Membership and the ability to hand
 membership out are different things, and a group where every member can add
 anyone is a group nobody can keep track of.
@@ -16,7 +21,7 @@ import secrets
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select, update
+from sqlalchemy import and_, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import (
@@ -26,7 +31,7 @@ from altero.errors import (
     RegistrationLimitError,
 )
 from altero.models import GroupMember, Invitation, Library, LibraryType, MemberPermission, User
-from altero.services import emailverify, groups, notifications, registrationlimits, writes
+from altero.services import admin, emailverify, groups, notifications, registrationlimits, writes
 from altero.services.groups import MEMBER_PERMISSIONS
 
 PENDING = "pending"
@@ -104,6 +109,9 @@ INVITER_BUDGET = registrationlimits.Budget("invitation-sender", "", 30, timedelt
 
 #: Invitations one address may receive in a day, from everybody together.
 ADDRESS_BUDGET = registrationlimits.Budget("invitation-address", "", 5, timedelta(days=1))
+
+#: Invitations one account may receive in a day when named rather than mailed.
+ACCOUNT_BUDGET = registrationlimits.Budget("invitation-account", "", 5, timedelta(days=1))
 
 
 async def _reserve(
@@ -234,6 +242,76 @@ async def invite_with_token(
     return invitation, token
 
 
+async def invite_account(
+    session: AsyncSession,
+    *,
+    library: Library,
+    inviter: User,
+    user_id: int | None = None,
+    username: str | None = None,
+    role: str = "member",
+    permission: str = MemberPermission.INHERIT.value,
+) -> Invitation | None:
+    """Invite the account ``user_id`` or ``username`` names, within both budgets.
+
+    For an inviter with no address to send to. The invitation is addressed to
+    the account itself and raised in its notifications; it is answered there,
+    by signing in, as any invitation is.
+
+    Returns ``None`` when no account that could be invited is named, after
+    spending the same budgets, so the inviter cannot tell that apart from an
+    invitation sent: the offer is checked before the account is looked up, and
+    the recipient's budget is spent for a name nobody holds as for one somebody
+    does. A username is matched without regard to case, as at sign-in.
+    """
+    _check_offer(library, role, permission)
+    await require_admin(session, library, inviter)
+
+    if user_id is not None:
+        invited = await session.get(User, user_id)
+        recipient = str(user_id)
+    else:
+        assert username is not None
+        invited = await admin.find_by_username(session, username)
+        recipient = str(invited.id) if invited else f"name:{admin.fold_username(username.strip())}"
+    await _reserve(session, inviter, replace(ACCOUNT_BUDGET, value=recipient))
+    if invited is None:
+        return None
+    await _require_not_member(session, library, invited)
+
+    outstanding = await session.scalar(
+        select(Invitation).where(
+            Invitation.library_id == library.id,
+            Invitation.email.is_(None),
+            Invitation.user_id == invited.id,
+            Invitation.status == PENDING,
+        )
+    )
+    if outstanding is not None:
+        outstanding.expires = _now() + timedelta(days=LIFETIME_DAYS)
+        outstanding.role = role
+        outstanding.permission = permission
+        await session.commit()
+        return outstanding
+
+    # The token is never sent: signing in to the account is the credential.
+    invitation = Invitation(
+        library_id=library.id,
+        email=None,
+        user_id=invited.id,
+        role=role,
+        permission=permission,
+        invited_by=inviter.id,
+        token_hash=hash_token(secrets.token_urlsafe(TOKEN_BYTES)),
+        status=PENDING,
+        expires=_now() + timedelta(days=LIFETIME_DAYS),
+    )
+    session.add(invitation)
+    await session.commit()
+    await _notify(session, invitation, invited, inviter, library)
+    return invitation
+
+
 async def invite(
     session: AsyncSession,
     *,
@@ -267,8 +345,18 @@ async def by_token(session: AsyncSession, token: str) -> Invitation:
 
 
 async def pending_for_library(session: AsyncSession, library: Library) -> list[Invitation]:
+    """Return the invitations by address the library's administrators may see.
+
+    Not those to an account named by username or id: listing one would tell
+    the administrators that the account exists, which the invitation's answer
+    took care not to. They lapse unanswered like any other.
+    """
     result = await session.scalars(
-        select(Invitation).where(Invitation.library_id == library.id, Invitation.status == PENDING)
+        select(Invitation).where(
+            Invitation.library_id == library.id,
+            Invitation.status == PENDING,
+            Invitation.email.is_not(None),
+        )
     )
     return list(result)
 
@@ -276,18 +364,20 @@ async def pending_for_library(session: AsyncSession, library: Library) -> list[I
 async def pending_for_user(session: AsyncSession, user: User) -> list[Invitation]:
     """Return invitations this person can answer.
 
-    Only a verified, matching address proves who may answer without the mailed
-    token. A stored user_id is not proof: older invitations linked accounts
-    before verifying their addresses, and an account may since have changed its
-    address.
+    Only a verified, matching address proves who may answer an invitation by
+    address without the mailed token. Its stored user_id is not proof: older
+    invitations linked accounts before verifying their addresses, and an
+    account may since have changed its address. An invitation without an
+    address names the account itself.
     """
-    if not emailverify.is_verified(user):
-        return []
+    addressed = and_(Invitation.email.is_(None), Invitation.user_id == user.id)
+    if emailverify.is_verified(user):
+        addressed = or_(addressed, Invitation.email == user.email)
 
     result = await session.scalars(
         select(Invitation)
         .where(Invitation.status == PENDING, Invitation.expires >= _now())
-        .where(Invitation.email == user.email)
+        .where(addressed)
         .order_by(Invitation.created.desc())
     )
     return list(result)
@@ -299,6 +389,11 @@ def _require_answerable(invitation: Invitation, user: User, *, token: str | None
         raise ForbiddenError("That invitation has already been answered")
     if invitation.expires < _now():
         raise ForbiddenError("That invitation has expired")
+    if invitation.email is None:
+        # Addressed to an account: being signed in to it is the whole proof.
+        if invitation.user_id != user.id:
+            raise ForbiddenError("That invitation was not addressed to you")
+        return
     # The invitation names an address. Holding the row, or its id, is not the
     # same as being the person it was offered to.
     if invitation.email != (user.email or ""):
@@ -375,7 +470,13 @@ async def decline(
 
 
 async def revoke(session: AsyncSession, invitation: Invitation, actor: User) -> None:
-    """Withdraw an invitation that has not been answered."""
+    """Withdraw an invitation that has not been answered.
+
+    Not one to an account named by username or id: its administrators are not
+    shown it, so finding it by id must not tell them it exists either.
+    """
+    if invitation.email is None:
+        raise NotFoundError("No such invitation")
     library = await session.get(Library, invitation.library_id)
     if library is None:  # pragma: no cover - defensive
         raise NotFoundError("No such library")

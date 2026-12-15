@@ -33,6 +33,7 @@ from altero.errors import NotFoundError
 from altero.models import ApiKey, Invitation, Library, Notification, ProfileVisibility, User
 from altero.services import (
     account,
+    emailverify,
     federation,
     identityproviders,
     invitations,
@@ -635,24 +636,87 @@ async def send_invitation(
 
     base = request.app.state.settings.public_url.rstrip("/")
     await request.app.state.mailer.send(
-        _invitation_message(record, library, inviter, f"{base}/app/invitations#token={token}")
+        _invitation_message(
+            email, record, library, inviter, f"{base}/app/invitations#token={token}"
+        )
     )
     return record
 
 
-def _invitation_message(record: Invitation, library: Library, inviter: User, link: str):  # type: ignore[no-untyped-def]
+async def send_account_invitation(
+    request: Request,
+    session: AsyncSession,
+    *,
+    library: Library,
+    inviter: User,
+    user_id: int | None = None,
+    username: str | None = None,
+    role: str,
+    permission: str,
+) -> None:
+    """Invite the account a username or id names, and mail it if it can be.
+
+    Returns nothing, so that what the inviter is told cannot depend on the
+    account. Mailed only to a confirmed address and only through a relay: the
+    log is the fallback for a missing relay, and would show the address to
+    whoever reads it. The mail points to the notifications rather than carrying
+    a token, since signing in to the account is what answers it.
+    """
+    record = await invitations.invite_account(
+        session,
+        library=library,
+        inviter=inviter,
+        user_id=user_id,
+        username=username,
+        role=role,
+        permission=permission,
+    )
+    if record is None or record.user_id is None:
+        return
+    invited = await session.get(User, record.user_id)
+    settings = request.app.state.settings
+    if (
+        invited is None
+        or invited.email is None
+        or not emailverify.is_verified(invited)
+        or not (settings.smtp_url and settings.public_url)
+    ):
+        return
+    await request.app.state.mailer.send(
+        _invitation_message(
+            invited.email,
+            record,
+            library,
+            inviter,
+            f"{settings.public_url.rstrip('/')}/app/notifications",
+            footer="Sign in to accept or decline it.\n",
+        )
+    )
+
+
+def _invitation_message(  # type: ignore[no-untyped-def]
+    to: str,
+    record: Invitation,
+    library: Library,
+    inviter: User,
+    link: str,
+    *,
+    footer: str = (
+        "If you already have an account here, the invitation is also "
+        "waiting in your notifications.\n"
+    ),
+):
     from altero.services.mail import Message
 
     who = inviter.display_name or inviter.username
     return Message(
-        to=record.email,
+        to=to,
         subject=f"{who} invited you to “{library.name}” on altero",
         body=(
             f"{who} has invited you to join the group library “{library.name}” "
             f"as {invitations.described(record.role, record.permission)}.\n\n"
             f"    {link}\n\n"
-            "If you already have an account here, the invitation is also "
-            "waiting in your notifications.\n"
+            f"{footer}"
         ),
     )
 

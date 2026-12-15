@@ -16,6 +16,8 @@ from fastapi import FastAPI
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from altero.api.deps import MAX_ID
+from altero.errors import ForbiddenError, NotFoundError
 from altero.models import (
     Collection,
     Group,
@@ -90,26 +92,15 @@ class TestInviting:
 
     Adding an account outright let the administrator of any group -- and anybody
     can make one -- put any account into it, where a key granting "all groups"
-    would sync it, and hand the group to them. Members are invited by address,
-    as in the browser, and join when they accept.
+    would sync it, and hand the group to them. Members are invited -- by
+    address, as in the browser, or by naming their account -- and join when they
+    accept.
     """
 
     @pytest.fixture(autouse=True)
     def mailbox(self, app: FastAPI) -> Mailbox:
         app.state.mailer = Mailbox()
         return app.state.mailer
-
-    @pytest.mark.parametrize("named", [{"username": "bob"}, {"userID": 2}])
-    async def test_an_account_cannot_be_added_without_accepting(
-        self, people, client: httpx2.AsyncClient, named: dict
-    ) -> None:
-        group = await make(client)
-
-        response = await client.post(f"/groups/{group['id']}/users", json=named, headers=AS_ALICE)
-
-        assert response.status_code == 400
-        assert "bob" not in response.text
-        assert (await client.get(f"/groups/{group['id']}", headers=AS_BOB)).status_code == 404
 
     async def test_an_address_is_invited(
         self, people, client: httpx2.AsyncClient, session: AsyncSession, mailbox: Mailbox
@@ -167,6 +158,276 @@ class TestInviting:
         )
 
         assert again.status_code == 400
+
+    @pytest.mark.parametrize("named", [{"username": "bob"}, {"userID": 2}])
+    async def test_an_account_is_invited_rather_than_added(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession, named: dict
+    ) -> None:
+        """Without an address to send to, the account itself is the addressee."""
+        group = await make(client)
+
+        response = await client.post(f"/groups/{group['id']}/users", json=named, headers=AS_ALICE)
+
+        assert response.status_code == 202
+        assert (await client.get(f"/groups/{group['id']}", headers=AS_BOB)).status_code == 404
+        bob = await session.get(User, 2)
+        assert bob is not None
+        [invitation] = await invitations.pending_for_user(session, bob)
+        await invitations.accept(session, invitation, bob)
+        assert (await client.get(f"/groups/{group['id']}", headers=AS_BOB)).status_code == 200
+
+    async def test_a_username_is_found_without_regard_to_case(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        group = await make(client)
+
+        response = await client.post(
+            f"/groups/{group['id']}/users", json={"username": "BOB"}, headers=AS_ALICE
+        )
+
+        assert response.status_code == 202
+        bob = await session.get(User, 2)
+        assert bob is not None
+        assert len(await invitations.pending_for_user(session, bob)) == 1
+
+    async def test_only_the_account_invited_may_answer(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        group = await make(client)
+        await client.post(f"/groups/{group['id']}/users", json={"userID": 2}, headers=AS_ALICE)
+        invitation = await session.scalar(select(Invitation))
+        assert invitation is not None
+        carol = await session.get(User, 3)
+        assert carol is not None
+
+        with pytest.raises(ForbiddenError):
+            await invitations.accept(session, invitation, carol)
+        assert await invitations.pending_for_user(session, carol) == []
+
+    async def test_the_answer_does_not_say_whether_an_account_exists(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """Nor anything else about it: the invitation is not returned."""
+        carol = await session.get(User, 3)
+        assert carol is not None
+        carol.disabled_at = datetime.now(UTC).replace(tzinfo=None)
+        await session.commit()
+        group = await make(client)
+
+        answers = [
+            await client.post(f"/groups/{group['id']}/users", json=named, headers=AS_ALICE)
+            for named in (
+                {"username": "bob"},
+                {"username": "nobody"},
+                {"userID": 3},
+                {"userID": 99},
+                {"userID": MAX_ID},
+            )
+        ]
+
+        assert {(answer.status_code, answer.content) for answer in answers} == {(202, b"")}
+
+    async def test_an_invitation_to_an_account_is_not_listed_to_the_group(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """Its presence would say the account exists, and its address whose it is."""
+        group = await make(client)
+        await client.post(
+            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
+        )
+        library = await session.scalar(
+            select(Library).where(
+                Library.type == LibraryType.GROUP, Library.owner_id == group["id"]
+            )
+        )
+        assert library is not None
+        bob = await session.get(User, 2)
+        assert bob is not None
+
+        assert len(await invitations.pending_for_user(session, bob)) == 1
+        assert await invitations.pending_for_library(session, library) == []
+
+    async def test_an_invitation_to_an_account_cannot_be_found_by_id(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """Revoking it by id would confirm that the account exists."""
+        group = await make(client)
+        await client.post(
+            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
+        )
+        invitation = await session.scalar(select(Invitation))
+        assert invitation is not None
+        alice = await session.get(User, 1)
+        assert alice is not None
+
+        with pytest.raises(NotFoundError):
+            await invitations.revoke(session, invitation, alice)
+
+    async def test_inviting_an_account_again_renews_its_invitation(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        group = await make(client)
+
+        for body in ({"username": "bob"}, {"userID": 2, "role": "admin"}):
+            await client.post(f"/groups/{group['id']}/users", json=body, headers=AS_ALICE)
+
+        bob = await session.get(User, 2)
+        assert bob is not None
+        [invitation] = await invitations.pending_for_user(session, bob)
+        assert invitation.role == "admin"
+
+    async def test_a_member_is_not_invited_again_by_name(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """As by address: the administrator can see the roster."""
+        group = await make(client)
+        await join(session, group, "bob")
+
+        again = await client.post(
+            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
+        )
+
+        assert again.status_code == 400
+        assert "already a member" in again.text
+
+    async def test_one_addressee_is_named(self, people, client: httpx2.AsyncClient) -> None:
+        group = await make(client)
+
+        answers = {
+            repr(body): (
+                await client.post(f"/groups/{group['id']}/users", json=body, headers=AS_ALICE)
+            ).status_code
+            for body in (
+                {},
+                {"email": "bob@example.org", "username": "bob"},
+                {"username": "bob", "userID": 2},
+                {"userID": True},
+                {"userID": 0},
+                {"userID": MAX_ID + 1},
+                {"userID": "2"},
+                {"username": 2},
+                {"username": " "},
+            )
+        }
+
+        assert set(answers.values()) == {400}, answers
+
+    async def test_an_offer_out_of_range_is_refused_whoever_is_named(
+        self, people, client: httpx2.AsyncClient
+    ) -> None:
+        """Checked before the account is looked up, or refusing it would say it exists."""
+        group = await make(client)
+
+        answers = [
+            await client.post(
+                f"/groups/{group['id']}/users",
+                json={"username": name, "role": "owner"},
+                headers=AS_ALICE,
+            )
+            for name in ("bob", "nobody")
+        ]
+
+        assert [answer.status_code for answer in answers] == [400, 400]
+        assert answers[0].text == answers[1].text
+        assert "A role must be" in answers[0].text
+
+    async def test_an_account_receives_as_few_invitations_as_an_address(
+        self, people, client: httpx2.AsyncClient
+    ) -> None:
+        """Counted by account however it is named, and alike for one that does not exist."""
+        group = await make(client)
+
+        async def status(body: dict) -> int:
+            response = await client.post(
+                f"/groups/{group['id']}/users", json=body, headers=AS_ALICE
+            )
+            return response.status_code
+
+        bob = [await status(body) for body in [{"username": "bob"}, {"username": "BOB"}] * 2]
+        bob += [await status({"userID": 2}) for _ in range(2)]
+        nobody = [await status({"username": "nobody"}) for _ in range(6)]
+
+        assert bob == nobody == [202] * 5 + [429]
+
+    async def test_inviting_an_account_nobody_holds_spends_the_inviters_budget(
+        self, people, client: httpx2.AsyncClient
+    ) -> None:
+        """Otherwise the endpoint is a free oracle for which accounts exist."""
+        group = await make(client)
+
+        answers = [
+            (
+                await client.post(
+                    f"/groups/{group['id']}/users",
+                    json={"username": f"nobody{number}"},
+                    headers=AS_ALICE,
+                )
+            ).status_code
+            for number in range(invitations.INVITER_BUDGET.limit)
+        ]
+        last = await client.post(
+            f"/groups/{group['id']}/users", json={"email": "bob@example.org"}, headers=AS_ALICE
+        )
+
+        assert set(answers) == {202}
+        assert last.status_code == 429
+
+    async def test_a_confirmed_address_is_mailed_without_being_shown(
+        self,
+        people,
+        app: FastAPI,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        mailbox: Mailbox,
+    ) -> None:
+        app.state.settings = app.state.settings.model_copy(
+            update={"smtp_url": "smtp://relay.example.org", "public_url": "https://z.example.org"}
+        )
+        await confirm_address(session, 2, "bob@example.org")
+        group = await make(client)
+
+        response = await client.post(
+            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
+        )
+
+        assert response.status_code == 202
+        assert "bob@example.org" not in response.text
+        [message] = mailbox.messages
+        assert message.to == "bob@example.org"
+        assert "https://z.example.org/app/notifications" in message.body
+
+    @pytest.mark.parametrize("relay", [True, False])
+    async def test_nothing_is_mailed_without_a_relay_and_a_confirmed_address(
+        self,
+        people,
+        app: FastAPI,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        mailbox: Mailbox,
+        relay: bool,
+    ) -> None:
+        """Not even to the log, which would name the address to whoever reads it."""
+        if relay:
+            app.state.settings = app.state.settings.model_copy(
+                update={
+                    "smtp_url": "smtp://relay.example.org",
+                    "public_url": "https://z.example.org",
+                }
+            )
+            bob = await session.get(User, 2)
+            assert bob is not None
+            bob.email = "bob@example.org"
+            await session.commit()
+        else:
+            await confirm_address(session, 2, "bob@example.org")
+        group = await make(client)
+
+        response = await client.post(
+            f"/groups/{group['id']}/users", json={"username": "bob"}, headers=AS_ALICE
+        )
+
+        assert response.status_code == 202
+        assert mailbox.messages == []
 
     @pytest.mark.parametrize(("method", "body"), [("PUT", {"role": "admin"}), ("DELETE", None)])
     async def test_a_stranger_and_a_missing_account_look_alike(

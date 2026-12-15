@@ -253,17 +253,20 @@ class Notification(Base):
 class Invitation(Base):
     """An offer of membership in a group library.
 
-    Addressed to an email address rather than to a user, because the point is
-    frequently to invite somebody who has no account here yet. ``user_id`` is
-    filled in when the address matches one, which is what lets the invitation
-    appear in that person's notifications instead of only in their inbox.
+    Usually addressed to an email address rather than to a user, because the
+    point is frequently to invite somebody who has no account here yet.
+    ``user_id`` is filled in when the address matches one, which is what lets
+    the invitation appear in that person's notifications instead of only in
+    their inbox.
     """
 
     __tablename__ = "invitations"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     library_id: Mapped[int] = mapped_column(ForeignKey("libraries.id"), index=True)
-    email: Mapped[str] = mapped_column(String(320), index=True)
+    #: Null for an invitation addressed to the account in ``user_id`` itself,
+    #: named by the inviter without an address to send to.
+    email: Mapped[str | None] = mapped_column(String(320), index=True)
     #: The account holding that address, if there is one.
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), default=None, index=True)
     role: Mapped[str] = mapped_column(String(16), default="member")

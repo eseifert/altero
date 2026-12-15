@@ -748,7 +748,11 @@ altero serves the same paths for ordinary users, with an **API key** and **JSON*
 
 `PUT` replaces and `PATCH` updates, as for items. A `PUT` without a `type` makes the group private, the safe default.
 
-**Members are invited, never added.** `POST /groups/<id>/users` takes an `email`, with optional `role` and `permission`, and sends the same invitation as the browser, within the same limits. It answers `202` with the invitation; the person joins only when they accept it. A `userID` or `username` is refused, because adding an account outright needs no consent from it. The answer does not say whether the address belongs to an account, and member and owner changes answer an id outside the group as they answer an id nobody holds. An operator adds an account directly with `altero group member`.
+**Members are invited, never added.** `POST /groups/<id>/users` takes exactly one of `email`, `username` or `userID`, with optional `role` and `permission`. An `email` gets the same invitation as the browser sends, within the same limits, and the answer is `202` with the invitation. The person joins only when they accept it. The answer does not say whether the address belongs to an account.
+
+A `username` (in any letter case) or `userID` is for when there is no address to send to. The invitation goes to that account's notifications, and also to its confirmed address when email is configured. The answer is `202` with an empty body, whether or not the account exists, so it reveals neither that nor the name behind an id. For the same reason, these invitations are not listed among the group's pending invitations and cannot be withdrawn; they lapse unanswered after 14 days. They count against the same limits, and the per-recipient limit applies to the account however it is named.
+
+Member and owner changes answer an id outside the group as they answer an id nobody holds. An operator adds an account directly with `altero group member`.
 
 | To                                       | You need                                        |
 |------------------------------------------|-------------------------------------------------|
