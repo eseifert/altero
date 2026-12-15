@@ -744,16 +744,29 @@ async def delete_tags(
 
     A name may exist twice, once manual and once automatic, and deleting by name
     removes both.
+
+    Every item that carried one takes ``version`` and a new
+    ``serverDateModified``, as upstream's ``Zotero_Tags::delete`` has it and
+    as :func:`rename_tag` does: the desktop ignores ``deleted.tags``, so the
+    changed items are all that tells it. Their ``dateModified`` stays the
+    client's.
     """
     if permit is not None:
         permit.require_remove_structure()
 
+    now = datetime.now(UTC).replace(tzinfo=None, microsecond=0)
     for name in names:
         tags = await session.scalars(
             select(Tag).where(Tag.library_id == library.id, Tag.name == name)
         )
         removed = False
         for tag in tags:
+            await session.execute(
+                update(Item)
+                .where(Item.id.in_(select(ItemTag.item_id).where(ItemTag.tag_id == tag.id)))
+                .values(version=version, server_date_modified=now)
+                .execution_options(synchronize_session="fetch")
+            )
             await session.execute(delete(ItemTag).where(ItemTag.tag_id == tag.id))
             await session.delete(tag)
             removed = True

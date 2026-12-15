@@ -591,6 +591,32 @@ class TestTagWrites:
         body = (await client.get("/users/1/items/AAAA2345", headers=AUTH)).json()
         assert body["data"]["tags"] == []
 
+    async def test_every_item_that_carried_it_is_a_new_version(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """Upstream's `Zotero_Tags::delete` calls `updateVersions` on them.
+
+        A desktop ignores `deleted.tags`, so a deletion made by any other
+        client reaches it only as items that changed.
+        """
+        one = await make_item(session, library, key="AAAA2345")
+        two = await make_item(session, library, key="BBBB2345")
+        await make_item(session, library, key="CCCC2345")
+        await tag_item(session, library, one, "fiction", tag_type=0)
+        await tag_item(session, library, two, "fiction", tag_type=1)
+        before = (await client.get("/users/1/items/AAAA2345", headers=AUTH)).json()
+
+        response = await client.delete("/users/1/tags?tag=fiction", headers=VERSIONED)
+
+        version = int(response.headers["Last-Modified-Version"])
+        changed = (await client.get("/users/1/items?since=10", headers=AUTH)).json()
+        assert {entry["key"]: entry["version"] for entry in changed} == {
+            "AAAA2345": version,
+            "BBBB2345": version,
+        }
+        after = (await client.get("/users/1/items/AAAA2345", headers=AUTH)).json()
+        assert after["data"]["dateModified"] == before["data"]["dateModified"]
+
     async def test_several_tags_are_deleted_with_alternatives(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
     ) -> None:
