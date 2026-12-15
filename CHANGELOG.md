@@ -92,6 +92,7 @@ gained a capability worth naming.
 - Mark annotations that clients on schema 28 or older cannot show with `invalidProp`, so they ask to upgrade.
 - Replace an attachment's full-text counts on each upload instead of keeping ones the upload left out.
 - Refuse a full-text upload not sent as `Content-Type: application/json`, as zotero.org does.
+- Describe and revoke an API key named in `/keys/<key>` without another credential, and answer 404 for an unknown one.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

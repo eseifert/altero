@@ -900,7 +900,7 @@ The v3 API is authenticated by a credential sent with each request, **never** by
 
 That distinction is the whole reason it is allowed. A browser attaches cookies to requests any website can trigger, so a cookie that worked on `/users/<id>/items` would expose the entire sync protocol to cross-site attacks. A token is sent only by the application holding it, and no other website can make it be sent.
 
-`/keys/current` and `/keys/<key>` refuse access tokens. They describe and revoke an API key; a token is not one.
+`/keys/current` refuses access tokens, and `/keys/<key>` finds none. They describe and revoke an API key; a token is not one. As on zotero.org, `/keys/<key>` needs no other credential: naming the key in the path is enough to describe it with `GET` or revoke it with `DELETE`.
 
 ### Confining a grant to particular resources
 

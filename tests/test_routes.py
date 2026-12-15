@@ -229,6 +229,7 @@ EXPECTED = [
     ("/web/shared/{token}/items/{item_key}/citation", "GET"),
     ("/web/schema", "GET"),
     ("/keys/{key}", "GET"),
+    ("/keys/{key}", "DELETE"),
     ("/keys/current", "GET"),
     ("/keys/current", "DELETE"),
     ("/keys/sessions", "POST"),

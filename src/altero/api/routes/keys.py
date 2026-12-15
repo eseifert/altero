@@ -3,6 +3,7 @@
 from typing import Any
 
 from fastapi import APIRouter
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 from starlette.responses import (
@@ -16,7 +17,7 @@ from altero import serializers
 from altero.api.deps import MAX_ID, ApiKeyDep, BaseUrlDep, SessionDep
 from altero.api.jsonbody import read_json
 from altero.api.spa import MOUNT_PATH, is_built
-from altero.errors import ForbiddenError, InvalidInputError
+from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
 from altero.models import ApiKey, Library
 from altero.services import auth, streaming
 from altero.services import login as login_service
@@ -162,14 +163,33 @@ async def cancel_login_session(token: str, session: SessionDep) -> Response:
     return Response(status_code=204)
 
 
-@router.get("/keys/{key}")
-async def get_key(key: str, session: SessionDep, api_key: ApiKeyDep) -> dict[str, Any]:
-    """Return the access granted by an API key.
+async def _named_key(session: AsyncSession, key: str, missing: str) -> ApiKey:
+    """Return the key a path names, which is credential enough, as upstream has it.
 
-    A key may only be inspected by a request authenticated with that same key.
+    Whoever can name a key can already present it. A suspended account's key
+    is refused as it would be anywhere else.
     """
-    row = await _own_key(session, api_key)
-    if row.key != key:
-        raise ForbiddenError("Forbidden")
+    row = await session.scalar(select(ApiKey).where(ApiKey.key == key))
+    if row is None:
+        raise NotFoundError(missing.format(key=key))
+    return row
+
+
+@router.get("/keys/{key}")
+async def get_key(key: str, session: SessionDep) -> dict[str, Any]:
+    """Return the access granted by an API key."""
+    row = await _named_key(session, key, "Key '{key}' not found")
+    if (await auth.get_user(session, row.user_id)).disabled_at is not None:
+        raise ForbiddenError("This account has been suspended")
 
     return await _key_payload(session, row)
+
+
+@router.delete("/keys/{key}", status_code=204)
+async def delete_key(key: str, session: SessionDep) -> Response:
+    """Revoke an API key, as ``DELETE /keys/current`` does the one presented."""
+    row = await _named_key(session, key, "Key '{key}' does not exist")
+    await session.delete(row)
+    streaming.note_access_change(session.sync_session, row.user_id)
+    await session.commit()
+    return Response(status_code=204)

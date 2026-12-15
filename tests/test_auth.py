@@ -210,15 +210,57 @@ async def test_a_key_describes_its_own_access(
     }
 
 
-async def test_a_key_cannot_describe_another_key(
+async def test_naming_a_key_in_the_path_is_enough_to_describe_it(
+    client: httpx2.AsyncClient, session: AsyncSession
+) -> None:
+    """As upstream: the key is its own credential, wherever it is presented."""
+    await _setup(session)
+
+    response = await client.get(f"/keys/{KEY}")
+
+    assert response.status_code == 200
+    assert response.json()["key"] == KEY
+
+
+async def test_an_unknown_key_is_not_found(
     client: httpx2.AsyncClient, session: AsyncSession
 ) -> None:
     await _setup(session)
-    await make_api_key(session, key="OTHERKEY", user_id=1)
 
-    response = await client.get("/keys/OTHERKEY", headers={"Zotero-API-Key": KEY})
+    response = await client.get("/keys/NOSUCHKEY0000000000000000")
+
+    assert response.status_code == 404
+    assert response.text == "Key 'NOSUCHKEY0000000000000000' not found"
+
+
+async def test_a_suspended_accounts_key_is_not_described(
+    client: httpx2.AsyncClient, session: AsyncSession
+) -> None:
+    from datetime import UTC, datetime
+
+    from altero.models import User
+
+    await _setup(session)
+    user = await session.get(User, 1)
+    assert user is not None
+    user.disabled_at = datetime.now(UTC).replace(tzinfo=None)
+    await session.commit()
+
+    response = await client.get(f"/keys/{KEY}")
 
     assert response.status_code == 403
+
+
+async def test_naming_a_key_in_the_path_is_enough_to_revoke_it(
+    client: httpx2.AsyncClient, session: AsyncSession
+) -> None:
+    await _setup(session)
+
+    response = await client.delete(f"/keys/{KEY}")
+
+    assert response.status_code == 204
+    assert (await client.get("/users/1/groups", headers={"Zotero-API-Key": KEY})).status_code == 403
+    assert (await client.delete(f"/keys/{KEY}")).text == f"Key '{KEY}' does not exist"
 
 
 async def test_group_defaults_appear_in_the_key_description(
