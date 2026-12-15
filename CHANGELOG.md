@@ -23,6 +23,7 @@ gained a capability worth naming.
 - Remove control characters but tab and line feed from request bodies, as zotero.org does, so Atom output stays valid XML.
 - Refuse more than 270 settings in one write with 413, as zotero.org does, instead of holding the library locked for minutes.
 - Refuse a creator type sent as a list or an object as invalid, instead of failing the whole batch with 500.
+- Store an attachment `mtime` too long for an integer as PHP casts it, instead of failing the batch with 500.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

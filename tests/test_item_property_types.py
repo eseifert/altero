@@ -301,7 +301,17 @@ async def test_a_boolean_or_zero_or_one_is_taken(
 
 @pytest.mark.parametrize(
     ("mtime", "stored"),
-    [(1700000000000, 1700000000000), ("1700000000000", 1700000000000), ("1\r\nX: y", 1), ("x", 0)],
+    [
+        (1700000000000, 1700000000000),
+        ("1700000000000", 1700000000000),
+        ("1\r\nX: y", 1),
+        ("x", 0),
+        # As PHP 8.4 casts them: past its integers, (int) stops at the largest;
+        # past any double, the string reads as infinity, which casts to 0.
+        # Python refused to read more than 4,300 digits at all.
+        ("9" * 20, 2**63 - 1),
+        ("9" * 5000, 0),
+    ],
 )
 async def test_an_mtime_is_stored_as_an_integer(
     client: httpx2.AsyncClient, library: Library, mtime: Any, stored: int

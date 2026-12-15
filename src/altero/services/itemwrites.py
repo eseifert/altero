@@ -157,7 +157,17 @@ def _mtime(value: Any) -> str:
     if isinstance(value, float):
         return str(int(value)) if value == value and abs(value) < 2**63 else "0"
     match = _LEADING_INTEGER.match(str(value))
-    return str(int(match.group(1))) if match else "0"
+    if not match:
+        return "0"
+    try:
+        number = int(match.group(1))
+        float(number)
+    except ValueError, OverflowError:
+        # Past any double: PHP reads the string as infinity, which (int) makes
+        # 0. Python would not even read more than 4,300 digits.
+        return "0"
+    # Past PHP's integers, (int) stops at the largest one.
+    return str(max(-(2**63), min(number, 2**63 - 1)))
 
 
 def _checked_md5(value: Any) -> str:
