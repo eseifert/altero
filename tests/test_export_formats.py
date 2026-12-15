@@ -580,6 +580,47 @@ class TestTei:
 
         assert 'xml:id="gault2012atom"' in render("tei", book, library)
 
+    def test_many_shared_ids_get_the_suffixes_trying_from_a_would_give(self) -> None:
+        """Each item whose id is taken goes on from where the last one's
+        suffixes stopped rather than from ``a``, which is quadratic in the
+        items one author wrote in one year. The ids must not change: here the
+        same stems, among them stems that are another's suffixed id, are given
+        the ids trying every suffix from ``a`` gives."""
+        import random
+
+        from altero.cite.exportitem import ExportItem
+        from altero.cite.formats.tei import Tei
+
+        stems = random.Random(5).choices(["Gault2012", "Gault2012a", "Gault2012z"], k=1500)
+        views = [
+            ExportItem("book", f"{number:08d}", "", {"citationKey": stem})
+            for number, stem in enumerate(stems)
+        ]
+
+        expected, seen = [], set()
+        for stem in stems:
+            candidate, suffix = stem, ord("a")
+            while candidate in seen:
+                candidate = f"{stem}{chr(suffix)}"
+                suffix = suffix + 1 if suffix < ord("z") else ord("a")
+                stem = stem if suffix != ord("a") else f"{stem}a"
+            seen.add(candidate)
+            expected.append(candidate)
+
+        class Taken(dict[str, int]):
+            lookups = 0
+
+            def __contains__(self, key: object) -> bool:
+                Taken.lookups += 1
+                return super().__contains__(key)
+
+        writer = Tei()
+        writer.taken = Taken()
+        assert [writer._identifier(view) for view in views] == expected
+        assert len(set(expected)) == len(views)
+        # Trying from ``a`` each time takes some 600,000.
+        assert Taken.lookups < 3 * len(views)
+
     async def test_two_items_cannot_share_an_id(
         self, session: AsyncSession, library: Library
     ) -> None:

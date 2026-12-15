@@ -251,7 +251,10 @@ class Tei(TextWriter):
     skips = frozenset({"note", "attachment", "annotation"})
 
     def __init__(self) -> None:
-        self.taken: set[str] = set()
+        #: The ids used so far, each with how many of the suffixes on it are
+        #: known to be taken. An id only ever becomes taken, so the next item
+        #: with the same stem goes on from there rather than from ``a``.
+        self.taken: dict[str, int] = {}
         self.written = 0
 
     def begin(self) -> str:
@@ -270,13 +273,14 @@ class Tei(TextWriter):
         )
 
     def _identifier(self, item: ExportItem) -> str:
+        # The suffixes run a to z, then aa to az, then aaa to aaz.
         stem = citation_id(item)
-        candidate, suffix = stem, ord("a")
+        candidate, tried = stem, self.taken.get(stem, 0)
         while candidate in self.taken:
-            candidate = f"{stem}{chr(suffix)}"
-            suffix = suffix + 1 if suffix < ord("z") else ord("a")
-            stem = stem if suffix != ord("a") else f"{stem}a"
-        self.taken.add(candidate)
+            candidate = f"{stem}{'a' * (tried // 26)}{chr(ord('a') + tried % 26)}"
+            tried += 1
+        self.taken[stem] = tried
+        self.taken.setdefault(candidate, 0)
         return candidate
 
     def end(self) -> str:
