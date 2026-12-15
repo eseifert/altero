@@ -220,8 +220,9 @@ async def test_items_are_exported_and_cited(zot: zotero.Zotero) -> None:
     await create(zot, book("Moby-Dick", date="1851", publisher="Harper & Brothers"))
 
     exported = await run(lambda: zot.items(format="bibtex"))
+    # Capitals protected with braces, as BibTeX.js protects them.
     assert [(entry["ENTRYTYPE"], entry["title"]) for entry in exported.entries] == [
-        ("book", "Moby-Dick")
+        ("book", "Moby-{Dick}")
     ]
     (entry,) = await run(lambda: zot.items(content="bib", style="apa"))
     assert "Melville" in entry
