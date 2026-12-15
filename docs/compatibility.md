@@ -661,7 +661,7 @@ A note or attachment under a note or attachment fails with 409, `Parent item can
 
 The rules are checked when an item is created or moved to another parent. An item already stored under a parent it could not have now, for example by an earlier altero, keeps syncing as it is.
 
-**Child items cannot belong to collections.** Making a standalone note or attachment a child removes its former collection memberships, even when the upload omits `collections`. Explicitly assigning a child to a collection fails with 400, as on zotero.org.
+**Child items cannot belong to collections.** Making a standalone note or attachment a child removes its former collection memberships, even when the upload omits `collections`. Explicitly assigning a child to a collection fails with 400, as on zotero.org. Filing a selection in the browser that holds a child fails the same way; taking a child out of a collection is still allowed.
 
 ### What an existing item cannot change
 

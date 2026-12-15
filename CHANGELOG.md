@@ -70,6 +70,7 @@ gained a capability worth naming.
 - Write identifiers from Extra, such as `PMID:` lines, as BibTeX and BibLaTeX fields of their own, as Zotero's translators do.
 - Refuse linked-file attachments in group libraries, which stop desktop sync there, as zotero.org does; browser copies skip them.
 - Give every item that carried a deleted tag a new version, so other desktops learn the tag is gone, as zotero.org does.
+- Refuse filing child notes and attachments into collections from the browser, which stopped desktop sync, and stop offering the drop.
 
 ## [1.0.0-rc.5] — 2026-12-05
 

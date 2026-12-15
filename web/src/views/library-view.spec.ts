@@ -1437,6 +1437,25 @@ describe('filing, trashing and copying items', () => {
     ])
   })
 
+  it('does not offer a collection to a note under an item', async () => {
+    /* Filed with its parent, never alone: the server refuses it as the
+       desktop refuses the drop. */
+    contents = [
+      {
+        key: 'NNNN2345',
+        version: 1,
+        data: { itemType: 'note', note: '<p>A passing thought</p>', parentItem: 'AAAA2345' },
+        meta: {},
+      },
+    ]
+    withLibrary([COLLECTION])
+    const wrapper = await open()
+
+    await drag(wrapper, collectionRow(wrapper, 'Whales'), { title: 'A passing thought' })
+
+    expect(writes()).toEqual([])
+  })
+
   it.each([true, false])('confirms a drop after the write only when successful: %s', async (success) => {
     withLibrary([COLLECTION])
     const wrapper = await open()

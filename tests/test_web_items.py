@@ -176,6 +176,56 @@ class TestFiling:
 
         assert body["data"]["collections"] == [papers]
 
+    async def test_a_child_item_is_not_filed(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """A child in a collection stops desktop sync (issue #64), and the
+        desktop refuses the whole drop when it carries one."""
+        library_id = await personal_library(ada)
+        papers = await make_collection(ada, library_id, "Papers")
+        parent = await seed_item(ada, session)
+        key = await admin.create_api_key(session, username="ada", name="child")
+        made = await ada.post(
+            "/users/1/items",
+            headers={"Zotero-API-Key": key.key},
+            json=[{"itemType": "note", "note": "<p>Child</p>", "parentItem": parent}],
+        )
+        child = made.json()["successful"]["0"]["key"]
+        before = (await ada.get("/web/libraries")).json()[0]["version"]
+
+        response = await ada.patch(
+            f"/web/libraries/{library_id}/items",
+            json={"items": [parent, child], "addCollections": [papers]},
+            headers=csrf_headers(ada),
+        )
+
+        assert response.status_code == 400
+        assert response.json()["message"] == "Child items cannot be assigned to collections"
+        assert (await ada.get("/web/libraries")).json()[0]["version"] == before
+        assert await listed(ada, library_id, collection=papers) == []
+
+    async def test_a_child_can_still_be_taken_out_of_a_collection(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """One filed by an earlier altero, which is what repairs it."""
+        library_id = await personal_library(ada)
+        papers = await make_collection(ada, library_id, "Papers")
+        library = await session.get(Library, library_id)
+        assert library is not None
+        parent = await factories.make_item(session, library)
+        child = await factories.make_item(session, library, item_type="note", parent=parent)
+        collection = await factories.get_collection_by_key(session, library, papers)
+        await factories.file_item(session, collection, child)
+
+        response = await ada.patch(
+            f"/web/libraries/{library_id}/items",
+            json={"items": [child.key], "removeCollections": [papers]},
+            headers=csrf_headers(ada),
+        )
+
+        assert response.status_code == 200, response.text
+        assert only(response)["data"].get("collections", []) == []
+
     async def test_filing_does_not_untrash(
         self, ada: httpx2.AsyncClient, session: AsyncSession
     ) -> None:

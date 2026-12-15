@@ -1500,6 +1500,12 @@ async def refile_items(
                 raise NotFoundError("Item does not exist")
             permit.require_change(item.created_by_user_id)
 
+    if add and any(item.parent_id is not None for item in items):
+        # The rule `save_item` keeps, and the desktop refuses a drop carrying
+        # a child rather than filing the rest. Taking one out stays allowed:
+        # that is how one filed by an earlier altero is repaired.
+        raise InvalidInputError("Child items cannot be assigned to collections")
+
     filed: dict[int, dict[str, int]] = {item_id: {} for item_id in ids}
     for chunk in chunked(ids):
         rows = await session.execute(

@@ -678,7 +678,10 @@ function accepts(target: string): boolean {
       if (!item) return false
       return !item.data.parentItem && !item.data.inPublications && !item.data.deleted
     }
-    return kind === 'collection' || kind === 'trash'
+    /* A note or an attachment under an item is filed with its parent, never
+       on its own: the server refuses it, and the desktop refuses the drop. */
+    if (kind === 'collection') return !cargo.items.some((item) => item.data.parentItem)
+    return kind === 'trash'
   }
 
   if (kind === 'library') {
