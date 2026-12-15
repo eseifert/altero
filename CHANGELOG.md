@@ -123,6 +123,7 @@ gained a capability worth naming.
 - Tick removing API keys, passkeys and connections by default when resetting a forgotten password; it can be unticked.
 - Invite a group member by `username` or `userID` as well as by email; the answer does not reveal whether the account exists.
 - Refresh Python dependencies, among them FastAPI 0.168, uvicorn 0.57, SQLAlchemy 2.0.59, cryptography 51 and pypdf 7.4.
+- Refresh the browser interface's dependencies, among them Vue 3.5.47, Vite 8.4, Tiptap 3.35.2 and DOMPurify 3.5.1.
 
 ## [1.0.0-rc.5] — 2026-12-05
 
