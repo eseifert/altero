@@ -126,6 +126,18 @@ class TestWhatComesOut:
         assert "/" not in disposition.split("filename")[1]
         assert response.status_code == 200
 
+    async def test_a_name_of_wide_characters_is_shortened_to_what_a_file_can_hold(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """Eighty emoji are 320 bytes, past the 255 a file name may have."""
+        library = await personal_library(session)
+        await factories.make_item(session, library, fields={"title": "A book"})
+
+        response = await export(ada, library, format="ris", name="\N{BOOKS}" * 80)
+
+        assert response.status_code == 200
+        assert "%F0%9F%93%9A.ris" in response.headers["content-disposition"]
+
     async def test_an_empty_view_writes_an_empty_file_rather_than_failing(
         self, ada: httpx2.AsyncClient, session: AsyncSession
     ) -> None:

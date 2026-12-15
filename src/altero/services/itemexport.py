@@ -45,10 +45,10 @@ BATCH = 200
 #: a label, and a label with the path separators taken out is still the label.
 _NAME_CHARACTERS = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
 
-#: Longest name accepted, before the extension. Filesystems stop at 255 bytes;
-#: this leaves room for the extension and for a name whose characters are not
-#: one byte each.
+#: Longest name accepted, before the extension, in characters and in UTF-8
+#: bytes. Filesystems stop at 255 bytes, not characters: eighty emoji are 320.
 _NAME_LIMIT = 80
+_NAME_BYTES = 240
 
 
 def file_name(name: str | None, response_format: Format, fallback: str) -> str:
@@ -61,7 +61,9 @@ def file_name(name: str | None, response_format: Format, fallback: str) -> str:
     is stripped of anything that would make it more than a label rather than
     refused.
     """
-    stem = _NAME_CHARACTERS.sub("", name or "").strip().strip(".")[:_NAME_LIMIT].strip()
+    stem = _NAME_CHARACTERS.sub("", name or "").strip().strip(".")[:_NAME_LIMIT]
+    # Cut by bytes, dropping a character the cut splits.
+    stem = stem.encode()[:_NAME_BYTES].decode(errors="ignore").strip()
     return f"{stem or fallback}.{formats.kind(response_format).extension}"
 
 
