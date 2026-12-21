@@ -10,12 +10,15 @@ Parsed as XML rather than matched as text: a feed that a reader cannot parse is
 the failure that matters, and asserting on strings would not catch it.
 """
 
+import time
 from xml.etree import ElementTree
 
 import httpx2
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import Request
 
+from altero.api.deps import query_params
 from altero.atom import ATOM_NAMESPACE, XHTML_NAMESPACE, ZAPI_NAMESPACE
 from altero.models import Library
 from tests import factories
@@ -457,3 +460,18 @@ class TestWhereAtomIsNotOffered:
         response = await client.get("/users/1/items?format=keys", headers=HEADERS)
 
         assert sorted(response.text.splitlines()) == ["AAAA1111", "BBBB2222"]
+
+
+def test_a_long_run_of_spaces_in_accept_is_read_once() -> None:
+    """Sixty thousand of them, which anybody can send, took seconds."""
+    scope = {
+        "type": "http",
+        "query_string": b"",
+        "headers": [(b"accept", b"text/html" + b" " * 60_000 + b"x , application/atom+xml")],
+    }
+
+    started = time.process_time()
+    params = query_params(Request(scope))
+
+    assert params == [("format", "atom")]
+    assert time.process_time() - started < 1

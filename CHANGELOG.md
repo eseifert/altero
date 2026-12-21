@@ -18,6 +18,7 @@ gained a capability worth naming.
 - Stop invitations by user id from revealing which username an id belongs to.
 - Read a note's text in one pass; one of nothing but `<` could hold up the server for minutes.
 - Leave an API key given in the address out of `Link` headers and Atom feeds, as zotero.org does.
+- Read the `Accept` header in one pass; a long run of spaces in it could hold up the server.
 
 ## [1.0.0-rc.6] — 2026-12-15
 

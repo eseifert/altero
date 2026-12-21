@@ -4,7 +4,6 @@ These adapt HTTP requests to the service layer: they pull credentials and path
 parameters out of the request and hand plain values to :mod:`altero.services`.
 """
 
-import re
 from collections.abc import AsyncIterator
 from typing import Annotated
 
@@ -244,7 +243,9 @@ def query_params(request: Request) -> list[tuple[str, str]]:
     the bare media type counts, not one carrying a quality or a wildcard.
     """
     params = list(request.query_params.multi_items())
-    accepted = re.split(r"\s*,\s*", request.headers.get("accept", ""))
+    # Split plainly: an expression taking the spaces around a comma with it
+    # tried a long run of them from every place in it.
+    accepted = [entry.strip() for entry in request.headers.get("accept", "").split(",")]
     if "application/atom+xml" in accepted and not request.query_params.get("format"):
         params.append(("format", "atom"))
     return params
