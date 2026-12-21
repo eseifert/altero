@@ -21,7 +21,7 @@ import secrets
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import and_, or_, select, update
+from sqlalchemy import ColumnElement, and_, exists, or_, select, true, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import (
@@ -81,6 +81,23 @@ async def require_admin(session: AsyncSession, library: Library, user: User) -> 
     await groups.require_admin(session, library, user.id)
 
 
+def _backed() -> ColumnElement[bool]:
+    """Whether whoever sent an invitation could still send it.
+
+    Membership is handed out on the inviter's authority, so it lasts no longer
+    than that does. Losing the role revokes what they sent (see
+    ``groups._revoke_unbacked``); this also holds while they are suspended, and
+    for what was sent before either was checked.
+    """
+    return exists().where(
+        GroupMember.library_id == Invitation.library_id,
+        GroupMember.user_id == Invitation.invited_by,
+        GroupMember.role == "admin",
+        User.id == Invitation.invited_by,
+        User.disabled_at.is_(None),
+    )
+
+
 async def pending_for_email(session: AsyncSession, email: str, *, token: str | None = None) -> bool:
     """Return whether ``email`` has an invitation still waiting to be answered.
 
@@ -97,6 +114,7 @@ async def pending_for_email(session: AsyncSession, email: str, *, token: str | N
         Invitation.email == address,
         Invitation.status == PENDING,
         Invitation.expires >= _now(),
+        _backed(),
     ]
     if token is not None:
         conditions.append(Invitation.token_hash == hash_token(token))
@@ -217,6 +235,7 @@ async def invite_with_token(
         outstanding.token_hash = hash_token(token)
         outstanding.expires = _now() + timedelta(days=LIFETIME_DAYS)
         outstanding.role = role
+        outstanding.invited_by = inviter.id
         outstanding.permission = permission
         outstanding.user_id = invited.id if invited else None
         await session.commit()
@@ -290,6 +309,7 @@ async def invite_account(
     if outstanding is not None:
         outstanding.expires = _now() + timedelta(days=LIFETIME_DAYS)
         outstanding.role = role
+        outstanding.invited_by = inviter.id
         outstanding.permission = permission
         await session.commit()
         return outstanding
@@ -376,7 +396,7 @@ async def pending_for_user(session: AsyncSession, user: User) -> list[Invitation
 
     result = await session.scalars(
         select(Invitation)
-        .where(Invitation.status == PENDING, Invitation.expires >= _now())
+        .where(Invitation.status == PENDING, Invitation.expires >= _now(), _backed())
         .where(addressed)
         .order_by(Invitation.created.desc())
     )
@@ -449,6 +469,8 @@ async def _answer(session: AsyncSession, invitation: Invitation, user: User, sta
             Invitation.status == PENDING,
             Invitation.token_hash == invitation.token_hash,
             Invitation.expires >= _now(),
+            # Turning one down needs nobody's authority.
+            _backed() if status == ACCEPTED else true(),
         )
         .values(status=status, user_id=user.id, answered=_now())
         .returning(Invitation.id)

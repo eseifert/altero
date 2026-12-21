@@ -38,6 +38,10 @@ Open the invitation and sign in or register with the address it names. Accept
 or decline it on that screen. Without the invitation link, confirm your email
 address before accepting. Registration alone does not join the group.
 
+An invitation lasts as long as the authority of whoever sent it: when an
+administrator is removed from the group or made an ordinary member, the
+invitations they sent are withdrawn.
+
 If a link no longer works, ask the group administrator for a new invitation.
 Each account can send 30 invitations an hour, and one address receives at most
 five a day from everybody together; beyond that, altero asks to try later.

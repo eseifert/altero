@@ -14,6 +14,7 @@ gained a capability worth naming.
 - Close a streaming connection that sends a message longer than 256 KiB, which anybody could use to hold up the server.
 - End unused password-reset links when the password or address of the account changes.
 - Keep a group private when its settings are changed twice at once; it could end up readable by anybody.
+- Withdraw a group administrator's unanswered invitations when they are removed, demoted or suspended.
 
 ## [1.0.0-rc.6] — 2026-12-15
 

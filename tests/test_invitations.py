@@ -7,14 +7,16 @@ notifications, which is the difference between an invitation they can act on
 and one that depends on their mail working.
 """
 
+from datetime import UTC, datetime
+
 import pytest
 from fastapi import FastAPI
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
 from altero.models import GroupMember, Invitation, Library, User
-from altero.services import admin, emailverify, invitations, notifications, webauth
+from altero.services import admin, emailverify, groups, invitations, notifications, webauth
 
 PASSWORD = "correct horse battery staple"
 
@@ -424,3 +426,72 @@ class TestNotifications:
         await notifications.raise_for(session, ada, kind="security", subject="Hers")
 
         assert await notifications.list_for(session, mallory) == []
+
+
+class TestAnInviterWhoCannotInviteAnyMore:
+    """Membership is handed out on the inviter's authority. Kept, an invitation
+    let a removed administrator back in through another account of their own."""
+
+    async def invited(
+        self, session: AsyncSession, *, by_name: bool = False
+    ) -> tuple[User, Library, User, Invitation, str | None]:
+        _, library = await setup_group(session)
+        mallory = await make_member(session, "mallory")
+        await groups.add_member(session, library, mallory, role="admin")
+        await session.commit()
+        grace = await make_member(session)
+        if by_name:
+            named = await invitations.invite_account(
+                session, library=library, inviter=mallory, username="grace"
+            )
+            assert named is not None
+            return mallory, library, grace, named, None
+        invitation, token = await invitations.invite_with_token(
+            session, library=library, inviter=mallory, email="grace@example.org"
+        )
+        return mallory, library, grace, invitation, token
+
+    @pytest.mark.parametrize("by_name", [False, True])
+    @pytest.mark.parametrize("change", ["removed", "demoted"])
+    async def test_what_they_sent_is_revoked(
+        self, session: AsyncSession, change: str, by_name: bool
+    ) -> None:
+        mallory, library, grace, invitation, token = await self.invited(session, by_name=by_name)
+
+        if change == "removed":
+            await groups.remove_member(session, library, mallory)
+        else:
+            await groups.set_role(session, library, mallory, "member")
+        await session.commit()
+
+        await session.refresh(invitation)
+        assert invitation.status == invitations.REVOKED
+        assert await invitations.pending_for_user(session, grace) == []
+        with pytest.raises(ForbiddenError):
+            await invitations.accept(session, invitation, grace, token=token)
+
+    async def test_it_cannot_be_used_while_they_are_suspended(self, session: AsyncSession) -> None:
+        mallory, _, grace, invitation, token = await self.invited(session)
+        mallory.disabled_at = datetime.now(UTC).replace(tzinfo=None)
+        await session.commit()
+
+        assert not await invitations.pending_for_email(session, "grace@example.org", token=token)
+        with pytest.raises(ForbiddenError):
+            await invitations.accept(session, invitation, grace, token=token)
+
+        mallory.disabled_at = None
+        await session.commit()
+        await invitations.accept(session, invitation, grace, token=token)
+
+    async def test_somebody_elses_is_kept(self, session: AsyncSession) -> None:
+        mallory, library, _, invitation, _ = await self.invited(session)
+        ada = await session.scalar(select(User).where(User.username == "ada"))
+        assert ada is not None
+        # Sent again by ada, and on ada's authority from then on.
+        await invitations.invite(session, library=library, inviter=ada, email="grace@example.org")
+
+        await groups.remove_member(session, library, mallory)
+        await session.commit()
+
+        await session.refresh(invitation)
+        assert invitation.status == invitations.PENDING

@@ -20,9 +20,10 @@ may only add -- the two axes upstream collapses into one property of the group.
 """
 
 from collections.abc import Iterable
+from datetime import UTC, datetime
 from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
@@ -300,7 +301,7 @@ async def set_role(session: AsyncSession, library: Library, user: User, role: st
     member.role = role
     if role == "admin":
         member.permission = MemberPermission.INHERIT.value
-    await shares.revoke_unbacked(session, library)
+    await _revoke_unbacked(session, library)
     return member
 
 
@@ -319,7 +320,7 @@ async def set_permission(
 
     _check_permission(member.role, permission)
     member.permission = permission
-    await shares.revoke_unbacked(session, library)
+    await _revoke_unbacked(session, library)
     return member
 
 
@@ -342,7 +343,32 @@ async def remove_member(session: AsyncSession, library: Library, user: User) -> 
 
     await session.delete(member)
     streaming.note_access_change(session.sync_session, user.id)
+    await _revoke_unbacked(session, library)
+
+
+async def _revoke_unbacked(session: AsyncSession, library: Library) -> None:
+    """Take back what somebody handed out on an authority they no longer have.
+
+    Share links, and invitations nobody has answered: an administrator removed
+    or demoted could otherwise let themselves back in through an invitation to
+    another address or account of their own -- one by username or id, at that,
+    which the group's administrators are not shown.
+    """
     await shares.revoke_unbacked(session, library)
+    await session.execute(
+        update(Invitation)
+        .where(
+            Invitation.library_id == library.id,
+            Invitation.status == "pending",
+            Invitation.invited_by.not_in(
+                select(GroupMember.user_id).where(
+                    GroupMember.library_id == library.id, GroupMember.role == "admin"
+                )
+            ),
+        )
+        .values(status="revoked", answered=datetime.now(UTC).replace(tzinfo=None))
+        .execution_options(synchronize_session="fetch")
+    )
 
 
 def _check_role(role: str) -> None:
@@ -529,7 +555,7 @@ async def update_group(
         streaming.note_visibility_change(session.sync_session)
     library.public = _is_public(group)
     # Editing may have become an administrators' matter.
-    await shares.revoke_unbacked(session, library)
+    await _revoke_unbacked(session, library)
     return group
 
 
