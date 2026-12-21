@@ -180,6 +180,8 @@ class TestConfirmationMailIsCounted:
         self, client: httpx2.AsyncClient, session: AsyncSession
     ) -> None:
         await register(client)
+        spent = select(func.coalesce(func.sum(RegistrationBudget.used), 0))
+        before = await session.scalar(spent)
 
         for _ in range(3):
             await client.post(
@@ -188,7 +190,7 @@ class TestConfirmationMailIsCounted:
                 headers=csrf_headers(client),
             )
 
-        assert await session.scalar(select(func.count()).select_from(RegistrationBudget)) == 0
+        assert await session.scalar(spent) == before
 
     async def test_resending_stops_sending_without_saying_so(
         self, app: FastAPI, client: httpx2.AsyncClient
@@ -204,7 +206,8 @@ class TestConfirmationMailIsCounted:
         ]
 
         assert answers == [202] * 6
-        assert len(outbox.sent) == 5
+        # Five a day to one address, the first of them on registering.
+        assert len(outbox.sent) == 4
 
 
 class TestTheSecondFactor:

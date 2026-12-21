@@ -101,10 +101,7 @@ async def set_display_name(session: AsyncSession, user: User, display_name: str)
     No password: this is not a credential, and it is the one thing on the
     settings page that should not feel like a security operation.
     """
-    name = display_name.strip()
-    if len(name) > 255:
-        raise InvalidInputError("That display name is too long")
-    user.display_name = name
+    user.display_name = webauth.validate_display_name(display_name)
     await session.commit()
     return user
 

@@ -15,7 +15,10 @@ that attack; the token is what remains when the attacker is on a sibling
 subdomain, where SameSite does not help.
 """
 
+import logging
 import secrets
+from dataclasses import replace
+from datetime import timedelta
 from typing import Annotated
 from urllib.parse import quote
 
@@ -41,12 +44,15 @@ from altero.services import (
     logincodes,
     passwordreset,
     passwords,
+    registrationlimits,
     registrationpolicy,
     webauth,
     websessions,
 )
 from altero.services.mail import Message
 from altero.services.passwordreset import LIFETIME_HOURS
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/web", tags=["web"], route_class=JsonRoute)
 
@@ -58,6 +64,13 @@ SESSION_COOKIE = "altero_session"
 CSRF_COOKIE = "altero_csrf"
 
 CSRF_HEADER = "X-CSRF-Token"
+
+
+#: Confirmation mail in an hour for accounts registered from one address:
+#: enough for a class signing up behind one router.
+NEWCOMER_BUDGET = registrationlimits.Budget(
+    "registration-confirm-address", "", 30, timedelta(hours=1)
+)
 
 
 def _client_address(request: Request) -> str:
@@ -164,6 +177,33 @@ async def _send_verification(
             ),
         )
     )
+
+
+async def _may_mail_newcomer(request: Request, session: AsyncSession, user: User) -> bool:
+    """Spend one confirmation mail for a new account, or say there is none left.
+
+    Where anybody may register, anybody may have mail sent to an address of
+    their choosing. An account made past the limit works all the same, and can
+    ask for the mail again from its settings.
+    """
+    try:
+        await registrationlimits.reserve(
+            session,
+            replace(NEWCOMER_BUDGET, value=_client_address(request)),
+            registrationlimits.Budget(
+                "registration-confirm-instance",
+                "",
+                request.app.state.settings.registration_global_limit,
+                timedelta(hours=1),
+            ),
+            replace(emailverify.ADDRESS_BUDGET, value=user.email or ""),
+        )
+    except RegistrationLimitError:
+        logger.warning("Too many registrations; no confirmation mail sent to a new account")
+        # The refusal rolled back, and the answer still describes this account.
+        await session.refresh(user)
+        return False
+    return True
 
 
 def _is_secure(request: Request) -> bool:
@@ -348,7 +388,8 @@ async def register(session: SessionDep, request: Request, body: Registration) ->
         approval_required=request.app.state.settings.registration_approval,
         invitation_token=body.invitation,
     )
-    await _send_verification(request, session, user)
+    if await _may_mail_newcomer(request, session, user):
+        await _send_verification(request, session, user)
     token, _ = await websessions.create(
         session, user, user_agent=request.headers.get("user-agent", "")
     )

@@ -332,6 +332,7 @@ async def create_account(
     # or a password the server will refuse does not leave half an account
     # behind -- the same order `webauth.register` takes.
     username = webauth.validate_username(body.username)
+    display_name = webauth.validate_display_name(body.display_name)
     address = emailverify.normalise(body.email) if body.email else None
     policy = passwords.PasswordPolicy.from_settings(request.app.state.settings)
     passwords.validate_password(body.password, policy=policy)
@@ -339,7 +340,7 @@ async def create_account(
         raise InvalidInputError("That email address is already registered")
 
     user = await admin.create_user(
-        session, username=username, display_name=body.display_name or username
+        session, username=username, display_name=display_name or username
     )
     if address:
         user.email = address

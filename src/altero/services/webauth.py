@@ -68,6 +68,10 @@ class LoginResult:
     needs_factor: str | None
 
 
+#: Longest username and display name, which is what their columns hold.
+MAX_NAME_LENGTH = 255
+
+
 def validate_username(username: str) -> str:
     """Return ``username`` trimmed, or raise if it cannot be one.
 
@@ -80,12 +84,28 @@ def validate_username(username: str) -> str:
     candidate = username.strip()
     if not candidate:
         raise InvalidInputError("A username is required")
+    if len(candidate) > MAX_NAME_LENGTH:
+        raise InvalidInputError("That username is too long")
+    if len(candidate.splitlines()) > 1 or "\t" in candidate:
+        raise InvalidInputError("A username must be on one line")
     if "@" in candidate:
         raise InvalidInputError(
             "A username may not contain '@', because sign-in accepts either a "
             "username or an email address"
         )
     return candidate
+
+
+def validate_display_name(display_name: str) -> str:
+    """Return ``display_name`` on one line, or raise if it is too long.
+
+    It is written into mail sent to other people, where several lines of it
+    would pass for the message.
+    """
+    name = " ".join(display_name.split())
+    if len(name) > MAX_NAME_LENGTH:
+        raise InvalidInputError("That display name is too long")
+    return name
 
 
 async def no_accounts_yet(session: AsyncSession) -> bool:
@@ -148,6 +168,7 @@ async def register(
     :mod:`altero.services.emailverify`.
     """
     username = validate_username(username)
+    display_name = validate_display_name(display_name)
 
     # Everything is validated before the user is created, so a refused
     # password or a mistyped address does not leave a half-made account behind.

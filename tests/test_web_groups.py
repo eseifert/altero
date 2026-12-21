@@ -100,10 +100,13 @@ class TestInvitationsAreMailSent:
         await ada.post("/web/auth/logout", headers=csrf(ada))
         await sign_in(ada, "mallory")
 
+        spent = select(func.count()).select_from(RegistrationBudget)
+        before = await session.scalar(spent)
+
         refused = [await self.invite(ada, group, "victim@example.org") for _ in range(6)]
 
         assert refused == [403] * 6
-        assert await session.scalar(select(func.count()).select_from(RegistrationBudget)) == 0
+        assert await session.scalar(spent) == before
 
 
 class TestAnInvitationNeedsItsMailbox:
