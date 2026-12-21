@@ -18,6 +18,7 @@ from altero.db import Database
 from altero.errors import AlteroError, InvalidInputError
 from altero.models import Library, LibraryType
 from altero.services import (
+    account,
     admin,
     auth,
     groups,
@@ -161,6 +162,20 @@ async def _user_revoke(session: AsyncSession, args: argparse.Namespace) -> None:
     user = await admin.get_user_by_name(session, args.username)
     keys, sessions = await admin.revoke_credentials(session, user)
     print(f"Revoked {keys} keys and {sessions} signed-in browsers for {user.username}.")
+
+
+async def _user_reset_factors(session: AsyncSession, args: argparse.Namespace) -> None:
+    """Remove an account's second factors, for somebody who has lost them.
+
+    Nothing else can: the account needs the factor to sign in and take it off,
+    and a new password leaves it in place, so that a mailbox is not enough to
+    get past it. Whoever may run this could read the database anyway.
+    """
+    user = await admin.get_user_by_name(session, args.username)
+    if await account.remove_factors(session, user):
+        print(f"{user.username} can sign in with a password alone and set up a factor again.")
+    else:
+        print(f"{user.username} has no second factor.")
 
 
 async def _user_list(session: AsyncSession, args: argparse.Namespace) -> None:
@@ -547,6 +562,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     revoke_credentials.add_argument("username")
     revoke_credentials.set_defaults(handler=_user_revoke)
+    reset_factors = user.add_parser(
+        "reset-factors", help="remove the second factors of somebody who has lost them"
+    )
+    reset_factors.add_argument("username")
+    reset_factors.set_defaults(handler=_user_reset_factors)
     remove_user = user.add_parser("delete", help="delete an account and its personal library")
     remove_user.add_argument("username")
     remove_user.add_argument("--yes", action="store_true", help="do not ask first")

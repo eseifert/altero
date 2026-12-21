@@ -16,9 +16,10 @@ from altero.models import (
     Library,
     LibraryType,
     PasswordReset,
+    TotpCredential,
     User,
 )
-from altero.services import admin, groups, login, writes
+from altero.services import account, admin, groups, login, writes
 from altero.services.auth import get_library
 from tests.factories import make_collection
 
@@ -336,3 +337,17 @@ class TestGroups:
 
         members = await admin.list_group_members(session, library)
         assert other.id in {m.user_id for m in members}
+
+
+async def test_the_operator_can_take_lost_factors_off_an_account(session: AsyncSession) -> None:
+    """The account cannot: it is asked for one before it may remove it."""
+    user = await admin.create_user(session, username="ada")
+    session.add(TotpCredential(user_id=user.id, secret="JBSWY3DPEHPK3PXP", confirmed=True))
+    session.add(EmailFactor(user_id=user.id))
+    await session.commit()
+
+    assert await account.remove_factors(session, user)
+
+    assert await session.get(TotpCredential, user.id) is None
+    assert await session.get(EmailFactor, user.id) is None
+    assert not await account.remove_factors(session, user)

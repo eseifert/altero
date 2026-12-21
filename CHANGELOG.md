@@ -27,6 +27,7 @@ gained a capability worth naming.
 - Delete an account that has an unused reset link, email codes or a share link, which failed with a 500.
 - Never give the id of a deleted account or group to the next one.
 - Register several people at the same moment without failing one of them with a 500.
+- Add `altero user reset-factors` for somebody who has lost their authenticator app and email.
 
 ## [1.0.0-rc.6] — 2026-12-15
 

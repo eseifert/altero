@@ -89,7 +89,9 @@ You can add an authenticator app or email codes to password sign-in:
 - **Email codes:** first confirm your email address, then enable this option. Codes expire after ten minutes and work only in the browser that requested them.
 
 If both are enabled, altero asks for the authenticator code first. Choose
-**Use a code by email instead** if you cannot access the app. Passkey sign-in
+**Use a code by email instead** if you cannot access the app. If you have lost
+every factor, the instance's operator can remove them with
+`altero user reset-factors <username>`; a password reset leaves them in place. Passkey sign-in
 does not require an additional code. On an institutional-only instance, manage
 second factors with your identity provider.
 

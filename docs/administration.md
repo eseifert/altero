@@ -32,6 +32,7 @@ uv run altero user password <username>
 uv run altero user admin <username> [--revoke]
 uv run altero user disable <username> [--undo]
 uv run altero user revoke <username>
+uv run altero user reset-factors <username>
 uv run altero user delete <username> [--yes]
 
 uv run altero key add <username> [--name LABEL] [--read-only] [--groups]

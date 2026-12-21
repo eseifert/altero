@@ -362,6 +362,23 @@ async def disable_totp(
     )
 
 
+async def remove_factors(session: AsyncSession, user: User) -> bool:
+    """Take every second factor off ``user``, for the operator; say if there was one.
+
+    A sign-in still waiting for a factor ends with it, as whoever began that
+    one knew the password and was asked for more.
+    """
+    removed = await logincodes.is_enrolled(session, user)
+    await logincodes.disable(session, user)
+    credential = await session.get(TotpCredential, user.id)
+    if credential is not None:
+        removed = removed or credential.confirmed
+        await session.delete(credential)
+    await session.commit()
+    await websessions.revoke_all(session, user)
+    return removed
+
+
 async def is_totp_active(session: AsyncSession, user: User) -> bool:
     """Return whether a *confirmed* authenticator is enrolled."""
     credential = await session.get(TotpCredential, user.id)
