@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 
-import { withoutClientLink } from '@/linktoken'
+import { noteReopenedLink, withoutClientLink } from '@/linktoken'
 import { useAuthStore } from '@/stores/auth'
 
 const routes = [
@@ -17,6 +17,7 @@ const routes = [
     path: '/verify',
     name: 'verify-email',
     component: () => import('@/views/VerifyEmailView.vue'),
+    meta: { link: true },
   },
   {
     // Where a password-reset link lands. Deliberately unguarded, like the
@@ -25,6 +26,7 @@ const routes = [
     path: '/reset',
     name: 'reset-password',
     component: () => import('@/views/ResetPasswordView.vue'),
+    meta: { link: true },
   },
   {
     // Where "forgotten your password?" goes. Unguarded for the obvious reason,
@@ -61,7 +63,7 @@ const routes = [
     path: '/link',
     name: 'link-client',
     component: () => import('@/views/LinkClientView.vue'),
-    meta: { requiresAuth: true },
+    meta: { requiresAuth: true, link: true },
   },
   {
     // The section is in the path rather than in component state, so that a
@@ -92,6 +94,7 @@ const routes = [
     path: '/invitations',
     name: 'invitation',
     component: () => import('@/views/InvitationView.vue'),
+    meta: { link: true },
   },
   {
     path: '/notifications',
@@ -221,3 +224,5 @@ router.beforeEach(async (to: RouteLocationNormalized) => {
 
   return true
 })
+
+router.afterEach((to, from) => noteReopenedLink(to, from))

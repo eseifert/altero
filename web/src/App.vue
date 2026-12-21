@@ -9,6 +9,7 @@ import SvgIcon from '@/components/SvgIcon.vue'
 import ThemeMenu from '@/components/ThemeMenu.vue'
 import ToastHost from '@/components/ToastHost.vue'
 import { sidebarIcon } from '@/items/sidebaricons'
+import { reopenedLinks } from '@/linktoken'
 import { writeEdits } from '@/notes/unsaved'
 import { useAuthStore } from '@/stores/auth'
 import { useGroupStore } from '@/stores/groups'
@@ -184,7 +185,7 @@ async function signOut(): Promise<void> {
     <!-- `tabindex="-1"` so the skip link can put focus here; without it the
          browser scrolls to the landmark and leaves focus in the header. -->
     <main id="content" class="shell__main" tabindex="-1">
-      <RouterView />
+      <RouterView :key="reopenedLinks" />
     </main>
 
     <ToastHost />

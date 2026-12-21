@@ -33,6 +33,7 @@ gained a capability worth naming.
 - Hold no database connection while a request body arrives or an archive is written; a few could block the server.
 - Copy items to a group even if one of their attachments has been read, which failed with a 400.
 - Date an edit by pyzotero and other API clients that send the old `dateModified` back, as zotero.org does.
+- Open a second emailed link pasted into the same browser tab, which was ignored.
 
 ## [1.0.0-rc.6] — 2026-12-15
 

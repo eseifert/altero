@@ -8,6 +8,7 @@
  * the request for this page has logged it already. Either way it is taken out
  * of the address bar, so it is not left in history or carried onwards.
  */
+import { ref } from 'vue'
 import type { RouteLocationNormalized, Router } from 'vue-router'
 
 const INVITATION = 'altero.invitation'
@@ -18,6 +19,19 @@ function linkToken(route: RouteLocationNormalized): string | null {
   const fromQuery = typeof route.query.token === 'string' ? route.query.token : null
   if (fromHash === null && fromQuery === null) return null
   return fromHash || fromQuery || ''
+}
+
+/**
+ * How many links were opened on a page already showing one.
+ *
+ * A second link pasted into the tab changes only the fragment, so the browser
+ * loads nothing and the router keeps the page, which has read its token. The
+ * application starts the view afresh whenever this moves.
+ */
+export const reopenedLinks = ref(0)
+
+export function noteReopenedLink(to: RouteLocationNormalized, from: RouteLocationNormalized): void {
+  if (to.meta.link && to.path === from.path && linkToken(to) !== null) reopenedLinks.value += 1
 }
 
 export async function takeLinkToken(
