@@ -46,7 +46,7 @@ from altero.models import (
     MemberPermission,
     User,
 )
-from altero.pagination import build_page_links, format_link_header
+from altero.pagination import build_page_links, format_link_header, self_url
 from altero.query import Direction, Format, parse_list_query
 from altero.services import auth, groups, writes
 
@@ -232,7 +232,8 @@ async def list_user_groups(
         reverse=query.direction == Direction.DESCENDING,
     )
     total = len(memberships)
-    links = {"self": str(request.url)} | build_page_links(
+    own = self_url(str(request.url), request.query_params.multi_items())
+    links = {"self": own} | build_page_links(
         str(request.url).split("?")[0], query.raw, query.start, query.limit, total
     )
     headers = {"Total-Results": str(total), "Link": format_link_header(links)}

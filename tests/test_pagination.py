@@ -9,6 +9,7 @@ from altero.pagination import (
     build_page_links,
     clamp_limit,
     format_link_header,
+    self_url,
 )
 
 
@@ -161,3 +162,20 @@ def test_link_header_formatting() -> None:
 
 def test_link_header_is_empty_without_links() -> None:
     assert format_link_header({}) == ""
+
+
+def test_no_link_repeats_the_api_key() -> None:
+    query = [("key", "SecretSecretSecretSecret"), ("q", "foo"), ("start", "25"), ("limit", "25")]
+
+    links = build_page_links("http://localhost/items", query, start=25, limit=25, total=100)
+
+    assert links
+    assert not any("Secret" in url for url in links.values())
+    assert self_url("http://localhost/items?key=Secret&q=foo", query[:2]) == (
+        "http://localhost/items?q=foo"
+    )
+    assert self_url("http://localhost/items?key=Secret", query[:1]) == "http://localhost/items"
+    # Left exactly as it came where there is none.
+    assert self_url("http://localhost/items?q=a%20b", [("q", "a b")]) == (
+        "http://localhost/items?q=a%20b"
+    )

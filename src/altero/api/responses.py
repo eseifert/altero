@@ -14,7 +14,7 @@ from starlette.responses import HTMLResponse, PlainTextResponse, Response
 from altero import atom
 from altero.api.jsonresponse import JSONResponse
 from altero.cite import formats
-from altero.pagination import build_page_links, format_link_header
+from altero.pagination import build_page_links, format_link_header, self_url
 from altero.query import Format, ListQuery
 
 #: Content types of the formats that are not JSON. A bibliography is a document
@@ -136,7 +136,7 @@ def listing_response(
             atom.feed(
                 title=feed.title,
                 feed_id=atom.feed_id(url.split("?")[0], query.raw),
-                self_url=url,
+                self_url=self_url(url, list(request.query_params.multi_items())),
                 links=links,
                 entries=feed.entries,
                 author=feed.author,

@@ -1,6 +1,6 @@
 """Result pagination and the ``Link`` response header."""
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from urllib.parse import urlencode
 
 #: Number of results returned when the client does not ask for a specific count.
@@ -46,9 +46,29 @@ def clamp_limit(
     return limit
 
 
+def without_key(query: Iterable[tuple[str, str]]) -> list[tuple[str, str]]:
+    """Return ``query`` without the API key, which a request may carry in ``key``.
+
+    A link is copied, stored in a feed reader and written to logs. Upstream
+    leaves the key out of its links as well.
+    """
+    return [(name, value) for name, value in query if name != "key"]
+
+
+def self_url(url: str, query: Sequence[tuple[str, str]]) -> str:
+    """Return a request's own ``url`` without its API key."""
+    kept = without_key(query)
+    if len(kept) == len(query):
+        return url
+    base = url.partition("?")[0]
+    return f"{base}?{urlencode(kept)}" if kept else base
+
+
 def _page_url(base_url: str, query: Sequence[tuple[str, str]], start: int, limit: int) -> str:
     """Return ``base_url`` with ``start`` and ``limit`` replaced, other parameters kept."""
-    preserved = [(name, value) for name, value in query if name not in {"start", "limit"}]
+    preserved = [
+        (name, value) for name, value in without_key(query) if name not in {"start", "limit"}
+    ]
     params: list[tuple[str, object]] = [*preserved, ("limit", limit)]
     # Upstream writes `?limit=2` rather than `?limit=2&start=0` for the first page.
     if start:

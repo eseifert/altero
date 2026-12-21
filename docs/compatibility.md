@@ -181,6 +181,10 @@ The sort *direction* still follows the sort's name: anything starting with `date
 
 **`sort=editedBy` is altero's own.** It has been requested from zotero.org since 2023 ([dataserver#153](https://github.com/zotero/dataserver/issues/153)) and not built. zotero.org answers `Invalid 'sort' value` to it; no client sends it today.
 
+### Links to other pages
+
+The `Link` header and the links of an Atom feed leave out an API key given in `key`, as on zotero.org: they are stored and passed on. A client that authenticates by that parameter adds it again to each link it follows.
+
 ### Pagination of the sync formats
 
 `format=keys` and `format=versions` have no page limit by default: they return everything in one response, with no `Link` header.

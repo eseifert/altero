@@ -126,6 +126,21 @@ class TestAFeed:
 
         assert text(feed.find("atom:id", NS)) == "http://testserver/users/1/items"
 
+    async def test_the_api_key_is_nowhere_in_it(
+        self, furnished, client: httpx2.AsyncClient
+    ) -> None:
+        """A feed is subscribed to by an address holding the key, and is then
+        stored and passed on with its links in it."""
+        key = HEADERS["Zotero-API-Key"]
+        response = await client.get(f"/users/1/items?format=atom&key={key}&limit=1&q=")
+
+        assert response.status_code == 200
+        assert key not in response.text
+        assert key not in str(response.headers)
+        groups = await client.get(f"/users/1/groups?key={key}")
+        assert groups.headers["Link"]
+        assert key not in groups.headers["Link"]
+
     async def test_it_links_to_no_page_on_another_host(
         self, furnished, client: httpx2.AsyncClient
     ) -> None:

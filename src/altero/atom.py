@@ -32,6 +32,7 @@ from altero.itemschema import get_schema
 from altero.itemschema.registry import DEFAULT_LOCALE
 from altero.markup import strip_tags
 from altero.models import Library, LibraryType
+from altero.pagination import without_key
 
 #: Namespaces an Atom document from this API uses.
 ATOM_NAMESPACE = "http://www.w3.org/2005/Atom"
@@ -643,13 +644,13 @@ def tag_entry(envelope: Mapping[str, Any], content: Sequence[str], *, updated: s
 def feed_id(url: str, params: Iterable[tuple[str, str]]) -> str:
     """Return a feed's ``<id>``.
 
-    The request's own address without ``format``, which is what upstream builds
+    The request's own address without ``format`` or an API key, which is what upstream builds
     it from -- on its own host, where altero uses the one the request arrived
     on rather than pointing the reader at zotero.org.
 
     Args:
         url: The request URL with its query string already stripped.
     """
-    kept = sorted((name, value) for name, value in params if name != "format")
+    kept = sorted((name, value) for name, value in without_key(params) if name != "format")
     query = f"?{urlencode(kept)}" if kept else ""
     return f"{url}{query}"
