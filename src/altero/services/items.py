@@ -473,7 +473,8 @@ def _quick_search(query: ListQuery, library_id: int, *, dialect: str) -> ColumnE
                     owner.library_id == library_id
                 )
             alternatives.append(fields.exists())
-            alternatives.append(_full_text_matches(part, library_id, dialect=dialect))
+            if query.full_text:
+                alternatives.append(_full_text_matches(part, library_id, dialect=dialect))
 
         clauses.append(or_(*alternatives))
 

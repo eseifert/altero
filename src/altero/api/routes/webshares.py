@@ -449,6 +449,9 @@ async def list_shared_items(
         start=start,
         q=q,
         qmode=QuickSearchMode.EVERYTHING if q else QuickSearchMode.TITLE_CREATOR_YEAR,
+        # A search that finds an item by the words of its PDF reads the PDF out
+        # to whoever asks for enough of them.
+        full_text=share.files,
         sort=sort,
         direction=direction or default_direction(sort),
     )

@@ -57,7 +57,8 @@ revoke them.
 Choose:
 
 - the collection alone or its subcollections too;
-- whether readers can open attachment files;
+- whether readers can open attachment files; if not, their search does not look
+  into the text of those files either;
 - an expiry date, or no expiry.
 
 Create the link and copy it immediately. It is shown only once: the server

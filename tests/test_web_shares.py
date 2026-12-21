@@ -617,6 +617,32 @@ class TestFiles:
 
         assert response.status_code == 404
 
+    async def test_a_search_does_not_reach_into_files_that_are_withheld(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """Finding the item by a phrase of its PDF confirms the phrase."""
+        library_id = await personal_library(ada)
+        key = await make_collection(ada, library_id, "Papers")
+        item_key = await self.attach(ada, session, library_id, key)
+        library = await session.get(Library, library_id)
+        assert library is not None
+        item = await factories.get_item_by_key(session, library, item_key)
+        await factories.index_fulltext(session, library, item, "the great leviathan himself")
+
+        found = {}
+        for files in (True, False):
+            token = token_of(await share(ada, library_id, key, files=files))
+            for q in ("leviathan", "Moby"):
+                answer = await ada.get(f"/web/shared/{token}/items", params={"q": q})
+                found[files, q] = answer.json()["total"]
+
+        assert found == {
+            (True, "leviathan"): 1,
+            (True, "Moby"): 1,
+            (False, "leviathan"): 0,
+            (False, "Moby"): 1,
+        }
+
     async def test_the_item_is_still_described(
         self, ada: httpx2.AsyncClient, session: AsyncSession
     ) -> None:

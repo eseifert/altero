@@ -193,6 +193,9 @@ class ListQuery:
     #: :class:`QuickSearchMode` values, tag endpoints the :class:`TagSearchMode`
     #: ones, so this is kept as the validated string.
     qmode: str = QuickSearchMode.TITLE_CREATOR_YEAR
+    #: Whether a quick search of everything reaches the text of attachments.
+    #: Not a parameter: it is off for a reader the files are withheld from.
+    full_text: bool = True
     since: int = 0
     sort: str = "dateModified"
     direction: Direction = Direction.DESCENDING

@@ -19,6 +19,7 @@ gained a capability worth naming.
 - Read a note's text in one pass; one of nothing but `<` could hold up the server for minutes.
 - Leave an API key given in the address out of `Link` headers and Atom feeds, as zotero.org does.
 - Read the `Accept` header in one pass; a long run of spaces in it could hold up the server.
+- Keep the search of a shared collection out of the text of files the link withholds.
 
 ## [1.0.0-rc.6] — 2026-12-15
 
