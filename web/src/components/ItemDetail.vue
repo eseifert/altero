@@ -365,6 +365,7 @@ function childTitle(child: ItemEnvelope): string {
       ref="notePane"
       :key="item.key"
       :item="item"
+      :library-id="libraryId"
       :editable="editable"
       :save="save"
       :image-url="(key) => fileUrl(key)"

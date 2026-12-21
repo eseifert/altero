@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { colorIndex, compareTags, containsEmoji } from '@/items/tags'
 import { useLibraryStore } from '@/stores/library'
-import type { ItemChanges, ItemEnvelope, SaveOptions } from '@/stores/library'
+import type { ItemChanges, ItemEnvelope, SaveItem, SaveOptions } from '@/stores/library'
 
 import TagEditor from './TagEditor.vue'
 
@@ -19,7 +19,7 @@ function article(tags: { tag: string; type?: number }[]): ItemEnvelope {
   return { key: 'AAAA2345', version: 3, data: { itemType: 'book', title: 'Whales', tags }, meta: {} }
 }
 
-type Save = (changes: ItemChanges) => Promise<unknown>
+type Save = SaveItem
 
 function editor(item: ItemEnvelope, options: { editable?: boolean; save?: Save } = {}) {
   return mount(TagEditor, {

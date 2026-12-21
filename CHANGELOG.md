@@ -7,6 +7,9 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Save a note left right after typing to itself, instead of over the next note opened or not at all.
+- Show a conflict when somebody else changes a note while you type in it, instead of overwriting their change.
+
 ## [1.0.0-rc.6] — 2026-12-15
 
 This release candidate fixes what a second review before 1.0.0 found, answers

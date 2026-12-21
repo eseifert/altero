@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/client'
 import { loadLabels, resetLabels } from '@/items/labels'
 import { EditConflict } from '@/stores/library'
-import type { ItemChanges, ItemEnvelope } from '@/stores/library'
+import type { ItemChanges, ItemEnvelope, SaveItem } from '@/stores/library'
 
 import InfoPane from './InfoPane.vue'
 
@@ -50,7 +50,7 @@ beforeEach(async () => {
   await loadLabels()
 })
 
-function pane(options: { editable?: boolean; save?: (changes: ItemChanges) => Promise<unknown> } = {}) {
+function pane(options: { editable?: boolean; save?: (changes: ItemChanges) => ReturnType<SaveItem> } = {}) {
   return mount(InfoPane, {
     props: { item: BOOK, editable: options.editable ?? true, save: options.save ?? vi.fn().mockResolvedValue(BOOK) },
     attachTo: document.body,

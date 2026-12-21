@@ -9,6 +9,7 @@ import SvgIcon from '@/components/SvgIcon.vue'
 import ThemeMenu from '@/components/ThemeMenu.vue'
 import ToastHost from '@/components/ToastHost.vue'
 import { sidebarIcon } from '@/items/sidebaricons'
+import { writeEdits } from '@/notes/unsaved'
 import { useAuthStore } from '@/stores/auth'
 import { useGroupStore } from '@/stores/groups'
 import { useLibraryStore } from '@/stores/library'
@@ -76,6 +77,7 @@ watch(
 )
 
 async function signOut(): Promise<void> {
+  await writeEdits()
   await auth.logout()
   notifications.reset()
   // A list of somebody else's groups left on screen is both wrong and a small

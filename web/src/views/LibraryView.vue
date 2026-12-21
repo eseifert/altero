@@ -1042,11 +1042,10 @@ async function startPublishing(item: ItemEnvelope): Promise<void> {
  */
 const editingRights = ref<ItemEnvelope | null>(null)
 
-/** One edit from the Info pane, of the item the pane is showing. */
-function saveSelected(changes: ItemChanges, options?: SaveOptions): Promise<unknown> {
-  const item = library.selected
-  if (!item) return Promise.resolve()
-  return library.saveItem(item.key, changes, options)
+/** One edit from the item pane: of the item it names, or of the one showing. */
+async function saveSelected(changes: ItemChanges, options?: SaveOptions): Promise<ItemEnvelope | null | void> {
+  const item = options?.on?.item ?? library.selected
+  if (item) return library.saveItem(item.key, changes, options)
 }
 
 async function submitRights(rights: string): Promise<void> {

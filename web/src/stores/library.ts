@@ -5,6 +5,7 @@ import { ApiError, request, upload } from '@/api/client'
 import { formatBytes } from '@/formats'
 import { t } from '@/i18n'
 import { attachmentTitles } from '@/items/attachments'
+import { writeEdits } from '@/notes/unsaved'
 import { useUploadStore } from '@/stores/uploads'
 import { useToastStore } from '@/stores/toasts'
 
@@ -121,10 +122,26 @@ export interface ItemChanges {
  */
 export interface SaveOptions {
   rebase?: (fresh: ItemEnvelope) => ItemChanges | null
+  /**
+   * The item the edit was made to, as it stood then, and its library.
+   *
+   * Without it an edit goes to the open item at the version the page holds.
+   * An editor that saves late needs it: by then the page may show another
+   * item, or hold a newer version whose changes the edit has never seen.
+   */
+  on?: EditTarget
+}
+
+export interface EditTarget {
+  library: number
+  item: ItemEnvelope
 }
 
 /** What the item pane is handed to write an edit with. */
-export type SaveItem = (changes: ItemChanges, options?: SaveOptions) => Promise<unknown>
+export type SaveItem = (
+  changes: ItemChanges,
+  options?: SaveOptions,
+) => Promise<ItemEnvelope | null | void>
 
 /**
  * A save refused because the item changed elsewhere, in what was being saved.
@@ -731,6 +748,8 @@ export const useLibraryStore = defineStore('library', () => {
   async function trashItems(keys: string[], deleted = true): Promise<void> {
     const id = libraryId.value
     if (id === null || !keys.length) return
+    // The trash is not edited, so what was just typed goes first.
+    if (deleted) await writeEdits()
     const answer = await request<{ undo: UndoSnapshot }>(`/web/libraries/${id}/items`, {
       method: 'PATCH',
       body: { items: keys, deleted },
@@ -829,9 +848,10 @@ export const useLibraryStore = defineStore('library', () => {
     changes: ItemChanges,
     options: SaveOptions = {},
   ): Promise<ItemEnvelope | null> {
-    if (libraryId.value === null) return null
-    const library = libraryId.value
+    const library = options.on?.library ?? libraryId.value
+    if (library === null) return null
     const current =
+      options.on?.item ??
       (selected.value?.key === key ? selected.value : undefined) ??
       items.value.find((entry) => entry.key === key) ??
       children.value.find((entry) => entry.key === key)
@@ -840,7 +860,8 @@ export const useLibraryStore = defineStore('library', () => {
         method: 'PATCH',
         body: { ...body, version },
       })
-      put(answer)
+      // The page may have gone to another library, whose versions are its own.
+      if (libraryId.value === library) put(answer)
       return answer
     }
 
@@ -851,7 +872,7 @@ export const useLibraryStore = defineStore('library', () => {
     }
 
     const fresh = await request<ItemEnvelope>(`/web/libraries/${library}/items/${key}`)
-    put(fresh)
+    if (libraryId.value === library) put(fresh)
     if (options.rebase) {
       const again = options.rebase(fresh)
       return again ? send(again, fresh.version) : fresh

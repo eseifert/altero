@@ -6,7 +6,9 @@ import AppIcon from '@/components/AppIcon.vue'
 import ConflictNotice from '@/components/ConflictNotice.vue'
 import NoteEditor from '@/components/NoteEditor.vue'
 import { noteToTitle } from '@/items/titles'
+import { holdsEdits } from '@/notes/unsaved'
 import { EditConflict, type ItemEnvelope, type SaveItem } from '@/stores/library'
+import { useToastStore } from '@/stores/toasts'
 
 /*
  * A note in the item pane, saved as it is typed.
@@ -25,9 +27,11 @@ import { EditConflict, type ItemEnvelope, type SaveItem } from '@/stores/library
  */
 
 const { t } = useI18n()
+const toasts = useToastStore()
 
 const props = defineProps<{
   item: ItemEnvelope
+  libraryId: number
   editable: boolean
   save?: SaveItem
   imageUrl: (attachmentKey: string) => string
@@ -51,6 +55,13 @@ const conflict = ref<{ mine: string; theirs: string } | null>(null)
 let pending: string | null = null
 /** The note as last written, which the item will come back holding. */
 let written = props.item.data.note ?? ''
+/** The library and the item ``written`` was read from. A save names both: it
+ *  may go out once the page shows another item, and it must replace the text
+ *  this draft began with rather than one that came in since. */
+const library = props.libraryId
+let base = props.item
+/** Set once the pane is gone and has nowhere of its own to say a save failed. */
+let closed = false
 let timer: ReturnType<typeof setTimeout> | undefined
 let flight: Promise<void> | null = null
 
@@ -74,13 +85,23 @@ async function flush(): Promise<void> {
   state.value = 'saving'
   flight = (async () => {
     try {
-      await props.save!({ note: html })
+      const saved = await props.save!({ note: html }, { on: { library, item: base } })
       written = html
+      base = saved ?? props.item
       if (pending === null) state.value = 'saved'
     } catch (thrown) {
       if (pending === null) pending = html
+      if (closed) {
+        toasts.show(
+          thrown instanceof EditConflict
+            ? `${t('Not saved.')} ${t('Changed elsewhere while you were editing.')}`
+            : t('Not saved.'),
+        )
+      }
       if (thrown instanceof EditConflict) {
         state.value = 'conflict'
+        // What the reader is asked about, so what keeping theirs replaces.
+        base = thrown.fresh
         conflict.value = {
           mine: noteToTitle(pending),
           theirs: noteToTitle(thrown.fresh.data.note ?? ''),
@@ -109,7 +130,8 @@ function keepTheirs(): void {
   conflict.value = null
   state.value = 'idle'
   pending = null
-  written = props.item.data.note ?? ''
+  base = props.item
+  written = base.data.note ?? ''
   generation.value++
 }
 
@@ -124,11 +146,13 @@ function retry(): void {
  * cursor; if something is, the save that follows finds the conflict.
  */
 watch(
-  () => props.item.data.note,
-  (note) => {
-    if ((note ?? '') === written) return
+  () => props.item,
+  (item) => {
     if (pending !== null || flight || state.value === 'conflict') return
-    written = note ?? ''
+    base = item
+    const note = item.data.note ?? ''
+    if (note === written) return
+    written = note
     generation.value++
   },
 )
@@ -136,6 +160,8 @@ watch(
 function hidden(): void {
   if (document.visibilityState === 'hidden') void flush()
 }
+
+const release = holdsEdits(() => flush())
 
 onMounted(() => {
   if (props.autofocus) editor.value?.focus()
@@ -150,6 +176,8 @@ function flushNow(): void {
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', hidden)
   window.removeEventListener('pagehide', flushNow)
+  release()
+  closed = true
   void flush()
 })
 

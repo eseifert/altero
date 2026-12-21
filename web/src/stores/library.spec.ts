@@ -929,6 +929,20 @@ describe('saving over a change made elsewhere', () => {
     expect(patches()[1]).toEqual({ tags: [{ tag: 'theirs' }, { tag: 'mine' }], version: 5 })
   })
 
+  it('writes an edit to the item it was made to, whatever is open by now', async () => {
+    const left = { ...OPEN, key: 'LEFT2345', version: 2 }
+    server(OPEN)
+    const store = await opened()
+    requestMock.mockReset().mockResolvedValue({ ...left, version: 6 })
+
+    await store.saveItem(left.key, { note: 'typed' }, { on: { library: 9, item: left } })
+
+    const [path, options] = requestMock.mock.calls[0]!
+    expect(path).toBe('/web/libraries/9/items/LEFT2345')
+    expect(options).toMatchObject({ method: 'PATCH', body: { note: 'typed', version: 2 } })
+    expect(store.selected?.key).toBe(OPEN.key)
+  })
+
   it('passes any other refusal on as it came', async () => {
     requestMock.mockImplementation((path: string, options?: { method?: string }) => {
       if (options?.method === 'PATCH') return Promise.reject(new ApiError('Invalid field', 400))

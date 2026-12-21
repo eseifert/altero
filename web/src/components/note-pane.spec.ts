@@ -1,7 +1,10 @@
 import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { EditConflict, type ItemChanges, type ItemEnvelope } from '@/stores/library'
+import { writeEdits } from '@/notes/unsaved'
+import { EditConflict, type ItemEnvelope, type SaveItem } from '@/stores/library'
+import { useToastStore } from '@/stores/toasts'
 
 import NoteEditor from './NoteEditor.vue'
 import NotePane from './NotePane.vue'
@@ -10,9 +13,9 @@ function note(html: string, version = 3): ItemEnvelope {
   return { key: 'NOTE2345', version, data: { itemType: 'note', note: html }, meta: {} }
 }
 
-function pane(item: ItemEnvelope, save: (changes: ItemChanges) => Promise<unknown>) {
+function pane(item: ItemEnvelope, save: SaveItem) {
   return mount(NotePane, {
-    props: { item, editable: true, save, imageUrl: (key: string) => `/file/${key}` },
+    props: { item, libraryId: 1, editable: true, save, imageUrl: (key: string) => `/file/${key}` },
     attachTo: document.body,
   })
 }
@@ -24,7 +27,10 @@ function typed(wrapper: Wrapper, html: string): void {
   wrapper.findComponent(NoteEditor).vm.$emit('change', html)
 }
 
-beforeEach(() => vi.useFakeTimers())
+beforeEach(() => {
+  setActivePinia(createPinia())
+  vi.useFakeTimers()
+})
 afterEach(() => vi.useRealTimers())
 
 describe('a note in the item pane', () => {
@@ -39,7 +45,7 @@ describe('a note in the item pane', () => {
 
     await vi.advanceTimersByTimeAsync(400)
     expect(save).toHaveBeenCalledTimes(1)
-    expect(save).toHaveBeenCalledWith({ note: '<p>abc</p>' })
+    expect(save).toHaveBeenCalledWith({ note: '<p>abc</p>' }, expect.anything())
     await flushPromises()
     expect(wrapper.find('.note-pane__state').text()).toBe('Saved.')
   })
@@ -50,7 +56,7 @@ describe('a note in the item pane', () => {
     typed(wrapper, '<p>left</p>')
     wrapper.unmount()
     await flushPromises()
-    expect(save).toHaveBeenCalledWith({ note: '<p>left</p>' })
+    expect(save).toHaveBeenCalledWith({ note: '<p>left</p>' }, expect.anything())
   })
 
   it('sends what was typed during a save after it, not alongside it', async () => {
@@ -66,7 +72,7 @@ describe('a note in the item pane', () => {
     finish()
     await flushPromises()
     expect(save).toHaveBeenCalledTimes(2)
-    expect(save).toHaveBeenLastCalledWith({ note: '<p>two</p>' })
+    expect(save).toHaveBeenLastCalledWith({ note: '<p>two</p>' }, expect.anything())
   })
 
   it('says a note was not saved, and saves it again when asked', async () => {
@@ -79,7 +85,7 @@ describe('a note in the item pane', () => {
 
     await wrapper.find('.note-pane__retry').trigger('click')
     await flushPromises()
-    expect(save).toHaveBeenLastCalledWith({ note: '<p>b</p>' })
+    expect(save).toHaveBeenLastCalledWith({ note: '<p>b</p>' }, expect.anything())
     expect(wrapper.find('.note-pane__state').text()).toBe('Saved.')
   })
 
@@ -95,7 +101,7 @@ describe('a note in the item pane', () => {
 
     await wrapper.findAll('.conflict__choose')[0]!.trigger('click')
     await flushPromises()
-    expect(save).toHaveBeenLastCalledWith({ note: '<p>Mine</p>' })
+    expect(save).toHaveBeenLastCalledWith({ note: '<p>Mine</p>' }, expect.anything())
     expect(wrapper.text()).not.toContain('Remote version')
   })
 
@@ -130,5 +136,45 @@ describe('a note in the item pane', () => {
     await wrapper.setProps({ item: note('<p>After</p>', 4) })
     await flushPromises()
     expect(wrapper.find('.ProseMirror').text()).toBe('Before')
+  })
+
+  it('writes over the version the draft began with, not one that came in since', async () => {
+    const began = note('<p>Before</p>', 3)
+    const save = vi.fn().mockResolvedValue(null)
+    const wrapper = pane(began, save)
+    typed(wrapper, '<p>Typing</p>')
+    await wrapper.setProps({ item: note('<p>Theirs</p>', 4) })
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(save).toHaveBeenCalledWith({ note: '<p>Typing</p>' }, { on: { library: 1, item: began } })
+  })
+
+  it('goes on from its own last save', async () => {
+    const answer = note('<p>one</p>', 4)
+    const save = vi.fn().mockResolvedValue(answer)
+    const wrapper = pane(note('<p>a</p>'), save)
+    typed(wrapper, '<p>one</p>')
+    await vi.advanceTimersByTimeAsync(1000)
+    typed(wrapper, '<p>two</p>')
+    await vi.advanceTimersByTimeAsync(1000)
+    expect(save).toHaveBeenLastCalledWith({ note: '<p>two</p>' }, { on: { library: 1, item: answer } })
+  })
+
+  it('says a note left behind was not saved, having no pane to say it in', async () => {
+    const wrapper = pane(note('<p>a</p>'), vi.fn().mockRejectedValue(new Error('offline')))
+    typed(wrapper, '<p>left</p>')
+    wrapper.unmount()
+    await flushPromises()
+    expect(useToastStore().toasts.map((toast) => toast.message)).toEqual(['Not saved.'])
+  })
+
+  it('writes what is waiting when asked to, and not once it is gone', async () => {
+    const save = vi.fn().mockResolvedValue(null)
+    const wrapper = pane(note('<p>a</p>'), save)
+    typed(wrapper, '<p>b</p>')
+    await writeEdits()
+    expect(save).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+    await writeEdits()
+    expect(save).toHaveBeenCalledTimes(1)
   })
 })

@@ -64,6 +64,51 @@ test('what is typed in a note is saved as the desktop writes it, and is there af
   await expect(page.locator('.note-editor .ProseMirror strong')).toHaveText('bold')
 })
 
+test('a note left at once is saved to itself, and the next one is left alone', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'a phone shows the list and the note one at a time')
+  await seedNote('<p>Leaving first</p>')
+  await seedNote('<p>Arriving second</p>')
+  await signIn(page)
+  await openItem(page, 'Leaving first')
+
+  await page.locator('.note-editor .ProseMirror').click()
+  await page.keyboard.press('End')
+  await page.keyboard.type(' typed')
+  const saved = page.waitForResponse((response) => response.request().method() === 'PATCH')
+  await openItem(page, 'Arriving second')
+  await saved
+
+  expect((await stored('Leaving first')).note).toContain('Leaving first typed')
+  expect((await stored('Arriving second')).note).toBe('<p>Arriving second</p>')
+})
+
+test('text typed over a change somebody else made meanwhile is a conflict', async ({ page }, testInfo) => {
+  const marker = `Together ${testInfo.project.name}`
+  await seedNote(`<p>${marker}</p>`)
+  await signIn(page)
+  await openItem(page, marker)
+  await page.locator('.note-editor .ProseMirror').click()
+  await page.keyboard.press('End')
+  await page.keyboard.type(' mine')
+
+  const { key, version } = await stored(marker)
+  const theirs = `<p>${marker}</p><p>theirs</p>`
+  const written = await fetch(`${state().baseURL}/users/1/items/${key}`, {
+    method: 'PATCH',
+    headers: { ...headers(), 'If-Unmodified-Since-Version': String(version) },
+    body: JSON.stringify({ note: theirs }),
+  })
+  expect(written.status).toBe(204)
+  // Typing on, past the moment the live feed brings their version in.
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.type(' on')
+    await page.waitForTimeout(300)
+  }
+
+  await expect(page.locator('.conflict')).toBeVisible()
+  expect((await stored(marker)).note).toBe(theirs)
+})
+
 /** Brings up the tools: by selecting the line with a mouse, over which they
  *  float; by putting the cursor in the text on a phone, where they dock. */
 async function showTools(page: Page, project: string): Promise<void> {
