@@ -6,11 +6,12 @@ so migrations always target the same database the application uses.
 
 import asyncio
 from logging.config import fileConfig
+from typing import Any
 
 from alembic import context
-from sqlalchemy import pool
+from sqlalchemy import event, pool
 from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import async_engine_from_config
+from sqlalchemy.ext.asyncio import AsyncEngine, async_engine_from_config
 
 from altero.db import Base
 from altero.models import *  # noqa: F403  (import models so autogenerate sees them)
@@ -68,7 +69,27 @@ def run_migrations_offline() -> None:
         context.run_migrations()
 
 
+def _begin_explicitly(engine: AsyncEngine) -> None:
+    """Have SQLite hold a migration's schema changes in its transaction.
+
+    Python's driver begins a transaction only at the first change to a row, so
+    every ``ALTER TABLE`` before that was committed at once. A migration cut
+    short -- a container stopped while it ran -- then left half its columns
+    behind and could not be run again: ``duplicate column name``, on every
+    start from then on.
+    """
+
+    @event.listens_for(engine.sync_engine, "connect")
+    def _leave_transactions_alone(connection: Any, _record: Any) -> None:
+        connection.isolation_level = None
+
+    @event.listens_for(engine.sync_engine, "begin")
+    def _begin(connection: Connection) -> None:
+        connection.exec_driver_sql("BEGIN")
+
+
 def do_run_migrations(connection: Connection) -> None:
+    sqlite = connection.dialect.name == "sqlite"
     # Batch mode lets SQLite emulate the ALTER TABLE statements it lacks.
     context.configure(
         connection=connection,
@@ -76,6 +97,10 @@ def do_run_migrations(connection: Connection) -> None:
         render_as_batch=True,
         include_name=include_name,
         include_object=include_object,
+        # Alembic takes SQLite for a backend that cannot do this. Each migration
+        # is kept once it is complete, so a run cut short goes on from there.
+        transactional_ddl=True if sqlite else None,
+        transaction_per_migration=sqlite,
     )
 
     with context.begin_transaction():
@@ -88,6 +113,8 @@ async def run_async_migrations() -> None:
         prefix="sqlalchemy.",
         poolclass=pool.NullPool,
     )
+    if connectable.dialect.name == "sqlite":
+        _begin_explicitly(connectable)
 
     async with connectable.connect() as connection:
         await connection.run_sync(do_run_migrations)

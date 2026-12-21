@@ -22,6 +22,7 @@ gained a capability worth naming.
 - Keep the search of a shared collection out of the text of files the link withholds.
 - Ignore private tags and dates in the listing of a published item's children, as in My Publications itself.
 - Limit the confirmation mail open registration sends, and keep names in it on one line of 255 characters.
+- Resume an SQLite upgrade that was interrupted, instead of failing on every start from then on.
 
 ## [1.0.0-rc.6] — 2026-12-15
 
