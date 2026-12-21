@@ -16,6 +16,7 @@ gained a capability worth naming.
 - Keep a group private when its settings are changed twice at once; it could end up readable by anybody.
 - Withdraw a group administrator's unanswered invitations when they are removed, demoted or suspended.
 - Stop invitations by user id from revealing which username an id belongs to.
+- Read a note's text in one pass; one of nothing but `<` could hold up the server for minutes.
 
 ## [1.0.0-rc.6] — 2026-12-15
 

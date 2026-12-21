@@ -18,7 +18,6 @@ or refuse it; here it is checked for well-formedness once and then passed
 through unchanged.
 """
 
-import re
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -31,6 +30,7 @@ import esjson as json
 from altero.errors import InvalidInputError
 from altero.itemschema import get_schema
 from altero.itemschema.registry import DEFAULT_LOCALE
+from altero.markup import strip_tags
 from altero.models import Library, LibraryType
 
 #: Namespaces an Atom document from this API uses.
@@ -503,7 +503,7 @@ def _entry_title(data: Mapping[str, Any]) -> str:
     if title := data.get("title"):
         return str(title)
     if note := data.get("note"):
-        text = re.sub(r"<[^>]+>", " ", str(note))
+        text = strip_tags(str(note), " ")
         text = " ".join(text.split())
         return text[:_NOTE_TITLE_LENGTH]
     return ""

@@ -28,6 +28,7 @@ from altero.errors import (
 )
 from altero.itemschema import get_schema
 from altero.keys import coerce_key, is_valid_key
+from altero.markup import strip_tags
 from altero.models import (
     Collection,
     CollectionItem,
@@ -243,7 +244,7 @@ def _check_field_lengths(fields: dict[str, str], label: str | None) -> None:
             continue
         if name == "note":
             if len(value) > MAX_NOTE_LENGTH:
-                text = " ".join(re.sub(r"<[^>]+>", "", value).split())
+                text = " ".join(strip_tags(value).split())
                 excerpt = (text or " ".join(value.split()))[:_NOTE_EXCERPT_LENGTH]
                 raise ValueTooLongError(f"Note '{excerpt}...' too long{_for_item(label)}")
         elif len(value.encode()) > MAX_FIELD_LENGTH:

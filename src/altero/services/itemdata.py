@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 
 from altero.itemschema import get_schema
+from altero.markup import strip_tags
 from altero.models import ItemCreator
 
 #: Upstream's ``Zotero_Date`` expressions, which read a date the way the
@@ -63,7 +64,7 @@ def derive_sort_title(item_type: str, fields: dict[str, str]) -> str:
     if item_type == "note":
         # A note has no title; Zotero shows the start of its content instead.
         note = fields.get("note", "")
-        return re.sub(r"<[^>]+>", "", note).strip()[:500]
+        return strip_tags(note).strip()[:500]
 
     field = title_field_for(item_type)
     return fields.get(field, "") if field else ""
