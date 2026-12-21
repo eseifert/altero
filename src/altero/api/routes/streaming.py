@@ -59,6 +59,11 @@ router = APIRouter(tags=["streaming"])
 #: altero has one application, so it gets a path under it.
 STREAM_PATH = "/stream"
 
+#: The longest message read. Anybody may open this socket, and a message takes
+#: many times its size once parsed; one naming every subscription allowed, each
+#: with a key, is under half of this.
+MAX_MESSAGE = 256 * 1024
+
 #: Close codes, as the documentation lists them. 4409 ("no such subscription")
 #: is documented and deliberately never sent -- see `Connection.delete`.
 INVALID_KEY = 4403
@@ -256,9 +261,13 @@ class Connection:
 
     async def handle(self, message: str) -> None:
         """Act on one message from the client."""
+        if len(message) > MAX_MESSAGE:
+            await self.close(INVALID_MESSAGE, "Message too long")
+            return
+
         try:
             payload = json.loads(message)
-        except json.JSONDecodeError:
+        except json.JSONDecodeError, RecursionError:
             await self.close(INVALID_MESSAGE, "Invalid message")
             return
 

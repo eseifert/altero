@@ -23,6 +23,7 @@ from altero.api.routes import streaming as streaming_route
 from altero.api.routes.streaming import (
     INVALID_KEY,
     INVALID_MESSAGE,
+    MAX_MESSAGE,
     MAX_SUBSCRIPTIONS,
     STREAM_PATH,
     TOO_MANY_CONNECTIONS,
@@ -301,6 +302,26 @@ class TestSubscriptions:
         with http.websocket_connect(STREAM_PATH) as socket:
             receive(socket)
             socket.send_text("not json at all")
+            with pytest.raises(WebSocketDisconnect) as closed:
+                socket.receive_text()
+
+        assert closed.value.code == INVALID_MESSAGE
+
+    @pytest.mark.parametrize(
+        "message",
+        [
+            # Within a few bytes of valid, and many times its size once parsed.
+            '{"action": "createSubscriptions", "subscriptions": []}' + " " * MAX_MESSAGE,
+            "[" * 100_000,
+        ],
+        ids=["long", "deep"],
+    )
+    async def test_a_message_too_costly_to_read_closes_the_connection(
+        self, account, http: TestClient, message: str
+    ) -> None:
+        with http.websocket_connect(STREAM_PATH) as socket:
+            receive(socket)
+            socket.send_text(message)
             with pytest.raises(WebSocketDisconnect) as closed:
                 socket.receive_text()
 

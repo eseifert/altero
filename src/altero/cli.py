@@ -49,6 +49,9 @@ def _serve(settings: Settings) -> None:
         # changes it knows nothing about. Uvicorn would otherwise take
         # WEB_CONCURRENCY from the environment, as platforms often set it.
         workers=1,
+        # What a streaming client says is a list of topics. Uvicorn would hold
+        # 16 MiB of it, from anybody, before the application sees any.
+        ws_max_size=1024 * 1024,
         # Left to uvicorn rather than parsing the header here, so that one
         # notion of "the caller's address" serves the rate limiter and the
         # record of where a key was used. Nothing is believed unless a proxy

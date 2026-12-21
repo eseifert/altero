@@ -11,6 +11,7 @@ gained a capability worth naming.
 - Show a conflict when somebody else changes a note while you type in it, instead of overwriting their change.
 - Export long titles to BibTeX and BibLaTeX in one pass, instead of holding up the server for minutes; write small capitals.
 - Refuse JSON bodies of too many values, and more than 64 KiB before sign-in: a few kilobytes could freeze the server.
+- Close a streaming connection that sends a message longer than 256 KiB, which anybody could use to hold up the server.
 
 ## [1.0.0-rc.6] — 2026-12-15
 
