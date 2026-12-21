@@ -1,6 +1,7 @@
 """CSL JSON, bibliographies and citations."""
 
 import asyncio
+import time
 from typing import Any
 
 import httpx2
@@ -806,6 +807,29 @@ class TestExportFormats:
             "  url = {https://example.org/a_b%20c}\n"
             "}\n"
         )
+
+    @pytest.mark.parametrize("biblatex", [False, True])
+    @pytest.mark.parametrize("pattern", ["aé", "a", "<i>", "<i><b>", "{", "}", "{}"])
+    def test_a_long_title_is_written_in_one_pass(self, pattern: str, biblatex: bool) -> None:
+        """A title is anybody's to write, and any reader exports it. Half of
+        what a field holds took from ten seconds to minutes, all of it holding
+        up every other request; read once, it takes a fraction of one."""
+        entry = {"id": "1/AAAA2345", "type": "book", "title": pattern * (30_000 // len(pattern))}
+
+        started = time.process_time()
+        bibtex([entry], biblatex=biblatex)
+
+        assert time.process_time() - started < 5
+
+    @pytest.mark.parametrize("biblatex", [False, True])
+    def test_small_capitals_are_closed_by_their_own_tag(self, biblatex: bool) -> None:
+        entry = {
+            "id": "1/AAAA2345",
+            "type": "book",
+            "title": 'in <span style="small-caps">bce</span> times',
+        }
+
+        assert "in \\textsc{bce} times" in bibtex([entry], biblatex=biblatex)
 
     @pytest.mark.parametrize("biblatex", [False, True])
     def test_a_value_cannot_end_its_field(self, biblatex: bool) -> None:

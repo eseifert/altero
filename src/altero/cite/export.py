@@ -301,11 +301,9 @@ _LATEX = {
 _LATEX_MAPPED = re.compile(r"[|<>~^\\{}]")
 _LATEX_PREFIXED = re.compile(r"([#$%&_])")
 
-#: An escaped opening brace and the next escaped closing one after it, which
-#: need no invisible partners. ``.`` as JavaScript reads it.
-_PAIRED = re.compile(
-    r"\\vphantom\{\\\}\}((?:[^\n\r\u2028\u2029](?!\\vphantom\{\\\}\}))*)\\vphantom\{\\\{\}"
-)
+#: A brace, or a character ``.`` does not match in JavaScript, which no pair of
+#: braces reaches across.
+_BRACE_OR_BREAK = re.compile("[{}\n\r\u2028\u2029]")
 
 #: Fields BibTeX.js protects capitals in; BibLaTeX.js protects them in all.
 _CASE_PROTECTED = frozenset({"title", "type", "shorttitle", "booktitle", "series"})
@@ -326,16 +324,47 @@ _MARKUP = (
 )
 
 
+def _paired_braces(value: str) -> set[int]:
+    """Return where the braces of ``value`` stand that have a partner on their line.
+
+    Of more closing braces in a row than are open, the last ones are taken, as
+    BibTeX.js's greedy expression takes them. In one pass: a title is anybody's
+    to write, and looking for each pair from the start took minutes on a long
+    one, with every other request waiting.
+    """
+    paired: set[int] = set()
+    opened: list[int] = []
+    closed: list[int] = []
+
+    def settle() -> None:
+        count = min(len(opened), len(closed))
+        if count:
+            paired.update(opened[-count:], closed[-count:])
+            del opened[-count:]
+        closed.clear()
+
+    for match in _BRACE_OR_BREAK.finditer(value):
+        if match.group() == "}":
+            closed.append(match.start())
+            continue
+        settle()
+        if match.group() == "{":
+            opened.append(match.start())
+        else:
+            opened.clear()
+    settle()
+    return paired
+
+
 def _escape_latex(value: str) -> str:
     """Escape what LaTeX would read as markup, as BibTeX.js does."""
-    value = _LATEX_PREFIXED.sub(
-        r"\\\1", _LATEX_MAPPED.sub(lambda match: _LATEX[match.group()], value)
-    )
-    # From the start each time, as an inner pair taken out can make an outer
-    # one; matched inner with inner and outer with outer.
-    while paired := _PAIRED.search(value):
-        value = value[: paired.start()] + paired.group(1) + value[paired.end() :]
-    return value
+    paired = _paired_braces(value)
+
+    def written(match: re.Match[str]) -> str:
+        character = match.group()
+        return f"\\{character}" if match.start() in paired else _LATEX[character]
+
+    return _LATEX_PREFIXED.sub(r"\\\1", _LATEX_MAPPED.sub(written, value))
 
 
 def _character_class(points: list[int]) -> str:
@@ -366,31 +395,80 @@ def _letters() -> tuple[str, str]:
 
 
 @cache
-def _capitals(biblatex: bool) -> re.Pattern[str]:
-    """The words whose capitals each translator protects with braces.
+def _words(biblatex: bool) -> tuple[re.Pattern[str], re.Pattern[str]]:
+    """A run of what each translator reads as a word's characters, and a capital."""
+    letter, upper = _letters()
+    return re.compile(f"[{letter}]+" if biblatex else f"[{letter}0-9]+"), re.compile(f"[{upper}]")
+
+
+def _is_boundary(value: str, index: int) -> bool:
+    """Whether JavaScript's ``\\b``, which knows ASCII alone, matches at ``index``."""
+    before, after = value[index - 1 : index], value[index : index + 1]
+    return (before.isascii() and (before.isalnum() or before == "_")) != (
+        after.isascii() and (after.isalnum() or after == "_")
+    )
+
+
+def _protect_capitals(value: str, *, biblatex: bool) -> str:
+    """Brace the words whose capitals each translator protects.
 
     BibTeX.js: every word holding a capital, except a first word capitalised
     only at its start. BibLaTeX.js: words with a capital after their first
-    letter. ``\\b`` is ASCII's in JavaScript, which ``re.ASCII`` keeps.
+    letter. A word begins at a ``\\b``, which can stand inside a run of letters
+    beside an accented one, and lasts to the end of the run. Each run is read
+    once, where the translators' expressions try every place in it.
     """
-    letter, upper = _letters()
-    if biblatex:
-        return re.compile(f"\\b[{letter}]+[{upper}][{letter}]*", re.ASCII)
-    word = f"[{letter}0-9]"
-    return re.compile(f"(.)\\b({word}*[{upper}]{word}*)|^({word}+[{upper}]{word}*)", re.ASCII)
+    runs, capital = _words(biblatex)
+    written: list[str] = []
+    done = 0
+    for run in runs.finditer(value):
+        start, end = run.span()
+        capitals = [match.start() for match in capital.finditer(value, start, end)]
+        if not capitals:
+            continue
+        # The first place a word may begin, and the first a capital counts at.
+        begins = (index for index in range(start, end) if _is_boundary(value, index))
+        if biblatex:
+            begin = next(begins, end)
+            held = capitals[-1] > begin
+        elif start == 0:
+            begin = 1 if end > 1 and _is_boundary(value, 1) else 0
+            held = capitals[-1] >= 1
+        else:
+            begin = next((index for index in begins if value[index - 1] != "\n"), end)
+            held = capitals[-1] >= begin
+        if held:
+            written += [value[done:begin], "{", value[begin:end], "}"]
+            done = end
+    return "".join([*written, value[done:]])
 
 
 def _markup(value: str, *, biblatex: bool) -> str:
-    """Write Zotero's rich text, escaped already, as TeX."""
+    """Write Zotero's rich text, escaped already, as TeX.
+
+    A tag reaches to the next closing one on its line, around at least one
+    character. What was found is kept while it lies ahead, so that a value of
+    nothing but opening tags is not searched to its end for each of them.
+    """
     for tag, opening, closing in _MARKUP:
-        start = f"\\{{\\\\textless\\}}{tag}\\{{\\\\textgreater\\}}"
-        end = f"\\{{\\\\textless\\}}/{tag.partition('\\\\s')[0]}\\{{\\\\textgreater\\}}"
-        inside = f"(?:(?!{end}).)+" if biblatex else ".+?"
-        value = re.sub(
-            f"{start}({inside}){end}",
-            lambda match, opening=opening, closing=closing: opening + match.group(1) + closing,
-            value,
-        )
+        start = re.compile(f"\\{{\\\\textless\\}}{tag}\\{{\\\\textgreater\\}}")
+        end = f"{{\\textless}}/{tag.partition('\\s')[0]}{{\\textgreater}}"
+        written: list[str] = []
+        done = position = 0
+        closes = breaks = -1
+        while found := start.search(value, position):
+            inside = found.end()
+            first = inside if biblatex else inside + 1
+            if closes < first and (closes := value.find(end, first)) < 0:
+                break
+            if breaks < inside and (breaks := value.find("\n", inside)) < 0:
+                breaks = len(value)
+            if closes == inside or breaks < closes:
+                position = found.start() + 1
+                continue
+            written += [value[done : found.start()], opening, value[inside:closes], closing]
+            done = position = closes + len(end)
+        value = "".join([*written, value[done:]])
     return value
 
 
@@ -410,9 +488,9 @@ def _latex(
         value = _escape_latex(value)
     if cased and biblatex:
         if field != "pages":
-            value = _capitals(True).sub(r"{\g<0>}", value)
+            value = _protect_capitals(value, biblatex=True)
     elif cased and field in _CASE_PROTECTED:
-        value = _capitals(False).sub(r"\1{\2\3}", value)
+        value = _protect_capitals(value, biblatex=False)
     return _markup(value, biblatex=biblatex)
 
 
