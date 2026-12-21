@@ -326,6 +326,37 @@ class TestAnUploadedArchiveIsBounded:
         with pytest.raises(InvalidInputError, match="manifest is too large"):
             transfer.read_manifest(archive)
 
+    async def test_an_archive_of_too_many_entries_is_refused_before_they_are_read(
+        self, session: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Each empty entry is a hundred bytes of archive and an object in memory."""
+        archive = await self.exported(session, tmp_path)
+        size = transfer._directory_size(archive)
+        transfer.read_manifest(archive, directory_limit=size)
+
+        def read(*_args: object) -> None:
+            raise AssertionError("the entries were read")
+
+        monkeypatch.setattr(transfer.zipfile, "ZipFile", read)
+        with pytest.raises(RequestTooLargeError, match="too many files"):
+            transfer.read_manifest(archive, directory_limit=size - 1)
+
+    async def test_text_is_written_as_it_is(self, session: AsyncSession, tmp_path: Path) -> None:
+        """Escaped, a Chinese text took twice its size, up to the restore's limit."""
+        await make_user(session, user_id=7, username="reader")
+        library = await get_library(session, LibraryType.USER, 7)
+        await make_item(session, library, key="CHIN2345", fields={"title": "紅樓夢"})
+        archive = await transfer.export_library(
+            session,
+            library_type=LibraryType.USER,
+            owner_id=7,
+            storage_root=tmp_path / "storage",
+            destination=tmp_path / "chinese.zip",
+        )
+
+        with zipfile.ZipFile(archive) as bundle:
+            assert "紅樓夢".encode() in bundle.read("items.json")
+
     async def test_an_archive_that_expands_too_far_is_refused(
         self,
         session: AsyncSession,

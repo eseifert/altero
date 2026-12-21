@@ -98,6 +98,10 @@ EXPANSION_RATIO = 100
 #: all of them together may expand beyond that ratio.
 EXPANSION_FLOOR = 1024 * 1024
 
+#: The most the list of an uploaded archive's entries may take. An entry an
+#: export writes takes 85 bytes of it, so this is some 700,000 files.
+DIRECTORY_LIMIT = 64 * 1024 * 1024
+
 #: What reading an archive's entry raises when its bytes are not what its
 #: directory promised: a bad checksum, a broken stream, a cipher.
 _DAMAGED = (zipfile.BadZipFile, zlib.error, EOFError, RuntimeError, NotImplementedError)
@@ -139,7 +143,10 @@ async def export_library(
     await storelayout.ensure_current(session, storage_root)
     # Own the snapshot transaction so it ends once the archive is built,
     # before a browser starts a potentially slow download. Reusing the caller's
-    # transaction would hold it for the whole response lifetime.
+    # transaction would hold it for the whole response lifetime. The caller's
+    # connection is given back first: exports that each held one while waiting
+    # for a second could all wait for one another.
+    await session.commit()
     async with AsyncSession(session.bind, expire_on_commit=False) as snapshot:
         return await _export_snapshot(
             snapshot,
@@ -412,7 +419,9 @@ def _write_archive(
     with zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as bundle:
         bundle.writestr(MANIFEST, json.dumps(manifest, indent=2))
         for name, document in documents.items():
-            bundle.writestr(name, json.dumps(document, indent=2))
+            # As UTF-8: escaped, a text in Chinese or Greek took twice its size,
+            # and a library's own archive could pass the limit for restoring it.
+            bundle.writestr(name, json.dumps(document, indent=2, ensure_ascii=False))
         for digest, path in present:
             try:
                 bundle.write(path, f"{FILE_PREFIX}{digest}", compress_type=zipfile.ZIP_STORED)
@@ -423,18 +432,23 @@ def _write_archive(
                 continue
 
 
-def read_manifest(archive: Path) -> dict[str, Any]:
+def read_manifest(archive: Path, *, directory_limit: int | None = None) -> dict[str, Any]:
     """Return what an archive says it holds, without restoring any of it.
 
     Separate from the restore so a caller can say what is about to happen --
     which library, how many items, how many files -- before anything is
     written. The checks live here too, so an archive this altero cannot read is
     refused by the reading rather than partway through the writing.
+
+    ``directory_limit`` holds the list of the archive's entries to that many
+    bytes: it is read whole, and every entry in it is an object.
     """
     if not archive.is_file():
         raise NotFoundError(f"No archive at {archive}")
 
     try:
+        if directory_limit is not None and _directory_size(archive) > directory_limit:
+            raise RequestTooLargeError("That archive holds too many files")
         with zipfile.ZipFile(archive) as bundle:
             # The size the entry declares is the most zipfile will inflate of
             # it, so it can be judged before anything is read.
@@ -460,6 +474,19 @@ def read_manifest(archive: Path) -> dict[str, Any]:
             raise InvalidInputError(f"That archive holds a file with an impossible name: {entry}")
 
     return manifest
+
+
+def _directory_size(archive: Path) -> int:
+    """Return how long the list of ``archive``'s entries says it is.
+
+    Read from the record at the end of the file as zipfile reads it, which goes
+    by the same number, and before it reads the list.
+    """
+    with archive.open("rb") as file:
+        end = zipfile._EndRecData(file)  # ty: ignore[missing-attribute]
+    if end is None:
+        raise zipfile.BadZipFile("File is not a zip file")
+    return end[5]
 
 
 async def is_empty(session: AsyncSession, library: Library) -> bool:
@@ -593,12 +620,15 @@ async def _restore(
     stored: dict[str, int],
 ) -> Library:
     """:func:`import_library`, recording in ``stored`` the files it brings into the store."""
-    manifest = read_manifest(archive)
+    limited = file_limit is not None
+    manifest = await asyncio.to_thread(
+        read_manifest, archive, directory_limit=DIRECTORY_LIMIT if limited else None
+    )
     await storelayout.ensure_current(session, storage_root)
 
-    with zipfile.ZipFile(archive) as bundle:
+    with await asyncio.to_thread(zipfile.ZipFile, archive) as bundle:
         if file_limit is not None:
-            _check_expansion(bundle)
+            await asyncio.to_thread(_check_expansion, bundle)
             declared = (entry for entry in bundle.infolist() if entry.filename in DOCUMENTS)
             if sum(entry.file_size for entry in declared) > documents_limit:
                 raise RequestTooLargeError("The archive's documents are too large together")

@@ -287,7 +287,9 @@ async def create_group(
     access.require_change_structure()
 
     owner = await auth.get_user(session, api_key.user_id)
-    library, group = await groups.create_group(session, owner=owner, payload=await _body(request))
+    await session.commit()  # a slow body must not hold the connection
+    payload = await _body(request)
+    library, group = await groups.create_group(session, owner=owner, payload=payload)
     await session.commit()
 
     return JSONResponse(
@@ -337,6 +339,7 @@ async def _write_group(
     client that has not noticed the change is showing the old one.
     """
     actor = await _admin(session, library, api_key)
+    await session.commit()  # a slow body must not hold the connection
     payload = await _body(request)
 
     library = await writes.lock_library(session, library)
@@ -416,6 +419,7 @@ async def invite_group_user(
     returning the invitation would say that it does, and whose name an id is.
     """
     inviter = await _admin(session, library, api_key)
+    await session.commit()  # a slow body must not hold the connection
     payload = await read_json(request)
     if not isinstance(payload, dict):
         raise InvalidInputError("Uploaded data must be a JSON object")
@@ -487,6 +491,7 @@ async def set_group_user_role(
 ) -> Response:
     """Change what one member may do. Administrators only."""
     await _admin(session, library, api_key)
+    await session.commit()  # a slow body must not hold the connection
     payload = await read_json(request)
     if not isinstance(payload, dict) or not {"role", "permission"} & set(payload):
         raise InvalidInputError("'role' or 'permission' is required")

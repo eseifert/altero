@@ -1342,6 +1342,9 @@ async def merge_items(
 
     # Every PDF parsed and file hashed before the lock, which on SQLite holds
     # every other writer in the instance for as long as it is held.
+    # Without the connection this session holds: requests that each held one and
+    # waited for a second waited for one another.
+    await session.commit()
     async with request.app.state.database.session_factory() as ahead:
         files = await merge_service.read_files_ahead(
             ahead,

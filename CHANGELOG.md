@@ -28,6 +28,9 @@ gained a capability worth naming.
 - Never give the id of a deleted account or group to the next one.
 - Register several people at the same moment without failing one of them with a 500.
 - Add `altero user reset-factors` for somebody who has lost their authenticator app and email.
+- Refuse a restored archive listing more than 64 MiB of files, and read the list without holding up others.
+- Write library archives as UTF-8, so one with much Chinese or Greek text is not refused when restored.
+- Hold no database connection while a request body arrives or an archive is written; a few could block the server.
 
 ## [1.0.0-rc.6] — 2026-12-15
 

@@ -17,6 +17,7 @@ naming ``user/2`` would otherwise be restored over user 2's library by anyone
 who could upload it.
 """
 
+import asyncio
 import logging
 import shutil
 import tempfile
@@ -145,6 +146,9 @@ async def restore_archive(
     """
     library = await _library_or_404(session, library_id)
     await _may_import(session, library, user)
+    # An archive arrives as slowly as its sender likes, and there are only so
+    # many connections to hold while it does.
+    await session.commit()
 
     workspace = Path(tempfile.mkdtemp(prefix="altero-import-"))
     try:
@@ -163,7 +167,10 @@ async def restore_archive(
                 while chunk := await archive.read(CHUNK):
                     sink.write(chunk)
 
-        manifest = transfer.read_manifest(uploaded)
+        # In a thread, as an archive's directory is as long as its maker likes.
+        manifest = await asyncio.to_thread(
+            transfer.read_manifest, uploaded, directory_limit=transfer.DIRECTORY_LIMIT
+        )
         try:
             restored = await transfer.import_library(
                 session,
