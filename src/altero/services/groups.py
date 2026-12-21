@@ -101,13 +101,21 @@ _DEFAULTS = {
 
 
 async def get_group(session: AsyncSession, library: Library) -> Group:
-    """Return the metadata of a group library.
+    """Return the metadata of a group library, as the database has it now.
+
+    Read afresh even where this session holds the row already: a write asks
+    again once it has the library's lock, and changing what was read before it
+    would undo part of what another administrator just set.
 
     Raises:
         NotFoundError: The library is a group with no metadata row, which a
             correctly provisioned instance does not have.
     """
-    group = await session.scalar(select(Group).where(Group.library_id == library.id))
+    group = await session.scalar(
+        select(Group)
+        .where(Group.library_id == library.id)
+        .execution_options(populate_existing=True)
+    )
     if group is None:
         raise NotFoundError("Group not found")
     return group

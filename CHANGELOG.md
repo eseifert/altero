@@ -13,6 +13,7 @@ gained a capability worth naming.
 - Refuse JSON bodies of too many values, and more than 64 KiB before sign-in: a few kilobytes could freeze the server.
 - Close a streaming connection that sends a message longer than 256 KiB, which anybody could use to hold up the server.
 - End unused password-reset links when the password or address of the account changes.
+- Keep a group private when its settings are changed twice at once; it could end up readable by anybody.
 
 ## [1.0.0-rc.6] — 2026-12-15
 

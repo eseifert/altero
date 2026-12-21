@@ -12,11 +12,11 @@ from datetime import UTC, datetime, timedelta
 import httpx2
 import pytest
 from fastapi import FastAPI
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import Invitation, Library, RegistrationBudget, User
-from altero.services import admin, invitations, passwords, webauth
+from altero.models import Group, Invitation, Library, RegistrationBudget, User
+from altero.services import admin, invitations, passwords, webauth, writes
 from altero.settings import Settings
 from tests import factories
 
@@ -213,6 +213,38 @@ class TestGroups:
 
         assert response.json()["libraryEditing"] == "admins"
         assert response.json()["type"] == "PublicOpen"
+
+    async def test_a_change_does_not_undo_one_made_while_it_waited(
+        self,
+        app: FastAPI,
+        ada: httpx2.AsyncClient,
+        session: AsyncSession,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Worked out from the group as it was before the lock, a new
+        description left a group just made private readable by anybody."""
+        created = (await ada.post("/web/groups", json={"name": "Engine"}, headers=csrf(ada))).json()
+        where = f"/web/groups/{created['id']}"
+        opened = {"type": "PublicOpen", "libraryReading": "all"}
+        assert (await ada.patch(where, json=opened, headers=csrf(ada))).status_code == 200
+        lock_library = writes.lock_library
+
+        async def after_somebody_else(request: AsyncSession, library: Library) -> Library:
+            async with app.state.database.session_factory() as other:
+                await other.execute(
+                    update(Group).where(Group.library_id == library.id).values(type="Private")
+                )
+                await other.execute(
+                    update(Library).where(Library.id == library.id).values(public=False)
+                )
+                await other.commit()
+            return await lock_library(request, library)
+
+        monkeypatch.setattr(writes, "lock_library", after_somebody_else)
+        response = await ada.patch(where, json={"description": "New"}, headers=csrf(ada))
+
+        assert response.json()["type"] == "Private"
+        assert not await session.scalar(select(Library.public).where(Library.id == created["id"]))
 
     async def test_a_group_you_are_not_in_is_not_found(
         self, ada: httpx2.AsyncClient, session: AsyncSession

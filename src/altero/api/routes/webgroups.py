@@ -345,10 +345,11 @@ async def update_group(
     _csrf: CsrfDep,
 ) -> Response:
     """Change a group's metadata. Administrators only."""
-    library, group = await _group(session, library_id)
+    library, _ = await _group(session, library_id)
     await groups.require_admin(session, library, user.id)
 
     library = await writes.lock_library(session, library)
+    group = await groups.get_group(session, library)
     await groups.update_group(session, library, group, body.payload(), actor=user, replace=False)
     await writes.bump_library_version(session, library)
     await session.commit()
@@ -451,7 +452,7 @@ async def transfer_group(
     A route of its own rather than a property of the metadata form, because it
     is not a setting: it is the one change the person making it cannot undo.
     """
-    library, group = await _group(session, library_id)
+    library, _ = await _group(session, library_id)
     await groups.require_owner(session, library, user.id)
 
     successor = body.get("userID")
@@ -459,6 +460,7 @@ async def transfer_group(
         raise InvalidInputError("A user id is required")
 
     library = await writes.lock_library(session, library)
+    group = await groups.get_group(session, library)
     await groups.update_group(
         session, library, group, {"owner": successor}, actor=user, replace=False
     )
