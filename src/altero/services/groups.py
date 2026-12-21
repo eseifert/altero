@@ -39,7 +39,7 @@ from altero.models import (
     User,
     WriteToken,
 )
-from altero.services import shares, streaming
+from altero.services import shares, streaming, usedids
 
 #: What a group may be. Zotero's own three: private, and two public kinds that
 #: differ in whether anyone may join or must be invited.
@@ -468,7 +468,7 @@ async def _next_group_id(session: AsyncSession) -> int:
     highest = await session.scalar(
         select(func.max(Library.owner_id)).where(Library.type == LibraryType.GROUP)
     )
-    return (highest or 0) + 1
+    return max(highest or 0, await usedids.highest(session, "group")) + 1
 
 
 async def create_group(
@@ -606,6 +606,7 @@ async def delete_group(session: AsyncSession, library: Library) -> None:
     members = [member.user_id for _, member in await list_members(session, library)]
     await session.execute(delete(GroupMember).where(GroupMember.library_id == library.id))
     await session.execute(delete(Group).where(Group.library_id == library.id))
+    await usedids.remember(session, "group", library.owner_id)
     await session.execute(delete(Library).where(Library.id == library.id))
 
     for user_id in members:

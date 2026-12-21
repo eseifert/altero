@@ -340,11 +340,8 @@ async def create_account(
         raise InvalidInputError("That email address is already registered")
 
     user = await admin.create_user(
-        session, username=username, display_name=display_name or username
+        session, username=username, display_name=display_name or username, email=address
     )
-    if address:
-        user.email = address
-        await session.commit()
 
     await webauth.set_password(session, user, body.password, policy=policy)
     if body.administrator:

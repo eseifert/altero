@@ -1,15 +1,26 @@
 """Provisioning users, libraries and API keys."""
 
+from datetime import datetime
+
 import pytest
 from fastapi import FastAPI
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from altero.db import Base
 from altero.errors import InvalidInputError, NotFoundError
 from altero.keys import API_KEY_ALPHABET, API_KEY_LENGTH, generate_api_key
-from altero.models import Library, LibraryType
-from altero.services import admin, login, writes
+from altero.models import (
+    CollectionShare,
+    EmailFactor,
+    Library,
+    LibraryType,
+    PasswordReset,
+    User,
+)
+from altero.services import admin, groups, login, writes
 from altero.services.auth import get_library
+from tests.factories import make_collection
 
 
 class TestApiKeyGeneration:
@@ -49,6 +60,97 @@ class TestUsers:
 
         with pytest.raises(InvalidInputError, match="already exists"):
             await admin.create_user(session, username="octocat")
+
+    async def test_an_id_taken_meanwhile_is_not_the_end_of_it(
+        self, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Two people registering at once were given the same id, and one a 500."""
+        first = await admin.create_user(session, username="one")
+        next_user_id = admin._next_user_id
+        taken = first.id
+        given = [taken]
+
+        async def once_too_late(session: AsyncSession) -> int:
+            return given.pop() if given else await next_user_id(session)
+
+        monkeypatch.setattr(admin, "_next_user_id", once_too_late)
+        second = await admin.create_user(session, username="two", email="two@example.org")
+
+        assert not given
+        assert second.id == taken + 1
+        with pytest.raises(InvalidInputError, match="already registered"):
+            await admin.create_user(session, username="three", email="two@example.org")
+
+    async def test_a_deleted_id_is_never_given_out_again(self, session: AsyncSession) -> None:
+        """Whoever came next was taken for the account that had gone."""
+        owner = await admin.create_user(session, username="owner")
+        gone = await admin.create_user(session, username="gone")
+        used = gone.id
+        await admin.delete_user(session, gone)
+
+        assert (await admin.create_user(session, username="next")).id == used + 1
+
+        library = await admin.create_group(session, name="One", owner_username="owner")
+        used = library.owner_id
+        await groups.delete_group(session, library)
+        await session.commit()
+
+        again = await admin.create_group(session, name="Two", owner_username="owner")
+        assert again.owner_id == used + 1
+        assert owner.id
+
+    async def test_an_account_can_be_deleted_whatever_it_left_behind(
+        self, session: AsyncSession
+    ) -> None:
+        """An unused reset link was enough to fail it with a 500."""
+        await admin.create_user(session, username="owner")
+        user = await admin.create_user(session, username="gone")
+        library = await admin.create_group(session, name="Group", owner_username="owner")
+        await groups.add_member(session, library, user, role="admin")
+        collection = await make_collection(session, library, key="COLL2345", name="Shared")
+        later = datetime(2100, 1, 1)
+        session.add_all(
+            [
+                PasswordReset(token_hash="a", user_id=user.id, expires=later),
+                EmailFactor(user_id=user.id),
+                CollectionShare(
+                    library_id=library.id,
+                    collection_id=collection.id,
+                    created_by_user_id=user.id,
+                    token="b",
+                    created=datetime(2026, 1, 1),
+                ),
+            ]
+        )
+        await session.commit()
+
+        await admin.delete_user(session, user)
+
+        assert await session.scalar(select(User).where(User.username == "gone")) is None
+        assert await session.scalar(select(CollectionShare)) is None
+
+    def test_every_reference_to_an_account_is_one_deleting_it_knows(self) -> None:
+        """One added here needs deleting in ``delete_user``, or ``ondelete``."""
+        left_to_us = {
+            table.name
+            for table in Base.metadata.tables.values()
+            for key in table.foreign_keys
+            if key.target_fullname == "users.id" and key.ondelete is None
+        }
+
+        assert left_to_us == {
+            "api_keys",
+            "collection_shares",
+            "email_factors",
+            "email_verifications",
+            "group_members",
+            "groups",  # refused while the account owns one
+            "invitations",
+            "notifications",
+            "password_resets",
+            "totp_credentials",
+            "web_sessions",
+        }
 
     async def test_an_empty_username_is_rejected(self, session: AsyncSession) -> None:
         with pytest.raises(InvalidInputError):

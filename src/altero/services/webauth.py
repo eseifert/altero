@@ -192,10 +192,8 @@ async def register(
         raise InvalidInputError("That email address is already registered")
 
     user = await admin.create_user(
-        session, username=username, display_name=display_name or username
+        session, username=username, display_name=display_name or username, email=address
     )
-    user.email = address
-    await session.commit()
     await set_password(session, user, password, policy=password_policy)
     return user
 

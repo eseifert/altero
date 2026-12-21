@@ -9,7 +9,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from altero.db import UNICODE_LOWER
 from altero.errors import ForbiddenError, InvalidInputError
 from altero.models import Library, LibraryType, RegistrationRequest, RegistrationStatus, User
-from altero.services import passwords, registrationaccess, registrationlimits, registrations
+from altero.services import (
+    passwords,
+    registrationaccess,
+    registrationlimits,
+    registrations,
+    usedids,
+)
 from altero.services.emailverify import hash_token
 from altero.services.registrationpolicy import RegistrationPolicy
 
@@ -68,7 +74,7 @@ async def approve(
             raise InvalidInputError(registrations.UNAVAILABLE)
         highest = await session.scalar(select(func.max(User.id)))
         user = User(
-            id=(highest or 0) + 1,
+            id=max(highest or 0, await usedids.highest(session, "user")) + 1,
             username=record.username,
             display_name=record.display_name,
             email=address,

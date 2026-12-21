@@ -8,6 +8,7 @@ be set up by writing rows by hand.
 from datetime import UTC, datetime
 
 from sqlalchemy import delete, func, or_, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import InvalidInputError, NotFoundError
@@ -15,6 +16,8 @@ from altero.keys import generate_api_key
 from altero.models import (
     ApiKey,
     ApiKeyGroupAccess,
+    CollectionShare,
+    EmailFactor,
     EmailVerification,
     Group,
     GroupMember,
@@ -23,14 +26,18 @@ from altero.models import (
     LibraryType,
     LoginSession,
     Notification,
+    PasswordReset,
     TotpCredential,
     User,
     WebSession,
     WriteToken,
 )
 from altero.query import MAX_VERSION
-from altero.services import groups, streaming, websessions, writes
+from altero.services import groups, streaming, usedids, websessions, writes
 from altero.services.transfer import clear_library
+
+#: How often to try for an id that another registration keeps taking.
+CREATE_ATTEMPTS = 5
 
 
 async def _next_user_id(session: AsyncSession) -> int:
@@ -40,7 +47,7 @@ async def _next_user_id(session: AsyncSession) -> int:
     URLs and must survive a restore into an empty table.
     """
     highest = await session.scalar(select(func.max(User.id)))
-    return (highest or 0) + 1
+    return max(highest or 0, await usedids.highest(session, "user")) + 1
 
 
 async def _no_users_yet(session: AsyncSession) -> bool:
@@ -198,8 +205,17 @@ async def delete_user(session: AsyncSession, user: User) -> None:
     )
     await session.execute(delete(GroupMember).where(GroupMember.user_id == user.id))
 
+    await session.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
+    await session.execute(delete(EmailFactor).where(EmailFactor.user_id == user.id))
+    # Their links in libraries that stay: one is good only as long as whoever
+    # made it may share, which is no longer.
+    await session.execute(
+        delete(CollectionShare).where(CollectionShare.created_by_user_id == user.id)
+    )
+
     if library is not None:
         await session.execute(delete(Library).where(Library.id == library.id))
+    await usedids.remember(session, "user", user.id)
     await session.delete(user)
     await session.commit()
 
@@ -244,8 +260,37 @@ async def create_user(
     username: str,
     display_name: str = "",
     user_id: int | None = None,
+    email: str | None = None,
 ) -> User:
-    """Create a user and the personal library that belongs to them."""
+    """Create a user and the personal library that belongs to them.
+
+    Another account can take the name, the address or the next id between the
+    look and the write. What then collides is looked at again: a name or an
+    address in use is refused, and an id is simply the next one. Call before
+    anything else is written, as a collision rolls the session back.
+    """
+    for _ in range(CREATE_ATTEMPTS):
+        try:
+            return await _create_user(
+                session,
+                username=username,
+                display_name=display_name,
+                user_id=user_id,
+                email=email,
+            )
+        except IntegrityError:
+            await session.rollback()
+    raise InvalidInputError("That account could not be created; try again")
+
+
+async def _create_user(
+    session: AsyncSession,
+    *,
+    username: str,
+    display_name: str,
+    user_id: int | None,
+    email: str | None,
+) -> User:
     if not username:
         raise InvalidInputError("A username is required")
     if "@" in username:
@@ -263,11 +308,18 @@ async def create_user(
     )
     if existing is not None:
         raise InvalidInputError(f"A user named '{username}' already exists")
+    if email is not None and await session.scalar(
+        select(User.id).where(func.lower(User.email) == email)
+    ):
+        raise InvalidInputError("That email address is already registered")
+    if user_id is not None and await session.get(User, user_id) is not None:
+        raise InvalidInputError(f"A user with id {user_id} already exists")
 
     user = User(
         id=user_id if user_id is not None else await _next_user_id(session),
         username=username,
         display_name=display_name,
+        email=email,
         # The account that claims an instance administers it. Decided here
         # rather than in each caller, so that `altero user add` on a fresh
         # database and the browser's registration form agree: an instance

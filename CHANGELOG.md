@@ -24,6 +24,9 @@ gained a capability worth naming.
 - Limit the confirmation mail open registration sends, and keep names in it on one line of 255 characters.
 - Resume an SQLite upgrade that was interrupted, instead of failing on every start from then on.
 - Stop within five seconds when asked to, even while a library is open in a browser.
+- Delete an account that has an unused reset link, email codes or a share link, which failed with a 500.
+- Never give the id of a deleted account or group to the next one.
+- Register several people at the same moment without failing one of them with a 500.
 
 ## [1.0.0-rc.6] — 2026-12-15
 
