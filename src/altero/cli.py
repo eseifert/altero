@@ -52,6 +52,10 @@ def _serve(settings: Settings) -> None:
         # What a streaming client says is a list of topics. Uvicorn would hold
         # 16 MiB of it, from anybody, before the application sees any.
         ws_max_size=1024 * 1024,
+        # An open library page holds a request that never ends. Waited for, it
+        # kept the server from stopping until whatever runs it lost patience
+        # and killed it: Docker does after ten seconds.
+        timeout_graceful_shutdown=5,
         # Left to uvicorn rather than parsing the header here, so that one
         # notion of "the caller's address" serves the rate limiter and the
         # record of where a key was used. Nothing is believed unless a proxy

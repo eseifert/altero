@@ -23,6 +23,7 @@ gained a capability worth naming.
 - Ignore private tags and dates in the listing of a published item's children, as in My Publications itself.
 - Limit the confirmation mail open registration sends, and keep names in it on one line of 255 characters.
 - Resume an SQLite upgrade that was interrupted, instead of failing on every start from then on.
+- Stop within five seconds when asked to, even while a library is open in a browser.
 
 ## [1.0.0-rc.6] — 2026-12-15
 

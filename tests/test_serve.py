@@ -30,3 +30,5 @@ def test_one_worker_whatever_the_environment_says(
     cli._serve(Settings(database_url="sqlite+aiosqlite://", storage_path=tmp_path))
 
     assert started["workers"] == 1
+    # Under the ten seconds Docker gives a container before killing it.
+    assert 0 < started["timeout_graceful_shutdown"] < 10
