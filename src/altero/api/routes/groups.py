@@ -452,7 +452,7 @@ async def invite_group_user(
     elif not isinstance(username, str) or not username.strip():
         raise InvalidInputError("'username' must be a username")
 
-    await send_account_invitation(
+    mail = await send_account_invitation(
         request,
         session,
         library=library,
@@ -462,7 +462,7 @@ async def invite_group_user(
         role=role,
         permission=permission,
     )
-    return Response(status_code=202, headers=library_headers(library.version))
+    return Response(status_code=202, headers=library_headers(library.version), background=mail)
 
 
 async def _member(session: AsyncSession, library: Library, member_id: int) -> User:

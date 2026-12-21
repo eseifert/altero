@@ -128,7 +128,13 @@ INVITER_BUDGET = registrationlimits.Budget("invitation-sender", "", 30, timedelt
 #: Invitations one address may receive in a day, from everybody together.
 ADDRESS_BUDGET = registrationlimits.Budget("invitation-address", "", 5, timedelta(days=1))
 
-#: Invitations one account may receive in a day when named rather than mailed.
+#: Invitations in a day that may name one account the same way, by username or
+#: by id. Counted by what was typed, so that running out says nothing about
+#: which username goes with which id.
+NAMED_BUDGET = registrationlimits.Budget("invitation-named", "", 5, timedelta(days=1))
+
+#: Invitations one account may receive in a day when named rather than mailed,
+#: however it was named. Past it nothing is sent, and the inviter is not told.
 ACCOUNT_BUDGET = registrationlimits.Budget("invitation-account", "", 5, timedelta(days=1))
 
 
@@ -280,23 +286,33 @@ async def invite_account(
     Returns ``None`` when no account that could be invited is named, after
     spending the same budgets, so the inviter cannot tell that apart from an
     invitation sent: the offer is checked before the account is looked up, and
-    the recipient's budget is spent for a name nobody holds as for one somebody
-    does. A username is matched without regard to case, as at sign-in.
+    the budget is spent for a name nobody holds as for one somebody does. Nor
+    when the account has been invited often enough today, since hearing so for
+    an id would tell which username it belongs to. A username is matched
+    without regard to case, as at sign-in.
     """
     _check_offer(library, role, permission)
     await require_admin(session, library, inviter)
 
     if user_id is not None:
-        invited = await session.get(User, user_id)
-        recipient = str(user_id)
+        named = f"id:{user_id}"
     else:
         assert username is not None
-        invited = await admin.find_by_username(session, username)
-        recipient = str(invited.id) if invited else f"name:{admin.fold_username(username.strip())}"
-    await _reserve(session, inviter, replace(ACCOUNT_BUDGET, value=recipient))
+        named = f"name:{admin.fold_username(username.strip())}"
+    await _reserve(session, inviter, replace(NAMED_BUDGET, value=named))
+    if user_id is not None:
+        invited = await session.get(User, user_id)
+    else:
+        invited = await admin.find_by_username(session, username or "")
     if invited is None:
         return None
     await _require_not_member(session, library, invited)
+    try:
+        await registrationlimits.reserve(session, replace(ACCOUNT_BUDGET, value=str(invited.id)))
+    except RegistrationLimitError:
+        # The refusal rolled back, and the caller still answers with this row.
+        await session.refresh(library)
+        return None
 
     outstanding = await session.scalar(
         select(Invitation).where(

@@ -8,6 +8,7 @@ the rules are the whole of the protection: a group is a library, and who may
 restructure one is the same question as who may read it.
 """
 
+from dataclasses import replace
 from datetime import UTC, datetime
 
 import httpx2
@@ -26,6 +27,7 @@ from altero.models import (
     Item,
     Library,
     LibraryType,
+    RegistrationBudget,
     Tag,
     User,
 )
@@ -334,7 +336,7 @@ class TestInviting:
     async def test_an_account_receives_as_few_invitations_as_an_address(
         self, people, client: httpx2.AsyncClient
     ) -> None:
-        """Counted by account however it is named, and alike for one that does not exist."""
+        """Alike for one that does not exist."""
         group = await make(client)
 
         async def status(body: dict) -> int:
@@ -343,11 +345,34 @@ class TestInviting:
             )
             return response.status_code
 
-        bob = [await status(body) for body in [{"username": "bob"}, {"username": "BOB"}] * 2]
-        bob += [await status({"userID": 2}) for _ in range(2)]
+        bob = [await status(body) for body in [{"username": "bob"}, {"username": "BOB"}] * 3]
         nobody = [await status({"username": "nobody"}) for _ in range(6)]
 
         assert bob == nobody == [202] * 5 + [429]
+
+    async def test_running_out_does_not_tell_which_id_a_username_has(
+        self, people, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """Refusing the id too once the username had run out named the account."""
+        group = await make(client)
+
+        async def invite(body: dict) -> tuple[int, str]:
+            response = await client.post(
+                f"/groups/{group['id']}/users", json=body, headers=AS_ALICE
+            )
+            return response.status_code, response.text
+
+        for _ in range(5):
+            assert await invite({"username": "bob"}) == (202, "")
+
+        assert await invite({"userID": 2}) == await invite({"userID": 77}) == (202, "")
+        # Nor is bob invited a sixth time.
+        used = await session.scalar(
+            select(RegistrationBudget.used).where(
+                RegistrationBudget.key == replace(invitations.ACCOUNT_BUDGET, value="2").key
+            )
+        )
+        assert used == 5
 
     async def test_inviting_an_account_nobody_holds_spends_the_inviters_budget(
         self, people, client: httpx2.AsyncClient

@@ -14,6 +14,7 @@ from zoneinfo import available_timezones
 from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.background import BackgroundTask
 from starlette.requests import Request
 from starlette.responses import Response
 
@@ -653,11 +654,12 @@ async def send_account_invitation(
     username: str | None = None,
     role: str,
     permission: str,
-) -> None:
+) -> BackgroundTask | None:
     """Invite the account a username or id names, and mail it if it can be.
 
-    Returns nothing, so that what the inviter is told cannot depend on the
-    account. Mailed only to a confirmed address and only through a relay: the
+    Returns only the mail to send once the inviter has been answered, so that
+    neither what they are told nor how long it takes depends on the account.
+    Mailed only to a confirmed address and only through a relay: the
     log is the fallback for a missing relay, and would show the address to
     whoever reads it. The mail points to the notifications rather than carrying
     a token, since signing in to the account is what answers it.
@@ -672,7 +674,7 @@ async def send_account_invitation(
         permission=permission,
     )
     if record is None or record.user_id is None:
-        return
+        return None
     invited = await session.get(User, record.user_id)
     settings = request.app.state.settings
     if (
@@ -681,8 +683,9 @@ async def send_account_invitation(
         or not emailverify.is_verified(invited)
         or not (settings.smtp_url and settings.public_url)
     ):
-        return
-    await request.app.state.mailer.send(
+        return None
+    return BackgroundTask(
+        request.app.state.mailer.send,
         _invitation_message(
             invited.email,
             record,
@@ -690,7 +693,7 @@ async def send_account_invitation(
             inviter,
             f"{settings.public_url.rstrip('/')}/app/notifications",
             footer="Sign in to accept or decline it.\n",
-        )
+        ),
     )
 
 
