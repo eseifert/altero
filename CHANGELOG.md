@@ -34,6 +34,7 @@ gained a capability worth naming.
 - Copy items to a group even if one of their attachments has been read, which failed with a 400.
 - Date an edit by pyzotero and other API clients that send the old `dateModified` back, as zotero.org does.
 - Open a second emailed link pasted into the same browser tab, which was ignored.
+- Ignore answers in the web library that arrive after another library or item has been opened.
 
 ## [1.0.0-rc.6] — 2026-12-15
 

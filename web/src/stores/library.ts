@@ -514,10 +514,13 @@ export const useLibraryStore = defineStore('library', () => {
   }
 
   async function loadCollections(): Promise<void> {
-    if (libraryId.value === null) return
+    const id = libraryId.value
+    if (id === null) return
     const payload = await request<{ collections: CollectionEnvelope[] }>(
-      `/web/libraries/${libraryId.value}/collections`,
+      `/web/libraries/${id}/collections`,
     )
+    // Another library may have been opened while this was on its way.
+    if (libraryId.value !== id) return
     collections.value = tree(payload.collections)
   }
 
@@ -534,12 +537,14 @@ export const useLibraryStore = defineStore('library', () => {
    * and there is nowhere else for it to go.
    */
   async function createCollection(name: string, parentCollection?: string | null): Promise<void> {
-    if (libraryId.value === null) return
+    const id = libraryId.value
+    if (id === null) return
 
     const created = await request<CollectionEnvelope>(
-      `/web/libraries/${libraryId.value}/collections`,
+      `/web/libraries/${id}/collections`,
       { method: 'POST', body: parentCollection ? { name, parentCollection } : { name } },
     )
+    if (libraryId.value !== id) return
     await loadCollections()
     await selectCollection(created.key)
   }
@@ -579,10 +584,12 @@ export const useLibraryStore = defineStore('library', () => {
   }
 
   async function loadTags(): Promise<void> {
-    if (libraryId.value === null) return
+    const id = libraryId.value
+    if (id === null) return
     const payload = await request<{ tags: TagEntry[]; colors?: TagColor[] }>(
-      `/web/libraries/${libraryId.value}/tags`,
+      `/web/libraries/${id}/tags`,
     )
+    if (libraryId.value !== id) return
     tags.value = payload.tags
     tagColors.value = payload.colors ?? []
   }
@@ -612,12 +619,14 @@ export const useLibraryStore = defineStore('library', () => {
    * item, which does print its tags, is fetched again.
    */
   async function renameTag(oldName: string, newName: string): Promise<number> {
-    if (libraryId.value === null) return 0
+    const id = libraryId.value
+    if (id === null) return 0
 
     const renamed = await request<TagEntry & { itemsChanged: number }>(
       `/web/libraries/${libraryId.value}/tags/${encodeURIComponent(oldName)}`,
       { method: 'PATCH', body: { tag: newName } },
     )
+    if (libraryId.value !== id) return renamed.itemsChanged
 
     const filtering = selectedTags.value.includes(oldName)
     if (filtering) {
@@ -941,21 +950,23 @@ export const useLibraryStore = defineStore('library', () => {
    * related box writes both; each item comes back and replaces the page's copy.
    */
   async function relateItems(key: string, others: string[]): Promise<void> {
-    if (libraryId.value === null || !others.length) return
+    const id = libraryId.value
+    if (id === null || !others.length) return
     const payload = await request<{ items: ItemEnvelope[] }>(
       `/web/libraries/${libraryId.value}/items/${key}/related`,
       { method: 'POST', body: { items: others } },
     )
-    payload.items.forEach(put)
+    if (libraryId.value === id) payload.items.forEach(put)
   }
 
   async function unrelateItems(key: string, other: string): Promise<void> {
-    if (libraryId.value === null) return
+    const id = libraryId.value
+    if (id === null) return
     const payload = await request<{ items: ItemEnvelope[] }>(
-      `/web/libraries/${libraryId.value}/items/${key}/related/${other}`,
+      `/web/libraries/${id}/items/${key}/related/${other}`,
       { method: 'DELETE' },
     )
-    payload.items.forEach(put)
+    if (libraryId.value === id) payload.items.forEach(put)
   }
 
   /**
@@ -970,7 +981,8 @@ export const useLibraryStore = defineStore('library', () => {
     itemType: string,
     options: { parentItem?: string; link?: { url: string; title: string } } = {},
   ): Promise<ItemEnvelope | null> {
-    if (libraryId.value === null) return null
+    const id = libraryId.value
+    if (id === null) return null
     const body: Record<string, unknown> = { itemType }
     // A web link is the one attachment made here, and comes with its address.
     if (options.link) Object.assign(body, { linkMode: 'linked_url', ...options.link })
@@ -982,6 +994,7 @@ export const useLibraryStore = defineStore('library', () => {
       method: 'POST',
       body,
     })
+    if (libraryId.value !== id) return fresh
     await Promise.all([refresh(), loadCollections()])
     await select(items.value.find((entry) => entry.key === fresh.key) ?? fresh)
     return fresh
@@ -1038,7 +1051,7 @@ export const useLibraryStore = defineStore('library', () => {
           }),
         )
         if (answer) {
-          seen(answer.version)
+          if (libraryId.value === id) seen(answer.version)
           made.push(answer)
         }
       } catch {
@@ -1085,13 +1098,14 @@ export const useLibraryStore = defineStore('library', () => {
           )
         } catch (thrown) {
           if (thrown instanceof ApiError && thrown.status === 412) {
-            put(await request<ItemEnvelope>(`/web/libraries/${id}/items/${item.key}`))
+            const fresh = await request<ItemEnvelope>(`/web/libraries/${id}/items/${item.key}`)
+            if (libraryId.value === id) put(fresh)
             throw new Error(t('The file was replaced elsewhere first. This is the new one.'))
           }
           throw thrown
         }
       })
-      if (answer) put(answer)
+      if (answer && libraryId.value === id) put(answer)
       return answer
     } catch {
       // Shown on the uploads panel.
@@ -1172,13 +1186,14 @@ export const useLibraryStore = defineStore('library', () => {
   /** Read the open item again, so a pane showing the old name stops. */
   async function reloadSelected(): Promise<void> {
     const key = selected.value?.key
-    if (!key || libraryId.value === null) return
+    const id = libraryId.value
+    if (!key || id === null) return
 
     try {
-      const fresh = await request<ItemEnvelope>(
-        `/web/libraries/${libraryId.value}/items/${key}`,
-      )
-      selected.value = fresh
+      const fresh = await request<ItemEnvelope>(`/web/libraries/${id}/items/${key}`)
+      if (libraryId.value !== id) return
+      // The reader may have opened another item, which stays open.
+      if (selected.value?.key === key) selected.value = fresh
       const index = items.value.findIndex((entry) => entry.key === key)
       if (index >= 0) items.value[index] = fresh
     } catch {
@@ -1499,7 +1514,7 @@ export const useLibraryStore = defineStore('library', () => {
         request<ItemEnvelope>(`/web/libraries/${id}/items/${key}`),
         request<{ items: ItemEnvelope[] }>(`/web/libraries/${id}/items/${key}/children`),
       ])
-      if (selected.value?.key !== key) return
+      if (libraryId.value !== id || selected.value?.key !== key) return
       put(fresh)
       children.value = kids.items
     } catch (thrown) {

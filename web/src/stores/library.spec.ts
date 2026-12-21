@@ -1106,3 +1106,79 @@ describe('following changes made elsewhere', () => {
     expect(itemRequests()).toEqual([])
   })
 })
+
+describe('an answer that comes after the reader has moved on', () => {
+  /** Hold back the next request whose path ends in ``ending``. */
+  function hold(ending: string) {
+    const usual = requestMock.getMockImplementation()!
+    let release: (payload: unknown) => void = () => undefined
+    let held = false
+    requestMock.mockImplementation((path: string, ...rest: unknown[]) => {
+      if (held || !path.endsWith(ending)) return usual(path, ...rest)
+      held = true
+      return new Promise((resolve) => {
+        release = resolve
+      })
+    })
+    return (payload: unknown) => release(payload)
+  }
+
+  it.each([
+    ['collections', '/web/libraries/1/collections', { collections: [collection('OLDC2345', 'Old')] }],
+    ['tags', '/web/libraries/1/tags', { tags: [{ tag: 'old', type: 0, numItems: 1 }] }],
+  ])('leaves the %s of the library opened since alone', async (what, ending, late) => {
+    respond()
+    const store = useLibraryStore()
+    await store.loadLibraries()
+    const release = hold(ending)
+    const first = store.openLibrary(1)
+    await store.openLibrary(2)
+
+    release(late)
+    await first
+
+    expect(what === 'tags' ? store.tags : store.collections).toEqual([])
+  })
+
+  it('does not open the renamed tag’s item over the one picked since', async () => {
+    respond({ '/tags/old': { tag: 'new', type: 0, numItems: 1, itemsChanged: 1 } })
+    const store = useLibraryStore()
+    await store.loadLibraries()
+    const one = item('AAAA2345', 'One')
+    const two = item('BBBB2345', 'Two')
+    store.items = [one, two] as never
+    await store.select(one as never)
+    const release = hold('/items/AAAA2345')
+    const renaming = store.renameTag('old', 'new')
+    await vi.waitFor(() =>
+      expect(requestMock.mock.calls.some(([path]) => path.endsWith('/items/AAAA2345'))).toBe(true),
+    )
+    await store.select(two as never)
+
+    release(item('AAAA2345', 'One, read again'))
+    await renaming
+
+    expect(store.selected?.key).toBe('BBBB2345')
+    expect(store.items[0].data.title).toBe('One, read again')
+  })
+
+  it('opens no item or collection made in the library left behind', async () => {
+    respond()
+    const store = useLibraryStore()
+    await store.loadLibraries()
+    const releaseItem = hold('/web/libraries/1/items')
+    const making = store.createItem('book')
+    await store.openLibrary(2)
+    releaseItem(item('AAAA2345', 'Made'))
+    await making
+    expect(store.selected).toBeNull()
+
+    await store.openLibrary(1)
+    const releaseCollection = hold('/web/libraries/1/collections')
+    const filing = store.createCollection('Made')
+    await store.openLibrary(2)
+    releaseCollection(collection('CCCC2345', 'Made'))
+    await filing
+    expect(store.collectionKey).toBeNull()
+  })
+})
