@@ -570,6 +570,7 @@ async def create_items(
             payload,
             version,
             detect_unchanged=True,
+            restates_date=_restates_dates(request),
             replace=False,
             require_version=unversioned,
             actor_id=api_key.user_id if api_key else None,
@@ -619,6 +620,18 @@ async def update_item(
     return await _write_single(item_key, request, session, library, api_key, access, replace=False)
 
 
+def _restates_dates(request: Request) -> bool:
+    """Whether this client means the ``dateModified`` it sends with an edit.
+
+    Zotero's do, and leave it as it was for a change that is no edit. Any other
+    reads an item, changes a field and sends the whole of it back, date
+    included, which kept the old date on the edited item. Told apart by the
+    ``User-Agent``, as upstream does it.
+    """
+    agent = request.headers.get("User-Agent", "")
+    return "Zotero" in agent or "Firefox" in agent
+
+
 async def _write_single(
     item_key: str,
     request: Request,
@@ -664,6 +677,7 @@ async def _write_single(
         actor_id=api_key.user_id if api_key else None,
         permit=access,
         detect_unchanged=True,
+        restates_date=_restates_dates(request),
     )
     return await finish_write(session, saved is not None, previous, version)
 

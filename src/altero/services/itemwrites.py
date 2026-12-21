@@ -1319,6 +1319,7 @@ async def save_item(
     actor_id: int | None = None,
     permit: Access | None = None,
     stored: Item | None = None,
+    restates_date: bool = True,
 ) -> Item | None:
     """Create or update one item and return it.
 
@@ -1334,6 +1335,9 @@ async def save_item(
         permit: What the caller may write. ``None`` for a path with no
             credential to hold to -- a restore, an import, the command line.
         stored: The item ``key`` names, when the caller already holds it.
+        restates_date: Whether a ``dateModified`` equal to the stored one says
+            that the item was not edited, as the desktop means it, rather than
+            being sent back unread with everything else.
     """
     payload = editable(payload)
     # The item has to be resolved before validation, because an object naming an
@@ -1367,6 +1371,9 @@ async def save_item(
         library.type,
         label=f"{library.id}/{target_key}" if target_key else None,
     )
+
+    if not restates_date and item is not None and parsed["date_modified"] == item.date_modified:
+        parsed["date_modified"] = None
 
     # An object that addresses an existing item without restating its type is a
     # diff against what the server already holds, so it must not clear the rest.

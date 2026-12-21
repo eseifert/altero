@@ -263,6 +263,8 @@ If a write is refused with `Invalid field`, this is the first thing to check.
 
 `dateAdded` and `dateModified` come from the client and are stored unchanged, so uploading an existing library keeps its history. A time given with an offset, such as `+02:00`, is stored and served in UTC, as on zotero.org. `serverDateModified` is always the server's own time, so no client can reorder results by changing its own clock.
 
+Many other clients read an item, change it and send all of it back, `dateModified` included. As on zotero.org, a `dateModified` equal to the stored one is therefore only taken as meant from a client whose `User-Agent` names Zotero or Firefox. From any other, an edit sets it to the time of the edit.
+
 ### Citations and bibliographies
 
 Citation rendering runs locally with packaged CSL styles. No network fetch is

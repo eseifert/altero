@@ -1896,3 +1896,57 @@ class TestAPatchClearsWhatItSendsEmpty:
         assert data["collections"] == ["CCCC2345"]
         assert data["tags"] == [{"tag": "fiction"}]
         assert data["creators"][0]["lastName"] == "Melville"
+
+
+class TestARestatedDateModified:
+    """An item read, changed and sent back whole carries the date it was read
+    with. Zotero means the date it sends; nobody else is taken to."""
+
+    OLD = "2019-06-02T11:30:00Z"
+
+    async def edited(
+        self, client: httpx2.AsyncClient, agent: str, change: dict[str, Any], *, batch: bool
+    ) -> str:
+        headers = AUTH | {"User-Agent": agent}
+        made = await client.post(
+            "/users/1/items",
+            headers=headers,
+            json=[{"itemType": "book", "title": "Before", "dateModified": self.OLD}],
+        )
+        item = made.json()["successful"]["0"]["data"]
+        assert item["dateModified"] == self.OLD
+        where = f"/users/1/items/{item['key']}"
+        if batch:
+            await client.post("/users/1/items", headers=headers, json=[item | change])
+        else:
+            await client.put(where, headers=headers, json=item | change)
+        now = (await client.get(where, headers=AUTH)).json()
+        assert now["version"] > item["version"]
+        return now["data"]["dateModified"]
+
+    @pytest.mark.parametrize("batch", [False, True])
+    async def test_an_edit_by_another_client_is_dated(
+        self, client: httpx2.AsyncClient, library: Library, batch: bool
+    ) -> None:
+        after = await self.edited(client, "Pyzotero/1.6", {"title": "After"}, batch=batch)
+        assert after != self.OLD
+
+    @pytest.mark.parametrize("batch", [False, True])
+    async def test_what_zotero_says_stands(
+        self, client: httpx2.AsyncClient, library: Library, batch: bool
+    ) -> None:
+        agent = "Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Zotero/10.0"
+        assert await self.edited(client, agent, {"title": "After"}, batch=batch) == self.OLD
+
+    async def test_another_date_stands_whoever_sends_it(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        change = {"title": "After", "dateModified": "2020-01-01T00:00:00Z"}
+        after = await self.edited(client, "Pyzotero/1.6", change, batch=False)
+        assert after == "2020-01-01T00:00:00Z"
+
+    async def test_filing_is_still_no_edit(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        change = {"relations": {"dc:relation": "http://zotero.org/users/1/items/ABCD2345"}}
+        assert await self.edited(client, "Pyzotero/1.6", change, batch=False) == self.OLD
