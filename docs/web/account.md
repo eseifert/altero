@@ -52,7 +52,8 @@ methods and sign out individual browser sessions. Sensitive changes may ask
 you to confirm your identity again; that confirmation lasts five minutes.
 On an instance that requires institutional sign-in, use your provider to confirm.
 
-Changing or resetting your password signs out every other browser. When you
+Changing or resetting your password signs out every other browser and ends any
+reset link not used yet; so does moving the account to another address. When you
 change it in **Settings**, API keys, passkeys, connected accounts and connected
 applications keep working, so linked Zotero clients go on syncing. If someone
 else may know the password, also tick **Also remove all API keys, passkeys,

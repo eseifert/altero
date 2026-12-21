@@ -18,7 +18,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
-from sqlalchemy import func, select, update
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import ForbiddenError, InvalidInputError
@@ -26,6 +26,7 @@ from altero.models import (
     ApiKey,
     FederatedIdentity,
     PasskeyCredential,
+    PasswordReset,
     TotpCredential,
     User,
     WebSession,
@@ -208,6 +209,8 @@ async def set_password(
     passwords.validate_password(password, policy=policy)
     user.password_hash = await passwords.hash_password_async(password)
     user.password_changed = datetime.now(UTC).replace(tzinfo=None)
+    # A link still unused would set another over this one, for whoever holds it.
+    await session.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
     await session.commit()
     await websessions.revoke_all(session, user, keep=keep)
     # What the notice of a requested change of address tells the owner to do.

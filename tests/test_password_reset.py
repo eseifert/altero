@@ -16,6 +16,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.types import Message as ASGIMessage
 
+from altero.errors import ForbiddenError
 from altero.models import PasswordReset, User
 from altero.services import admin, emailverify, passwordreset, webauth
 from altero.services.mail import Message
@@ -332,3 +333,38 @@ class TestWhenTheOperatorHasNotTurnedItOn:
 
     async def test_the_page_is_told_not_to_offer_it(self, client: httpx2.AsyncClient) -> None:
         assert (await client.get("/web/config")).json()["passwordResetOpen"] is False
+
+
+class TestALinkLeftUnused:
+    """It sets a password without asking for the old one, so it must not
+    outlast the change somebody makes to shut another reader out."""
+
+    async def test_it_ends_with_the_password_it_was_to_replace(self, session: AsyncSession) -> None:
+        user = await confirmed_account(session)
+        token = await passwordreset.issue(session, user)
+
+        await webauth.set_password(session, user, "another horse battery staple")
+
+        with pytest.raises(ForbiddenError):
+            await passwordreset.consume(session, token)
+
+    async def test_it_ends_when_the_account_moves_to_another_address(
+        self, session: AsyncSession
+    ) -> None:
+        user = await confirmed_account(session)
+        token = await passwordreset.issue(session, user)
+
+        await emailverify.confirm(
+            session, await emailverify.issue(session, user, "new@example.org")
+        )
+
+        with pytest.raises(ForbiddenError):
+            await passwordreset.consume(session, token)
+
+    async def test_confirming_the_same_address_again_leaves_it(self, session: AsyncSession) -> None:
+        user = await confirmed_account(session)
+        token = await passwordreset.issue(session, user)
+
+        await emailverify.confirm(session, await emailverify.issue(session, user, user.email or ""))
+
+        assert (await passwordreset.consume(session, token)).id == user.id

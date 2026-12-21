@@ -23,7 +23,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.errors import ForbiddenError, InvalidInputError, RegistrationLimitError
-from altero.models import EmailVerification, User
+from altero.models import EmailVerification, PasswordReset, User
 from altero.services import registrationlimits
 
 if TYPE_CHECKING:
@@ -181,6 +181,9 @@ async def confirm(
     # satisfy today's admission policy, even if the link predates a change.
     if registration_policy and pending.email != user.email:
         registration_policy.address(pending.email)
+    if pending.email != user.email:
+        # A reset link mailed to the old address is no longer its reader's to use.
+        await session.execute(delete(PasswordReset).where(PasswordReset.user_id == user.id))
     user.email = pending.email
     user.email_verified = _now()
     # Single use: the row goes, so following the link twice fails the second
