@@ -1653,11 +1653,13 @@ async def _copyable(session: AsyncSession, item: Item) -> dict[str, Any]:
     the item: its key and version, which the copy gets its own of; its
     collections, because those collections are in the other library; its
     relations, which name objects by URI and would point at the original
-    library's items; and ``inPublications``, which is a decision about *this*
-    library's public profile rather than a property of the work.
+    library's items; ``inPublications``, which is a decision about *this*
+    library's public profile rather than a property of the work; and
+    ``lastRead``, which is when one person read it, and which a group refuses.
     """
     payload: dict[str, Any] = {"itemType": item.item_type}
     payload.update(item.field_values())
+    payload.pop("lastRead", None)
 
     if item.creators:
         payload["creators"] = [

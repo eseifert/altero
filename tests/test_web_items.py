@@ -616,6 +616,36 @@ class TestCopyingToAnotherLibrary:
 
         assert await listed(ada, library_id) == ["Structure and Interpretation"]
 
+    async def test_when_it_was_last_read_stays_behind(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """It is one reader's, and a group refused the whole copy for it."""
+        library_id = await personal_library(ada)
+        group = await self._group(session)
+        item = await seed_item(ada, session)
+        key = await admin.create_api_key(session, username="ada", name="read")
+        created = await ada.post(
+            "/users/1/items",
+            headers={"Zotero-API-Key": key.key},
+            json=[
+                {
+                    "itemType": "attachment",
+                    "linkMode": "imported_url",
+                    "parentItem": item,
+                    "lastRead": 1_760_000_000,
+                }
+            ],
+        )
+        assert created.json()["successful"]
+
+        response = await ada.post(
+            f"/web/libraries/{library_id}/items/copy",
+            json={"items": [item], "library": group.id},
+            headers=csrf_headers(ada),
+        )
+
+        assert only(response)["library"]["id"] == group.owner_id
+
     async def test_the_copy_is_its_own_item(
         self, ada: httpx2.AsyncClient, session: AsyncSession
     ) -> None:

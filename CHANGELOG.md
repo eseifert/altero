@@ -31,6 +31,7 @@ gained a capability worth naming.
 - Refuse a restored archive listing more than 64 MiB of files, and read the list without holding up others.
 - Write library archives as UTF-8, so one with much Chinese or Greek text is not refused when restored.
 - Hold no database connection while a request body arrives or an archive is written; a few could block the server.
+- Copy items to a group even if one of their attachments has been read, which failed with a 400.
 
 ## [1.0.0-rc.6] — 2026-12-15
 
