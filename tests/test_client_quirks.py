@@ -272,7 +272,7 @@ class TestCompressedBodyLimits:
 
     @pytest.mark.parametrize(
         ("path", "limit"),
-        [("/oauth/token", bodylimit.OAUTH_BYTES), ("/web/auth/login", bodylimit.WEB_BYTES)],
+        [("/oauth/token", bodylimit.OAUTH_BYTES), ("/web/auth/login", bodylimit.PUBLIC_BYTES)],
     )
     async def test_a_body_is_held_to_its_route_s_limit_once_inflated(
         self,

@@ -17,8 +17,9 @@ from fastapi import params
 from fastapi.routing import APIRoute
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.api import routes
-from altero.api.jsonbody import MAX_DEPTH, JsonRoute
+from altero.api import jsonbody, routes
+from altero.api.jsonbody import MAX_DEPTH, JsonRoute, decode
+from altero.errors import InvalidInputError, RequestTooLargeError
 from altero.models import Library, LibraryType
 from altero.services.auth import get_library
 from tests.factories import make_api_key, make_item, make_user
@@ -186,3 +187,43 @@ async def test_control_characters_are_removed_from_every_string(
     assert data["tags"][0]["tag"] == "CC"
     feed = await client.get(f"/users/1/items/{data['key']}?format=atom", headers=JSON)
     ElementTree.fromstring(feed.content)
+
+
+class TestHowManyValues:
+    """A body of ``[]`` inside the size limit became gigabytes of objects."""
+
+    def test_a_body_of_nothing_but_brackets_is_refused(self) -> None:
+        with pytest.raises(RequestTooLargeError):
+            decode(b"[" + b"[]," * 50 + b"[]]", max_values=50)
+
+    @pytest.mark.parametrize("body", [b"[1,2,3]", b'{"a":1,"b":2,"c":3}', b"[[],[],[]]"])
+    def test_every_value_counts(self, body: bytes) -> None:
+        with pytest.raises(RequestTooLargeError):
+            decode(body, max_values=3)
+
+    def test_what_a_string_says_does_not(self) -> None:
+        text = 'a, [b], {c}, \\"d\\", ' * 100
+        assert decode(f'["{text}"]'.encode(), max_values=5) == [text.replace("\\", "")]
+
+    @pytest.mark.parametrize("body", [b'["' + b'\\"' * 500_000, b'"' * 1_000_001])
+    def test_a_string_left_open_is_read_once(self, body: bytes) -> None:
+        with pytest.raises(InvalidInputError):
+            decode(body + b"," * 60, max_values=50)
+
+    async def test_an_api_body_is_answered_413(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        body = b"[" + b"[]," * jsonbody.MAX_VALUES + b"[]]"
+        response = await client.post("/users/1/items", headers=JSON, content=body)
+
+        assert response.status_code == 413
+
+    async def test_so_is_one_of_the_browser_s_from_anybody(
+        self, client: httpx2.AsyncClient
+    ) -> None:
+        body = b'{"items": [' + b"[]," * jsonbody.MAX_WEB_VALUES + b"[]]}"
+        response = await client.post(
+            "/web/libraries/1/items", headers={"Content-Type": "application/json"}, content=body
+        )
+
+        assert response.status_code == 413

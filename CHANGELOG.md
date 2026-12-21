@@ -10,6 +10,7 @@ gained a capability worth naming.
 - Save a note left right after typing to itself, instead of over the next note opened or not at all.
 - Show a conflict when somebody else changes a note while you type in it, instead of overwriting their change.
 - Export long titles to BibTeX and BibLaTeX in one pass, instead of holding up the server for minutes; write small capitals.
+- Refuse JSON bodies of too many values, and more than 64 KiB before sign-in: a few kilobytes could freeze the server.
 
 ## [1.0.0-rc.6] — 2026-12-15
 

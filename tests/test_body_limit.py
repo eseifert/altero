@@ -29,7 +29,13 @@ async def nothing(scope: Scope, receive: Receive, send: Send) -> None:
     [
         ("/users/1/items", bodylimit.API_BYTES),
         ("/groups/7/fulltext", bodylimit.API_BYTES),
-        ("/web/auth/login", bodylimit.WEB_BYTES),
+        ("/keys/sessions", bodylimit.PUBLIC_BYTES),
+        ("/keys/sessions/", bodylimit.PUBLIC_BYTES),
+        ("/web/auth/login", bodylimit.PUBLIC_BYTES),
+        ("/web/registration/apply", bodylimit.PUBLIC_BYTES),
+        ("/web/link/lookup", bodylimit.PUBLIC_BYTES),
+        ("/web/invitations/token/answer", bodylimit.PUBLIC_BYTES),
+        ("/web/auth/saml/campus/acs", bodylimit.WEB_BYTES),
         ("/web/libraries/1/items/ABCD2345", bodylimit.WEB_BYTES),
         ("/oauth/token", bodylimit.OAUTH_BYTES),
         ("/storage/upload/abc", 10 + bodylimit.UPLOAD_OVERHEAD),
@@ -46,6 +52,7 @@ def test_each_route_is_held_to_what_it_can_need(path: str, limit: int | None) ->
 
 @pytest.fixture
 def small(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(bodylimit, "PUBLIC_BYTES", 1000)
     monkeypatch.setattr(bodylimit, "WEB_BYTES", 1000)
     monkeypatch.setattr(bodylimit, "API_BYTES", 1000)
 

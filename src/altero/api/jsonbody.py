@@ -23,8 +23,14 @@ as sent, as upstream leaves them.
 The browser's routes read their bodies by the same rules: they declare them as
 models, which FastAPI parses with ``request.json()``, and :class:`JsonRoute`
 hands them a request whose ``json()`` is :func:`decode`.
+
+How many values a body holds is bounded as well as its size. Two bytes of
+``[]`` become an object of fifty or more, so a body well inside the size limit
+took gigabytes and seconds in which nothing else was answered -- and the
+browser's routes read theirs before they know who is asking.
 """
 
+import re
 from collections.abc import Callable, Coroutine
 from typing import Any, NoReturn
 
@@ -34,10 +40,22 @@ from fastapi.routing import APIRoute
 from starlette.requests import Request
 from starlette.responses import Response
 
-from altero.errors import InvalidInputError
+from altero.errors import InvalidInputError, RequestTooLargeError
 
 #: How deep a body may nest, as upstream's ``json_decode($json, null, 20)``.
 MAX_DEPTH = 20
+
+#: How many values an API body may hold. The largest honest one is a batch of
+#: 50 items: this leaves each of them ten thousand.
+MAX_VALUES = 500_000
+
+#: The same for the browser's bodies, the largest of which names the items of a
+#: selection.
+MAX_WEB_VALUES = 100_000
+
+#: A string, or the rest of the body where one is not closed. It never gives
+#: back what it matched, so it reads a body once whatever is in it.
+_STRING = re.compile(rb'"[^"\\]*+(?:\\.[^"\\]*+)*+"?', re.DOTALL)
 
 
 #: What upstream's ``cleanString`` removes: C0 but tab and line feed, and DEL.
@@ -71,8 +89,28 @@ def _refuse_constant(name: str) -> NoReturn:
     raise ValueError(f"{name} is not JSON")
 
 
-def decode(body: bytes) -> Any:
-    """Return ``body`` decoded, or raise :class:`InvalidInputError`."""
+def _most_values(body: bytes) -> int:
+    """Return a number ``body`` cannot hold more values than.
+
+    Every value but the first follows a comma or an opening bracket.
+    """
+    return 1 + body.count(b",") + body.count(b"[") + body.count(b"{")
+
+
+def _refuse_too_many(body: bytes, limit: int) -> None:
+    # The text of notes is full of commas, so strings are set aside, but only
+    # for a body that might be refused: almost none come near.
+    if _most_values(body) > limit and _most_values(_STRING.sub(b"", body)) > limit:
+        raise RequestTooLargeError(f"Request body holds more than {limit} JSON values")
+
+
+def decode(body: bytes, *, max_values: int = MAX_VALUES) -> Any:
+    """Return ``body`` decoded, or raise :class:`InvalidInputError`.
+
+    Raises:
+        RequestTooLargeError: It holds more than ``max_values`` values.
+    """
+    _refuse_too_many(body, max_values)
     try:
         value = json.loads(body, parse_constant=_refuse_constant)
     except RecursionError:
@@ -93,10 +131,12 @@ class _JsonRequest(Request):
     async def json(self) -> Any:
         if not hasattr(self, "_json"):
             try:
-                self._json = decode(await self.body())
+                self._json = decode(await self.body(), max_values=MAX_WEB_VALUES)
             except InvalidInputError as error:
                 # FastAPI answers anything but this with a message of its own.
                 raise HTTPException(400, error.message) from None
+            except RequestTooLargeError as error:
+                raise HTTPException(413, error.message) from None
         return self._json
 
 

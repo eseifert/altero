@@ -26,6 +26,10 @@ WEB_BYTES = 8 * 1024 * 1024
 #: An OAuth request is a handful of form fields.
 OAUTH_BYTES = 64 * 1024
 
+#: What signs somebody in, registers them or follows an emailed link: a few
+#: form fields as JSON, from anybody at all. The largest is a passkey's answer.
+PUBLIC_BYTES = 64 * 1024
+
 #: Everything else, which is the v3 API. The desktop's largest write is a batch
 #: of 50 notes at that limit, the same ceiling a compressed body is held to.
 API_BYTES = 128 * 1024 * 1024
@@ -38,6 +42,14 @@ _UPLOADS = re.compile(
     r"/storage/upload/[^/]+"
     r"|/web/libraries/\d+/items/[^/]+/file"
     r"|/web/libraries/\d+/attachments"
+)
+
+#: Routes answering before anybody has signed in. A SAML response is posted to
+#: one too, and is no such small thing: it lists the groups somebody is in.
+_PUBLIC = re.compile(
+    r"/keys/sessions"
+    r"|/web/auth/(?!saml/).*"
+    r"|/web/(?:registration|link|invitations/token)(?:/.*)?"
 )
 
 #: Routes not limited here. An archive holds a whole library and is read only
@@ -63,6 +75,8 @@ def route_limit(path: str, upload_bytes: int) -> int | None:
         return upload_bytes + UPLOAD_OVERHEAD
     if path.startswith("/oauth/"):
         return OAUTH_BYTES
+    if _PUBLIC.fullmatch(path.rstrip("/")):
+        return PUBLIC_BYTES
     if path.startswith("/web/"):
         return WEB_BYTES
     return API_BYTES
