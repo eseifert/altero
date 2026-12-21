@@ -678,7 +678,7 @@ def _as_published(query: ListQuery, scope: Scope) -> ListQuery:
     the owner added things. Here the tags are ignored, as ``includeTrashed`` is,
     and a date order becomes the order of the versions every item shows.
     """
-    if scope not in (Scope.PUBLICATIONS, Scope.PUBLICATIONS_TOP):
+    if scope not in PUBLISHED_SCOPES:
         return query
     sort = "version" if query.sort in _WITHHELD_SORTS else query.sort
     return replace(query, tags=(), sort=sort)

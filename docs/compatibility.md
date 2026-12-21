@@ -569,7 +569,7 @@ On SQLite, a write that waits more than five seconds for another write to finish
 
 As on zotero.org, a published item is served without what concerns only its owner: its tags, collections, relations, the `deleted` and `inPublications` flags, and `dateAdded` and `dateModified`. `numChildren` counts its published children, and a trashed item is not shown, even with `includeTrashed`. Its `self` and `up` links point into My Publications too, and `publications/items/<key>/children` lists the children published with it. The profile page serves items the same way.
 
-**Nor can a reader search by what is left out.** zotero.org still filters a published list by its tags and orders it by its dates, which tells anybody which item carries a private tag and in what order the owner added things. altero ignores `tag` here, and orders by the version every item shows wherever the order would be by `dateAdded`, `dateModified`, `serverDateModified`, `addedBy` or `editedBy`. That includes the default order, by `dateModified`.
+**Nor can a reader search by what is left out.** zotero.org still filters a published list by its tags and orders it by its dates, which tells anybody which item carries a private tag and in what order the owner added things. altero ignores `tag` here, for a published item's children too, and orders by the version every item shows wherever the order would be by `dateAdded`, `dateModified`, `serverDateModified`, `addedBy` or `editedBy`. That includes the default order, by `dateModified`.
 
 `publications/collections` and `publications/searches` answer 404, as on zotero.org. Nothing can be written here: an item joins the list by being saved in the library with `inPublications` set.
 

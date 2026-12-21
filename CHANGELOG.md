@@ -20,6 +20,7 @@ gained a capability worth naming.
 - Leave an API key given in the address out of `Link` headers and Atom feeds, as zotero.org does.
 - Read the `Accept` header in one pass; a long run of spaces in it could hold up the server.
 - Keep the search of a shared collection out of the text of files the link withholds.
+- Ignore private tags and dates in the listing of a published item's children, as in My Publications itself.
 
 ## [1.0.0-rc.6] — 2026-12-15
 

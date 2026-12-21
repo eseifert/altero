@@ -133,6 +133,23 @@ class TestReadingWithoutAKey:
         assert csl.json()["items"][0]["title"] == "Published"
         assert "Published" in bib.json()["bib"]
 
+    async def test_children_are_not_found_by_their_private_tags(
+        self, client: httpx2.AsyncClient, session: AsyncSession, published: dict[str, Any]
+    ) -> None:
+        """As in the list they hang under: the answer would tell who has it."""
+        library = await get_library(session, LibraryType.USER, 1)
+        child = await session.scalar(select(Item).where(Item.key == published["child"]))
+        assert child is not None
+        await tag_item(session, library, child, "private")
+        where = f"/users/1/publications/items/{published['public']}/children"
+
+        named, other = [
+            (await client.get(where, params={"tag": tag})).json() for tag in ("private", "nothing")
+        ]
+
+        assert [entry["key"] for entry in named] == [published["child"]]
+        assert named == other
+
     async def test_a_published_items_published_children_are_listed(
         self, client: httpx2.AsyncClient, session: AsyncSession, published: dict[str, Any]
     ) -> None:
