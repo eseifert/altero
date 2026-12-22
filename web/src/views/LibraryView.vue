@@ -337,8 +337,20 @@ onMounted(async () => {
    database. A short pause is enough to make it one query per phrase. */
 watch(searchText, (value) => {
   clearTimeout(searchTimer)
+  if (value === library.search) return
   searchTimer = setTimeout(() => library.setSearch(value), 250)
 })
+
+/* Another library opens with no search, so the field says so too. A term typed
+   just before belongs to the library it was typed in. */
+watch(
+  () => library.libraryId,
+  () => {
+    clearTimeout(searchTimer)
+    searchText.value = ''
+    searching.value = false
+  },
+)
 
 const searchField = useTemplateRef<HTMLInputElement>('searchField')
 

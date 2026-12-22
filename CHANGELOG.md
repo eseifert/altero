@@ -22,6 +22,7 @@ gained a capability worth naming.
 - Return an application's OAuth `state` and `nonce` whole up to 4,096 characters; they were cut at 255.
 - Clear the upload panel at sign-out and stop what it was sending, so the next account does not see it.
 - Keep whole groups in the duplicates view when the library changes elsewhere; some lost a row.
+- Empty the search field when another library is opened, which lists it unfiltered.
 
 ## [1.0.0-rc.7] — 2026-12-22
 

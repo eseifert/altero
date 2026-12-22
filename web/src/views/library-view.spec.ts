@@ -318,6 +318,22 @@ describe('an empty list', () => {
     expect(state(wrapper)).toBe(SYNC)
   })
 
+  it('empties the search field when another library is opened', async () => {
+    libraries = [PERSONAL, GROUP]
+    const wrapper = await open()
+    await (await search(wrapper)).setValue('whales')
+    const store = useLibraryStore()
+
+    await store.openLibrary(GROUP.id)
+    await settle(wrapper)
+    // Past the pause a search waits for: the term must not follow.
+    await new Promise((resolve) => setTimeout(resolve, 300))
+
+    expect(wrapper.find('.library__search-field').exists()).toBe(false)
+    expect(store.search).toBe('')
+    expect(requestMock.mock.calls.some(([path]) => String(path).includes('q=whales'))).toBe(false)
+  })
+
   it('does not tell somebody whose search found nothing to go and sync', async () => {
     /* The library has been synced -- that is why there is something to search
        -- so the advice reads as though the sync had not worked. */
