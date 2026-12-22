@@ -65,21 +65,24 @@ test('what is typed in a note is saved as the desktop writes it, and is there af
 })
 
 test('a note left at once is saved to itself, and the next one is left alone', async ({ page }, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop', 'a phone shows the list and the note one at a time')
-  await seedNote('<p>Leaving first</p>')
-  await seedNote('<p>Arriving second</p>')
+  const leaving = `Leaving first ${testInfo.project.name}`
+  const arriving = `Arriving second ${testInfo.project.name}`
+  await seedNote(`<p>${leaving}</p>`)
+  await seedNote(`<p>${arriving}</p>`)
   await signIn(page)
-  await openItem(page, 'Leaving first')
+  await openItem(page, leaving)
 
   await page.locator('.note-editor .ProseMirror').click()
   await page.keyboard.press('End')
   await page.keyboard.type(' typed')
   const saved = page.waitForResponse((response) => response.request().method() === 'PATCH')
-  await openItem(page, 'Arriving second')
+  // A phone shows the list and the note one at a time.
+  if (testInfo.project.name === 'phone') await page.locator('.detail').getByRole('button', { name: 'Close details', exact: true }).click()
+  await openItem(page, arriving)
   await saved
 
-  expect((await stored('Leaving first')).note).toContain('Leaving first typed')
-  expect((await stored('Arriving second')).note).toBe('<p>Arriving second</p>')
+  expect((await stored(leaving)).note).toContain(`${leaving} typed`)
+  expect((await stored(arriving)).note).toBe(`<p>${arriving}</p>`)
 })
 
 test('text typed over a change somebody else made meanwhile is a conflict', async ({ page }, testInfo) => {

@@ -70,7 +70,8 @@ pushing.
   zero errors or warnings.
 - Of 301 Chromium desktop and phone cases, 300 passed. The other could not load
   the library page because the machine's network interfaces changed during the
-  run (`ERR_NETWORK_CHANGED`); it passed when repeated. The ten registration
+  run (`ERR_NETWORK_CHANGED`); it passed when repeated. One note case was
+  skipped on the phone; it now runs there and passes. The ten registration
   cases passed with a local SMTP sink.
 - All 354 desktop source-replay checks passed against the pinned Zotero 10.0.11
   sources. Verification covered 31 original client functions and the
