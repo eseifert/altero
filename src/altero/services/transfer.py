@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 import esjson as json
-from sqlalchemy import Integer, String, bindparam, delete, insert, select, update
+from sqlalchemy import Integer, Select, String, bindparam, delete, insert, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero import __version__
@@ -58,6 +58,9 @@ FORMAT_VERSION = 1
 
 MANIFEST = "manifest.json"
 FILE_PREFIX = "files/"
+
+#: How many rows an export reads from the database at once.
+READ_BATCH = 200
 
 #: The JSON documents an archive holds, besides its manifest.
 DOCUMENTS = (
@@ -176,26 +179,21 @@ async def _export_snapshot(
     await _begin_snapshot(session)
     library = await _resolve(session, library_type, owner_id)
 
-    items = list(
-        await session.scalars(select(Item).where(Item.library_id == library.id).order_by(Item.id))
+    items = await _rows(
+        session, select(Item).where(Item.library_id == library.id).order_by(Item.id)
     )
     keys_by_id = {item.id: item.key for item in items}
 
-    collections = list(
-        await session.scalars(
-            select(Collection).where(Collection.library_id == library.id).order_by(Collection.id)
-        )
+    collections = await _rows(
+        session,
+        select(Collection).where(Collection.library_id == library.id).order_by(Collection.id),
     )
-    collection_keys = {collection.id: collection.key for collection in collections}
 
-    searches = list(
-        await session.scalars(
-            select(SavedSearch).where(SavedSearch.library_id == library.id).order_by(SavedSearch.id)
-        )
+    searches = await _rows(
+        session,
+        select(SavedSearch).where(SavedSearch.library_id == library.id).order_by(SavedSearch.id),
     )
-    tags = list(
-        await session.scalars(select(Tag).where(Tag.library_id == library.id).order_by(Tag.id))
-    )
+    tags = await _rows(session, select(Tag).where(Tag.library_id == library.id).order_by(Tag.id))
 
     # Joined rather than named by id: a library can have more collections or
     # tags than one statement can bind. Grouped in one pass, so each collection
@@ -215,15 +213,96 @@ async def _export_snapshot(
     ):
         item_tags[tag_id].append(keys_by_id[item_id])
 
-    settings = list(await session.scalars(select(Setting).where(Setting.library_id == library.id)))
-    fulltext = list(
-        await session.scalars(select(FullText).where(FullText.library_id == library.id))
-    )
-    deletions = list(
-        await session.scalars(select(DeletedObject).where(DeletedObject.library_id == library.id))
+    settings = await _rows(session, select(Setting).where(Setting.library_id == library.id))
+    fulltext = await _rows(session, select(FullText).where(FullText.library_id == library.id))
+    deletions = await _rows(
+        session, select(DeletedObject).where(DeletedObject.library_id == library.id)
     )
 
-    documents = {
+    # Built in a thread, as they are written: seconds for a large library. The
+    # rows are all loaded, so nothing there asks the session for more.
+    documents = await asyncio.to_thread(
+        _documents,
+        items=items,
+        collections=collections,
+        searches=searches,
+        tags=tags,
+        settings=settings,
+        fulltext=fulltext,
+        deletions=deletions,
+        membership=membership,
+        item_tags=item_tags,
+    )
+
+    # Attachments are stored once per digest, so the archive carries them the
+    # same way: two items sharing a file do not carry it twice.
+    # The bytes registered for each attachment, not the digest it claims: an
+    # export would otherwise carry any file a claim could name.
+    digests = sorted({item.registered_md5 for item in items if item.registered_md5})
+    present = await asyncio.to_thread(_present, storage_root, digests)
+
+    manifest = {
+        "format": FORMAT_VERSION,
+        "altero": __version__,
+        "library": {
+            "type": library.type.value,
+            "id": library.owner_id,
+            "version": library.version,
+        },
+        "name": library.name,
+        "counts": {
+            "items": len(items),
+            "collections": len(collections),
+            "searches": len(searches),
+            "tags": len(tags),
+            "settings": len(settings),
+            "fulltext": len(fulltext),
+            "deleted": len(deletions),
+            "files": len(present),
+        },
+    }
+
+    # The snapshot is complete, so it is let go before the archive is written:
+    # copying every attached file takes as long as the files are large, and on
+    # SQLite a reader held open keeps the write-ahead log from being folded
+    # back. The files need no snapshot, being stored by their content and
+    # never changed. A commit, though nothing was written: a rollback marks
+    # every row read as stale, half a second on the event loop for 10,000 items.
+    await session.commit()
+
+    # Written in a thread: an archive is megabytes of JSON and every attached
+    # file, and on the event loop it would stall every other request for as
+    # long as that takes.
+    await asyncio.to_thread(_write_archive, destination, manifest, documents, present)
+    return destination
+
+
+async def _rows[Row](session: AsyncSession, statement: Select[tuple[Row]]) -> list[Row]:
+    """Return every row, read a batch at a time.
+
+    Making objects of a large library's rows takes seconds on the event loop;
+    between two batches the server answers whoever else is asking.
+    """
+    result = await session.stream_scalars(statement.execution_options(yield_per=READ_BATCH))
+    return [row async for row in result]
+
+
+def _documents(
+    *,
+    items: list[Item],
+    collections: list[Collection],
+    searches: list[SavedSearch],
+    tags: list[Tag],
+    settings: list[Setting],
+    fulltext: list[FullText],
+    deletions: list[DeletedObject],
+    membership: dict[int, list[str]],
+    item_tags: dict[int, list[str]],
+) -> dict[str, Any]:
+    """Return the archive's JSON documents by name, from a library's loaded rows."""
+    keys_by_id = {item.id: item.key for item in items}
+    collection_keys = {collection.id: collection.key for collection in collections}
+    return {
         "items.json": [
             {
                 "key": item.key,
@@ -269,7 +348,7 @@ async def _export_snapshot(
                 "dateAdded": _moment(collection.date_added),
                 "dateModified": _moment(collection.date_modified),
                 "serverDateModified": _moment(collection.server_date_modified),
-                "items": sorted(membership[collection.id]),
+                "items": sorted(membership.get(collection.id, [])),
                 "relations": [
                     {"predicate": r.predicate, "object": r.object} for r in collection.relations
                 ],
@@ -306,7 +385,7 @@ async def _export_snapshot(
                 "dateAdded": _moment(tag.date_added),
                 "dateModified": _moment(tag.date_modified),
                 "serverDateModified": _moment(tag.server_date_modified),
-                "items": sorted(item_tags[tag.id]),
+                "items": sorted(item_tags.get(tag.id, [])),
             }
             for tag in tags
         ],
@@ -336,47 +415,6 @@ async def _export_snapshot(
             for record in deletions
         ],
     }
-
-    # Attachments are stored once per digest, so the archive carries them the
-    # same way: two items sharing a file do not carry it twice.
-    # The bytes registered for each attachment, not the digest it claims: an
-    # export would otherwise carry any file a claim could name.
-    digests = sorted({item.registered_md5 for item in items if item.registered_md5})
-    present = await asyncio.to_thread(_present, storage_root, digests)
-
-    manifest = {
-        "format": FORMAT_VERSION,
-        "altero": __version__,
-        "library": {
-            "type": library.type.value,
-            "id": library.owner_id,
-            "version": library.version,
-        },
-        "name": library.name,
-        "counts": {
-            "items": len(items),
-            "collections": len(collections),
-            "searches": len(searches),
-            "tags": len(tags),
-            "settings": len(settings),
-            "fulltext": len(fulltext),
-            "deleted": len(deletions),
-            "files": len(present),
-        },
-    }
-
-    # The snapshot is complete, so it is let go before the archive is written:
-    # copying every attached file takes as long as the files are large, and on
-    # SQLite a reader held open keeps the write-ahead log from being folded
-    # back. The files need no snapshot, being stored by their content and
-    # never changed.
-    await session.rollback()
-
-    # Written in a thread: an archive is megabytes of JSON and every attached
-    # file, and on the event loop it would stall every other request for as
-    # long as that takes.
-    await asyncio.to_thread(_write_archive, destination, manifest, documents, present)
-    return destination
 
 
 async def _begin_snapshot(session: AsyncSession) -> None:

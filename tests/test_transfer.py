@@ -16,6 +16,7 @@ import hashlib
 import json
 import sqlite3
 import struct
+import threading
 import zipfile
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -506,6 +507,31 @@ class TestTheFilesAreCopiedWithoutTheLock:
 
         assert seen == [True]
 
+    async def test_the_documents_are_built_off_the_event_loop(
+        self, session: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Seconds for a large library, in which nobody else was answered."""
+        await make_user(session, user_id=1, username="octocat")
+        await session.commit()
+        threads: list[int] = []
+        build = transfer._documents
+
+        def noting(**rows: Any) -> dict[str, Any]:
+            threads.append(threading.get_ident())
+            return build(**rows)
+
+        monkeypatch.setattr(transfer, "_documents", noting)
+        await transfer.export_library(
+            session,
+            library_type=LibraryType.USER,
+            owner_id=1,
+            storage_root=tmp_path / "storage",
+            destination=tmp_path / "library.zip",
+        )
+
+        assert len(threads) == 1
+        assert threads != [threading.get_ident()]
+
     async def test_an_export_reads_the_library_with_writers_free(
         self, app: FastAPI, session: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
@@ -534,12 +560,12 @@ class TestTheFilesAreCopiedWithoutTheLock:
                 await writer.commit()
 
         seen: list[bool] = []
-        scalars = AsyncSession.scalars
+        stream = AsyncSession.stream_scalars
 
         async def written_meanwhile(
             self: AsyncSession, statement: Any, *args: Any, **named: Any
         ) -> Any:
-            rows = await scalars(self, statement, *args, **named)
+            rows = await stream(self, statement, *args, **named)
             reading = isinstance(statement, Select) and self is not session
             if not seen and reading and statement.column_descriptions[0].get("expr") is Item:
                 seen.append(_writable(tmp_path / "test.sqlite"))
@@ -547,7 +573,7 @@ class TestTheFilesAreCopiedWithoutTheLock:
                     await change()
             return rows
 
-        monkeypatch.setattr(AsyncSession, "scalars", written_meanwhile)
+        monkeypatch.setattr(AsyncSession, "stream_scalars", written_meanwhile)
         archive = await transfer.export_library(
             session,
             library_type=LibraryType.USER,
