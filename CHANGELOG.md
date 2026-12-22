@@ -7,6 +7,26 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+## [1.0.0-rc.7] — 2026-12-22
+
+This release candidate fixes what a third review before 1.0.0 found. A note
+edited in the browser could be saved over another note, or over a colleague's
+change to the same one; both are fixed, and text that could not be saved is now
+kept. A few small requests, some of them possible without signing in, could
+hold up the server for minutes; they are now bounded. Password-reset links and
+invitations end when the account or administrator behind them changes, and a
+private group can no longer become public when its settings are changed twice at
+once. Everybody running altero for more than themselves should upgrade.
+
+Use Zotero 10.0.11 or later, which fixes security issues of its own.
+
+There is no new database migration. Back up the database and attachment storage
+together before following the [upgrade instructions][upgrade] all the same.
+
+One answer differs for API clients that are not Zotero: an edit that sends the
+item's stored `dateModified` back is now dated to the time of the edit, as on
+zotero.org.
+
 - Save a note left right after typing to itself, instead of over the next note opened or not at all.
 - Show a conflict when somebody else changes a note while you type in it, instead of overwriting their change.
 - Export long titles to BibTeX and BibLaTeX in one pass, instead of holding up the server for minutes; write small capitals.
@@ -869,6 +889,7 @@ The first release meant to be used by somebody other than its author.
 [config]: docs/configuration.md
 [@orshih6]: https://github.com/orshih6
 [GHSA-75xw-v7vm-5v6r]: https://github.com/eseifert/altero/security/advisories/GHSA-75xw-v7vm-5v6r
+[1.0.0-rc.7]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.7
 [1.0.0-rc.6]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.6
 [1.0.0-rc.5]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.5
 [1.0.0-rc.4]: https://github.com/eseifert/altero/releases/tag/v1.0.0-rc.4

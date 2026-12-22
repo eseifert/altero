@@ -22,6 +22,7 @@ These notes retain requirements that may matter when upgrading an older instance
 | rc.2 | Database migrations preserve long item sort values and add an opt-in OIDC email-verification setting. Browser migration now accepts only zotero.org. See [Provider settings](administration.md#provider-recipes). |
 | rc.5 | A migration removes deletion records of items, collections and searches that exist again and gives those objects a new library version, so every desktop downloads them once more. Existing OAuth applications keep the device grant; new ones need `--device`. |
 | rc.6 | Six migrations, none of which changes library versions. Usernames that differ only in case keep signing in by their exact spelling. Collection share links are stored as digests, which a downgrade cannot undo: restore the backup instead. `POST /groups/<id>/users` sends an invitation rather than adding the account. |
+| rc.7 | No migration. An edit by an API client that sends the item's stored `dateModified` back is dated to the time of the edit. |
 | OIDC issuer saved under beta.7 | If its trailing slash was removed, re-save the exact issuer from provider discovery after upgrading. Existing values cannot be repaired automatically. |
 
 An old password-reset message with an incorrect host is not revoked by upgrading.
@@ -53,6 +54,39 @@ compatibility, downgrade safety or a full desktop acceptance run.
 
 
 ## Recorded release checks
+
+### Release candidate 7 validation
+
+Local checks on 2026-12-22 targeted `1.0.0-rc.7` on Linux with SQLite and
+PostgreSQL 18.7, except where noted. The hosted run is the maintainer's after
+pushing.
+
+- All 5,037 backend tests passed with PostgreSQL, Keycloak and SimpleSAMLphp
+  enabled, with no skips. Afterwards only a hover color changed in the
+  interface, and nothing in the server.
+- The 111 tests that need PostgreSQL also passed on PostgreSQL 19.0.
+- All 1,520 frontend unit tests, template types, Ruff, Ty and the strict
+  documentation build passed. The catalog validator checked 59 catalogs with
+  zero errors or warnings.
+- Of 301 Chromium desktop and phone cases, 300 passed. The other could not load
+  the library page because the machine's network interfaces changed during the
+  run (`ERR_NETWORK_CHANGED`); it passed when repeated. The ten registration
+  cases passed with a local SMTP sink.
+- All 354 desktop source-replay checks passed against the pinned Zotero 10.0.11
+  sources. Verification covered 31 original client functions and the
+  dataserver source pinned at `2d4ed78`. The network consumer review check
+  also passed.
+- Two real profiles of the official Zotero 10.0.11 Linux build passed all 40
+  acceptance scenarios, 465 phases, on each database: SQLite before the version
+  change, PostgreSQL after it. The PostgreSQL scenarios ran in several groups
+  after the machine ran out of memory during the first attempt.
+- All 28 populated upgrade cells passed, from beta.1 through rc.6 on both SQLite
+  and PostgreSQL. The same upgrades passed on PostgreSQL 19.0.
+- The wheel, extracted on its own ahead of the editable checkout, reported
+  `1.0.0rc7` and the native JSON backend in `/health`, served `/app/`, its
+  script, stylesheet and a font, and answered authenticated API writes and
+  reads, a bibliography among them, over real HTTP. The release metadata and
+  artifact checks passed for the wheel and source archive.
 
 ### Release candidate 6 validation
 
