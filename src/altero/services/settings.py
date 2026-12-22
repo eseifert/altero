@@ -13,7 +13,7 @@ from altero.models import DeletedObjectType, GroupMember, Library, LibraryType, 
 from altero.services import groups
 from altero.services.auth import Access
 from altero.services.deletions import forget_deletion, record_deletion
-from altero.services.writes import check_object_version
+from altero.services.writes import check_object_version, stated_version
 
 #: Longest a setting name may be, matching the column the dataserver uses.
 MAX_NAME_LENGTH = 60
@@ -186,21 +186,21 @@ async def save_setting(
     for property_name in payload:
         if property_name not in ("value", "version"):
             raise InvalidInputError(f"Invalid property '{property_name}'")
+    supplied = stated_version(payload.get("version"))
     check_value(name, payload["value"], library.type)
 
     setting = await session.scalar(
         select(Setting).where(Setting.library_id == library.id, Setting.name == name)
     )
     if setting is None:
-        supplied = payload.get("version")
-        if single and isinstance(supplied, int) and supplied > 0:
+        if single and supplied is not None and supplied > 0:
             raise PreconditionFailedError(f"Setting not found (expected version {supplied})")
         check_object_version(0, supplied, required=False, object_type="setting")
         setting = Setting(library_id=library.id, name=name)
         session.add(setting)
     else:
         check_object_version(
-            setting.version, payload.get("version"), required=require_version, object_type="setting"
+            setting.version, supplied, required=require_version, object_type="setting"
         )
 
     try:

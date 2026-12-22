@@ -222,6 +222,61 @@ class TestAKeyedObjectStatesItsVersion:
         assert response.json()["failed"] == {}
 
 
+class TestWhatABodyStates:
+    """`Zotero_API::processJSONObjectKey` and `checkJSONObjectVersion`."""
+
+    KINDS: ClassVar = ["items", "collections", "searches"]
+
+    @pytest.fixture
+    async def stored(self, session: AsyncSession, library: Library) -> None:
+        await make_item(session, library, key="AAAA2345", version=10)
+        await make_collection(session, library, key="AAAA2345", name="Old", version=10)
+        await make_search(session, library, key="AAAA2345", name="Old", version=10)
+
+    @pytest.mark.parametrize("kind", KINDS)
+    @pytest.mark.usefixtures("stored")
+    async def test_another_key_than_the_address_is_refused(
+        self, client: httpx2.AsyncClient, kind: str
+    ) -> None:
+        url = f"/users/1/{kind}/AAAA2345"
+
+        refused = await client.patch(url, headers=VERSIONED, json={"key": "BBBB2345"})
+        same = await client.patch(url, headers=VERSIONED, json={"key": "AAAA2345"})
+
+        assert refused.status_code == 409
+        assert "does not match" in refused.text
+        assert same.status_code == 204
+
+    @pytest.mark.parametrize("kind", KINDS)
+    @pytest.mark.parametrize(
+        ("version", "status"), [("10", 204), ("9", 412), ("abc", 400), (True, 400), (9.5, 400)]
+    )
+    @pytest.mark.usefixtures("stored")
+    async def test_a_version_may_be_text_but_must_be_a_number(
+        self, client: httpx2.AsyncClient, kind: str, version: object, status: int
+    ) -> None:
+        response = await client.patch(
+            f"/users/1/{kind}/AAAA2345", headers=JSON, json={"version": version}
+        )
+
+        assert response.status_code == status, response.text
+
+    async def test_a_setting_reads_its_version_the_same_way(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        url = "/users/1/settings/tagColors"
+        await client.put(url, headers=JSON, json={"value": [{"name": "b", "color": "#00FF00"}]})
+        version = (await client.get(url, headers=AUTH)).json()["version"]
+        value = [{"name": "a", "color": "#FF0000"}]
+
+        malformed = await client.put(url, headers=JSON, json={"value": value, "version": "x"})
+        accepted = await client.put(
+            url, headers=JSON, json={"value": value, "version": str(version)}
+        )
+
+        assert (malformed.status_code, accepted.status_code) == (400, 204)
+
+
 class TestAWriteByKeyToAMissingObject:
     """Upstream's `checkSingleObjectWriteVersion` when the key names nothing.
 

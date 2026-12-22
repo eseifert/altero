@@ -653,6 +653,7 @@ async def _write_single(
 
     header_version = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
     payload = writes.with_stated_version(writes.editable(payload), header_version)
+    writes.check_stated_key(payload, item_key, "item")
 
     library = await writes.lock_library(session, library)
     await writes.check_missing_object(

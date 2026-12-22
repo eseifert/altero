@@ -10,6 +10,7 @@ gained a capability worth naming.
 - Read, rename and link to tags whose names contain `/`, a space or `+`, as zotero.org addresses them.
 - Leave a tag on notes that the key deleting it cannot see, instead of changing them unseen.
 - Make a note changed to a book a top-level item, and delete items that are each other's parent.
+- Refuse a write whose body names another object than its address, and accept a version written as text.
 
 ## [1.0.0-rc.7] — 2026-12-22
 

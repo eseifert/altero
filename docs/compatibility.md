@@ -692,7 +692,11 @@ version, as on zotero.org; an older version still fails with 412. After an
 `unchanged` upload, the desktop can cache the response's library version for an
 object whose own version is lower. Requiring equality would block its next
 upload. Changed objects receive the next server library version, regardless of
-the supplied version.
+the supplied version. A `version` written as text, such as `"123"`, counts as the
+number; anything that is no whole number is a 400.
+
+A single-object `PUT` or `PATCH` whose body names another `key` than its address
+fails with 409, as on zotero.org.
 
 Everything a client can set counts as a change: type, fields, creators and their order, relations, parent, trash flag, `dateAdded`, `dateModified`, tags and collections. The server's own values — the version and `serverDateModified` — do not. Leaving `dateModified` out is no change by itself: the server stamps it only when something else changed. A batch in which nothing changed leaves the library version as it was.
 

@@ -6,6 +6,7 @@ request answers with.
 """
 
 import logging
+import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -16,6 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm.attributes import set_committed_value
 
 from altero.errors import (
+    ConflictError,
     InvalidInputError,
     NotFoundError,
     PreconditionFailedError,
@@ -185,7 +187,37 @@ def editable(payload: dict[str, Any]) -> dict[str, Any]:
     ``data``, and so does this.
     """
     data = payload.get("data")
-    return data if isinstance(data, dict) else payload
+    if isinstance(data, dict):
+        payload = data
+    if payload.get("version") is None:
+        return payload
+    return {**payload, "version": stated_version(payload["version"])}
+
+
+def stated_version(value: Any) -> int | None:
+    """Return the version an object states, also when it is written as text.
+
+    Upstream takes whatever PHP calls numeric, so ``"123"`` is a version, and
+    refuses anything else as the request's mistake rather than as a version
+    that is out of date.
+    """
+    if value is None or (isinstance(value, int) and not isinstance(value, bool)):
+        return value
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    if isinstance(value, str) and re.fullmatch(r"\s*[0-9]{1,18}\s*", value, re.ASCII):
+        return int(value)
+    raise InvalidInputError("'version' must be an integer")
+
+
+def check_stated_key(payload: dict[str, Any], key: str, object_type: str) -> None:
+    """Refuse a body that names another object than the address it is sent to.
+
+    Written to the address, it would put one object's content over another's.
+    """
+    stated = payload.get("key")
+    if stated and stated != key:
+        raise ConflictError(f"'key' property in JSON does not match {object_type} key of request")
 
 
 def with_stated_version(payload: dict[str, Any], header: int | None) -> dict[str, Any]:
