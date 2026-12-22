@@ -34,6 +34,9 @@ _TEMPLATE_SUFFIX: tuple[tuple[str, Any], ...] = (
     ("relations", {}),
 )
 
+#: The kinds of annotation a reader draws.
+ANNOTATION_TYPES = frozenset({"highlight", "note", "image", "ink", "underline", "text"})
+
 #: Keys of an attachment template, per link mode, in the order the API emits them.
 #: Attachments do not follow the schema's field list, so the shapes are explicit.
 _ATTACHMENT_TEMPLATES: dict[str, tuple[str, ...]] = {
@@ -435,9 +438,14 @@ class Schema:
         """Return the creator name fields."""
         return [{"field": name, "localized": label} for name, label in CREATOR_FIELDS]
 
-    def template(self, item_type: str, link_mode: str | None = None) -> dict[str, Any]:
+    def template(
+        self, item_type: str, link_mode: str | None = None, annotation_type: str | None = None
+    ) -> dict[str, Any]:
         """Return an empty item of the given type, as ``/items/new`` serves it."""
         type_ = self.get_item_type(item_type)
+
+        if item_type == "annotation":
+            return _annotation_template(annotation_type)
 
         if item_type == "attachment":
             return self._attachment_template(link_mode)
@@ -479,6 +487,35 @@ class Schema:
             else:
                 template[key] = ""
         return template
+
+
+def _annotation_template(annotation_type: str | None) -> dict[str, Any]:
+    if not annotation_type:
+        raise InvalidInputError("annotationType required for itemType=annotation")
+    if annotation_type not in ANNOTATION_TYPES:
+        raise InvalidInputError(f"Invalid annotationType '{annotation_type}'")
+
+    template: dict[str, Any] = {
+        "itemType": "annotation",
+        "parentItem": "",
+        "annotationType": annotation_type,
+    }
+    if annotation_type in ("highlight", "underline"):
+        template["annotationText"] = ""
+    template |= {
+        "annotationComment": "",
+        "annotationColor": "",
+        "annotationPageLabel": "",
+        "annotationSortIndex": "00000|000000|00000",
+    }
+    # An object here, though a write sends it as text: upstream's template.
+    if annotation_type == "ink":
+        template["annotationPosition"] = {"pageIndex": 0, "paths": [], "width": 2}
+    elif annotation_type == "image":
+        template["annotationPosition"] = {"pageIndex": 0, "rects": [], "width": 0, "height": 0}
+    else:
+        template["annotationPosition"] = {"pageIndex": 0, "rects": []}
+    return template | {"tags": [], "collections": [], "relations": {}}
 
 
 @lru_cache(maxsize=1)

@@ -82,8 +82,9 @@ async def get_item_template(
     request: Request,
     itemType: ItemTypeParam,
     linkMode: Annotated[str | None, Query(description="Required for attachments.")] = None,
+    annotationType: Annotated[str | None, Query(description="Required for annotations.")] = None,
 ) -> Response:
-    return schema_response(request, get_schema().template(itemType, linkMode))
+    return schema_response(request, get_schema().template(itemType, linkMode, annotationType))
 
 
 @router.get("/schema")

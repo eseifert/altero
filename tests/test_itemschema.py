@@ -259,6 +259,46 @@ class TestTemplates:
         assert template["mtime"] is None
         assert template["charset"] == ""
 
+    @pytest.mark.parametrize(
+        ("annotation_type", "text", "position"),
+        [
+            ("highlight", True, {"pageIndex": 0, "rects": []}),
+            ("underline", True, {"pageIndex": 0, "rects": []}),
+            ("note", False, {"pageIndex": 0, "rects": []}),
+            ("text", False, {"pageIndex": 0, "rects": []}),
+            ("image", False, {"pageIndex": 0, "rects": [], "width": 0, "height": 0}),
+            ("ink", False, {"pageIndex": 0, "paths": [], "width": 2}),
+        ],
+    )
+    async def test_annotation_templates_hold_what_the_type_has(
+        self, client: httpx2.AsyncClient, annotation_type: str, text: bool, position: object
+    ) -> None:
+        template = (
+            await client.get(f"/items/new?itemType=annotation&annotationType={annotation_type}")
+        ).json()
+
+        assert list(template) == [
+            "itemType",
+            "parentItem",
+            "annotationType",
+            *(["annotationText"] if text else []),
+            "annotationComment",
+            "annotationColor",
+            "annotationPageLabel",
+            "annotationSortIndex",
+            "annotationPosition",
+            "tags",
+            "collections",
+            "relations",
+        ]
+        assert template["annotationPosition"] == position
+
+    @pytest.mark.parametrize("query", ["", "&annotationType=nope"])
+    async def test_an_annotation_template_needs_a_type(
+        self, client: httpx2.AsyncClient, query: str
+    ) -> None:
+        assert (await client.get(f"/items/new?itemType=annotation{query}")).status_code == 400
+
     async def test_an_attachment_without_a_link_mode_is_rejected(
         self, client: httpx2.AsyncClient
     ) -> None:

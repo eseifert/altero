@@ -12,6 +12,7 @@ gained a capability worth naming.
 - Make a note changed to a book a top-level item, and delete items that are each other's parent.
 - Refuse a write whose body names another object than its address, and accept a version written as text.
 - Leave empty fields out for Zotero 7.0.20 and older, which refuse an item with a field they do not know.
+- Serve the `/items/new` template of each annotation type with its own fields, as zotero.org does.
 
 ## [1.0.0-rc.7] — 2026-12-22
 

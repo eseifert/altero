@@ -327,6 +327,7 @@ These came from comparing all 163 schema responses with the live API.
 - **`/itemTypes` and `/itemFields` are sorted by their translated names**, so the order changes with `locale`. Sorting is by character code, so *Software* (`computerProgram`) sorts under S and *TV Broadcast* comes before *Thesis*.
 - **`/itemTypeCreatorTypes` lists the primary creator type first**, then the rest by translated name.
 - **`/itemFields` leaves out base-only fields** such as `medium` and `authority`. They are still accepted in writes.
+- **An annotation template needs `annotationType`**, as an attachment template needs `linkMode`, and holds the `annotation*` fields of that type. Its `annotationPosition` is an object, as on zotero.org, though annotations carry it as text.
 - **Two templates disagree with the schema.** For `videoRecording` and `radioBroadcast` the schema calls `creator` the primary creator type, yet `/items/new` fills those templates with `director`. altero reproduces both, so a template from altero is interchangeable with one from zotero.org.
 
 ## Files and synchronization
