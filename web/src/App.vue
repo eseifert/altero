@@ -18,6 +18,7 @@ import { useNotificationStore } from '@/stores/notifications'
 import { useShareStore } from '@/stores/shares'
 import { useLocaleStore } from '@/stores/locale'
 import { useThemeStore } from '@/stores/theme'
+import { useUploadStore } from '@/stores/uploads'
 import { useTouchPress } from '@/touchpress'
 
 const { t } = useI18n()
@@ -29,6 +30,7 @@ const notifications = useNotificationStore()
 const groups = useGroupStore()
 const library = useLibraryStore()
 const shares = useShareStore()
+const uploads = useUploadStore()
 const router = useRouter()
 const route = useRoute()
 useTouchPress()
@@ -72,6 +74,8 @@ watch(
       // signs in next in this tab sees the last account's until they switch.
       library.reset()
       shares.reset()
+      // The names of the files that failed, and any still being sent.
+      uploads.reset()
     }
   },
   { immediate: true },

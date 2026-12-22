@@ -77,5 +77,12 @@ export const useUploadStore = defineStore('uploads', () => {
     controllers.get(id)?.abort()
   }
 
-  return { uploads, track, refuse, cancel, dismiss }
+  /** Stop every upload and forget the list, for when nobody is signed in. */
+  function reset(): void {
+    for (const controller of controllers.values()) controller.abort()
+    controllers.clear()
+    uploads.value = []
+  }
+
+  return { uploads, track, refuse, cancel, dismiss, reset }
 })

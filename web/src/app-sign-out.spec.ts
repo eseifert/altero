@@ -6,6 +6,7 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 import { i18n } from '@/i18n'
 import { useAuthStore } from '@/stores/auth'
 import { useLibraryStore } from '@/stores/library'
+import { useUploadStore } from '@/stores/uploads'
 
 import App from './App.vue'
 
@@ -37,10 +38,19 @@ it("forgets the open library once nobody is signed in, so the next account never
   const library = useLibraryStore()
   library.libraryId = 7
   library.items = [{ key: 'SECRET12' }] as never
+  const uploads = useUploadStore()
+  uploads.refuse('secret-report.pdf', 'Too large')
+  let stopped = false
+  void uploads.track('other.pdf', 1, (_progress, signal) => {
+    signal.addEventListener('abort', () => (stopped = true))
+    return new Promise(() => undefined)
+  })
 
   auth.user = null
   await flushPromises()
 
   expect(library.libraryId).toBeNull()
   expect(library.items).toEqual([])
+  expect(uploads.uploads).toEqual([])
+  expect(stopped).toBe(true)
 })
