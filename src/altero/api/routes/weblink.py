@@ -166,6 +166,8 @@ async def approve_link_request(
         files=True,
         all_groups_read=True,
         all_groups_write=True,
+        # Kept only if the login is still there to be completed with it.
+        commit=False,
     )
     await login_service.approve_session(
         session, body.token, api_key, notify=request.app.state.mailer.send

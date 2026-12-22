@@ -152,8 +152,19 @@ async def approve_session(
             f"but the key belongs to user {api_key.user_id}"
         )
 
-    login.status = COMPLETED
-    login.api_key_id = api_key.id
+    # Only where it is still pending: of two approvals at once, the second must
+    # not replace the key the first has handed over.
+    completed = await session.execute(
+        update(LoginSession)
+        .where(LoginSession.token == token, LoginSession.status == PENDING)
+        .values(status=COMPLETED, api_key_id=api_key.id)
+        .execution_options(synchronize_session="fetch")
+    )
+    if not getattr(completed, "rowcount", 0):
+        await session.rollback()
+        raise ConflictError("Login session already completed, expired, or cancelled")
+    # The update leaves a column the object never held as it was: unset.
+    await session.refresh(login)
     await session.commit()
     _announce(login.token, "loginComplete", await render(session, login))
 

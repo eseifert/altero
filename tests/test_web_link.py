@@ -12,10 +12,14 @@ with no password proves itself through its directory instead, which is in
 `test_web_identity.py` beside the stand-in directory it needs.
 """
 
+import asyncio
+
 import httpx2
 from fastapi import FastAPI
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from altero.models import ApiKey
 from altero.services import admin
 from altero.services import login as login_service
 from tests.test_web_routes import csrf_headers, register
@@ -359,3 +363,25 @@ class TestDeclining:
         await client.post("/web/link/deny", json={"token": token}, headers=csrf_headers(client))
 
         assert await admin.list_api_keys(session) == []
+
+
+async def test_approving_twice_at_once_makes_one_key(
+    client: httpx2.AsyncClient, session: AsyncSession
+) -> None:
+    """Each made a key with full access, and the client was given one of them."""
+    await register(client)
+    token = await start_session(client)
+
+    async def approve() -> int:
+        response = await client.post(
+            "/web/link/approve",
+            json={"token": token, "currentPassword": PASSWORD},
+            headers=csrf_headers(client),
+        )
+        return response.status_code
+
+    answers = await asyncio.gather(*(approve() for _ in range(4)))
+
+    assert answers.count(204) == 1, answers
+    assert all(400 <= answer < 500 for answer in answers if answer != 204), answers
+    assert await session.scalar(select(func.count()).select_from(ApiKey)) == 1

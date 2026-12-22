@@ -357,11 +357,15 @@ async def create_api_key(
     files: bool = True,
     all_groups_read: bool = False,
     all_groups_write: bool = False,
+    commit: bool = True,
 ) -> ApiKey:
     """Issue an API key for a user and return it.
 
     The key itself is only available here; nothing later can recover it, so the
     caller is responsible for showing it once.
+
+    ``commit=False`` leaves that to the caller, for a key that is to exist only
+    if what it is issued for succeeds.
     """
     user = await get_user_by_name(session, username)
 
@@ -377,7 +381,7 @@ async def create_api_key(
         all_groups_write=all_groups_write,
     )
     session.add(api_key)
-    await session.commit()
+    await (session.commit() if commit else session.flush())
     return api_key
 
 
