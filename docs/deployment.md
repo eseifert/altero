@@ -147,7 +147,7 @@ update keeps the existing volume and needs neither `pg_upgrade` nor a reload.
 The [November 12, 2026 PostgreSQL update](https://www.postgresql.org/about/news/postgresql-187-1712-1616-1520-1425-and-19-rc-2-released-3442/)
 ships security and correctness fixes in 18.7, 17.12, 16.16, 15.20 and 14.25.
 PostgreSQL 14 has reached end of life; plan a major upgrade if you still use it.
-PostgreSQL 19 RC 2 is a prerelease, and is not the Compose or CI default.
+PostgreSQL 19 is not the Compose or CI default.
 
 Review the [18.7 release notes](https://www.postgresql.org/docs/release/18.7/)
 and the notes for your installed major version before restarting clients.

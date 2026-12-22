@@ -94,6 +94,14 @@ Basic OP. altero is not OpenID-certified; see [results and limits](oidc-conforma
 - `GET <prefix>/fulltext/index` and the `Zotero-Full-Text-Reindexing` header, which report zotero.org's search-index rebuilds; altero searches the database directly and has no index to rebuild.
 - Atom for groups (`format=atom` on `/groups/<id>` and `/users/<id>/groups`); groups are served as JSON, as [described with Atom](compatibility.md#atom).
 
+## Known limits
+
+- With SQLite, sorting by title, creator or another text field puts capitals before lower case and accented letters last. PostgreSQL sorts by the database's locale.
+- A tag whose name contains `/` cannot be read or renamed by its own address (`<prefix>/tags/<name>`). Listing, filtering and syncing it work.
+- Copying an item to another library in the browser leaves out PDF annotations and the images inside notes. The desktop copies both.
+- Without HTTP/2, a browser opens at most six connections to a server, and each open library tab holds one for live updates. Serve altero over HTTP/2 to use more tabs; see [Deployment](deployment.md).
+- Setting an account's password as an administrator does not email its owner.
+
 ## Client requests without a reference server implementation
 
 Two client behaviors do not have a corresponding implementation in the public dataserver source:
