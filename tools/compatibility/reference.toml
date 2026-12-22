@@ -1,24 +1,24 @@
 # Reviewed source evidence; statuses are source comparisons, not live API tests.
 [dataserver]
-revision = "c76784514a6323542941a9bdeae35eb284070bea"
+revision = "2d4ed7896296442885a30cb9a57d55144a5b6608"
 
 [files]
-"controllers/KeysController.php" = "60c381c592c290776efe84c95083d43f2ce655e3c75b5ad94fc9024deddf3660"
+"controllers/KeysController.php" = "24c0fbe8c2ee26bf874dd3416ff9d302005fe89eee9cbbc07dedca7679948fdf"
 "model/Collection.inc.php" = "a5a0112d7484993d59b2494d264fc226f2ea65ae534cb5c8b04b24cad0256247"
 "model/Search.inc.php" = "ddcb263b4a5a0b196e275fe4cec0aa7594e3469eadcf38c6d54b114c07f2f914"
 "model/Item.inc.php" = "7b9aa65f0ef66757affc124a2719ddecf3b56da6fd5daa6d9a13428e0d5cbc53"
 "controllers/DeletedController.php" = "a97dec96d00cc76a20211425edb9621235af3badc4246fe494af5299929f558d"
 "controllers/GroupsController.php" = "fbb9fb4da3b79b5b058d9a4ad4010c44c0682385512d5f92a41a224ce63443de"
-"controllers/ItemsController.php" = "31cfcd121ebfb6f2a9dd45c1ca877799c37683b7185687e94f10e821c41ed871"
+"controllers/ItemsController.php" = "cd37c551f13a64c0f9e3d941ada3ba6930c606f4f36ed4571a54fc3681e6f64a"
 "controllers/SettingsController.php" = "0b5f083de594065ccc6801779ed61365f60dc9d93de05cb0d51a5edb8a5b9a50"
 "model/API.inc.php" = "58261aba801227074432e6da127e7cc235d43c977cc3dba110dbf66532b28b91"
 "model/DataObjects.inc.php" = "ff5602b0e0eb7cf3863128d84e64e652ec6a31173e64c8d7f579ec82ad56e3dc"
 "model/FullText.inc.php" = "8588013fd937925aef48f0db45a5aa46d6d29b8dd091f5688bae17c8b4519f17"
 "model/Group.inc.php" = "22951a88934ef9c90c75db44e038adc6339244ec62ec919a3f17175dd302ea5f"
 "model/Results.inc.php" = "68d3cbca0d2375768aec09f11e8521bcc5ac3255225f71c97a0fa1971bf18b9e"
-"model/Storage.inc.php" = "d00e1b0d343904e4e5f3daa4967757e3b08fe9e8194ba2df87a14fce523b991b"
+"model/Storage.inc.php" = "efa59a8ede4d54c759f5537acb614ca69cb6d4423830f9536100122413740810"
 "model/Items.inc.php" = "75098477e76a9d84df70be0097eb685217154a5afdd0155aa2dd2a4d993e2bbe"
-"controllers/ApiController.php" = "9688882d2bf94153d092fd8a850e11d856daeca39f3fafea60b3ef738de3352d"
+"controllers/ApiController.php" = "4cafcf952c007a0690d1428f59c293bf4f06cedc12ff1c9ce53daa9f168b8b1f"
 
 [[checks]]
 name = "group-listing"
@@ -104,8 +104,8 @@ claim = "File downloads redirect to a storage URL and supply mtime, MD5 and comp
 name = "download-url"
 status = "consistent"
 file = "model/Storage.inc.php"
-line = 62
-end_line = 110
+line = 74
+end_line = 122
 claim = "getDownloadURL builds an absolute S3 URL; the desktop passes it directly to HTTP.download."
 
 [[checks]]
@@ -216,8 +216,8 @@ claim = "An invalid item, collection or search key, or any subpath after one exc
 name = "deep-start"
 status = "consistent"
 file = "controllers/ApiController.php"
-line = 964
-end_line = 986
+line = 986
+end_line = 1008
 claim = "A listing GET with start above 50,000 is refused with 400 pointing to version-based syncing; one object is not a listing. The web-library Origin exemption has no counterpart because altero's browser interface does not list through v3."
 
 [[checks]]

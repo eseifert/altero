@@ -38,6 +38,7 @@ gained a capability worth naming.
 - Update the Python packages to releases at least three days old, with uv 0.13.17 in the container image.
 - Update the web packages to releases at least three days old.
 - Run the GitHub workflows on actions that use Node 24, as GitHub retires Node 20.
+- Compatibility checks pin dataserver 2d4ed78; its new releases need no change here.
 
 ## [1.0.0-rc.6] — 2026-12-15
 
