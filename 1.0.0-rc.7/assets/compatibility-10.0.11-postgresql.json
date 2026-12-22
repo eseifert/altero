@@ -1,0 +1,365 @@
+{
+  "desktop_version": "10.0.11",
+  "cells": [
+    {
+      "scenario": "filing",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 7,
+      "report_sha256": "c5b10e7216bbf074d5c7adc94cecbcf40e0eb23e97c16464eed23efc86ec001f",
+      "snapshots_sha256": "662f04ccc24ae5e88d5ab9633404afd93c294b1f0a15362d260de52c13e5eb8a",
+      "finished_at": "2026-12-22T08:03:25.312199+00:00"
+    },
+    {
+      "scenario": "recovery",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 16,
+      "report_sha256": "c5b10e7216bbf074d5c7adc94cecbcf40e0eb23e97c16464eed23efc86ec001f",
+      "snapshots_sha256": "72db01a0d75e87ad13e7b0ff254fb73f4ba28ddeaa40ed8e63f77bcc75f344da",
+      "finished_at": "2026-12-22T08:03:25.312199+00:00"
+    },
+    {
+      "scenario": "fulltext",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 9,
+      "report_sha256": "c5b10e7216bbf074d5c7adc94cecbcf40e0eb23e97c16464eed23efc86ec001f",
+      "snapshots_sha256": "c253afd0962f4372ef292f10513ce59b0fd234d2b04ebd54aaa3036afbf813aa",
+      "finished_at": "2026-12-22T08:03:25.312199+00:00"
+    },
+    {
+      "scenario": "partial-failures",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 10,
+      "report_sha256": "c5b10e7216bbf074d5c7adc94cecbcf40e0eb23e97c16464eed23efc86ec001f",
+      "snapshots_sha256": "af485edb1cb54152abe8ab1c0661fa74e9aa8fa80b5d7ce72bf0d58110f38f64",
+      "finished_at": "2026-12-22T08:03:25.312199+00:00"
+    },
+    {
+      "scenario": "http-policy",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 7,
+      "report_sha256": "c5b10e7216bbf074d5c7adc94cecbcf40e0eb23e97c16464eed23efc86ec001f",
+      "snapshots_sha256": "bfbc2d4d5782aa07361022ab23b3152dc91d5c246cd857c53276e909e46c9aae",
+      "finished_at": "2026-12-22T08:03:25.312199+00:00"
+    },
+    {
+      "scenario": "file-lifecycle",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 16,
+      "report_sha256": "c5b10e7216bbf074d5c7adc94cecbcf40e0eb23e97c16464eed23efc86ec001f",
+      "snapshots_sha256": "c70cedd4e700844015684c539174b3b3834ae1fbfb58ff0dd5c4cd5ba0afdb5e",
+      "finished_at": "2026-12-22T08:03:25.312199+00:00"
+    },
+    {
+      "scenario": "transient-errors",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 22,
+      "report_sha256": "c5b10e7216bbf074d5c7adc94cecbcf40e0eb23e97c16464eed23efc86ec001f",
+      "snapshots_sha256": "7e62ea84e6d3a33be7a33b4296779f67e906ca754fe041b5352392ad3e8a7c62",
+      "finished_at": "2026-12-22T08:03:25.312199+00:00"
+    },
+    {
+      "scenario": "parent-rejection",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 8,
+      "report_sha256": "c5b10e7216bbf074d5c7adc94cecbcf40e0eb23e97c16464eed23efc86ec001f",
+      "snapshots_sha256": "9097804dddf80151ae6329c19fb4e2660de861fb56c312eb847d8df326516752",
+      "finished_at": "2026-12-22T08:03:25.312199+00:00"
+    },
+    {
+      "scenario": "child-demotion",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 6,
+      "report_sha256": "c5b10e7216bbf074d5c7adc94cecbcf40e0eb23e97c16464eed23efc86ec001f",
+      "snapshots_sha256": "3468bebb625628d8460207ad0c99978c39d5af03444b49300fdb0e3c828dcaa2",
+      "finished_at": "2026-12-22T08:03:25.312199+00:00"
+    },
+    {
+      "scenario": "zipped-digest-race",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 13,
+      "report_sha256": "c5b10e7216bbf074d5c7adc94cecbcf40e0eb23e97c16464eed23efc86ec001f",
+      "snapshots_sha256": "a7f295969efed995ec16bd4ef516b4814e8545aa1b2887877f8d0b081742ac8b",
+      "finished_at": "2026-12-22T08:03:25.312199+00:00"
+    },
+    {
+      "scenario": "web-undo",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 15,
+      "report_sha256": "c5b10e7216bbf074d5c7adc94cecbcf40e0eb23e97c16464eed23efc86ec001f",
+      "snapshots_sha256": "91b02e2adbb5673954d320a69a1a0370f5b90bc4eaf76f841f8ebc9a558a5ad6",
+      "finished_at": "2026-12-22T08:03:25.312199+00:00"
+    },
+    {
+      "scenario": "note-corpus",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 5,
+      "report_sha256": "c5b10e7216bbf074d5c7adc94cecbcf40e0eb23e97c16464eed23efc86ec001f",
+      "snapshots_sha256": "aae983a8576ac23e3540892ad3ebb79a9354cff3a8000b822b1265e1469db22e",
+      "finished_at": "2026-12-22T08:03:25.312199+00:00"
+    },
+    {
+      "scenario": "web-merge-files",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 9,
+      "report_sha256": "c5b10e7216bbf074d5c7adc94cecbcf40e0eb23e97c16464eed23efc86ec001f",
+      "snapshots_sha256": "7ca13cdeb03fd782b9ed3273f1029e841b41f571c2e94390d38fe9db66a2a6c7",
+      "finished_at": "2026-12-22T08:03:25.312199+00:00"
+    },
+    {
+      "scenario": "web-editing",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 7,
+      "report_sha256": "cf1eba6e6322c17310f89f26ce74fbf129040c5206404778993e62d589ff252e",
+      "snapshots_sha256": "82912438bb056ff9005179292ab4c2340dea6f929ce5f0fd11c549973f9287dd",
+      "finished_at": "2026-12-22T08:10:18.765893+00:00"
+    },
+    {
+      "scenario": "web-copy-undo",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 14,
+      "report_sha256": "cf1eba6e6322c17310f89f26ce74fbf129040c5206404778993e62d589ff252e",
+      "snapshots_sha256": "d688865ce063877cd1593c8de13e7fa05da0ed536a89d462a152bf6007fa0077",
+      "finished_at": "2026-12-22T08:10:18.765893+00:00"
+    },
+    {
+      "scenario": "web-notes",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 8,
+      "report_sha256": "cf1eba6e6322c17310f89f26ce74fbf129040c5206404778993e62d589ff252e",
+      "snapshots_sha256": "1815bea0997b8c83820700606a1b399c9aa7d234a1c2f15b376165092344b1b4",
+      "finished_at": "2026-12-22T08:10:18.765893+00:00"
+    },
+    {
+      "scenario": "web-files",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 11,
+      "report_sha256": "cf1eba6e6322c17310f89f26ce74fbf129040c5206404778993e62d589ff252e",
+      "snapshots_sha256": "f1218aff82d8c1765f13ddaa663c5552b7c35b0207bef6bc0920f07970736b35",
+      "finished_at": "2026-12-22T08:10:18.765893+00:00"
+    },
+    {
+      "scenario": "baseline",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 15,
+      "report_sha256": "c8bdd3d734567c86092ea77a0d961f2507469881b3abb8b3b0a216b768250f0f",
+      "snapshots_sha256": "78ea6ea62573968b7eabeb7ad1d0a0c9b4a988768ced5c3c78924054f971252d",
+      "finished_at": "2026-12-22T08:32:07.780686+00:00"
+    },
+    {
+      "scenario": "relationships",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 6,
+      "report_sha256": "c8bdd3d734567c86092ea77a0d961f2507469881b3abb8b3b0a216b768250f0f",
+      "snapshots_sha256": "80e1911f80ebc5f243435c6dbee8443eab3ec61e0c9e0fbb688fce3accb0a1f0",
+      "finished_at": "2026-12-22T08:32:07.780686+00:00"
+    },
+    {
+      "scenario": "settings",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 11,
+      "report_sha256": "c8bdd3d734567c86092ea77a0d961f2507469881b3abb8b3b0a216b768250f0f",
+      "snapshots_sha256": "1e0a17561617ee20e1a741aabadc15f61237486a259650440e004f12c0706d65",
+      "finished_at": "2026-12-22T08:32:07.780686+00:00"
+    },
+    {
+      "scenario": "graphs",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 17,
+      "report_sha256": "c8bdd3d734567c86092ea77a0d961f2507469881b3abb8b3b0a216b768250f0f",
+      "snapshots_sha256": "5778a6b0a9a23b5f44015544084b94ef14de801b45d8fb8fbabc99a1e9494a4d",
+      "finished_at": "2026-12-22T08:32:07.780686+00:00"
+    },
+    {
+      "scenario": "resync",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 13,
+      "report_sha256": "c8bdd3d734567c86092ea77a0d961f2507469881b3abb8b3b0a216b768250f0f",
+      "snapshots_sha256": "582784a8c887b61f80c0233afce784eedfe7744f08a328f56560b6f4d873aef0",
+      "finished_at": "2026-12-22T08:32:07.780686+00:00"
+    },
+    {
+      "scenario": "streaming-reconnect",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 6,
+      "report_sha256": "c8bdd3d734567c86092ea77a0d961f2507469881b3abb8b3b0a216b768250f0f",
+      "snapshots_sha256": "f013fdae01d4441c4d85e51a7fe39239e5dfb5a30fb60543708956c4ca2fad5a",
+      "finished_at": "2026-12-22T08:32:07.780686+00:00"
+    },
+    {
+      "scenario": "child-promotion",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 6,
+      "report_sha256": "c8bdd3d734567c86092ea77a0d961f2507469881b3abb8b3b0a216b768250f0f",
+      "snapshots_sha256": "46ef323ab5de27b54435e708e6ba5cb30cc996ca2981eace40c10f46956512cc",
+      "finished_at": "2026-12-22T08:32:07.780686+00:00"
+    },
+    {
+      "scenario": "reader-rendering",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 12,
+      "report_sha256": "c8bdd3d734567c86092ea77a0d961f2507469881b3abb8b3b0a216b768250f0f",
+      "snapshots_sha256": "57c5560cb15210710e85fa9d1bca8248b6f29809262d9b6507b78fa1dcb9aab1",
+      "finished_at": "2026-12-22T08:32:07.780686+00:00"
+    },
+    {
+      "scenario": "credential-limits",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 12,
+      "report_sha256": "c8bdd3d734567c86092ea77a0d961f2507469881b3abb8b3b0a216b768250f0f",
+      "snapshots_sha256": "185f42170d5497a9dbec70f9583047d212601d6845626b4e9b67941414163388",
+      "finished_at": "2026-12-22T08:32:07.780686+00:00"
+    },
+    {
+      "scenario": "web-merge-undo",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 11,
+      "report_sha256": "c8bdd3d734567c86092ea77a0d961f2507469881b3abb8b3b0a216b768250f0f",
+      "snapshots_sha256": "e36ac2b9d267988da1b1cea576435f442ab927b62b94fbdb5afb623fda82c5a7",
+      "finished_at": "2026-12-22T08:32:07.780686+00:00"
+    },
+    {
+      "scenario": "web-merge",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 11,
+      "report_sha256": "c8bdd3d734567c86092ea77a0d961f2507469881b3abb8b3b0a216b768250f0f",
+      "snapshots_sha256": "d51d8936222c6859610b29e1a61b22ce9bcbd6ca2ca2e989f8c64206064a0bdf",
+      "finished_at": "2026-12-22T08:32:07.780686+00:00"
+    },
+    {
+      "scenario": "conflicts",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 21,
+      "report_sha256": "c8bdd3d734567c86092ea77a0d961f2507469881b3abb8b3b0a216b768250f0f",
+      "snapshots_sha256": "097f7ef9eae16a7c7210eb563cb414c652c37e1c7f20f0862d8e52518bab3d9a",
+      "finished_at": "2026-12-22T08:32:07.780686+00:00"
+    },
+    {
+      "scenario": "server-crash",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 7,
+      "report_sha256": "c8bdd3d734567c86092ea77a0d961f2507469881b3abb8b3b0a216b768250f0f",
+      "snapshots_sha256": "340061e38c322d4873792a6b62a13559f614bba0bff06d0fa8ae9746f04f0e7e",
+      "finished_at": "2026-12-22T08:32:07.780686+00:00"
+    },
+    {
+      "scenario": "groups",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 19,
+      "report_sha256": "3e69a0d73e0e498590bebe1760d413d5725510277108885c9a1b8c59079ad43e",
+      "snapshots_sha256": "9161687e93fbb993abc88f1f817377aea8d3fbb7133cbe2940df609c3ca12699",
+      "finished_at": "2026-12-22T08:31:26.273426+00:00"
+    },
+    {
+      "scenario": "files",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 20,
+      "report_sha256": "3e69a0d73e0e498590bebe1760d413d5725510277108885c9a1b8c59079ad43e",
+      "snapshots_sha256": "f1a65b135e87aa792f0e22232a6660c297a94437d4cf17b635e1de24e5ae1b72",
+      "finished_at": "2026-12-22T08:31:26.273426+00:00"
+    },
+    {
+      "scenario": "credentials",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 12,
+      "report_sha256": "3e69a0d73e0e498590bebe1760d413d5725510277108885c9a1b8c59079ad43e",
+      "snapshots_sha256": "4f1070e058e4e745d844e6eb9ca963092ca9e9d7f0aa0fa4c699eeb49050780d",
+      "finished_at": "2026-12-22T08:31:26.273426+00:00"
+    },
+    {
+      "scenario": "read-races",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 24,
+      "report_sha256": "3e69a0d73e0e498590bebe1760d413d5725510277108885c9a1b8c59079ad43e",
+      "snapshots_sha256": "31a9e853797322807744a8e313afbc8ef64f37c20d2ec5cde6fafdd831b9b3f2",
+      "finished_at": "2026-12-22T08:31:26.273426+00:00"
+    },
+    {
+      "scenario": "server-writes",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 8,
+      "report_sha256": "3e69a0d73e0e498590bebe1760d413d5725510277108885c9a1b8c59079ad43e",
+      "snapshots_sha256": "0b5b7c32947042af51a51f88e2b67ee4e8dbe32aec85009d7c7f0022a894851f",
+      "finished_at": "2026-12-22T08:31:26.273426+00:00"
+    },
+    {
+      "scenario": "upload-interruption",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 8,
+      "report_sha256": "3e69a0d73e0e498590bebe1760d413d5725510277108885c9a1b8c59079ad43e",
+      "snapshots_sha256": "b79526d8ac0dc220ab611eaa9f91218466a13a7eaba79d83fd13775f746c0666",
+      "finished_at": "2026-12-22T08:31:26.273426+00:00"
+    },
+    {
+      "scenario": "missing-parent",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 8,
+      "report_sha256": "3e69a0d73e0e498590bebe1760d413d5725510277108885c9a1b8c59079ad43e",
+      "snapshots_sha256": "346c4a4252935f30f4f9627c589b313b34c2d9f0e7c2529abac7fa3f396990ad",
+      "finished_at": "2026-12-22T08:31:26.273426+00:00"
+    },
+    {
+      "scenario": "type-change",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 6,
+      "report_sha256": "3e69a0d73e0e498590bebe1760d413d5725510277108885c9a1b8c59079ad43e",
+      "snapshots_sha256": "c3cf13c863e761f249a7bcc699670fa48c6c51da02f8c865242c72c09585d35e",
+      "finished_at": "2026-12-22T08:31:26.273426+00:00"
+    },
+    {
+      "scenario": "backup-rewind",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 10,
+      "report_sha256": "3e69a0d73e0e498590bebe1760d413d5725510277108885c9a1b8c59079ad43e",
+      "snapshots_sha256": "88f2a9ae8eaca72d8f512f9bc513e2d21cc4afbc82a5dbfe93dd91807faabf3f",
+      "finished_at": "2026-12-22T08:31:26.273426+00:00"
+    },
+    {
+      "scenario": "graph-races",
+      "backend": "postgresql",
+      "status": "passed",
+      "phases": 19,
+      "report_sha256": "3e69a0d73e0e498590bebe1760d413d5725510277108885c9a1b8c59079ad43e",
+      "snapshots_sha256": "cea2dfb9055e2411d6202e5dce1f6cda027c732bd8c6c96cab830377f0baa546",
+      "finished_at": "2026-12-22T08:31:26.273426+00:00"
+    }
+  ]
+}
