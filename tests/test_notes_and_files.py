@@ -450,6 +450,37 @@ class TestAHiddenNoteCannotBeWritten:
         tags = (await client.get(f"/users/1/items/{NOTE}/tags", headers=WITH)).json()
         assert [entry["tag"] for entry in tags] == ["shared"]
 
+    async def test_deleting_a_tag_leaves_it_on_a_hidden_note(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        for key in (NOTE, BOOK):
+            item = await session.scalar(select(Item).where(Item.key == key))
+            assert item is not None
+            await tag_item(session, library, item, "shared")
+        await session.commit()
+
+        async def delete(version: str) -> httpx2.Response:
+            return await client.delete(
+                "/users/1/tags?tag=shared",
+                headers=WITHOUT | {"If-Unmodified-Since-Version": version},
+            )
+
+        first = await delete("10")
+        version = first.headers["Last-Modified-Version"]
+        # Nothing it can see carries the tag now, so this one changes nothing.
+        second = await delete(version)
+
+        assert (first.status_code, second.status_code) == (204, 204)
+        assert second.headers["Last-Modified-Version"] == version
+        book = (await client.get(f"/users/1/items/{BOOK}", headers=WITH)).json()
+        note = (await client.get(f"/users/1/items/{NOTE}", headers=WITH)).json()
+        assert book["data"]["tags"] == []
+        assert book["version"] == int(version)
+        assert note["data"]["tags"] == [{"tag": "shared"}]
+        assert note["version"] < int(version)
+        deleted = (await client.get("/users/1/deleted?since=0", headers=WITH)).json()
+        assert deleted["tags"] == []
+
     async def test_a_new_note_can_still_be_written(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:

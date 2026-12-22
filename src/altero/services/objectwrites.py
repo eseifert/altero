@@ -769,7 +769,12 @@ async def delete_tags(
 ) -> bool:
     """Remove tags by name, detaching them from every item first.
 
-    Returns whether any of them was there.
+    Returns whether anything changed.
+
+    A credential that cannot read notes takes the tag off everything else and
+    leaves it on the notes, which are not its to change. That is not refused,
+    as a rename is: the desktop accepts only 204 or 412 for a deletion, and
+    nothing is left half done that this credential can see.
 
     A name may exist twice, once manual and once automatic, and deleting by name
     removes both.
@@ -784,24 +789,43 @@ async def delete_tags(
         permit.require_remove_structure()
 
     now = datetime.now(UTC).replace(tzinfo=None, microsecond=0)
-    any_removed = False
+    hidden = (
+        select(Item.id).where(Item.library_id == library.id, note_content())
+        if permit is not None and not permit.notes
+        else None
+    )
+    changed = False
     for name in names:
-        tags = await session.scalars(
-            select(Tag).where(Tag.library_id == library.id, Tag.name == name)
+        tags = list(
+            await session.scalars(select(Tag).where(Tag.library_id == library.id, Tag.name == name))
         )
-        removed = False
+        kept = False
         for tag in tags:
-            await session.execute(
-                update(Item)
-                .where(Item.id.in_(select(ItemTag.item_id).where(ItemTag.tag_id == tag.id)))
-                .values(version=version, server_date_modified=now)
-                .execution_options(synchronize_session="fetch")
+            carrying = select(ItemTag.item_id).where(ItemTag.tag_id == tag.id)
+            if hidden is not None:
+                carrying = carrying.where(ItemTag.item_id.not_in(hidden))
+            touched = list(
+                await session.scalars(
+                    update(Item)
+                    .where(Item.id.in_(carrying))
+                    .values(version=version, server_date_modified=now)
+                    .returning(Item.id)
+                    .execution_options(synchronize_session="fetch")
+                )
             )
-            await session.execute(delete(ItemTag).where(ItemTag.tag_id == tag.id))
-            await session.delete(tag)
-            removed = True
+            links = delete(ItemTag).where(ItemTag.tag_id == tag.id)
+            if hidden is not None:
+                links = links.where(ItemTag.item_id.not_in(hidden))
+            await session.execute(links)
+            changed = changed or bool(touched)
 
-        if removed:
+            still = select(ItemTag.item_id).where(ItemTag.tag_id == tag.id).limit(1)
+            if hidden is not None and await session.scalar(still) is not None:
+                kept = True
+                continue
+            await session.delete(tag)
+            changed = True
+
+        if tags and not kept:
             await record_deletion(session, library, DeletedObjectType.TAG, name, version)
-            any_removed = True
-    return any_removed
+    return changed
