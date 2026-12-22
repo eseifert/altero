@@ -1,5 +1,5 @@
 {
-  "revision": "9861934b5a82e07f54ac2fcfa35f6ad40ebcc886",
+  "revision": "05bb14227d2a85edd805d1e2cab2faa2fdda7c6b",
   "consumers": {
     "chrome/content/zotero/actors/translation/http.js::this.request": {
       "sha256": "de12ec4a2c843ccd82fefacf508e8c55746f65a510c6b2729ec30b0c258c2170",
@@ -37,39 +37,34 @@
       "reason": "Mendeley OAuth and import target Mendeley services."
     },
     "chrome/content/zotero/standalone/standalone.js::submit": {
-      "sha256": "293821869f068578e3af8aef3c05e102da271be431999f4dcc68d0bdfa9280b9",
+      "sha256": "1f1f1a1831e5bc271e860c968ea7dcab805d3433302444122d6d128128f66c34",
       "status": "external",
       "reason": "Debug report submission uses REPOSITORY_URL."
     },
     "chrome/content/zotero/xpcom/attachments.js::this.importFromDocument": {
-      "sha256": "1eb05d8745d04beea15c446ca12f7cb7ef5eca79e3b346dde79f693fb3cc6de9",
+      "sha256": "017d4e5e771e101a374e3f209e861c69bad7bd5a97ae2fbb589a7ef21ecf7f72",
       "status": "external",
       "reason": "Attachment discovery downloads original publisher/resolver URLs; ZFS transfer is separately inventoried."
     },
     "chrome/content/zotero/xpcom/attachments.js::this.downloadFile": {
-      "sha256": "5b79226af3783e2987ef13323096f6cdbbdebbcb51df5c253ea8c2a422a0978b",
+      "sha256": "d1233a1cb9052c88f81d31b34202363158e1c6097e6c906ad44d9c87dd375d54",
       "status": "external",
       "reason": "Attachment discovery downloads original publisher/resolver URLs; ZFS transfer is separately inventoried."
     },
     "chrome/content/zotero/xpcom/attachments.js::this.getFileResolvers": {
-      "sha256": "86de87f2fcdd600c48a7dfb7d42ea15aa22c1c6a80498e49bce2bdc3fc11cc12",
+      "sha256": "06778a4b066bc1528767bf80370f6e79b82ecedafd49583f5973b34c996c1e30",
       "status": "external",
       "reason": "Attachment discovery downloads original publisher/resolver URLs; ZFS transfer is separately inventoried."
     },
     "chrome/content/zotero/xpcom/attachments.js::this.downloadFirstAvailableFile": {
-      "sha256": "2bace9293e37f76cf66a4bb366b558e59888af65a450d22ff37cbe0f23e24b46",
+      "sha256": "b9cf494d5d6f2142bf3fd240da74d945d37a978ff5ffa669c2ce9b7c917520d0",
       "status": "external",
       "reason": "Attachment discovery downloads original publisher/resolver URLs; ZFS transfer is separately inventoried."
     },
     "chrome/content/zotero/xpcom/citeproc.js::DOMParser.prototype.parseFromString": {
-      "sha256": "c03bedef5cf5f320ec99ac2f8678a0fdab7bd4abb969422c043c6d4226fee661",
+      "sha256": "6c44e67e8a8e4847e037f82203c84f82f95689fbcae99e61259e01db3c108a5c",
       "status": "external",
       "reason": "Vendored XML parser constructs an XHR fallback; this is not a Zotero API operation."
-    },
-    "chrome/content/zotero/xpcom/citeprocRsBridge.js::init": {
-      "sha256": "287c9bd08adf71ea0c1f55f5468f446a8e14e7682ea72ba15120270ec78a4dd8",
-      "status": "external",
-      "reason": "Loads the packaged resource:// citation processor."
     },
     "chrome/content/zotero/xpcom/dictionaries.js::this.fetchDictionariesList": {
       "sha256": "094c86f3fdf3f35715a1722681137390a95200872b5717a462ba114da5bf472e",
@@ -82,7 +77,7 @@
       "reason": "Dictionary downloads use dictionaries.url or the Zotero dictionary repository."
     },
     "chrome/content/zotero/xpcom/editorInstance.js::<top-level>": {
-      "sha256": "0299d59f44cc7160ea01abb109d7e7ef832974060a4b71cd034d8d7be7f0e239",
+      "sha256": "4ddf6b044a937c717104330501efc6565a152b922f16db3763adced6cd8d4aa1",
       "status": "external",
       "reason": "Editor downloads embedded image source URLs."
     },
@@ -92,27 +87,27 @@
       "reason": "Feed downloads use the user-configured feed URL."
     },
     "chrome/content/zotero/xpcom/file.js::this.getContentsAsync": {
-      "sha256": "dfea608bbc79aed7ef9096d89245990d2539c8a22caa79f2767cff77d1caec55",
+      "sha256": "73a2c45a373e604107037f734c3ba31ade57a3f1a529127b587daf385a1eeb77",
       "status": "transport",
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint."
     },
     "chrome/content/zotero/xpcom/file.js::getContentsFromURL": {
-      "sha256": "f68e560300650c21ce5f744309615700effd80bfd2f2b675f3fdcf1d299a21ea",
+      "sha256": "c50529e2a151f802ecbcaed75fbbddd11dbc6054949543d9c0e5337e6f636912",
       "status": "transport",
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint."
     },
     "chrome/content/zotero/xpcom/file.js::this.getResourceAsync": {
-      "sha256": "2d11438b7ad51b3a39c672818f1cbad201cc02156c8573acde6d523a9efe2c60",
+      "sha256": "5b5159f38e905eb29bdc2f4466f19ac43dc01044ce4a78efac80dcae3002875b",
       "status": "transport",
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint."
     },
     "chrome/content/zotero/xpcom/file.js::getContentsFromURLAsync": {
-      "sha256": "278ad8be579cbf7fb9041b8ef658c2f58a44c55eba48d808c3fee65c1753720a",
+      "sha256": "023f76d17bc5cd6dc465936f08af2532884ec7b0266cf9aa595ca49fb4daa19c",
       "status": "transport",
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint."
     },
     "chrome/content/zotero/xpcom/file.js::this.download": {
-      "sha256": "f437ca82658b65c0bc5ce8196f6d879db9d8fccfe5886fa11a46c0c392090005",
+      "sha256": "730238e72239a0ddacc625afcb4087990622d6f597c4876849c0adc762b4d7ba",
       "status": "transport",
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint."
     },
@@ -122,42 +117,42 @@
       "reason": "Full-text extraction fetches a local file URI."
     },
     "chrome/content/zotero/xpcom/http.js::this._requestInternal": {
-      "sha256": "002ccbbea6f8bdd9fc9addc606a6ec5da607217f819aa343cd92f85805029994",
+      "sha256": "65034d280e2aedc8db0a730701723005da7fa4d0a060ed7015f00808ed3de030",
       "status": "transport",
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint."
     },
     "chrome/content/zotero/xpcom/http.js::_downloadInternal": {
-      "sha256": "22b454684063152e0abd239d26b7ec3a58463a64fbe44deab6b6eefb20b06c08",
+      "sha256": "ae3f7b11a0cfcdb83a2b77279bad1ebd311e4a46b9bedae367ed8f8a0d4806f4",
       "status": "transport",
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint. Dropped connections are normalized to status 0 for the existing retry policy."
     },
     "chrome/content/zotero/xpcom/http.js::this.doGet": {
-      "sha256": "d6e7788f41134754f265fe0e0b02a3c99497755cc78baf06e0ecfde42daa41cd",
+      "sha256": "2a098f59a888aee1ff0b49586937b6ffd70f5c1afb51413dee5ac70ba8a459f3",
       "status": "transport",
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint."
     },
     "chrome/content/zotero/xpcom/http.js::this.doPost": {
-      "sha256": "98ce3b1ccc8a4dbb4a02891526b06a5d135c94388a71137fc44bea11868bf38a",
+      "sha256": "9fda474ad6d2eaa23573a959f6f872cc00c5cdd88b3bd3a0324dc690d80f0895",
       "status": "transport",
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint."
     },
     "chrome/content/zotero/xpcom/http.js::this.doHead": {
-      "sha256": "bdcb9c0e622788b704cadfa3c8b2e981c0449497c15329012701cd886b9fad98",
+      "sha256": "05dcb99d421eb72e39543a808ab18c97f4493a1202216df031bfaa35d7a23420",
       "status": "transport",
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint."
     },
     "chrome/content/zotero/xpcom/http.js::this.doOptions": {
-      "sha256": "c42f53426aa9097ae69abc9b881ac1df94e26a3c0096070b02e9026141fdd2c1",
+      "sha256": "d0af0994b0af833960c4280672cdd307ccab6e55c1c742f5212b88c6817eefd6",
       "status": "transport",
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint."
     },
     "chrome/content/zotero/xpcom/http.js::this.triggerProxyAuth": {
-      "sha256": "b48fa42c9c6aecb7d7433013ebf210cef75cd5d64bf756804125af31c5a3e3bd",
+      "sha256": "bf03803e61782993fe55a40b9b2a198c2b18ef7331a8052d6307c400f2d21193",
       "status": "transport",
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint."
     },
     "chrome/content/zotero/xpcom/http.js::this.processDocuments": {
-      "sha256": "7981851e3eca8c919bfbeb41e7d19f9276c7ccbe1572066f56d826ee17cba370",
+      "sha256": "2b1e4c44d6ddc4c9a34892c2122b4fedd2a03a61de11509e3da9ec90f3f154df",
       "status": "transport",
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint."
     },
@@ -182,91 +177,82 @@
       "reason": "PDF worker fetches packaged assets."
     },
     "chrome/content/zotero/xpcom/recognizeDocument.js::this.report": {
-      "sha256": "11d2e00cf85ff9a0fe644261874745da68cd92ddf4df140635181684f2713013",
+      "sha256": "a13f0eaf987aba27dbde3f3751e3de27b9026136e0c0170792d1aaf746430584",
       "status": "external",
       "reason": "Metadata recognition uses services.url or SERVICES_URL, separate from api.url."
     },
     "chrome/content/zotero/xpcom/recognizeDocument.js::_query": {
-      "sha256": "2eea68f6a007e6109e18387b24e339a2fed53e8d1e667fbd95a5475ca25b1af5",
+      "sha256": "c48f378716f1e7e486a57b5c3fe330948342c4fb2621f80a6f762aed949a2270",
       "status": "external",
       "reason": "Metadata recognition uses services.url or SERVICES_URL, separate from api.url."
     },
     "chrome/content/zotero/xpcom/retractions.js::<top-level>": {
-      "sha256": "074794a3d589586d3c6d4f4ae5cd7ae6e3a331512bc921c0d00de069bad9f5e1",
+      "sha256": "86b62b4019178d835fcfb7030685c5f0f5d896bfe5db9780584a7779179bbb3f",
       "status": "unsupported",
       "reason": "Retraction list/search services are not implemented; sync continues after the missing list response."
     },
     "chrome/content/zotero/xpcom/retractions.js::_downloadPossibleMatches": {
-      "sha256": "2d97bc4d93e33680fbd998edb73bc823294a5481fa943f1b1ececa4023242c3d",
+      "sha256": "50373957c562dd968ec0033939161f718669dda6d93b0363954bfd6c12a30d85",
       "status": "unsupported",
       "reason": "Retraction list/search services are not implemented; sync continues after the missing list response."
     },
     "chrome/content/zotero/xpcom/schema.js::this.updateFromRepository": {
-      "sha256": "e6cb7809abb5a02d5047c2ef80f88cf025c34c635c51d3476c629785980df1c1",
+      "sha256": "6eec84a1c74cd42a902448fe3a2d35a723e35f4ca2afe3ef65c10b2ac12eff94",
       "status": "external",
       "reason": "Schema/translator updates use REPOSITORY_URL."
     },
     "chrome/content/zotero/xpcom/storage/webdav.js::cacheCredentials": {
-      "sha256": "694fb9dfb06ab83deb8699d8b9072b2c16abbefbdfadefa3023f9459be1f07e3",
+      "sha256": "07e60c13ffa97250964d733223f200f5e7849186d604858fcd6b25755a983ae6",
       "status": "external",
       "reason": "WebDAV targets the user-configured WebDAV server, not altero ZFS."
     },
     "chrome/content/zotero/xpcom/storage/webdav.js::downloadFile": {
-      "sha256": "392dbb3d867eb143e841c9acfb753341259a9b887ee3a2ea4944d3c0cb0c73c9",
+      "sha256": "a5edb4996189a4301b3afd3d3a5b2e9156e8e23a8c383982fd7c2a98bc76dbbd",
       "status": "external",
       "reason": "WebDAV targets the user-configured WebDAV server, not altero ZFS."
     },
     "chrome/content/zotero/xpcom/storage/webdav.js::uploadFile": {
-      "sha256": "516a3cdb7296e666344c8527f5058e160cd75e7a0fdb0670a1f11b546f31e714",
+      "sha256": "075bff677ca92a9cd88b746305a5c27f367ff0ce448e503d9bd964401c315285",
       "status": "external",
       "reason": "WebDAV targets the user-configured WebDAV server, not altero ZFS."
     },
     "chrome/content/zotero/xpcom/storage/webdav.js::checkServer": {
-      "sha256": "65f3df1746ceeab2e3a14ba5c2cab20023811904f0532971c6adeb1debd037f3",
+      "sha256": "1cf23ee000485aea784bbff45b0e1dfd9f6a009dfb9d8cb6ac9051e97c1b3291",
       "status": "external",
       "reason": "WebDAV targets the user-configured WebDAV server, not altero ZFS."
     },
     "chrome/content/zotero/xpcom/storage/webdav.js::purgeOrphanedStorageFiles": {
-      "sha256": "157802663efea46b7e258bfe4a06b0a265fe6596a0b56046e74f4eac7847d052",
+      "sha256": "d19773999150e99f2c70c55d61f6ae67b9b35a76a8652341e9338c42a352508b",
       "status": "external",
       "reason": "WebDAV targets the user-configured WebDAV server, not altero ZFS."
     },
     "chrome/content/zotero/xpcom/storage/webdav.js::_getStorageFileMetadata": {
-      "sha256": "7c31fd403ab65e1099aa364a841ffe9d683c4ea03a44a72532d36b7301ebbaaf",
+      "sha256": "9e3381254975c036c10a4eb0ae947929ffd918764e1d4e2247f2ecb9286c92b6",
       "status": "external",
       "reason": "WebDAV targets the user-configured WebDAV server, not altero ZFS."
     },
     "chrome/content/zotero/xpcom/storage/webdav.js::_setStorageFileMetadata": {
-      "sha256": "58b514ba3742a8640ae5676d5f9e2a57b20cc9df11f2b3e8f9b18ef0a559d564",
+      "sha256": "3f6dab1b8b8262b840d0294b3814b2b8b6e61ff86faa3dd1a2698e463ee70446",
       "status": "external",
       "reason": "WebDAV targets the user-configured WebDAV server, not altero ZFS."
     },
     "chrome/content/zotero/xpcom/storage/webdav.js::_createServerDirectory": {
-      "sha256": "eb82a546d9c35c30e3b3c29e4ea1a14d459656047164bdc4d0f6ac363c5a8caf",
+      "sha256": "053dc703979a4a5747c843f4909b8bf1d92ef2c894fd5c83e1e4fd8657a94124",
       "status": "external",
       "reason": "WebDAV targets the user-configured WebDAV server, not altero ZFS."
     },
     "chrome/content/zotero/xpcom/storage/webdav.js::_deleteStorageFiles": {
-      "sha256": "1c2bdd81c0c515c32370734d66ab3fc053a158e5f403e966c23a9f9e9fa1bebc",
+      "sha256": "3a4fb55fafdc4ec5c3c70b697f8ae81b3e74395ca19381c92cd98d39a868fdc4",
       "status": "external",
       "reason": "WebDAV targets the user-configured WebDAV server, not altero ZFS."
     },
-    "chrome/content/zotero/xpcom/storage/zfs.js::downloadFile": {
-      "sha256": "66c814fe0db0a6da09c5890ad151e075bbf080858481d8af1f8e32026da6d43c",
-      "status": "supported",
-      "reason": "Original ZFS authorization, registration, file metadata and transfer paths.",
-      "tests": [
-        "compatibility_tests/test_storage_replay.py",
-        "compatibility_tests/test_storage_redirect.py"
-      ]
-    },
     "chrome/content/zotero/xpcom/storage/zfs.js::purgeDeletedStorageFiles": {
-      "sha256": "0541a3254e947003151f94da7842d768b12e8cb09d5d9b5b55cdd11a78535be8",
+      "sha256": "687ab8791340dacca4e7a9da1dead1301b3f6518f0975f0ad1fb21c722a4a071",
       "status": "unsupported",
       "reason": "Legacy POST removestoragefiles is not implemented; deletion of synced attachments follows item deletion."
     },
     "chrome/content/zotero/xpcom/storage/zfs.js::_getFileUploadParameters": {
-      "sha256": "57fd5013eeb81251c4c2505bd3d079ca1ff64b802ff9625f6a0d95d8c57bf71d",
+      "sha256": "e0454a2df46e6a352987ab56505e55ed6de9f023e5b070db8a28e248958d9b8c",
       "status": "supported",
       "reason": "Original ZFS authorization, registration, file metadata and transfer paths.",
       "tests": [
@@ -275,7 +261,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/storage/zfs.js::_uploadFile": {
-      "sha256": "945c9379729805cc9e8e8a020f263a76678dbfc2dbe183f8cc604330b6bef45b",
+      "sha256": "0dc5b3ea71a56228d61812b08aae11aafa57528bc5ab721d24b7cff022736c0e",
       "status": "supported",
       "reason": "Original ZFS authorization, registration, file metadata and transfer paths.",
       "tests": [
@@ -284,7 +270,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/storage/zfs.js::_onUploadComplete": {
-      "sha256": "357f3f46ffd582e8f6ee7fca3b9854c74aa2ec6ac39004291f3d6b831b0c587d",
+      "sha256": "b4ea44dd603f8b7391e71cba1ef728180d53bf2d30b82078f5afecde2ff69e5d",
       "status": "supported",
       "reason": "Original ZFS authorization, registration, file metadata and transfer paths.",
       "tests": [
@@ -293,7 +279,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/storage/zfs.js::_getStorageFileInfo": {
-      "sha256": "b90032ccde86d73f2e7be1b564451489176cfab1750d411c2a6497a00ad32763",
+      "sha256": "8fb70135fd44f95fd6cb154a7b80d9d0d5e3ff2a68efc34377bfd9c9dc685e10",
       "status": "supported",
       "reason": "Original ZFS authorization, registration, file metadata and transfer paths.",
       "tests": [
@@ -302,7 +288,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/streamer.js::_connect": {
-      "sha256": "b1de1785f0f63093a69ebc7469cb75267e7b2f4a9c7fe044f10928a5ba374964",
+      "sha256": "89c19510c398147140a490960ec9bf4d4338b957342fd33db8a6f6601af2b55f",
       "status": "supported",
       "reason": "Original message handler is replayed over real WebSocket evidence, including retry after close 4429; actual desktop reconnect is covered separately.",
       "tests": [
@@ -310,17 +296,17 @@
       ]
     },
     "chrome/content/zotero/xpcom/style.js::_install": {
-      "sha256": "84b18e3f55064d3edab63fc3b3495d80e69e5be9d0c118175b3ec7e7f5e83034",
+      "sha256": "ff4fc42d1787e9a0d3b6f7bd857eb54fc46cd135085a4987bd8f724780826fcf",
       "status": "external",
       "reason": "CSL installation downloads the selected style source."
     },
     "chrome/content/zotero/xpcom/sync.js::clear": {
-      "sha256": "5ec5f689b017d23fea41f8793279a78ab788119b23b70189f36644c18e9260ae",
+      "sha256": "07fbc780232027d4b39645c5a7842d1bf6ba9fcd84323c04cbc709f6f72095a9",
       "status": "external",
       "reason": "Legacy XML sync clear targets sync.serverURL, not the v3 API."
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::getKeyInfo": {
-      "sha256": "6adc805224e51e5e10a64a06fb1d9bcb3c21dc3995f8718df08fde9cd936022f",
+      "sha256": "aa337aa3b93fd4004528142ed2d896dc4aa97380f5894e4162dc9faed7001df3",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -328,7 +314,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::getGroupVersions": {
-      "sha256": "c9335b64428b9e9d928322ce00c0e8338019d8fa17afbc2e27581912dd701ccd",
+      "sha256": "317b7a5ff1f5a4723c326ce35c074e76f7e53d84fcc81447d83f2cb8eaa7a923",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -336,7 +322,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::getGroup": {
-      "sha256": "2730c7bc017c238b51559bcc8420163ca04cea79c7972b00eabd45453af6d1f7",
+      "sha256": "183f18761d11d9ecb84178c48585838ece7a48689eeacd127670f8ff7dcb2320",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -344,7 +330,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::getSettings": {
-      "sha256": "148e073585f572c26618095cdbacc3a2113f91d7c8ae2308b80bfc5f1218c902",
+      "sha256": "5387c2f5f647373d59efd8f3913dde8e20a96bd4e6618433eb3b6f26fee1db10",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -352,7 +338,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::getDeleted": {
-      "sha256": "9714493b45577f6678fd4dfd8738e97d022ce92e0f7ca0bff5fdd4addb7dc149",
+      "sha256": "cf5db7115bb59ce39c85c093adeed791fa8c22c42c206c43fa31e1685be666d5",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -360,7 +346,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::getKeys": {
-      "sha256": "273b08349a7004806cc08d179f59bb1792f7aadb144aa083c101ec5bc20756d5",
+      "sha256": "0b1c191cf03d3ba056c2f8b5322426b531b4086a9adecb40e33a6b15f1f41aa2",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -368,7 +354,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::getVersions": {
-      "sha256": "9c1ef908462973b5d655428f200ad6a8a6cc9463c577838d436b5545fe50d75b",
+      "sha256": "84e532f2d066ae6e32700d21ec92c4940988b1fb59c0e681c664b939260f0091",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path. The restoreToServer marker is forwarded without changing version-list semantics.",
       "tests": [
@@ -377,7 +363,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::downloadObjects": {
-      "sha256": "601ebf2dfb25dae06ef9fba9e31215e27928aa23aaef9a4ffc1c462e73dd5d3e",
+      "sha256": "5d7b2a091d3b77a960616331c3d6ffaa88db15e26f4f28cdbe326b3c65fcb4c3",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -385,7 +371,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::deleteSettings": {
-      "sha256": "a3e57de4182ec5c17e4187730d2b0c917d49fbc3c8013bb3fd207cc65d51dcea",
+      "sha256": "1f0e5239f17837168b540826fc8b110785f91631c2a610fd47bab21872c43c99",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -393,7 +379,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::uploadSettings": {
-      "sha256": "aaab58aee54104f267ed3858a95fccbf8b44129b1fa3ff1cf4bbe34559758aaa",
+      "sha256": "b50fae1398b5ff084e65783f82e6ee58cbe6b4560421f612bb2ff5ea1a8cea70",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -401,7 +387,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::uploadObjects": {
-      "sha256": "f3d1dbd75eba36a3e81e2f7966d8bb66ad0ee312bc89193491f902098171f9c3",
+      "sha256": "0af5bb1eaad6ecc957b39055a9c03af97f4a8ef07c9c943f29293066e0d3f323",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -409,7 +395,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::uploadDeletions": {
-      "sha256": "970babbbb445021e9a041b23f5676e875a4d1c032f233f3b4930037f58308d16",
+      "sha256": "22e26b1facfdca2801494f5402571321bcc159047f089fac87d6f26d9c7cc0a4",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -417,7 +403,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::getFullTextVersions": {
-      "sha256": "e4cd0ca8f7f20caaa9b9ab7273d588b684b686cad92c4903796db1617132818a",
+      "sha256": "ecca6982dd2c701a0c5a90cbc27732ef08d6a7ed243b2624ebcf1c1008130f6b",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -425,7 +411,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::getFullTextForItem": {
-      "sha256": "989e8d452aeede35a2512fcb123f6d023bf783322bc29397bb0bb982c4c2098c",
+      "sha256": "c70774abf5b452f0cff1c300554d6ecca45edacd1a8fbcba34318ff2c700b68b",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -433,7 +419,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::setFullTextForItems": {
-      "sha256": "d3b8b19ac7b13e5ba0bc46dc375ee462bbc6a88370b5196c2223ec14e314beaf",
+      "sha256": "420ea4f8e126f7d55dd32ba41796230ed074c9f95c15e23bbb5d4700ef8ed187",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -441,12 +427,12 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::createAPIKeyFromCredentials": {
-      "sha256": "1a7f5b510dd655083aa0c673b60bf389286a1b632482e15e8ae7e748719ae35f",
+      "sha256": "e25ebd859349b75a00570383c75c1e2950e04a2897206ae0c1920fbb1a4a8c75",
       "status": "unsupported",
       "reason": "Legacy password-to-key POST /keys is not exposed. Use browser session linking or an explicitly created API key."
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::createLoginSession": {
-      "sha256": "46298f9bd919d52071ce254da322bba35c8d5fc58ce4bd6147442ccd63d95088",
+      "sha256": "0511a61f1dbe06ddd9f391cf463a0b20eccf17307531ae9669b2abd26378ad71",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -454,7 +440,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::checkLoginSession": {
-      "sha256": "84a6108732f30b5948e363efd200940df827054469402368792c9a3772bc8f7e",
+      "sha256": "142493bda0355114602b92aaa038ac7acd0de3c04724f79db04b0a7d18649786",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -462,7 +448,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::cancelLoginSession": {
-      "sha256": "dc193ed4179576c0d47d4f82ab2d0055b6589251af2f01107900bfb04a27c06a",
+      "sha256": "2da0c5b42254be1fb699d27fb940a2b71e2de8da27892bedec8f70c626f74f11",
       "status": "supported",
       "reason": "The original desktop cancels a real login session and observes its cancelled outcome.",
       "tests": [
@@ -470,7 +456,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::deleteAPIKey": {
-      "sha256": "64a25347c462703f235cea215becf21ec5b2d05eb561d3b39f9f5ad52a8ee2bc",
+      "sha256": "ab00bfffa982fecd567fdb9e69c1392b800a67d38d284ba2c29c5fb47c8008c7",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -478,27 +464,27 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::getReadAloudVoices": {
-      "sha256": "e118121a5cf8f35263f6c172cfe896e119784d09a18ada2c612b1cc502e14a39",
+      "sha256": "11ba3d23834fe33ac9e7d28c67c45e7ef23cc79829224a06320e3194ec0f7411",
       "status": "unsupported",
       "reason": "Zotero-hosted speech synthesis and credits are not supplied by altero; these services are outside library synchronization."
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::getReadAloudAudio": {
-      "sha256": "464be9f8510b5191e23c602e6107688821d15a0b0ff61ace20fa7ce2ac37c4b5",
+      "sha256": "af7dcd19ad7bd3f878002a83a484e3e6ec793c438cd1e024860d544ba6ef5cc0",
       "status": "unsupported",
       "reason": "Zotero-hosted speech synthesis and credits are not supplied by altero; these services are outside library synchronization."
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::getReadAloudCreditsRemaining": {
-      "sha256": "d8072f0077dcbeb655f1027482e1034c7134d7189150cb94351397e684f1bce5",
+      "sha256": "47905b8c649c67114935f31111a30c6a70960950515a533e42c191e5405cffa7",
       "status": "unsupported",
       "reason": "Zotero-hosted speech synthesis and credits are not supplied by altero; these services are outside library synchronization."
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::resetReadAloudCredits": {
-      "sha256": "565d554f9ac684919bb135c07f8645226767add0c46cb0156cbbf09e1cfa2cce",
+      "sha256": "68ac6c3f8b78505933c9071b42b0fe8dd227f68607ee4ce2849df31725b57387",
       "status": "unsupported",
       "reason": "Zotero-hosted speech synthesis and credits are not supplied by altero; these services are outside library synchronization."
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::makeRequest": {
-      "sha256": "d6ed8931bcddcbd78be04c0328e0c25ce17e07a02e1287362040bac241b17aef",
+      "sha256": "8592355c4c4d5aa73ad9d97bfc0d4e68db7cba012666717c4d7c0533d879b5dc",
       "status": "transport",
       "reason": "Common authenticated HTTP transport; callers define the endpoint.",
       "tests": [
@@ -507,7 +493,7 @@
       ]
     },
     "chrome/content/zotero/xpcom/sync/syncAPIClient.js::getPaginatedResults": {
-      "sha256": "ac0d23d2c93755d1d3927a678705e323ee20f1a203d7caf7ec8b462ed3572d28",
+      "sha256": "ba63049c402a65e12755b95686b1ea3a835ea48a4b605e843ffb9ed937b92429",
       "status": "supported",
       "reason": "Original desktop API consumer; evidence exercises its protocol or real sync path.",
       "tests": [
@@ -515,24 +501,48 @@
       ]
     },
     "chrome/content/zotero/xpcom/utilities_internal.js::getOpenAccessPDFURLs": {
-      "sha256": "ee49cced87850e04fae12edd3c4d7d379d6121e9bd34ab6b62e6ec3e3fdddf2f",
+      "sha256": "b1df9e802b63aa252ab7035d40ff6278467a329e4ae1bf75ed61fa71bebea434",
       "status": "external",
       "reason": "Open-access discovery uses SERVICES_URL; OpenURL resolver listing uses zotero.org/support."
     },
     "chrome/content/zotero/xpcom/utilities_internal.js::getResolvers": {
-      "sha256": "2a1aaeee6be5e7c5384439176bc045c04997b2c35f6c42996b69a0671d445437",
+      "sha256": "c2442ff1a00e3eba3b6ef540402dccb943c875ba45ac63dc6c57ac61510d576b",
       "status": "external",
       "reason": "Open-access discovery uses SERVICES_URL; OpenURL resolver listing uses zotero.org/support."
     },
     "resource/loader.sys.mjs::readURI": {
-      "sha256": "ed3b60b7c9abac3164c85ff62ece9d139563ed2dddb8f0d33a913ed124ba1a2d",
+      "sha256": "374f1e3d6ffe6b87d67e702c3154e72252675aa985d8f28aafd732516aaccc63",
       "status": "transport",
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint."
     },
     "chrome/content/zotero/xpcom/zotero.js::_reportBuildMismatch": {
-      "sha256": "f3eadfe9b39c10c7ef3016ea29e8ecf20ca539e03851092bdfa0c337779edcb3",
+      "sha256": "0caa5e8de19904d798534e88f17b0a5cfff3cb9525441d81140155930dfef35b",
       "status": "external",
       "reason": "Build-mismatch reports go to REPOSITORY_URL; this is not a Zotero API operation."
+    },
+    "chrome/content/zotero/xpcom/file.js::getContentsFromLocalURL": {
+      "sha256": "b413ae6c61b546eb0f343055ef74ef83ffeef5fb4f8d788a013c1b3a8f76c403",
+      "status": "external",
+      "reason": "Reads chrome:, resource:, jar:, file: and extension URLs from disk."
+    },
+    "chrome/content/zotero/xpcom/plugins.js::fetchBlocklistFromServer": {
+      "sha256": "6c1b9c7a1e81fd71f286107f783cf6eb5c5ee087189abeadfc6743be27a72606",
+      "status": "external",
+      "reason": "Reads zotero.org's list of blocked plugins; the streaming server only says when to look."
+    },
+    "chrome/content/zotero/xpcom/storage/zfs.js::_downloadFile": {
+      "sha256": "b6a06f2f089f66971354271c9526e97d0bd0a68242aa2ee09c2f12aecf72af83",
+      "status": "supported",
+      "reason": "Original ZFS authorization, registration, file metadata and transfer paths.",
+      "tests": [
+        "compatibility_tests/test_storage_replay.py",
+        "compatibility_tests/test_storage_redirect.py"
+      ]
+    },
+    "chrome/content/zotero/xpcom/sync/syncAPIClient.js::createWebSession": {
+      "sha256": "1d5c6f2042b5d09da9cb5d21bae73c51c793f9922c9cd50786f3c0db90a29d88",
+      "status": "unsupported",
+      "reason": "Signs a browser in to the zotero.org storage page after a quota error, which altero never sends; any failure opens the page without it."
     }
   }
 }

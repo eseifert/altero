@@ -1,7 +1,7 @@
 # The revision and complete file hashes must be reviewed together on an update.
 [zotero]
 repository = "https://github.com/zotero/zotero"
-revision = "9861934b5a82e07f54ac2fcfa35f6ad40ebcc886"
+revision = "05bb14227d2a85edd805d1e2cab2faa2fdda7c6b"
 
 [discovery]
 client_globs = [
@@ -18,7 +18,7 @@ server_globs = ["src/altero/api/routes/*.py"]
 [contracts.merge_words]
 source = "chrome/content/zotero/mergeItems.mjs"
 selector = "getMostCommonWords"
-sha256 = "2f8681ea22aa48db1091a47231f55d36449fef24cbceee84a0f47550c8bb6586"
+sha256 = "fc90725eda8c30af6077a04fc42bb5d881e7d86b36c2f2647f31282ce3ab946e"
 tests = ["compatibility_tests/test_merge_words.py"]
 notes = "PDF merge word selection is checked against the original in seven ICU locales. PDF parsing is tested separately."
 
@@ -52,7 +52,7 @@ function = "list_user_groups"
 [contracts.group_refresh]
 source = "chrome/content/zotero/xpcom/sync/syncRunner.js"
 selector = "this.checkLibraries"
-sha256 = "f9170a064868228773c1f9f7577a9ab7b397cf41403cd4f999f2f64bf820ee3c"
+sha256 = "94c9d6f152aadb7a7a4952e79a09012441c89b7f43f4561054525082fe26459b"
 adapter = "group_refresh"
 dependencies = ["group_permissions", "group_from_json"]
 tests = ["compatibility_tests/test_groups.py"]
@@ -68,7 +68,7 @@ function = "set_group_user_role"
 [contracts.group_from_json]
 source = "chrome/content/zotero/xpcom/data/group.js"
 selector = "Zotero.Group.prototype.fromJSON"
-sha256 = "3d46ab3c324d78f737ecb362a5afb1d9e03b5938ea29d9e7a807000ea9cedc10"
+sha256 = "8afb64c4d7885ecaaf32978adfd015b6b43891af40925da06cc367463c223251"
 
 [contracts.group_from_json.server]
 source = "src/altero/serializers.py"
@@ -79,7 +79,7 @@ input = "json"
 [contracts.sync_versions]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "getVersions"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 adapter = "api_versions"
 dependencies = ["parse_json"]
 tests = ["compatibility_tests/test_sync_headers.py"]
@@ -87,78 +87,78 @@ tests = ["compatibility_tests/test_sync_headers.py"]
 [contracts.parse_json]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "_parseJSON"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 
 [contracts.key_info]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "getKeyInfo"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_reads.py"]
 
 [contracts.group_versions]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "getGroupVersions"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_group_pagination.py"]
 
 [contracts.group_listing]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "getGroups"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_group_pagination.py"]
 
 [contracts.group_lookup]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "getGroup"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_group_pagination.py"]
 
 [contracts.sync_settings]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "getSettings"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_reads.py"]
 
 [contracts.sync_deleted]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "getDeleted"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_reads.py"]
 
 [contracts.sync_keys]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "getKeys"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_reads.py"]
 
 [contracts.object_downloads]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "downloadObjects"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_reads.py"]
 
 [contracts.storage_download]
 source = "chrome/content/zotero/xpcom/storage/zfs.js"
-selector = "downloadFile"
-sha256 = "4d4f57b5130ee3102ce6bddfa2294b28815a2034504b6cd7067a655ffdcb7ac5"
+selector = "_downloadFile"
+sha256 = "74c77d4f1a619696b7531b5a210fb5697b3eff7bd183538aadcedf6ea6e590aa"
 tests = ["compatibility_tests/test_storage_replay.py"]
 
 [contracts.storage_authorize]
 source = "chrome/content/zotero/xpcom/storage/zfs.js"
 selector = "_getFileUploadParameters"
-sha256 = "4d4f57b5130ee3102ce6bddfa2294b28815a2034504b6cd7067a655ffdcb7ac5"
+sha256 = "74c77d4f1a619696b7531b5a210fb5697b3eff7bd183538aadcedf6ea6e590aa"
 tests = ["compatibility_tests/test_storage_replay.py"]
 
 [contracts.storage_upload]
 source = "chrome/content/zotero/xpcom/storage/zfs.js"
 selector = "_uploadFile"
-sha256 = "4d4f57b5130ee3102ce6bddfa2294b28815a2034504b6cd7067a655ffdcb7ac5"
+sha256 = "74c77d4f1a619696b7531b5a210fb5697b3eff7bd183538aadcedf6ea6e590aa"
 tests = ["compatibility_tests/test_storage_replay.py"]
 
 [contracts.streamer_connect]
 source = "chrome/content/zotero/xpcom/streamer.js"
 selector = "_connect"
-sha256 = "17e52c443d37fa070ef8d5a3388a4c84fb43e5986ea0fc0875bc20139259fc05"
+sha256 = "e2ac162da34d91a5b3ab9d41a34ea35d3af2c8de913fa75b66abf36819943ad7"
 adapter = "streamer"
 dependencies = ["streamer_hide_key"]
 tests = ["compatibility_tests/test_streamer_replay.py"]
@@ -167,76 +167,76 @@ tests = ["compatibility_tests/test_streamer_replay.py"]
 [contracts.streamer_hide_key]
 source = "chrome/content/zotero/xpcom/streamer.js"
 selector = "_hideAPIKey"
-sha256 = "17e52c443d37fa070ef8d5a3388a4c84fb43e5986ea0fc0875bc20139259fc05"
+sha256 = "e2ac162da34d91a5b3ab9d41a34ea35d3af2c8de913fa75b66abf36819943ad7"
 
 [contracts.objects_upload]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "uploadObjects"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_writes.py"]
 
 [contracts.objects_delete]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "uploadDeletions"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_writes.py"]
 
 [contracts.settings_upload]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "uploadSettings"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_writes.py"]
 
 [contracts.settings_delete]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "deleteSettings"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_writes.py"]
 
 [contracts.fulltext_versions]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "getFullTextVersions"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_fulltext_replay.py"]
 
 [contracts.fulltext_read]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "getFullTextForItem"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_fulltext_replay.py"]
 
 [contracts.fulltext_upload]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "setFullTextForItems"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_fulltext_replay.py"]
 
 [contracts.http_backoff]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "_checkBackoff"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_retry_policy.py"]
 
 [contracts.http_retry]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "_checkRetry"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_retry_policy.py"]
 
 [contracts.http_throttle]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "_check429"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_retry_policy.py"]
 
 [contracts.pagination]
 source = "chrome/content/zotero/xpcom/sync/syncAPIClient.js"
 selector = "getPaginatedResults"
-sha256 = "7e2f2dccffbede5a7d3059a5607c3049318af6cb3065e2e9914b0974e7063f24"
+sha256 = "3a8c6f95596d21fd0c26eb1bb16125dc4c8072725ba12f5aad28ff931788b0bd"
 tests = ["compatibility_tests/test_group_pagination.py"]
 
 [contracts.storage_registration]
 source = "chrome/content/zotero/xpcom/storage/zfs.js"
 selector = "_onUploadComplete"
-sha256 = "4d4f57b5130ee3102ce6bddfa2294b28815a2034504b6cd7067a655ffdcb7ac5"
+sha256 = "74c77d4f1a619696b7531b5a210fb5697b3eff7bd183538aadcedf6ea6e590aa"
 tests = ["compatibility_tests/test_storage_redirect.py"]

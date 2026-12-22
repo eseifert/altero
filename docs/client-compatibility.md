@@ -434,7 +434,7 @@ These are local runs of the commits named below, not results for later
 checkouts. Earlier runs are kept as history further down.
 
 <!-- desktop-matrix -->
-Zotero 10.0.10 Linux x86-64; actual desktop profiles.
+Zotero 11.0 Linux x86-64; actual desktop profiles.
 
 | Scenario | SQLite | PostgreSQL |
 |---|---|---|
@@ -481,16 +481,20 @@ Zotero 10.0.10 Linux x86-64; actual desktop profiles.
 
 <!-- /desktop-matrix -->
 
-Results above are local executions with the Linux x86-64 Zotero 10.0.10
-archive, pinned at the time, on Python 3.14.10, all 40 scenarios with the schema corpus: 80
-combinations and 930 phases. SQLite ran on 2026-12-04 against `e99cab8`;
-PostgreSQL ran on 2026-12-05 against `265df87`, which adds hiding the images
-embedded in hidden notes. PostgreSQL uses the existing 18.4 container, with a
-fresh database per scenario. **Not run** means there is no successful result
-recorded for that combination; executable inventory entries and scheduled CI
-jobs do not count as passes.
+Results above are local executions with the pinned Linux x86-64 Zotero 11.0
+archive on Python 3.14.10, all 40 scenarios with the schema corpus: 80
+combinations and 930 phases. Both databases ran on 2026-12-22 and 2026-12-23
+against the checkout that moved the pins, PostgreSQL 18.7 with a fresh database
+per scenario. **Not run** means there is no successful result recorded for that
+combination; executable inventory entries and scheduled CI jobs do not count as
+passes.
 
-The previous matrix used Zotero 10.0.7, pinned at the time: the original 36
+The matrix before it used Zotero 10.0.10 with the same scenarios and phase
+counts: SQLite on 2026-12-04 against `e99cab8`, and PostgreSQL 18.4 on
+2026-12-05 against `265df87`. Its evidence summary is
+[`compatibility-10.0.10.json`](assets/compatibility-10.0.10.json).
+
+An earlier matrix used Zotero 10.0.7, pinned at the time: the original 36
 scenarios on each database on 2026-10-30 against the beta.7 release candidate,
 and the undo scenarios below. Its evidence summary is
 [`compatibility-10.0.7.json`](assets/compatibility-10.0.7.json).
@@ -523,17 +527,19 @@ also included in the scheduled/manual PostgreSQL CI matrix. No hosted run or
 non-Linux execution is claimed for this addition.
 
 The machine-readable evidence summary for the current matrix is
-[`compatibility-10.0.10.json`](assets/compatibility-10.0.10.json). It records
+[`compatibility-11.0.json`](assets/compatibility-11.0.json). It records
 phase counts and SHA-256 hashes of each report and its phase snapshots. Retained
 reports, profiles, files and failed attempts live in ignored local run
 directories. Regenerate the matrix from them with:
 
 ```sh
-uv run python -m tools.compatibility matrix --desktop-version 10.0.10 \
-  --report .compatibility/rc5-10.0.10-sqlite/acceptance.json \
-  --report .compatibility/rc5-10.0.10-pg/acceptance.json \
+uv run python -m tools.compatibility matrix --desktop-version 11.0 \
+  --report .compatibility/zotero-11.0/sqlite-1/acceptance.json \
+  --report .compatibility/zotero-11.0/pg-1/acceptance.json \
   --output .compatibility/results.json --markdown .compatibility/matrix.md
 ```
+
+Repeat `--report` for every part of a run that was split into groups.
 
 The command verifies scenario completion, nonempty phases, snapshot existence,
 the requested desktop version and recorded database backend. It rejects missing
@@ -565,6 +571,19 @@ scenarios (465 phases) on each database: SQLite against the checkout that moved
 the pins, PostgreSQL 18.7 against the 1.0.0-rc.7 preparation. The evidence
 summaries for [SQLite](assets/compatibility-10.0.11.json) and
 [PostgreSQL](assets/compatibility-10.0.11-postgresql.json) record them.
+
+On 2026-12-23 the pins moved to Zotero 11.0, which needed no change to the
+server to sync. It has no tag either, so the packaged code was compared with the
+11.0 branch. Of the 31 contract functions one was renamed, and the network
+consumers were reviewed again. All 354 source-replay checks passed, four of them
+on a second run after timing out on a busy machine. The desktop scenarios are in
+the [matrix](#successfully-tested-matrix) above. One of them, `reader-rendering`,
+first failed on SQLite because of the harness defect below.
+
+Zotero 11 needed two corrections to the harness. The streaming replay lacked the
+plugin hooks the client now calls when it connects. Snapshots could also read a
+setting the reader had just saved before Zotero had added it to its cache; they
+now wait for it.
 
 The earlier 10.0.6 browser-merge checks also ran with deliberate omissions
 after their intact baselines passed. Missing replacement history failed at
