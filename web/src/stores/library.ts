@@ -1476,20 +1476,33 @@ export const useLibraryStore = defineStore('library', () => {
     if (libraryId.value === null) return
     const id = libraryId.value
     const view = viewParams().toString()
-    const wanted = Math.max(items.value.length, PAGE_SIZE)
+    // The duplicates are paged by group, so that none is cut in two.
+    const grouped = scope.value === 'duplicates'
+    const wanted = Math.max(grouped ? duplicateGroups.value.length : items.value.length, PAGE_SIZE)
     const rows: ItemEnvelope[] = []
+    const groups: string[][] = []
     let count = total.value
+    let groupCount: number | null = null
+    let read: number | undefined
     try {
       for (let at = 0; at < wanted; at += RELATED_BATCH) {
         const params = viewParams()
+        if (grouped) params.set('grouped', 'true')
         params.set('limit', String(Math.min(RELATED_BATCH, wanted - at)))
         params.set('start', String(at))
-        const payload = await request<{ total: number; items: ItemEnvelope[] }>(
-          `/web/libraries/${id}/items?${params}`,
-        )
+        const payload = await request<{
+          total: number
+          items: ItemEnvelope[]
+          libraryVersion?: number
+          groups?: string[][]
+          totalGroups?: number
+        }>(`/web/libraries/${id}/items?${params}`)
         rows.push(...payload.items)
+        groups.push(...(payload.groups ?? []))
         count = payload.total
-        if (payload.items.length < RELATED_BATCH) break
+        groupCount = payload.totalGroups ?? null
+        read = payload.libraryVersion
+        if ((grouped ? (payload.groups ?? []) : payload.items).length < RELATED_BATCH) break
       }
       // The reader may have moved on meanwhile, and what they asked for since
       // is newer than this.
@@ -1497,6 +1510,9 @@ export const useLibraryStore = defineStore('library', () => {
       seen(version)
       items.value = rows
       total.value = count
+      duplicateGroups.value = groups
+      totalGroups.value = groupCount
+      listingVersion = read
       start.value = Math.max(0, rows.length - PAGE_SIZE)
       selection.value = selectionKeys.value
       await Promise.all([loadCollections(), loadTags(), catchUpSelected()])

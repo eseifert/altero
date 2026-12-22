@@ -21,6 +21,7 @@ gained a capability worth naming.
 - Export the full date and the access date to RIS, and `urldate` to BibTeX and BibLaTeX, as Zotero does.
 - Return an application's OAuth `state` and `nonce` whole up to 4,096 characters; they were cut at 255.
 - Clear the upload panel at sign-out and stop what it was sending, so the next account does not see it.
+- Keep whole groups in the duplicates view when the library changes elsewhere; some lost a row.
 
 ## [1.0.0-rc.7] — 2026-12-22
 

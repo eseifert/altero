@@ -1038,6 +1038,34 @@ describe('following changes made elsewhere', () => {
     expect(itemRequests()).toEqual([])
   })
 
+  it('reads the duplicates again by whole groups', async () => {
+    const { store, source } = await following()
+    const groups = Array.from({ length: 60 }, (_, index) => [`A${index}`, `B${index}`])
+    requestMock.mockImplementation((path: string) => {
+      if (!path.includes('/items?')) return Promise.resolve({ collections: [], tags: [], items: [] })
+      const params = new URL(path, 'http://x').searchParams
+      const start = Number(params.get('start'))
+      const end = start + Number(params.get('limit'))
+      const page = groups.slice(start, end)
+      const rows = (keys: string[]) => keys.map((key) => item(key, key))
+      // Without `grouped` the server sorts and cuts by item, whatever its group.
+      return Promise.resolve(
+        params.get('grouped') === 'true'
+          ? { total: 120, totalGroups: 60, groups: page, items: rows(page.flat()), libraryVersion: 7 }
+          : { total: 120, items: rows(groups.flat().sort().slice(start, end)), libraryVersion: 7 },
+      )
+    })
+    await store.selectScope('duplicates')
+    expect(store.items).toHaveLength(100)
+
+    source.announce(8)
+    await vi.advanceTimersByTimeAsync(1000)
+
+    expect(store.items.map((entry) => entry.key)).toEqual(groups.slice(0, 50).flat())
+    expect(store.duplicateGroups).toEqual(groups.slice(0, 50))
+    expect(store.hasMore).toBe(true)
+  })
+
   it('reads as many rows again as are shown, once for a burst of changes', async () => {
     const { store, source } = await following()
     await store.loadMore()
