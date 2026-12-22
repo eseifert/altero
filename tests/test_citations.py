@@ -153,6 +153,15 @@ class TestDates:
     def test_a_date_in_another_language_is_read(self) -> None:
         assert csl_date("15. März 2020") == {"date-parts": [[2020, 3, 15]]}
 
+    def test_a_very_long_text_is_not_read_as_a_date(self) -> None:
+        """It took ten seconds for 8,000 characters. A year in it still counts."""
+        started = time.monotonic()
+        assert csl_date("'" * 8000) == {"literal": "'" * 8000}
+        dated = csl_date("about 1998, " + "," * 8000)
+        assert time.monotonic() - started < 1
+        assert dated is not None
+        assert dated["date-parts"] == [[1998]]
+
     def test_an_empty_date_is_not_a_date(self) -> None:
         assert csl_date("") is None
 

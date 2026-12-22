@@ -23,6 +23,11 @@ _ISO = re.compile(r"^\s*(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?\s*$")
 #: Any four-digit year, used as the last resort before giving up on a date.
 _YEAR = re.compile(r"\b(\d{4})\b")
 
+#: The longest text handed to :mod:`dateparser`, which takes over a second for
+#: a thousand characters of the wrong kind. No date is as long, and a field may
+#: hold 65,000.
+_LONGEST = 100
+
 #: Settings for :mod:`dateparser`. Two of them matter:
 #:
 #: Relative parsing is off, because a publication date is never "two days ago"
@@ -69,6 +74,8 @@ def date_parts(raw: str) -> tuple[int, ...] | None:
         year, month, day = match.groups()
         return tuple(int(part) for part in (year, month, day) if part)
 
+    if len(value) > _LONGEST:
+        return None
     try:
         parsed = _parser().get_date_data(value)
     except ValueError, TypeError, RecursionError, OverflowError:

@@ -17,6 +17,7 @@ gained a capability worth naming.
 - Answer other requests while a large library is written to an archive, which held them up for seconds.
 - Open a new SQLite connection at once while something else is writing, instead of after five seconds.
 - Give a Zotero client one key when its sign-in is approved several times at once.
+- Stop reading a date after 100 characters: a long one took seconds to export or cite.
 
 ## [1.0.0-rc.7] — 2026-12-22
 
