@@ -2874,9 +2874,10 @@ official Linux build was compared with the version commit on the 10.0 branch.
 Its 31 contract functions are unchanged from 10.0.10. Three network consumers
 were reviewed again because code beside their calls changed. All 354
 source-replay checks passed, and two real profiles passed all 40 desktop
-scenarios (465 phases) on SQLite; the
-<a href="../assets/compatibility-10.0.11.json">evidence summary</a> records them. The desktop
-scenarios have not been run on PostgreSQL with 10.0.11.</p>
+scenarios (465 phases) on each database: SQLite against the checkout that moved
+the pins, PostgreSQL 18.7 against the 1.0.0-rc.7 preparation. The evidence
+summaries for <a href="../assets/compatibility-10.0.11.json">SQLite</a> and
+<a href="../assets/compatibility-10.0.11-postgresql.json">PostgreSQL</a> record them.</p>
 <p>The earlier 10.0.6 browser-merge checks also ran with deliberate omissions
 after their intact baselines passed. Missing replacement history failed at
 <code>Desktop merge history is missing</code> after five phases; disabling PDF text
