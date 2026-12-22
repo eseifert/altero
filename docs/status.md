@@ -97,7 +97,6 @@ Basic OP. altero is not OpenID-certified; see [results and limits](oidc-conforma
 ## Known limits
 
 - With SQLite, sorting by title, creator or another text field puts capitals before lower case and accented letters last. PostgreSQL sorts by the database's locale.
-- A tag whose name contains `/` cannot be read or renamed by its own address (`<prefix>/tags/<name>`). Listing, filtering and syncing it work.
 - Copying an item to another library in the browser leaves out PDF annotations and the images inside notes. The desktop copies both.
 - Without HTTP/2, a browser opens at most six connections to a server, and each open library tab holds one for live updates. Serve altero over HTTP/2 to use more tabs; see [Deployment](deployment.md).
 - Setting an account's password as an administrator does not email its owner.

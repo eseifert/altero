@@ -7,6 +7,8 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Read, rename and link to tags whose names contain `/`, a space or `+`, as zotero.org addresses them.
+
 ## [1.0.0-rc.7] — 2026-12-22
 
 This release candidate fixes what a third review before 1.0.0 found. A note

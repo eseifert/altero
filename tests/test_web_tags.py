@@ -56,6 +56,22 @@ class TestRenamingOne:
         assert response.status_code == 200
         assert await tag_names(ada, tagged.id) == ["fiction"]
 
+    async def test_a_name_with_a_slash_can_be_renamed(
+        self, ada: httpx2.AsyncClient, session: AsyncSession, tagged: Library
+    ) -> None:
+        item = await factories.make_item(session, tagged, key="BBBB2345")
+        await factories.tag_item(session, tagged, item, "fact/fiction")
+        await session.commit()
+
+        response = await ada.patch(
+            f"/web/libraries/{tagged.id}/tags/fact%2Ffiction",
+            json={"tag": "both"},
+            headers=csrf_headers(ada),
+        )
+
+        assert response.status_code == 200
+        assert sorted(await tag_names(ada, tagged.id)) == ["both", "ficton"]
+
     async def test_it_comes_back_in_the_shape_the_selector_reads(
         self, ada: httpx2.AsyncClient, tagged: Library
     ) -> None:

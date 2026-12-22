@@ -14,6 +14,7 @@ from altero.api.deps import (
     BaseUrlDep,
     ReadableLibraryDep,
     SessionDep,
+    TagNameDep,
     WritableLibraryDep,
     query_params,
 )
@@ -139,10 +140,10 @@ async def list_tags(
     return _render_tags(request, query, page, library, base_url)
 
 
-@router.get("/users/{user_id}/tags/{tag_name}")
-@router.get("/groups/{group_id}/tags/{tag_name}")
+@router.get("/users/{user_id}/tags/{tag_name:tagname}")
+@router.get("/groups/{group_id}/tags/{tag_name:tagname}")
 async def get_tag(
-    tag_name: str,
+    tag_name: TagNameDep,
     request: Request,
     session: SessionDep,
     library: ReadableLibraryDep,
@@ -167,10 +168,10 @@ async def get_tag(
     return _render_tags(request, query, page, library, base_url, describes)
 
 
-@router.patch("/users/{user_id}/tags/{tag_name}")
-@router.patch("/groups/{group_id}/tags/{tag_name}")
+@router.patch("/users/{user_id}/tags/{tag_name:tagname}")
+@router.patch("/groups/{group_id}/tags/{tag_name:tagname}")
 async def rename_tag(
-    tag_name: str,
+    tag_name: TagNameDep,
     request: Request,
     session: SessionDep,
     library: WritableLibraryDep,

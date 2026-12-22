@@ -305,6 +305,37 @@ class TestTags:
         ]
         assert response.headers["Total-Results"] == "2"
 
+    @pytest.mark.parametrize(
+        ("name", "path"),
+        [
+            ("science fiction", "science%20fiction"),
+            ("science fiction", "science+fiction"),
+            ("c++", "c%2B%2B"),
+            ("fact/fiction", "fact%2Ffiction"),
+            ("fact/fiction", "fact/fiction"),
+            ("100%25", "100%2525"),
+        ],
+    )
+    async def test_a_name_is_read_as_upstream_encodes_it(
+        self,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        library: Library,
+        name: str,
+        path: str,
+    ) -> None:
+        item = await make_item(session, library, key="AAAA2345")
+        await tag_item(session, library, item, name)
+
+        response = await client.get(f"/users/1/tags/{path}", headers=AUTH)
+
+        assert response.status_code == 200, response.text
+        (tag,) = response.json()
+        assert tag["tag"] == name
+        # The address the server gives for the tag leads back to it.
+        again = await client.get(tag["links"]["self"]["href"], headers=AUTH)
+        assert [found["tag"] for found in again.json()] == [name]
+
     async def test_an_unknown_tag_is_a_404(
         self, client: httpx2.AsyncClient, library: Library
     ) -> None:

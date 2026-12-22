@@ -4,12 +4,15 @@ These adapt HTTP requests to the service layer: they pull credentials and path
 parameters out of the request and hand plain values to :mod:`altero.services`.
 """
 
+import re
 from collections.abc import AsyncIterator
 from typing import Annotated
+from urllib.parse import unquote_plus
 
 from fastapi import Depends
 from pydantic import BeforeValidator
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.convertors import StringConvertor, register_url_convertor
 from starlette.requests import Request
 
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
@@ -271,3 +274,36 @@ def get_upload_limit(request: Request) -> int:
 
 
 UploadLimitDep = Annotated[int, Depends(get_upload_limit)]
+
+
+class _TagNameConvertor(StringConvertor):
+    """A path's last segment that may hold a ``/`` of its own.
+
+    The server decodes ``%2F`` before a route is matched, so the plain
+    convertor saw a tag named ``a/b`` as two segments and matched nothing.
+    Starlette's ``path`` would also match the empty name of ``/tags/``.
+    """
+
+    regex = ".+"
+
+
+register_url_convertor("tagname", _TagNameConvertor())
+
+#: The still-encoded tag name in the path of a v3 request.
+_RAW_TAG_NAME = re.compile(rb"/(?:users|groups)/[^/]+/tags/(.+)")
+
+
+def get_tag_name(request: Request) -> str:
+    """Return the tag a v3 path names, reading ``+`` as a space.
+
+    As upstream's router does, and as the ``self`` link of a tag writes it. The
+    path the server decoded no longer tells ``+`` from ``%2B``, so the name is
+    read from the path as it was sent.
+    """
+    sent = _RAW_TAG_NAME.search(request.scope.get("raw_path") or b"")
+    if sent is None:
+        return str(request.path_params["tag_name"])
+    return unquote_plus(sent.group(1).decode("latin-1"))
+
+
+TagNameDep = Annotated[str, Depends(get_tag_name)]

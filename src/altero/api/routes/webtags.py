@@ -55,7 +55,7 @@ async def _writable_library(
     return library, access
 
 
-@router.patch("/libraries/{library_id}/tags/{tag_name}")
+@router.patch("/libraries/{library_id}/tags/{tag_name:tagname}")
 async def rename_tag(
     session: SessionDep,
     user: CurrentUserDep,
