@@ -56,7 +56,9 @@ The full-screen button gives you more room to write.
 <img src="../assets/screenshots/note-editor-dark.png#gh-dark-mode-only" width="560" alt="A child note open in the editor, with the formatting toolbar over selected text">
 
 Notes save after you stop typing; **Saved.** confirms completion. If the note
-changed elsewhere, choose between the local and remote versions.
+changed elsewhere, choose between the local and remote versions. If saving
+fails, for example because your session ended, the text is kept in the browser
+tab until you sign out. Sign in again if asked, then reopen the note.
 
 Existing Zotero citations, annotations and embedded images are preserved but
 cannot be added here. Math appears as TeX source. Notes in an unsupported

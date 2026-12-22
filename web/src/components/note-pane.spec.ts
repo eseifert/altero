@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { writeEdits } from '@/notes/unsaved'
+import { useAuthStore } from '@/stores/auth'
 import { EditConflict, type ItemEnvelope, type SaveItem } from '@/stores/library'
 import { useToastStore } from '@/stores/toasts'
 
@@ -28,6 +29,7 @@ function typed(wrapper: Wrapper, html: string): void {
 }
 
 beforeEach(() => {
+  sessionStorage.clear()
   setActivePinia(createPinia())
   vi.useFakeTimers()
 })
@@ -176,5 +178,54 @@ describe('a note in the item pane', () => {
     wrapper.unmount()
     await writeEdits()
     expect(save).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('a note closed while it could not be saved', () => {
+  async function leftUnsaved(): Promise<void> {
+    useAuthStore().user = { id: 1, username: 'ada' } as never
+    const wrapper = pane(note('<p>a</p>'), vi.fn().mockRejectedValue(new Error('Session over')))
+    typed(wrapper, '<p>typed</p>')
+    wrapper.unmount()
+    await flushPromises()
+  }
+
+  it('comes back with the text when opened again, and saves it', async () => {
+    await leftUnsaved()
+    const save = vi.fn().mockResolvedValue(note('<p>typed</p>', 5))
+    const wrapper = pane(note('<p>changed since</p>', 4), save)
+
+    expect(wrapper.findComponent(NoteEditor).props('html')).toBe('<p>typed</p>')
+    await flushPromises()
+    // Replacing the version it began from, so a change since is a conflict.
+    expect(save).toHaveBeenCalledWith(
+      { note: '<p>typed</p>' },
+      { on: { library: 1, item: expect.objectContaining({ version: 3 }) } },
+    )
+    wrapper.unmount()
+
+    const again = pane(note('<p>typed</p>', 5), save)
+    await flushPromises()
+    expect(save).toHaveBeenCalledTimes(1)
+    again.unmount()
+  })
+
+  it('is not shown to another account, nor kept past signing out', async () => {
+    await leftUnsaved()
+    const auth = useAuthStore()
+    const save = vi.fn().mockResolvedValue(null)
+    auth.user = { id: 2, username: 'grace' } as never
+    const theirs = pane(note('<p>a</p>'), save)
+    expect(theirs.findComponent(NoteEditor).props('html')).toBe('<p>a</p>')
+    theirs.unmount()
+
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')))
+    await auth.logout()
+    vi.unstubAllGlobals()
+    auth.user = { id: 1, username: 'ada' } as never
+    const mine = pane(note('<p>a</p>'), save)
+    expect(mine.findComponent(NoteEditor).props('html')).toBe('<p>a</p>')
+    mine.unmount()
+    expect(save).not.toHaveBeenCalled()
   })
 })

@@ -6,7 +6,9 @@ import AppIcon from '@/components/AppIcon.vue'
 import ConflictNotice from '@/components/ConflictNotice.vue'
 import NoteEditor from '@/components/NoteEditor.vue'
 import { noteToTitle } from '@/items/titles'
+import { dropDraft, keepDraft, keptDraft } from '@/notes/drafts'
 import { holdsEdits } from '@/notes/unsaved'
+import { useAuthStore } from '@/stores/auth'
 import { EditConflict, type ItemEnvelope, type SaveItem } from '@/stores/library'
 import { useToastStore } from '@/stores/toasts'
 
@@ -51,21 +53,28 @@ const state = ref<State>('idle')
 const failure = ref('')
 const conflict = ref<{ mine: string; theirs: string } | null>(null)
 
+const editable = computed(() => props.editable && Boolean(props.save))
+
+/** Text typed here earlier that could not be saved then. */
+const auth = useAuthStore()
+const account = auth.user?.id ?? null
+const kept =
+  account !== null && editable.value ? keptDraft(account, props.libraryId, props.item.key) : null
+const recovered = ref(kept?.html ?? null)
+
 /** The note as last typed and not yet sent. */
-let pending: string | null = null
+let pending: string | null = recovered.value
 /** The note as last written, which the item will come back holding. */
 let written = props.item.data.note ?? ''
 /** The library and the item ``written`` was read from. A save names both: it
  *  may go out once the page shows another item, and it must replace the text
  *  this draft began with rather than one that came in since. */
 const library = props.libraryId
-let base = props.item
+let base = kept?.item ?? props.item
 /** Set once the pane is gone and has nowhere of its own to say a save failed. */
 let closed = false
 let timer: ReturnType<typeof setTimeout> | undefined
 let flight: Promise<void> | null = null
-
-const editable = computed(() => props.editable && Boolean(props.save))
 
 function change(html: string): void {
   pending = html
@@ -88,9 +97,14 @@ async function flush(): Promise<void> {
       const saved = await props.save!({ note: html }, { on: { library, item: base } })
       written = html
       base = saved ?? props.item
+      if (account !== null) dropDraft(account, library, base.key)
       if (pending === null) state.value = 'saved'
     } catch (thrown) {
       if (pending === null) pending = html
+      // Not once its account has signed out, which took its drafts with it.
+      if (account !== null && auth.user?.id === account) {
+        keepDraft(account, library, { html: pending, item: base })
+      }
       if (closed) {
         toasts.show(
           thrown instanceof EditConflict
@@ -130,6 +144,8 @@ function keepTheirs(): void {
   conflict.value = null
   state.value = 'idle'
   pending = null
+  if (account !== null) dropDraft(account, library, props.item.key)
+  recovered.value = null
   base = props.item
   written = base.data.note ?? ''
   generation.value++
@@ -153,6 +169,7 @@ watch(
     const note = item.data.note ?? ''
     if (note === written) return
     written = note
+    recovered.value = null
     generation.value++
   },
 )
@@ -164,6 +181,7 @@ function hidden(): void {
 const release = holdsEdits(() => flush())
 
 onMounted(() => {
+  if (pending !== null) void flush()
   if (props.autofocus) editor.value?.focus()
   document.addEventListener('visibilitychange', hidden)
   window.addEventListener('pagehide', flushNow)
@@ -243,7 +261,7 @@ defineExpose({ focus: () => editor.value?.focus() })
         <NoteEditor
           :key="generation"
           ref="editor"
-          :html="item.data.note ?? ''"
+          :html="recovered ?? item.data.note ?? ''"
           :editable="editable"
           :image-url="imageUrl"
           @change="change"

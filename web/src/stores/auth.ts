@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
 import { ApiError, request } from '@/api/client'
+import { dropDrafts } from '@/notes/drafts'
 import * as passkeys from '@/passkeys'
 import { useLocaleStore } from '@/stores/locale'
 import type { Visibility } from '@/stores/profile'
@@ -303,6 +304,7 @@ export const useAuthStore = defineStore('auth', () => {
     } finally {
       config = null
       user.value = null
+      dropDrafts()
       adoptLocale(null)
       needsFactor.value = null
       error.value = null

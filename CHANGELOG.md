@@ -43,6 +43,7 @@ gained a capability worth naming.
 - Answer a `tagType` too large for the database instead of failing with a 500.
 - Refuse an address another account just confirmed, and a malformed passkey, properly instead of with a 500.
 - Log no traceback when a client leaves in the middle of an upload.
+- Keep note text that could not be saved in the browser tab, and save it when the note is next opened.
 
 ## [1.0.0-rc.6] — 2026-12-15
 
