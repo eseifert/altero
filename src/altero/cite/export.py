@@ -138,12 +138,12 @@ def _year(csl: dict[str, Any]) -> str:
 _MONTHS = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
 
 
-def _date_parts(csl: dict[str, Any]) -> list[int]:
-    """Return the issued date's parts, up to the first that is no month or day.
+def _date_parts(csl: dict[str, Any], variable: str = "issued") -> list[int]:
+    """Return a date's parts, up to the first that is no month or day.
 
     A stored ``2019-00-00`` means a year alone, which is how Zotero reads it.
     """
-    parts = [int(part) for part in ((csl.get("issued") or {}).get("date-parts") or [[]])[0]]
+    parts = [int(part) for part in ((csl.get(variable) or {}).get("date-parts") or [[]])[0]]
     for index, last in ((1, 12), (2, 31)):
         if len(parts) > index and not 1 <= parts[index] <= last:
             return parts[:index]
@@ -155,11 +155,28 @@ def _month(csl: dict[str, Any]) -> str:
     return _MONTHS[parts[1] - 1] if len(parts) > 1 else ""
 
 
-def _date(csl: dict[str, Any]) -> str:
-    """Return the issued date in ISO 8601, to the day or as much of it as there is."""
+def _date(csl: dict[str, Any], variable: str = "issued") -> str:
+    """Return a date in ISO 8601, to the day or as much of it as there is."""
     return "-".join(
-        f"{part:02d}" if index else f"{part:04d}" for index, part in enumerate(_date_parts(csl))
+        f"{part:02d}" if index else f"{part:04d}"
+        for index, part in enumerate(_date_parts(csl, variable))
     )
+
+
+#: The time of day in a stored access date, ``2019-05-23T01:23:45Z``.
+_TIME = re.compile(r"[T ](\d\d:\d\d:\d\d)")
+
+
+def _ris_date(csl: dict[str, Any], variable: str, rest: str = "") -> str:
+    """Return a date as RIS writes one, ``YYYY/MM/DD/`` and any other text.
+
+    The slashes stay when a part is missing: a month alone is ``2019/05//``.
+    """
+    parts = _date_parts(csl, variable)
+    if not parts:
+        return ""
+    year, month, day = [str(part).zfill(2) for part in parts] + [""] * (3 - len(parts))
+    return f"{year.zfill(4)}/{month}/{day}/{rest}"
 
 
 def _name(name: dict[str, str]) -> str:
@@ -589,6 +606,8 @@ def _bibtex_entry(
             entry["year"] = year
         if month := _month(csl):
             entry["month"] = month
+    if accessed := _date(csl, "accessed"):
+        entry["urldate"] = accessed
     if keywords:
         entry["keywords"] = ", ".join(keywords)
 
@@ -656,7 +675,7 @@ def bibtex(
     )
 
 
-def _ris_entry(csl: dict[str, Any], keywords: Sequence[str]) -> dict[str, Any]:
+def _ris_entry(csl: dict[str, Any], keywords: Sequence[str], accessed: str) -> dict[str, Any]:
     entry: dict[str, Any] = {
         "type_of_reference": _RIS_TYPES.get(str(csl.get("type", "document")), "GEN"),
     }
@@ -673,8 +692,13 @@ def _ris_entry(csl: dict[str, Any], keywords: Sequence[str]) -> dict[str, Any]:
 
     if container := csl.get("container-title"):
         entry["journal_name"] = str(container)
+    if date := _ris_date(csl, "issued", str((csl.get("issued") or {}).get("season") or "")):
+        entry["date"] = date
     if year := _year(csl):
         entry["year"] = year
+    time = _TIME.search(accessed)
+    if date := _ris_date(csl, "accessed", time[1] if time else ""):
+        entry["access_date"] = date
 
     simple = {
         "volume": "volume",
@@ -709,12 +733,19 @@ def _ris_entry(csl: dict[str, Any], keywords: Sequence[str]) -> dict[str, Any]:
     return entry
 
 
-def ris(items: Sequence[dict[str, Any]], *, keywords: Sequence[Sequence[str]] | None = None) -> str:
+def ris(
+    items: Sequence[dict[str, Any]],
+    *,
+    keywords: Sequence[Sequence[str]] | None = None,
+    accessed: Sequence[str] | None = None,
+) -> str:
     """Return items as an RIS file.
 
     Args:
         items: CSL JSON objects.
         keywords: Tags for each item, in the same order.
+        accessed: The stored access date of each item, for its time of day,
+            which CSL has no place for.
     """
     import rispy
     from rispy.writer import RisWriter
@@ -732,7 +763,7 @@ def ris(items: Sequence[dict[str, Any]], *, keywords: Sequence[Sequence[str]] | 
     if not items:
         return ""
     entries = [
-        _ris_entry(csl, (keywords or [])[index] if keywords else ())
+        _ris_entry(csl, keywords[index] if keywords else (), accessed[index] if accessed else "")
         for index, csl in enumerate(items)
     ]
     # rispy leaves a blank line between two records; RIS.js leaves one after

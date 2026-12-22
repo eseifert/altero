@@ -52,7 +52,11 @@ class Ris(TextWriter):
     """RIS, each record followed by a blank line, so batches simply follow on."""
 
     def entries(self, items: Sequence[ExportItem]) -> str:
-        return ris([item.cited for item in items], keywords=[item.tag_names for item in items])
+        return ris(
+            [item.cited for item in items],
+            keywords=[item.tag_names for item in items],
+            accessed=[item.stored.get("accessDate", "") for item in items],
+        )
 
 
 class CslJson(TextWriter):

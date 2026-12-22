@@ -18,6 +18,7 @@ gained a capability worth naming.
 - Open a new SQLite connection at once while something else is writing, instead of after five seconds.
 - Give a Zotero client one key when its sign-in is approved several times at once.
 - Stop reading a date after 100 characters: a long one took seconds to export or cite.
+- Export the full date and the access date to RIS, and `urldate` to BibTeX and BibLaTeX, as Zotero does.
 
 ## [1.0.0-rc.7] — 2026-12-22
 

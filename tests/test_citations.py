@@ -1015,6 +1015,39 @@ class TestExportFormats:
         assert "".join(writer.write(batch) for batch in batches) == written
         assert ris([]) == ""
 
+    async def test_the_dates_are_written_as_the_translators_write_them(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """The dataserver's export.test.js: `DA`, `Y2` and `urldate`."""
+        dates = {
+            "BBBB2345": {"date": "January 1, 2014", "accessDate": "2019-05-23T01:23:45Z"},
+            "CCCC2345": {"date": "2014-06"},
+            "DDDD2345": {"date": "Spring 2014"},
+        }
+        for key, fields in dates.items():
+            await make_item(session, library, key=key, fields={"title": "T"} | fields)
+        await session.commit()
+
+        async def export(key: str, form: str) -> str:
+            return (await client.get(f"/users/1/items/{key}?format={form}", headers=AUTH)).text
+
+        ris_dates = {
+            key: [
+                line
+                for line in (await export(key, "ris")).split("\r\n")
+                if line[:2] in ("DA", "PY", "Y2")
+            ]
+            for key in dates
+        }
+        assert ris_dates == {
+            "BBBB2345": ["DA  - 2014/01/01/", "PY  - 2014", "Y2  - 2019/05/23/01:23:45"],
+            "CCCC2345": ["DA  - 2014/06//", "PY  - 2014"],
+            "DDDD2345": ["DA  - 2014///Spring", "PY  - 2014"],
+        }
+        for form in ("bibtex", "biblatex"):
+            assert "urldate = {2019-05-23}" in await export("BBBB2345", form)
+            assert "urldate" not in await export("CCCC2345", form)
+
     async def test_ris_carries_no_record_numbers(
         self, client: httpx2.AsyncClient, library: Library, article: Item
     ) -> None:
