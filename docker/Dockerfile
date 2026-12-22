@@ -31,7 +31,7 @@ FROM python:3.14-slim-trixie AS build
 RUN apt-get update && apt-get install -y --no-install-recommends g++ pkg-config libicu-dev \
     && rm -rf /var/lib/apt/lists/*
 # Use the release that addresses GHSA-vjvj-3m3f-fgmm.
-COPY --from=ghcr.io/astral-sh/uv:0.13.10 /uv /usr/local/bin/uv
+COPY --from=ghcr.io/astral-sh/uv:0.13.17 /uv /usr/local/bin/uv
 # The interpreter this base ships, never one uv downloads: the stage below is
 # the same base, so the environment's links to it still hold there. Nothing is
 # cached, since a cache would only be carried along unused.
