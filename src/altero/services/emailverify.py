@@ -20,9 +20,10 @@ from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 from sqlalchemy import delete, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.errors import ForbiddenError, InvalidInputError, RegistrationLimitError
+from altero.errors import ConflictError, ForbiddenError, InvalidInputError, RegistrationLimitError
 from altero.models import EmailVerification, PasswordReset, User
 from altero.services import registrationlimits
 
@@ -188,7 +189,12 @@ async def confirm(
     user.email_verified = _now()
     # Single use: the row goes, so following the link twice fails the second
     # time rather than silently re-confirming.
-    await session.commit()
+    try:
+        await session.commit()
+    except IntegrityError:
+        # Two accounts may ask for one address while neither has it.
+        await session.rollback()
+        raise ConflictError("Another account has confirmed that address already") from None
     return user
 
 

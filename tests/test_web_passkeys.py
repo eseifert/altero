@@ -5,6 +5,7 @@ credential, it opens a browser session and nothing more. The v3 API still takes
 an API key and nothing else.
 """
 
+import base64
 from pathlib import Path
 
 import httpx2
@@ -418,3 +419,14 @@ class TestTheV3ApiIsStillUntouched:
         from tests.authenticator import b64
 
         assert b64(private) not in stored.public_key
+
+
+async def test_a_challenge_that_is_no_text_is_refused(client: httpx2.AsyncClient) -> None:
+    """JSON can spell half a surrogate pair, which cannot be hashed or stored."""
+    data = base64.urlsafe_b64encode(b'{"challenge": "\\ud800"}').decode().rstrip("=")
+
+    response = await client.post(
+        "/web/auth/passkey/verify", json={"credential": {"response": {"clientDataJSON": data}}}
+    )
+
+    assert response.status_code == 401

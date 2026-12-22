@@ -386,7 +386,9 @@ def _client_challenge(credential: dict[str, Any]) -> str:
     except (ValueError, TypeError, KeyError) as broken:
         raise ForbiddenError("That passkey could not be verified") from broken
 
-    if not isinstance(challenge, str):
+    # Base64url, so anything else names no ceremony -- and a lone surrogate,
+    # which JSON can spell, cannot be encoded to look one up.
+    if not isinstance(challenge, str) or not challenge.isascii():
         raise ForbiddenError("That passkey could not be verified")
     return challenge
 

@@ -10,7 +10,7 @@ instead of an owner.
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.errors import ForbiddenError, InvalidInputError
+from altero.errors import ConflictError, ForbiddenError, InvalidInputError
 from altero.services import admin, emailverify, webauth, websessions
 
 PASSWORD = "correct horse battery staple"
@@ -277,3 +277,23 @@ def _recorder(into: list):  # type: ignore[no-untyped-def]
         return True
 
     return notify
+
+
+async def test_an_address_two_accounts_asked_for_goes_to_the_first_to_confirm(
+    session: AsyncSession,
+) -> None:
+    tokens = []
+    for name in ("ada", "grace"):
+        user = await webauth.register(
+            session,
+            username=name,
+            password=PASSWORD,
+            email=f"{name}@example.org",
+            allow_registration=True,
+        )
+        tokens.append(await emailverify.issue(session, user, "shared@example.org"))
+
+    await emailverify.confirm(session, tokens[0])
+
+    with pytest.raises(ConflictError):
+        await emailverify.confirm(session, tokens[1])
