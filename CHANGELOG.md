@@ -36,6 +36,7 @@ gained a capability worth naming.
 - Open a second emailed link pasted into the same browser tab, which was ignored.
 - Ignore answers in the web library that arrive after another library or item has been opened.
 - Update the Python packages to releases at least three days old, with uv 0.13.17 in the container image.
+- Update the web packages to releases at least three days old.
 
 ## [1.0.0-rc.6] — 2026-12-15
 
