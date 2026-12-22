@@ -896,7 +896,7 @@ async def _memberships(
             )
             .where(Group.library_id.in_(chunk))
         )
-        found.update((group.library_id, (membership, group)) for membership, group in rows.tuples())
+        found.update((group.library_id, (membership, group)) for membership, group in rows)
     return found
 
 

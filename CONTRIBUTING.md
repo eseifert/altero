@@ -83,9 +83,10 @@ verified commit hashes, grant only required token permissions, and keep shell
 inputs in quoted environment variables. The documentation publisher retains
 checkout credentials for its push to `gh-pages`; other jobs discard them.
 
-Dependency upgrades currently retain SQLAlchemy 2.0 and TypeScript 6: newer
-majors break the parameter-limit test hook and Vue type checker respectively.
-Revisit these bounds when updating those integrations. Web tooling requires Node 24.15 or newer; use `web/.nvmrc`.
+Dependency upgrades currently retain TypeScript 6, since the next major breaks
+the Vue type checker, and SQLAlchemy below 2.2, since the parameter-limit tests
+use one of its private classes. Revisit these bounds when updating those
+integrations. Web tooling requires Node 24.15 or newer; use `web/.nvmrc`.
 
 For bug fixes, prove the regression test fails without the fix. Test pure
 rules without a database, service behavior at the service layer, and HTTP

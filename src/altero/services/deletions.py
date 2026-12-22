@@ -195,7 +195,7 @@ async def list_deletions(
         DeletedObjectType.SETTING: "settings",
         DeletedObjectType.TAG: "tags",
     }
-    for object_type, key in result.tuples():
+    for object_type, key in result:
         group = plural.get(DeletedObjectType(object_type))
         if group:
             grouped[group].append(key)

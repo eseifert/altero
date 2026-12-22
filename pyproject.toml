@@ -24,7 +24,8 @@ dependencies = [
     "pydantic-settings>=2.10",
     # Cancellation while a browser disconnects must finish connection cleanup
     # and return its pool slot, including under AnyIO's repeated cancellation.
-    # 2.1 removes the loader hook used by the parameter-limit regression suite.
+    # The parameter-limit tests reach into a private loader class, which a new
+    # minor release may rename, as 2.1 did.
     "sqlalchemy[asyncio]>=2.1.10,<2.2",
     "aiosqlite>=0.21",
     "uvicorn[standard]>=0.58.0",

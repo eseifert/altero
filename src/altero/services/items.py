@@ -89,7 +89,7 @@ class Scope(StrEnum):
     RECENTLY_READ = auto()
 
 
-def paginate(statement: Select[Any], query: ListQuery) -> Select[Any]:
+def paginate[*Row](statement: Select[*Row], query: ListQuery) -> Select[*Row]:
     """Apply ``start`` and ``limit``, omitting LIMIT when the page is unlimited.
 
     ``format=keys`` and ``format=versions`` default to unlimited, so the whole
@@ -121,7 +121,7 @@ async def count_matches(
 
 async def counted_page(
     session: AsyncSession,
-    statement: Select[Any],
+    statement: Select[*tuple[Any, ...]],
     query: ListQuery,
     order: Callable[[Select[Any]], Select[Any]],
 ) -> tuple[list[tuple[Any, ...]], int]:
@@ -403,7 +403,7 @@ async def _tag_filters(
             .join(ItemTag, ItemTag.tag_id == Tag.id)
             .where(Tag.library_id == library_id, _folded(Tag.name, dialect).in_(chunk))
         )
-        for name, item_id in found.tuples():
+        for name, item_id in found:
             carriers.setdefault(name, set()).add(item_id)
 
     wanted: set[int] | None = None
@@ -899,7 +899,7 @@ async def _read_creators(session: AsyncSession, items: Sequence[Item]) -> None:
             .where(ItemCreator.item_id.in_(id_list(creators)))
             .order_by(ItemCreator.item_id, ItemCreator.position)
         )
-        for item_id, *values in rows.tuples():
+        for item_id, *values in rows:
             creators[item_id].append(ListedCreator._make(values))
     for item in items:
         set_committed_value(item, "creators", creators[item.id])
@@ -1086,7 +1086,7 @@ async def count_children(
     result = await session.execute(
         select(Item.parent_id, func.count()).where(and_(*filters)).group_by(Item.parent_id)
     )
-    return {parent_id: count for parent_id, count in result.all()}
+    return {parent_id: count for parent_id, count in result.all() if parent_id is not None}
 
 
 async def collection_keys_for(
