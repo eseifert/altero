@@ -12,7 +12,7 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException
-from starlette.requests import Request
+from starlette.requests import ClientDisconnect, Request
 from starlette.responses import PlainTextResponse, Response
 
 from altero.api.jsonresponse import JSONResponse
@@ -170,6 +170,15 @@ async def handle_operational_error(request: Request, exc: Exception) -> Response
     )
 
 
+async def handle_client_disconnect(_request: Request, _error: Exception) -> Response:
+    """End a request whose client left while sending it.
+
+    Nobody is there to read this: without it, every upload given up on is a
+    traceback in the log. The status is nginx's for the same thing.
+    """
+    return Response(status_code=499)
+
+
 def register_error_handlers(app: FastAPI) -> None:
     # Registered before the base class, since Starlette picks the most
     # specific handler by walking the exception's own class hierarchy.
@@ -178,3 +187,4 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(HTTPException, handle_http_exception)
     app.add_exception_handler(RequestValidationError, handle_validation_error)
     app.add_exception_handler(OperationalError, handle_operational_error)
+    app.add_exception_handler(ClientDisconnect, handle_client_disconnect)

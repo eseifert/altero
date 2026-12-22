@@ -6,7 +6,6 @@ other request waited until it failed.
 """
 
 import asyncio
-import contextlib
 from pathlib import Path
 from typing import Any
 
@@ -52,9 +51,8 @@ async def held_while_waiting(
         "client": ("127.0.0.1", 1),
         "server": ("testserver", 80),
     }
-    # What a route makes of a client that has gone is not the matter here.
-    with contextlib.suppress(Exception):
-        await app(scope, receive, send)
+    # Raises nothing: a client that leaves is no error of the server's to log.
+    await app(scope, receive, send)
     return held
 
 
