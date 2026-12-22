@@ -6,6 +6,7 @@ from typing import Any
 from sqlalchemy import ColumnElement, Select, and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from altero.db import ilike
 from altero.errors import NotFoundError
 from altero.models import Collection, CollectionItem, Item, Library
 from altero.query import Direction, ListQuery
@@ -134,6 +135,9 @@ async def list_collections(
     if parent_key is not None:
         parent = await get_collection(session, library, parent_key, permit=permit)
         filters.append(Collection.parent_id == parent.id)
+    if query.q:
+        dialect = session.get_bind().dialect.name
+        filters.append(ilike(Collection.name, f"%{query.q}%", dialect=dialect))
     if query.since:
         filters.append(Collection.version > query.since)
     if query.collection_keys:

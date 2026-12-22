@@ -121,6 +121,9 @@ that analyzer comparison is an inference, not a direct measurement.
 `itemType`. All words must match the same item. `since` does not promote a
 child to its parent. Neither a trashed match nor a trashed parent is returned.
 
+On a collection listing, `q` finds collections whose name contains it as one
+phrase, whatever its case.
+
 For `tag` this differs from zotero.org, which matches only the top-level
 item's own tags there: its `/top?tag=-b` leaves out an item tagged *b* even
 when a child lacks *b*, and its `/top?tag=a` does not find an item whose note

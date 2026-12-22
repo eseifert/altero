@@ -160,6 +160,31 @@ class TestCollections:
 
         assert [c["key"] for c in body] == ["BBBB2345"]
 
+    @pytest.mark.parametrize(
+        ("path", "expected"),
+        [
+            ("collections?q=whal", {"AAAA2345", "BBBB2345"}),
+            ("collections/top?q=whal", {"AAAA2345"}),
+            ("collections/CCCC2345/collections?q=whal", {"BBBB2345"}),
+        ],
+    )
+    async def test_q_finds_collections_by_name(
+        self,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        library: Library,
+        path: str,
+        expected: set[str],
+    ) -> None:
+        parent = await make_collection(session, library, key="CCCC2345", name="Fish")
+        await make_collection(session, library, key="AAAA2345", name="Whales")
+        await make_collection(session, library, key="BBBB2345", name="On whaling", parent=parent)
+
+        response = await client.get(f"/users/1/{path}", headers=AUTH)
+
+        assert {entry["key"] for entry in response.json()} == expected
+        assert response.headers["Total-Results"] == str(len(expected))
+
 
 class TestSearches:
     async def test_searches_are_returned_with_their_conditions(
