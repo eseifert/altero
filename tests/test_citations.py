@@ -166,6 +166,63 @@ class TestDates:
     def test_an_empty_date_is_not_a_date(self) -> None:
         assert csl_date("") is None
 
+    @pytest.mark.parametrize(
+        ("raw", "expected"),
+        [
+            ("2021/2026", {"date-parts": [[2021], [2026]]}),
+            ("1995\u20131996", {"date-parts": [[1995], [1996]]}),
+            ("1995--96", {"date-parts": [[1995], [1996]]}),
+            ("2021-22", {"date-parts": [[2021], [2022]]}),
+            ("2021-05/2021-06", {"date-parts": [[2021, 5], [2021, 6]]}),
+            ("ca. 1995", {"date-parts": [[1995]], "circa": True}),
+            ("2004-06~", {"date-parts": [[2004, 6]], "circa": True}),
+            ("-429?", {"date-parts": [[-429]], "circa": True}),
+            ("AD 429", {"date-parts": [[429]]}),
+            ("1000\u2013900 BCE", {"date-parts": [[-1000], [-900]]}),
+            ("100 BCE-50 CE", {"date-parts": [[-100], [50]]}),
+            ("0429BC\u2013-0429 AD", {"date-parts": [[-429], [429]]}),
+            ("January 10, 200 BCE", {"date-parts": [[-200, 1, 10]]}),
+            ("Summer 429 BCE", {"date-parts": [[-429]], "season": "Summer"}),
+            ("2024-02-29", {"date-parts": [[2024, 2, 29]]}),
+            ('"1637 and 1662"', {"literal": "1637 and 1662"}),
+            ("\u201c2021\u201d", {"literal": "2021"}),
+        ],
+    )
+    def test_a_date_is_read_as_zotero_11_cites_it(
+        self, raw: str, expected: dict[str, object]
+    ) -> None:
+        """From the tests of ``parseEDTF`` and ``itemToCSLJSON`` upstream."""
+        assert csl_date(raw) == expected
+
+    @pytest.mark.parametrize(
+        "raw", ["-500/-750", "500-750 BCE", "1996-1995", "2026/2021", "2023-02-29", "2021-13"]
+    )
+    def test_a_range_or_date_that_cannot_be_is_cited_as_it_is_written(self, raw: str) -> None:
+        assert csl_date(raw) == {"literal": raw}
+
+    async def test_only_a_citation_reads_ranges(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """Zotero's export translators still take one year out of such a date,
+        and an access date is a timestamp."""
+        fields = {"title": "T", "date": "1995-96", "accessDate": "2019-05-23T01:23:45Z"}
+        await make_item(session, library, key="BBBB2345", fields=fields)
+        await make_item(
+            session, library, key="CCCC2345", fields={"title": "T", "date": '"Spring 1995"'}
+        )
+        await session.commit()
+
+        async def read(key: str, form: str) -> httpx2.Response:
+            return await client.get(f"/users/1/items/{key}?format={form}", headers=AUTH)
+
+        csl = (await read("BBBB2345", "csljson")).json()
+        csl = csl["items"][0] if "items" in csl else csl
+        assert csl["issued"] == {"date-parts": [[1995], [1996]]}
+        assert csl["accessed"] == {"date-parts": [[2019, 5, 23]]}
+        for key in ("BBBB2345", "CCCC2345"):
+            assert "PY  - 1995\r\n" in (await read(key, "ris")).text
+            assert "date = {1995}" in (await read(key, "biblatex")).text
+
 
 class TestRendering:
     def _csl(self, **overrides: object) -> dict[str, object]:
@@ -202,6 +259,9 @@ class TestRendering:
             ("Spring 2019", "modern-language-association", "Things, Spring 2019"),
             ("May 2004-June 2004", "modern-language-association", "Things, 2004"),
             ("forthcoming", "apa", "Doe, J. (forthcoming). A"),
+            ("ca. 1995", "apa", "Doe, J. (ca. 1995). A"),
+            ("1995-96", "apa", "Doe, J. (1995\u20131996). A"),
+            ('"Spring 1995, reprinted"', "apa", "Doe, J. (Spring 1995, reprinted). A"),
         ],
     )
     def test_a_date_is_printed_as_zotero_prints_it(

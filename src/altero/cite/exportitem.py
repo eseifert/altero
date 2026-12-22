@@ -220,7 +220,7 @@ def export_item(
         date_added=timestamp(item.date_added).replace("T", " ").rstrip("Z"),
         date_modified=timestamp(item.date_modified),
         csl=csl_item(item, library),
-        cited=csl_item(item, library, literal_names=True),
+        cited=csl_item(item, library, translated=True),
     )
 
 

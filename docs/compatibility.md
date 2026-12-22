@@ -323,6 +323,22 @@ does: year suffixes such as 2020a and 2020b, given names for a shared surname,
 and style conditions such as MLA adding a title only to tell works apart. APA may repeat a title when an
 item lacks an author, a [known processor limitation](https://github.com/citeproc-py/citeproc-py/issues/91).
 
+**Dates are cited as Zotero 11 cites them**, in formatted citations and CSL
+JSON. zotero.org does not read these forms yet and takes a single year from most
+of them.
+
+| Written in a date field | Cited as |
+| --- | --- |
+| `1995–1996`, `1995-96`, `2021/2026` | A range |
+| `ca. 1995`, `~2002`, `2004-06~` | An approximate date, if the style marks them |
+| `429 BCE`, `-0429`, `1000-900 BCE` | Years before the common era |
+| `"Spring 1995, reprinted"` | The text between the quotation marks |
+| `1996-1995`, `2021-13` | As written, because no such range or date exists |
+
+- **Other exports still write one year**, because Zotero's own translators do. Sorting by date and `parsedDate` are unchanged, as on zotero.org.
+- **A range from one era to the other names both**: `100 B.C.E.–50 C.E.`, where Zotero prints `100–50 B.C.E.`
+- **These dates are not read from Extra**, as in `issued: 2021/2026`; Zotero 11 does read them there.
+
 ### Item type schema
 
 These came from comparing all 163 schema responses with the live API.

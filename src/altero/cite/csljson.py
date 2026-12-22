@@ -14,7 +14,7 @@ from typing import Any
 from altero.itemschema import get_schema
 from altero.models import Item, Library
 
-from .dates import csl_date
+from .dates import csl_date, plain_csl_date
 
 #: A value wrapped in double quotes, which Zotero uses to mean "do not
 #: re-order this" and which upstream strips before citing.
@@ -62,7 +62,7 @@ def _names(item: Item, *, literal: bool = False) -> dict[str, list[dict[str, str
     return names
 
 
-def csl_item(item: Item, library: Library, *, literal_names: bool = False) -> dict[str, Any]:
+def csl_item(item: Item, library: Library, *, translated: bool = False) -> dict[str, Any]:
     """Return one item as a CSL JSON object.
 
     The ``id`` is the library's numeric id and the item key joined by a slash,
@@ -70,8 +70,10 @@ def csl_item(item: Item, library: Library, *, literal_names: bool = False) -> di
     match a rendered entry back to an item.
 
     Args:
-        literal_names: Give a name stored as one field as a CSL ``literal``
-            rather than as a family name.
+        translated: Read the item as Zotero's BibTeX, BibLaTeX and RIS
+            translators do rather than as a citation does. A name stored as
+            one field is a CSL ``literal`` instead of a family name, and a
+            date is a single one: they write ``1995-96`` as 1995.
     """
     schema = get_schema()
     stored = item.field_values()
@@ -89,11 +91,13 @@ def csl_item(item: Item, library: Library, *, literal_names: bool = False) -> di
                 csl[variable] = _text_value(value)
                 break
 
-    csl.update(_names(item, literal=literal_names))
+    csl.update(_names(item, literal=translated))
 
     for variable, candidate in schema.csl_date_fields:
         field = schema.field_for(item.item_type, candidate) or candidate
-        if date := csl_date(stored.get(field, "")):
+        # An access date is a timestamp, never a range or an approximation.
+        read = plain_csl_date if translated or candidate == "accessDate" else csl_date
+        if date := read(stored.get(field, "")):
             csl[variable] = date
 
     return csl
