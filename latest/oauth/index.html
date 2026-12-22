@@ -2165,7 +2165,8 @@ with <code>S256</code> for every client, including confidential clients.</p>
 <ol>
 <li>Generate a random verifier of 43–128 characters using ASCII letters, digits,
    or <code>-._~</code>. Hash it with SHA-256 and base64url-encode the digest without
-   padding to get the challenge. Generate a separate random <code>state</code> value.</li>
+   padding to get the challenge. Generate a separate random <code>state</code> value; it
+   and a <code>nonce</code> may have up to 4,096 characters.</li>
 <li>Open the authorization endpoint in the user's browser:</li>
 </ol>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-3-1"><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>/oauth/authorize
