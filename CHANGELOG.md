@@ -26,6 +26,7 @@ gained a capability worth naming.
 - Show a citation only under the item it was made for, also when another is opened meanwhile.
 - Show an item's tags even if the library's synced tag colors hold a broken entry.
 - Say so when a page could not be loaded, after signing in too, and offer to load it again.
+- Have Dependabot propose dependency updates weekly, once a release is three days old.
 
 ## [1.0.0-rc.7] — 2026-12-22
 
