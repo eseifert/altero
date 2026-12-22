@@ -232,6 +232,65 @@ jobs:
         if: always()
         run: docker compose -p altero-idp-tests -f tests/idp/compose.yml down
 
+  # What reaches PostgreSQL, on the major version after the default. Compose
+  # stays on 18: a new major version needs its data upgraded first.
+  postgres-19:
+    name: PostgreSQL 19
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: altero
+          POSTGRES_PASSWORD: altero
+          POSTGRES_DB: altero
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U altero"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      ALTERO_TEST_POSTGRES_URL: postgresql+asyncpg://altero:altero@localhost:5432/altero
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # Tagged applications/migrations are the upgrade starting points.
+          fetch-depth: 0
+
+      - name: Check PostgreSQL version and image
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: python3 tools/check_postgres.py "$POSTGRES_CONTAINER" --major 19
+
+      # Pinned to an exact release: setup-uv publishes floating major tags only
+      # up to v7, so `@v9` does not resolve even though v9.0.0 is current.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Test
+        run: |
+          set -o pipefail
+          mapfile -t files < <(grep -l ALTERO_TEST_POSTGRES_URL tests/test_*.py)
+          uv run pytest -q -rs "${files[@]}" | tee result.txt
+          if grep -qE "[0-9]+ skipped" result.txt; then
+            echo "::error::Tests were skipped; every test must run in CI."
+            exit 1
+          fi
+
+      - name: Upgrade populated databases from every beta and release candidate
+        run: >-
+          uv run --no-sync --with httpx==0.28.1 python -m tools.upgrade_paths
+          --state-dir .compatibility/upgrades
+          --postgres-url postgresql+asyncpg://altero:altero@localhost:5432/altero
+
   migrations:
     name: Migrations
     runs-on: ubuntu-latest

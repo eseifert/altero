@@ -147,7 +147,9 @@ update keeps the existing volume and needs neither `pg_upgrade` nor a reload.
 The [November 12, 2026 PostgreSQL update](https://www.postgresql.org/about/news/postgresql-187-1712-1616-1520-1425-and-19-rc-2-released-3442/)
 ships security and correctness fixes in 18.7, 17.12, 16.16, 15.20 and 14.25.
 PostgreSQL 14 has reached end of life; plan a major upgrade if you still use it.
-PostgreSQL 19 is not the Compose or CI default.
+altero also works with PostgreSQL 19, but Compose stays on 18: the image for a
+new major version does not start on an older version's data. To move, dump the
+database and restore it into 19, or use `pg_upgrade`.
 
 Review the [18.7 release notes](https://www.postgresql.org/docs/release/18.7/)
 and the notes for your installed major version before restarting clients.

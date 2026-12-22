@@ -114,9 +114,13 @@ Keep prerelease PostgreSQL checks separate from the stable CI baseline. See the
 for the November 2026 fixes and conditional index/backup repair steps. Historical
 test reports retain the database version actually used.
 
+A separate job runs the PostgreSQL tests and the upgrades from earlier releases
+on PostgreSQL 19.
+
 Every PostgreSQL-backed CI job runs `tools/check_postgres.py` against its service
 container before installing dependencies. It queries the running server, requires
-PostgreSQL 18.7 or newer within major 18, and logs the immutable image ID and
+PostgreSQL 18.7 or newer within major 18 (19.0 or newer within major 19 for
+that job), and logs the immutable image ID and
 registry digests. Keep the moving `postgres:18-alpine` tag so later patches are
 picked up; raise the check's minimum when adopting a newer security baseline.
 

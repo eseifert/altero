@@ -12,20 +12,28 @@ REGISTRY_DIGEST = "postgres@sha256:" + "b" * 64
 
 
 @pytest.mark.parametrize(
-    ("number", "accepted"),
+    ("arguments", "number", "accepted"),
     [
-        (180007, True),
-        (180008, True),
-        (180010, True),
-        (180006, False),
-        (180000, False),
-        (170012, False),
-        (190000, False),
-        (190001, False),
+        ([], 180007, True),
+        ([], 180008, True),
+        ([], 180010, True),
+        ([], 180006, False),
+        ([], 180000, False),
+        ([], 170012, False),
+        ([], 190000, False),
+        ([], 190001, False),
+        (["--major", "19"], 190000, True),
+        (["--major", "19"], 190001, True),
+        (["--major", "19"], 180007, False),
+        (["--major", "19"], 200000, False),
     ],
 )
-def test_ci_accepts_only_patched_postgresql_18(
-    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], number: int, accepted: bool
+def test_ci_accepts_only_a_patched_release_of_the_major_it_names(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    arguments: list[str],
+    number: int,
+    accepted: bool,
 ) -> None:
     def docker(arguments: tuple[str, ...], **kwargs: object) -> subprocess.CompletedProcess[str]:
         if arguments[:2] == ("docker", "inspect"):
@@ -43,13 +51,13 @@ def test_ci_accepts_only_patched_postgresql_18(
         return subprocess.CompletedProcess(arguments, 0, stdout=result)
 
     monkeypatch.setattr(check_postgres.subprocess, "run", docker)
-    assert check_postgres.main(["postgres-service"]) == (0 if accepted else 1)
+    assert check_postgres.main(["postgres-service", *arguments]) == (0 if accepted else 1)
     captured = capsys.readouterr()
     assert f"server_version_num={number}" in captured.out
     assert IMAGE_ID in captured.out
     assert REGISTRY_DIGEST in captured.out
     if not accepted:
-        assert "18.7 or newer within major 18" in captured.err
+        assert ("19.0" if arguments else "18.7") + " or newer within major" in captured.err
 
 
 @pytest.mark.parametrize("operation", ["inspect", "exec"])
