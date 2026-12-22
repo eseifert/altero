@@ -826,6 +826,34 @@ class TestScopesGrantExactlyWhatTheySay:
         assert "state=opaque-state" in response.headers["location"]
 
 
+class TestWhatAnApplicationGetsBack:
+    """An application compares ``state`` and ``nonce`` with what it sent."""
+
+    async def test_a_long_state_and_nonce_come_back_whole(
+        self, client: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        state, nonce = "s" * 4096, "n" * 4096
+        tokens = await full_flow(client, session, nonce=nonce)
+        _, challenge = pkce()
+
+        started = await authorize(client, challenge=challenge, state=state)
+        redirect = await grant(client, started.headers["location"].split("request=")[1])
+
+        assert claims_of(tokens["id_token"])["nonce"] == nonce
+        assert f"state={state}" in redirect.split("&")
+
+    @pytest.mark.parametrize("name", ["state", "nonce"])
+    async def test_one_too_long_is_refused_rather_than_cut(
+        self, client: httpx2.AsyncClient, session: AsyncSession, name: str
+    ) -> None:
+        await make_client(session)
+        _, challenge = pkce()
+
+        response = await authorize(client, challenge=challenge, **{name: "x" * 4097})
+
+        assert "error=invalid_request" in response.headers["location"]
+
+
 class TestPkceCannotBeTurnedOff:
     async def test_plain_is_refused(
         self, client: httpx2.AsyncClient, session: AsyncSession

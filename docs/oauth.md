@@ -113,7 +113,8 @@ with `S256` for every client, including confidential clients.
 
 1. Generate a random verifier of 43–128 characters using ASCII letters, digits,
    or `-._~`. Hash it with SHA-256 and base64url-encode the digest without
-   padding to get the challenge. Generate a separate random `state` value.
+   padding to get the challenge. Generate a separate random `state` value; it
+   and a `nonce` may have up to 4,096 characters.
 2. Open the authorization endpoint in the user's browser:
 
    ```text

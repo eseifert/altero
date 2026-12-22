@@ -19,6 +19,7 @@ gained a capability worth naming.
 - Give a Zotero client one key when its sign-in is approved several times at once.
 - Stop reading a date after 100 characters: a long one took seconds to export or cite.
 - Export the full date and the access date to RIS, and `urldate` to BibTeX and BibLaTeX, as Zotero does.
+- Return an application's OAuth `state` and `nonce` whole up to 4,096 characters; they were cut at 255.
 
 ## [1.0.0-rc.7] — 2026-12-22
 

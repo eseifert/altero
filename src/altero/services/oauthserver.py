@@ -65,6 +65,10 @@ if TYPE_CHECKING:
 #: link left open in a tab is not still live tomorrow.
 REQUEST_LIFETIME = timedelta(minutes=15)
 
+#: The longest ``state`` or ``nonce`` kept for an application. Some put a signed
+#: token of their own in one; anybody may start a request, so there is a limit.
+MAX_ECHOED_LENGTH = 4096
+
 #: How long an authorization code is good for. RFC 6749 §4.1.2 says a maximum of
 #: ten minutes and recommends under one; this is the round trip from the
 #: browser's redirect to the application's back-channel call, which is fast.
@@ -262,6 +266,12 @@ async def begin(
     if not re.fullmatch(r"[A-Za-z0-9_-]{43}=?", code_challenge):
         raise OAuthError("invalid_request", "code_challenge must be a base64url S256 digest")
 
+    for name, value in (("state", state), ("nonce", nonce)):
+        # Returned exactly as sent or not at all: an application compares them,
+        # and one cut short fails its check.
+        if len(value) > MAX_ECHOED_LENGTH:
+            raise OAuthError("invalid_request", f"{name} is too long")
+
     try:
         requested = oauthscopes.validate(scope)
     except InvalidInputError as exc:
@@ -283,9 +293,9 @@ async def begin(
         client_id=client.id,
         redirect_uri=redirect_uri,
         scopes=" ".join(requested),
-        state=state[:255],
+        state=state,
         code_challenge=code_challenge,
-        nonce=nonce[:255],
+        nonce=nonce,
         expires=_now() + REQUEST_LIFETIME,
     )
     session.add(pending)

@@ -126,12 +126,12 @@ class OAuthAuthorizationRequest(Base):
     scopes: Mapped[str] = mapped_column(String(255), default="")
     #: The application's own state, echoed back untouched. Its CSRF defence,
     #: and none of this server's business beyond returning it.
-    state: Mapped[str] = mapped_column(String(255), default="")
+    state: Mapped[str] = mapped_column(Text, default="")
     #: PKCE. S256 only, so there is no method to record: a challenge that came
     #: with any other method was refused at the door.
     code_challenge: Mapped[str] = mapped_column(String(128), default="")
     #: Echoed into the ID token, pinning it to this request.
-    nonce: Mapped[str] = mapped_column(String(255), default="")
+    nonce: Mapped[str] = mapped_column(Text, default="")
     #: The device authorization this request was raised for, if it was raised by
     #: somebody typing a code rather than by a browser being redirected here.
     #: Set means there is no application to return to and a device to tell
@@ -200,7 +200,7 @@ class OAuthCode(Base):
     redirect_uri: Mapped[str] = mapped_column(String(500))
     scopes: Mapped[str] = mapped_column(String(255), default="")
     code_challenge: Mapped[str] = mapped_column(String(128), default="")
-    nonce: Mapped[str] = mapped_column(String(255), default="")
+    nonce: Mapped[str] = mapped_column(Text, default="")
     #: The rotation family every token issued from this code belongs to. Held
     #: here as well as on the tokens so that a code presented twice can burn
     #: what its first presentation produced.
