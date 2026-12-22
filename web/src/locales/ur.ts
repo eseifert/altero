@@ -51,6 +51,7 @@ export default {
   "Items merged.": "اندراجات ضم ہو گئے۔",
   "Other versions will be moved to the trash.": "دوسرے نسخے کوڑے دان میں منتقل کر دیے جائیں گے۔",
   "Could not load the item fields.": "اندراج کے خانے لوڈ نہیں ہو سکے۔",
+  "This page could not be loaded.": "یہ صفحہ لوڈ نہیں ہو سکا۔",
   " from {address}": " از {address}",
   "(empty)": "(خالی)",
   "(untitled)": "(بلا عنوان)",

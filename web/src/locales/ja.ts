@@ -57,6 +57,7 @@ export default {
   "Items merged.": "項目を統合しました。",
   "Other versions will be moved to the trash.": "他のバージョンはごみ箱に移動されます。",
   "Could not load the item fields.": "項目のフィールドを読み込めませんでした。",
+  "This page could not be loaded.": "このページを読み込めませんでした。",
   ' from {address}': '（{address} から）',
   '(empty)': '（空）',
   '(untitled)': '（無題）',

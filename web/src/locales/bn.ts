@@ -57,6 +57,7 @@ export default {
   "Items merged.": "আইটেমগুলো একত্র করা হয়েছে।",
   "Other versions will be moved to the trash.": "অন্য সংস্করণগুলো ট্র্যাশে সরানো হবে।",
   "Could not load the item fields.": "আইটেমের ক্ষেত্রগুলো লোড করা যায়নি।",
+  "This page could not be loaded.": "এই পৃষ্ঠাটি লোড করা যায়নি।",
   ' from {address}': ' ({address} থেকে)',
   '(empty)': '(খালি)',
   '(untitled)': '(শিরোনামহীন)',

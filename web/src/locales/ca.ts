@@ -55,6 +55,7 @@ export default {
   "Items merged.": "S'han fusionat els elements.",
   "Other versions will be moved to the trash.": "Les altres versions es mouran a la paperera.",
   "Could not load the item fields.": "No s'han pogut carregar els camps de l'element.",
+  "This page could not be loaded.": "No s'ha pogut carregar aquesta pàgina.",
   ' from {address}': ' des de {address}',
   '(empty)': '(buit)',
   '(untitled)': '(sense títol)',

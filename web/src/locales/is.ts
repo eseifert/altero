@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Færslur sameinaðar.",
   "Other versions will be moved to the trash.": "Aðrar útgáfur verða færðar í ruslið.",
   "Could not load the item fields.": "Ekki tókst að hlaða reitum færslunnar.",
+  "This page could not be loaded.": "Ekki tókst að hlaða þessari síðu.",
   ' from {address}': ' frá {address}',
   '(empty)': '(tómt)',
   '(untitled)': '(enginn titill)',

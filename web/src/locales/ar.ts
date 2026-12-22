@@ -51,6 +51,7 @@ export default {
   "Items merged.": "دُمجت العناصر.",
   "Other versions will be moved to the trash.": "ستُنقل الإصدارات الأخرى إلى سلة المحذوفات.",
   "Could not load the item fields.": "تعذر تحميل حقول العنصر.",
+  "This page could not be loaded.": "تعذر تحميل هذه الصفحة.",
   " from {address}": " من {address}",
   "(empty)": "(فارغ)",
   "(untitled)": "(بدون عنوان)",

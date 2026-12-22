@@ -52,6 +52,7 @@ export default {
   "Items merged.": "Items samengevoegd.",
   "Other versions will be moved to the trash.": "Andere versies worden naar de prullenbak verplaatst.",
   "Could not load the item fields.": "De velden van het item konden niet worden geladen.",
+  "This page could not be loaded.": "Deze pagina kon niet worden geladen.",
   ' from {address}': ' van {address}',
   '(empty)': '(leeg)',
   '(untitled)': '(zonder titel)',

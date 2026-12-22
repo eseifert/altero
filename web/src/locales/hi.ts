@@ -57,6 +57,7 @@ export default {
   "Items merged.": "आइटम मिला दिए गए।",
   "Other versions will be moved to the trash.": "अन्य संस्करण ट्रैश में भेज दिए जाएँगे।",
   "Could not load the item fields.": "आइटम के फ़ील्ड लोड नहीं हो सके।",
+  "This page could not be loaded.": "यह पृष्ठ लोड नहीं हो सका।",
   ' from {address}': ' ({address} से)',
   '(empty)': '(खाली)',
   '(untitled)': '(शीर्षकहीन)',

@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Înregistrările au fost unite.",
   "Other versions will be moved to the trash.": "Celelalte versiuni vor fi mutate în coșul de gunoi.",
   "Could not load the item fields.": "Nu s-au putut încărca câmpurile înregistrării.",
+  "This page could not be loaded.": "Nu s-a putut încărca această pagină.",
   ' from {address}': ' de la {address}',
   '(empty)': '(gol)',
   '(untitled)': '(fără titlu)',

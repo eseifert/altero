@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Зүйлсийг нэгтгэлээ.",
   "Other versions will be moved to the trash.": "Бусад хувилбарыг хогийн сав руу зөөнө.",
   "Could not load the item fields.": "Зүйлийн талбаруудыг ачаалж чадсангүй.",
+  "This page could not be loaded.": "Энэ хуудсыг ачаалж чадсангүй.",
   ' from {address}': ' ({address} хаягаас)',
   '(empty)': '(хоосон)',
   '(untitled)': '(гарчиггүй)',

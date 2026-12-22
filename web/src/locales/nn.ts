@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Elementa er slått saman.",
   "Other versions will be moved to the trash.": "Andre versjonar vert flytta til papirkorga.",
   "Could not load the item fields.": "Klarte ikkje å lasta inn felta til elementet.",
+  "This page could not be loaded.": "Klarte ikkje å lasta inn denne sida.",
   ' from {address}': ' frå {address}',
   '(empty)': '(tom)',
   '(untitled)': '(utan tittel)',

@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Записите са слети.",
   "Other versions will be moved to the trash.": "Другите версии ще бъдат преместени в кошчето.",
   "Could not load the item fields.": "Полетата на записа не можаха да бъдат заредени.",
+  "This page could not be loaded.": "Тази страница не можа да бъде заредена.",
   ' from {address}': ' от {address}',
   '(empty)': '(празно)',
   '(untitled)': '(без заглавие)',

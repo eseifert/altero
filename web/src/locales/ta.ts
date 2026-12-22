@@ -55,6 +55,7 @@ export default {
   "Items merged.": "உருப்படிகள் ஒன்றிணைக்கப்பட்டன.",
   "Other versions will be moved to the trash.": "பிற பதிப்புகள் குப்பைக்கு நகர்த்தப்படும்.",
   "Could not load the item fields.": "உருப்படியின் புலங்களை ஏற்ற முடியவில்லை.",
+  "This page could not be loaded.": "இந்தப் பக்கத்தை ஏற்ற முடியவில்லை.",
   ' from {address}': ' · முகவரி: {address}',
   '(empty)': '(வெறுமை)',
   '(untitled)': '(தலைப்பிடப்படாத)',

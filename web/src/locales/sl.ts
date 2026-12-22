@@ -59,6 +59,7 @@ export default {
   "Items merged.": "Vnosi so spojeni.",
   "Other versions will be moved to the trash.": "Druge različice bodo premaknjene v koš.",
   "Could not load the item fields.": "Polj vnosa ni bilo mogoče naložiti.",
+  "This page could not be loaded.": "Te strani ni bilo mogoče naložiti.",
   ' from {address}': ' z naslova {address}',
   '(empty)': '(prazno)',
   '(untitled)': '(brez naslova)',

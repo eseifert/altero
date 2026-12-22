@@ -52,6 +52,7 @@ export default {
   "Items merged.": "Elementos fusionados.",
   "Other versions will be moved to the trash.": "Las otras versiones se moverán a la papelera.",
   "Could not load the item fields.": "No se pudieron cargar los campos del elemento.",
+  "This page could not be loaded.": "No se pudo cargar esta página.",
   ' from {address}': ' desde {address}',
   '(empty)': '(vacío)',
   '(untitled)': '(sin título)',

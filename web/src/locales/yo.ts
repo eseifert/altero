@@ -53,6 +53,7 @@ export default {
   "Items merged.": "A ti da àwọn ohun pọ̀.",
   "Other versions will be moved to the trash.": "A ó kó àwọn ẹ̀dà yòókù lọ sí àpótí ìdọ̀tí.",
   "Could not load the item fields.": "Kò ṣeé ṣí àwọn pápá ohun náà.",
+  "This page could not be loaded.": "Kò ṣeé ṣí ojú-ìwé yìí.",
   " from {address}": " láti {address}",
   "(empty)": "(òfo)",
   "(untitled)": "(kò ní àkọlé)",

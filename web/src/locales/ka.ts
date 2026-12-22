@@ -57,6 +57,7 @@ export default {
   "Items merged.": "ჩანაწერები გაერთიანდა.",
   "Other versions will be moved to the trash.": "სხვა ვერსიები სანაგვეში გადავა.",
   "Could not load the item fields.": "ჩანაწერის ველების ჩატვირთვა ვერ მოხერხდა.",
+  "This page could not be loaded.": "ამ გვერდის ჩატვირთვა ვერ მოხერხდა.",
   ' from {address}': ' ({address}-დან)',
   '(empty)': '(ცარიელი)',
   '(untitled)': '(უსათაურო)',

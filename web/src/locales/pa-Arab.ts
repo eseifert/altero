@@ -51,6 +51,7 @@ export default {
   "Items merged.": "اندراج رل گئے۔",
   "Other versions will be moved to the trash.": "ہور نسخے کوڑے دان وچ پا دتے جان گے۔",
   "Could not load the item fields.": "اندراج دے خانے لوڈ نہیں ہو سکے۔",
+  "This page could not be loaded.": "ایہہ صفحہ لوڈ نہیں ہو سکیا۔",
   " from {address}": " {address} توں",
   "(empty)": "(خالی)",
   "(untitled)": "(بے عنوان)",

@@ -61,6 +61,7 @@ export default {
   "Items merged.": "Itens mesclados.",
   "Other versions will be moved to the trash.": "As outras versões serão movidas para a lixeira.",
   "Could not load the item fields.": "Não foi possível carregar os campos do item.",
+  "This page could not be loaded.": "Não foi possível carregar esta página.",
   ' from {address}': ' de {address}',
   '(empty)': '(vazio)',
   '(untitled)': '(sem título)',

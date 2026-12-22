@@ -55,6 +55,7 @@ export default {
   "Items merged.": "បានបញ្ចូលឯកសារចូលគ្នា។",
   "Other versions will be moved to the trash.": "កំណែផ្សេងទៀតនឹងត្រូវបានផ្លាស់ទីទៅធុងសំរាម។",
   "Could not load the item fields.": "មិនអាចផ្ទុកវាលរបស់ឯកសារបានទេ។",
+  "This page could not be loaded.": "មិនអាចផ្ទុកទំព័រនេះបានទេ។",
   ' from {address}': ' ពី {address}',
   '(empty)': '(ទទេ)',
   '(untitled)': '(គ្មានចំណងជើង)',

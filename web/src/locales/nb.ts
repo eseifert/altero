@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Elementene er slått sammen.",
   "Other versions will be moved to the trash.": "Andre versjoner flyttes til søppelkorga.",
   "Could not load the item fields.": "Kunne ikke laste inn elementets felt.",
+  "This page could not be loaded.": "Kunne ikke laste inn denne siden.",
   ' from {address}': ' fra {address}',
   '(empty)': '(tom)',
   '(untitled)': '(uten tittel)',

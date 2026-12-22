@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Vienumi apvienoti.",
   "Other versions will be moved to the trash.": "Pārējās versijas tiks pārvietotas uz miskasti.",
   "Could not load the item fields.": "Neizdevās ielādēt vienuma laukus.",
+  "This page could not be loaded.": "Neizdevās ielādēt šo lapu.",
   ' from {address}': ' no {address}',
   '(empty)': '(tukšs)',
   '(untitled)': '(bez nosaukuma)',

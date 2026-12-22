@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Įrašai sujungti.",
   "Other versions will be moved to the trash.": "Kitos versijos bus perkeltos į šiukšlinę.",
   "Could not load the item fields.": "Nepavyko įkelti įrašo laukų.",
+  "This page could not be loaded.": "Nepavyko įkelti šio puslapio.",
   ' from {address}': ' iš {address}',
   '(empty)': '(tuščia)',
   '(untitled)': '(nepavadinta)',

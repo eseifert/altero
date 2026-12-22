@@ -58,6 +58,7 @@ export default {
   "Items merged.": "Elementy zostały scalone.",
   "Other versions will be moved to the trash.": "Pozostałe wersje zostaną przeniesione do kosza.",
   "Could not load the item fields.": "Nie udało się wczytać pól elementu.",
+  "This page could not be loaded.": "Nie udało się wczytać tej strony.",
   ' from {address}': ' od {address}',
   '(empty)': '(puste)',
   '(untitled)': '(bez tytułu)',

@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Eserler birleştirildi.",
   "Other versions will be moved to the trash.": "Diğer sürümler Çöp Sepeti’ne taşınacak.",
   "Could not load the item fields.": "Eserin alanları yüklenemedi.",
+  "This page could not be loaded.": "Bu sayfa yüklenemedi.",
   ' from {address}': ' ({address} adresinden)',
   '(empty)': '(boş)',
   '(untitled)': '(başlıksız)',

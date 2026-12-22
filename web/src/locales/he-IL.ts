@@ -51,6 +51,7 @@ export default {
   "Items merged.": "הפריטים מוזגו.",
   "Other versions will be moved to the trash.": "הגרסאות האחרות יועברו לאשפה.",
   "Could not load the item fields.": "לא ניתן לטעון את שדות הפריט.",
+  "This page could not be loaded.": "לא ניתן לטעון את הדף הזה.",
   " from {address}": " מאת {address}",
   "(empty)": "(ריק)",
   "(untitled)": "(ללא כותרת)",

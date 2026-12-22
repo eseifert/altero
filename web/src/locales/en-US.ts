@@ -68,6 +68,7 @@ export default {
   "Items merged.": "Items merged.",
   "Other versions will be moved to the trash.": "Other versions will be moved to the trash.",
   "Could not load the item fields.": "Could not load the item fields.",
+  "This page could not be loaded.": "This page could not be loaded.",
   ' from {address}': ' from {address}',
   '(empty)': '(empty)',
   '(untitled)': '(untitled)',

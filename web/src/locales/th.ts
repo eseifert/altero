@@ -55,6 +55,7 @@ export default {
   "Items merged.": "รวมรายการแล้ว",
   "Other versions will be moved to the trash.": "เวอร์ชันอื่นจะถูกย้ายไปที่ถังขยะ",
   "Could not load the item fields.": "ไม่สามารถโหลดฟิลด์ของรายการได้",
+  "This page could not be loaded.": "ไม่สามารถโหลดหน้านี้ได้",
   ' from {address}': ' จาก {address}',
   '(empty)': '(ว่าง)',
   '(untitled)': '(ไม่มีชื่อเรื่อง)',

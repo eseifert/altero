@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Stavke su spojene.",
   "Other versions will be moved to the trash.": "Ostale verzije bit će premještene u otpad.",
   "Could not load the item fields.": "Nije moguće učitati polja stavke.",
+  "This page could not be loaded.": "Nije moguće učitati ovu stranicu.",
   ' from {address}': ' s adrese {address}',
   '(empty)': '(prazno)',
   '(untitled)': '(bez naslova)',

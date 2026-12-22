@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Elementuak bateratu dira.",
   "Other versions will be moved to the trash.": "Beste bertsioak zaborrera eramango dira.",
   "Could not load the item fields.": "Ezin izan dira elementuaren eremuak kargatu.",
+  "This page could not be loaded.": "Ezin izan da orri hau kargatu.",
   ' from {address}': ' helbide honetatik: {address}',
   '(empty)': '(hutsik)',
   '(untitled)': '(izenburugabea)',

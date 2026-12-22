@@ -52,6 +52,7 @@ export default {
   "Items merged.": "Elementerne er flettet.",
   "Other versions will be moved to the trash.": "Andre versioner flyttes til papirkurven.",
   "Could not load the item fields.": "Elementets felter kunne ikke indlæses.",
+  "This page could not be loaded.": "Denne side kunne ikke indlæses.",
   ' from {address}': ' fra {address}',
   '(empty)': '(tom)',
   '(untitled)': '(uden titel)',

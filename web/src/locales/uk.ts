@@ -58,6 +58,7 @@ export default {
   "Items merged.": "Документи об’єднано.",
   "Other versions will be moved to the trash.": "Інші версії буде переміщено до Кошика.",
   "Could not load the item fields.": "Не вдалося завантажити поля документа.",
+  "This page could not be loaded.": "Не вдалося завантажити цю сторінку.",
   ' from {address}': ' з {address}',
   '(empty)': '(порожньо)',
   '(untitled)': '(без назви)',

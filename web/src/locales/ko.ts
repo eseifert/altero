@@ -58,6 +58,7 @@ export default {
   "Items merged.": "항목을 병합했습니다.",
   "Other versions will be moved to the trash.": "다른 버전은 휴지통으로 이동됩니다.",
   "Could not load the item fields.": "항목 필드를 불러오지 못했습니다.",
+  "This page could not be loaded.": "이 페이지를 불러오지 못했습니다.",
   ' from {address}': ' ({address}에서)',
   '(empty)': '(비어 있음)',
   '(untitled)': '(제목없음)',

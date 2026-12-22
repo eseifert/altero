@@ -55,6 +55,7 @@ export default {
   "Items merged.": "ഇനങ്ങൾ ലയിപ്പിച്ചു.",
   "Other versions will be moved to the trash.": "മറ്റ് പതിപ്പുകൾ ട്രാഷിലേക്ക് നീക്കും.",
   "Could not load the item fields.": "ഇനത്തിന്റെ ഫീൽഡുകൾ ലോഡ് ചെയ്യാനായില്ല.",
+  "This page could not be loaded.": "ഈ പേജ് ലോഡ് ചെയ്യാനായില്ല.",
   ' from {address}': ' · വിലാസം: {address}',
   '(empty)': '(ശൂന്യം)',
   '(untitled)': '(പേരില്ലാത്തത്)',

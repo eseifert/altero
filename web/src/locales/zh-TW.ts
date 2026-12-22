@@ -61,6 +61,7 @@ export default {
   "Items merged.": "已合併項目。",
   "Other versions will be moved to the trash.": "其他版本將移至垃圾筒。",
   "Could not load the item fields.": "無法載入項目欄位。",
+  "This page could not be loaded.": "無法載入此頁面。",
   ' from {address}': ' 來自 {address}',
   '(empty)': '（空）',
   '(untitled)': '(無標題)',

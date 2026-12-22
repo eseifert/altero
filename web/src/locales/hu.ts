@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Az elemek egyesítve.",
   "Other versions will be moved to the trash.": "A többi változat a kukába kerül.",
   "Could not load the item fields.": "Nem sikerült betölteni az elem mezőit.",
+  "This page could not be loaded.": "Nem sikerült betölteni ezt az oldalt.",
   ' from {address}': ' innen: {address}',
   '(empty)': '(üres)',
   '(untitled)': '(cím nélkül)',

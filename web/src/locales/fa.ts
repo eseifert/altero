@@ -51,6 +51,7 @@ export default {
   "Items merged.": "آیتم‌ها ادغام شدند.",
   "Other versions will be moved to the trash.": "نسخه‌های دیگر به سطل بازیافت منتقل می‌شوند.",
   "Could not load the item fields.": "بارگیری فیلدهای آیتم ممکن نشد.",
+  "This page could not be loaded.": "بارگیری این صفحه ممکن نشد.",
   " from {address}": " از {address}",
   "(empty)": "(خالی)",
   "(untitled)": "(بدون عنوان)",

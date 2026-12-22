@@ -58,6 +58,7 @@ export default {
   "Items merged.": "Item digabungkan.",
   "Other versions will be moved to the trash.": "Versi lain akan dipindahkan ke keranjang sampah.",
   "Could not load the item fields.": "Kolom item tidak dapat dimuat.",
+  "This page could not be loaded.": "Halaman ini tidak dapat dimuat.",
   ' from {address}': ' dari {address}',
   '(empty)': '(kosong)',
   '(untitled)': '(tanpa judul)',

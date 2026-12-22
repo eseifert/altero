@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Källor sammanfogade.",
   "Other versions will be moved to the trash.": "Andra versioner flyttas till papperskorgen.",
   "Could not load the item fields.": "Kunde inte läsa in källans fält.",
+  "This page could not be loaded.": "Kunde inte läsa in den här sidan.",
   ' from {address}': ' från {address}',
   '(empty)': '(tom)',
   '(untitled)': '(utan titel)',

@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Items saamgevoeg.",
   "Other versions will be moved to the trash.": "Ander weergawes sal na die asblik geskuif word.",
   "Could not load the item fields.": "Kon nie die itemvelde laai nie.",
+  "This page could not be loaded.": "Kon nie hierdie bladsy laai nie.",
   ' from {address}': ' vanaf {address}',
   '(empty)': '(leeg)',
   '(untitled)': '(sonder titel)',

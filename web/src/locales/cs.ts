@@ -59,6 +59,7 @@ export default {
   "Items merged.": "Položky byly sloučeny.",
   "Other versions will be moved to the trash.": "Ostatní verze budou přesunuty do koše.",
   "Could not load the item fields.": "Pole položky se nepodařilo načíst.",
+  "This page could not be loaded.": "Tuto stránku se nepodařilo načíst.",
   ' from {address}': ' z {address}',
   '(empty)': '(prázdné)',
   '(untitled)': '(bez názvu)',

@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 
 import { noteReopenedLink, withoutClientLink } from '@/linktoken'
+import { reportUnloadedPages } from '@/pageload'
 import { useAuthStore } from '@/stores/auth'
 
 const routes = [
@@ -226,3 +227,4 @@ router.beforeEach(async (to: RouteLocationNormalized) => {
 })
 
 router.afterEach((to, from) => noteReopenedLink(to, from))
+reportUnloadedPages(router)

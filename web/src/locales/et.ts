@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Kirjed on ühendatud.",
   "Other versions will be moved to the trash.": "Teised versioonid teisaldatakse prügikasti.",
   "Could not load the item fields.": "Kirje välju ei saanud laadida.",
+  "This page could not be loaded.": "Seda lehte ei saanud laadida.",
   ' from {address}': ' aadressilt {address}',
   '(empty)': '(tühi)',
   '(untitled)': '(pealkirjata)',

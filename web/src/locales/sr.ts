@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Ставке су спојене.",
   "Other versions will be moved to the trash.": "Остале верзије биће премештене у Смеће.",
   "Could not load the item fields.": "Није могуће учитати поља ставке.",
+  "This page could not be loaded.": "Није могуће учитати ову страницу.",
   ' from {address}': ' са адресе {address}',
   '(empty)': '(празно)',
   '(untitled)': '(без назива)',

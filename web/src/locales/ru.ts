@@ -58,6 +58,7 @@ export default {
   "Items merged.": "Записи объединены.",
   "Other versions will be moved to the trash.": "Остальные версии будут перемещены в корзину.",
   "Could not load the item fields.": "Не удалось загрузить поля записи.",
+  "This page could not be loaded.": "Не удалось загрузить эту страницу.",
   ' from {address}': ' от {address}',
   '(empty)': '(пусто)',
   '(untitled)': '(без названия)',

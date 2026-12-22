@@ -59,6 +59,7 @@ export default {
   "Items merged.": "Záznamy boli zlúčené.",
   "Other versions will be moved to the trash.": "Ostatné verzie budú presunuté do koša.",
   "Could not load the item fields.": "Nepodarilo sa načítať polia záznamu.",
+  "This page could not be loaded.": "Túto stránku sa nepodarilo načítať.",
   ' from {address}': ' z adresy {address}',
   '(empty)': '(prázdne)',
   '(untitled)': '(bez názvu)',

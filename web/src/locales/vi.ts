@@ -58,6 +58,7 @@ export default {
   "Items merged.": "Đã gộp các mục.",
   "Other versions will be moved to the trash.": "Các phiên bản khác sẽ được chuyển vào thùng rác.",
   "Could not load the item fields.": "Không thể tải các trường của mục.",
+  "This page could not be loaded.": "Không thể tải trang này.",
   ' from {address}': ' từ {address}',
   '(empty)': '(trống)',
   '(untitled)': '(không nhan đề)',

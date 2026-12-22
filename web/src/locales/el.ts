@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Τα στοιχεία συγχωνεύτηκαν.",
   "Other versions will be moved to the trash.": "Οι άλλες εκδόσεις θα μεταφερθούν στον κάδο απορριμμάτων.",
   "Could not load the item fields.": "Δεν ήταν δυνατή η φόρτωση των πεδίων του στοιχείου.",
+  "This page could not be loaded.": "Δεν ήταν δυνατή η φόρτωση αυτής της σελίδας.",
   ' from {address}': ' από {address}',
   '(empty)': '(κενό)',
   '(untitled)': '(χωρίς τίτλο)',

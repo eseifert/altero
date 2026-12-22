@@ -55,6 +55,7 @@ export default {
   "Items merged.": "An elfennoù zo bet kendeuzet.",
   "Other versions will be moved to the trash.": "Ar stummoù all a vo kaset d'ar pod-lastez.",
   "Could not load the item fields.": "N'eus ket bet gallet kargañ maeziennoù an elfenn.",
+  "This page could not be loaded.": "N'eus ket bet gallet kargañ ar bajenn-mañ.",
   ' from {address}': ' adalek {address}',
   '(empty)': '(goullo)',
   '(untitled)': '(hep titl)',

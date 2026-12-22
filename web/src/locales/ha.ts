@@ -52,6 +52,7 @@ export default {
   "Items merged.": "An haɗa abubuwan.",
   "Other versions will be moved to the trash.": "Za a matsar da sauran sigogin zuwa kwandon shara.",
   "Could not load the item fields.": "An kasa loda filayen abin.",
+  "This page could not be loaded.": "An kasa loda wannan shafin.",
   " from {address}": " daga {address}",
   "(empty)": "(babu komai)",
   "(untitled)": "(ba suna)",

@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Nimikkeet yhdistetty.",
   "Other versions will be moved to the trash.": "Muut versiot siirretään roskakoriin.",
   "Could not load the item fields.": "Nimikkeen kenttiä ei voitu ladata.",
+  "This page could not be loaded.": "Tätä sivua ei voitu ladata.",
   ' from {address}': ' osoitteesta {address}',
   '(empty)': '(tyhjä)',
   '(untitled)': '(nimetön)',

@@ -52,6 +52,7 @@ export default {
   "Items merged.": "Vipengee vimeunganishwa.",
   "Other versions will be moved to the trash.": "Matoleo mengine yatahamishiwa kwenye takataka.",
   "Could not load the item fields.": "Imeshindikana kupakia sehemu za kipengee.",
+  "This page could not be loaded.": "Imeshindikana kupakia ukurasa huu.",
   " from {address}": " kutoka {address}",
   "(empty)": "(tupu)",
   "(untitled)": "(bila kichwa)",

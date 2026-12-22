@@ -52,6 +52,7 @@ export default {
   "Items merged.": "条目已合并。",
   "Other versions will be moved to the trash.": "其他版本将被移至回收站。",
   "Could not load the item fields.": "无法加载条目字段。",
+  "This page could not be loaded.": "无法加载此页面。",
   ' from {address}': ' 来自 {address}',
   '(empty)': '（空）',
   '(untitled)': '(无标题)',

@@ -55,6 +55,7 @@ export default {
   "Items merged.": "Pinagsama na ang mga item.",
   "Other versions will be moved to the trash.": "Ililipat sa basurahan ang iba pang bersyon.",
   "Could not load the item fields.": "Hindi ma-load ang mga field ng item.",
+  "This page could not be loaded.": "Hindi ma-load ang page na ito.",
   ' from {address}': ' mula sa {address}',
   '(empty)': '(walang laman)',
   '(untitled)': '(walang pamagat)',
