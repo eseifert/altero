@@ -147,3 +147,25 @@ class TestClientsTooOldToShowOne:
         key = await made(client, highlight(pdf))
 
         assert "invalidProp" not in await self.annotation_data(client, key, "28")
+
+
+class TestClientsTooOldForAField:
+    async def test_an_empty_field_is_left_out(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        """Zotero 7.0.20 refuses an item with a field its schema lacks, which
+        an item made from ``/items/new`` has, empty, for every newer field."""
+        template = (await client.get("/items/new?itemType=book")).json()
+        key = await made(client, template | {"title": "Kept", "extra": ""})
+
+        async def fields(schema: str) -> dict[str, Any]:
+            headers = JSON | {"Zotero-Schema-Version": schema}
+            response = await client.get(f"/users/1/items/{key}", headers=headers)
+            return dict(response.json()["data"])
+
+        old, new = await fields("33"), await fields("40")
+
+        assert "citationKey" not in old
+        assert (old["title"], old["extra"]) == ("Kept", "")
+        assert old["creators"] == []
+        assert new["citationKey"] == ""

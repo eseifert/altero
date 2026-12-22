@@ -294,6 +294,13 @@ SCHEMA_VERSION: ContextVar[int] = ContextVar("schema_version", default=0)
 #: a client asking for an older one.
 ANNOTATIONS_UNKNOWN_BEFORE = 29
 
+#: The first schema with every field of the item types altero serves. A desktop
+#: refuses an item holding a field its own schema lacks, even an empty one --
+#: Zotero 7.0.20, at schema 33, knows no ``citationKey`` -- so empty fields are
+#: left out for an older one, as upstream leaves out those it lacks. It clears
+#: a field missing from what it downloads all the same, except *Extra*.
+FIELDS_UNKNOWN_BEFORE = 40
+
 #: Zotero 7 and 8 desktop, by the ``Gecko`` token beside the version, which keeps
 #: the mobile applications out of it whatever their version numbers reach.
 _OLD_DESKTOP = re.compile(r"Gecko/\d+ Zotero/[78]\.")
@@ -355,6 +362,12 @@ def item(
             obj.item_type,
             fields | {name: fields.get(name) or None for name in FILE_STATE_FIELDS},
         )
+    elif 0 < SCHEMA_VERSION.get() < FIELDS_UNKNOWN_BEFORE and obj.item_type not in {
+        "note",
+        "attachment",
+        "annotation",
+    }:
+        fields = {name: value for name, value in fields.items() if value or name == "extra"}
 
     data: dict[str, Any] = {"key": obj.key, "version": obj.version, "itemType": obj.item_type}
     if parent_key:
