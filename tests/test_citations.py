@@ -1,6 +1,7 @@
 """CSL JSON, bibliographies and citations."""
 
 import asyncio
+import re
 import time
 from typing import Any
 
@@ -193,6 +194,24 @@ class TestRendering:
         assert html.startswith("<span>")
         assert html.endswith("</span>")
         assert "Doe" in html
+
+    @pytest.mark.parametrize(
+        ("raw", "style", "expected"),
+        [
+            ("Spring 2019", "apa", "Doe, J. (2019). A"),
+            ("Spring 2019", "modern-language-association", "Things, Spring 2019"),
+            ("May 2004-June 2004", "modern-language-association", "Things, 2004"),
+            ("forthcoming", "apa", "Doe, J. (forthcoming). A"),
+        ],
+    )
+    def test_a_date_is_printed_as_zotero_prints_it(
+        self, raw: str, style: str, expected: str
+    ) -> None:
+        """What citeproc-js in Zotero 11 prints for the same item, except for
+        the month and year repeated in what it makes of the unreadable range."""
+        html = bibliography([self._csl(type="article-magazine", issued=csl_date(raw))], style=style)
+
+        assert expected in re.sub(r"<[^>]+>", "", html)
 
     def test_works_of_one_author_and_year_are_told_apart_by_suffix(self) -> None:
         """As citeproc-js, which upstream renders with, does: 2019a and 2019b."""

@@ -30,6 +30,7 @@ from typing import Any
 
 import esjson as json
 
+from . import rendereddates
 from .styles import DEFAULT_LOCALE, DEFAULT_STYLE, style_path
 
 #: Smallest line height the reference implementation will emit, whatever the
@@ -158,6 +159,7 @@ def _render(items: list[dict[str, Any]], style_name: str, locale: str) -> tuple[
     from citeproc import Citation, CitationItem, CitationStylesBibliography, formatter
     from citeproc.source.json import CiteProcJSON
 
+    rendereddates.install()
     style = _style(style_name, _locale(locale))
     source = CiteProcJSON(
         [

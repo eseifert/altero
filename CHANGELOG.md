@@ -30,6 +30,7 @@ gained a capability worth naming.
 - Test again that an archive exported during a write holds one state of the library.
 - Require SQLAlchemy 2.1, and update uvicorn, signxml and pypdf.
 - Pin the compatibility checks to Zotero 11.0, which needs no change to the server to sync.
+- Cite a magazine article dated “Spring 2019” in APA, which failed, and print “forthcoming” once instead of twice.
 
 ## [1.0.0-rc.7] — 2026-12-22
 
