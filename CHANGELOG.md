@@ -37,6 +37,7 @@ gained a capability worth naming.
 - Ignore answers in the web library that arrive after another library or item has been opened.
 - Update the Python packages to releases at least three days old, with uv 0.13.17 in the container image.
 - Update the web packages to releases at least three days old.
+- Run the GitHub workflows on actions that use Node 24, as GitHub retires Node 20.
 
 ## [1.0.0-rc.6] — 2026-12-15
 
