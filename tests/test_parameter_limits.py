@@ -22,7 +22,7 @@ import pytest
 from fastapi import FastAPI
 from sqlalchemy import event, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm.strategies import SelectInLoader
+from sqlalchemy.orm.strategies import _SelectInLoader
 
 from altero import db
 from altero.models import (
@@ -58,7 +58,7 @@ MOST = CHUNK + 8
 def small_chunks(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(db, "CHUNK", CHUNK)
     # SQLAlchemy's eager loads chunk their ids on their own, 500 to a statement.
-    monkeypatch.setattr(SelectInLoader, "_chunksize", CHUNK)
+    monkeypatch.setattr(_SelectInLoader, "_chunksize", CHUNK)
 
 
 @contextmanager

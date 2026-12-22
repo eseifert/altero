@@ -277,7 +277,7 @@ async def _export_snapshot(
     return destination
 
 
-async def _rows[Row](session: AsyncSession, statement: Select[tuple[Row]]) -> list[Row]:
+async def _rows[Row](session: AsyncSession, statement: Select[Row]) -> list[Row]:
     """Return every row, read a batch at a time.
 
     Making objects of a large library's rows takes seconds on the event loop;
@@ -1068,7 +1068,7 @@ async def _insert_returning_ids(
         inserted = await session.execute(
             insert(model).returning(model.id, model.key), rows[start : start + _BATCH]
         )
-        ids.update((key, row_id) for row_id, key in inserted.tuples())
+        ids.update((key, row_id) for row_id, key in inserted)
     return ids
 
 

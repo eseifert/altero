@@ -99,7 +99,7 @@ async def approve(
         raise
 
 
-def _enrollment_query(token: str, moment: datetime) -> Select[tuple[RegistrationRequest, User]]:
+def _enrollment_query(token: str, moment: datetime) -> Select[RegistrationRequest, User]:
     return (
         select(RegistrationRequest, User)
         .join(User, User.id == RegistrationRequest.user_id)

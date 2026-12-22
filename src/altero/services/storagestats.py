@@ -150,7 +150,8 @@ async def _digests_by_library(session: AsyncSession) -> dict[int, set[str]]:
     )
     digests: dict[int, set[str]] = defaultdict(set)
     for library_id, digest in rows:
-        digests[library_id].add(digest)
+        if digest is not None:
+            digests[library_id].add(digest)
     return digests
 
 

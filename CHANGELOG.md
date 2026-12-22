@@ -28,6 +28,7 @@ gained a capability worth naming.
 - Say so when a page could not be loaded, after signing in too, and offer to load it again.
 - Have Dependabot propose dependency updates weekly, once a release is three days old.
 - Test again that an archive exported during a write holds one state of the library.
+- Require SQLAlchemy 2.1, and update uvicorn, signxml and pypdf.
 
 ## [1.0.0-rc.7] — 2026-12-22
 

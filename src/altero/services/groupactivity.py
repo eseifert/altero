@@ -61,7 +61,7 @@ async def name_items(session: AsyncSession, library: Library, keys: Sequence[str
                 Item.library_id == library.id, Item.key.in_(chunk)
             )
         )
-        names.update(found.tuples().all())
+        names.update(found.all())
     return [(key, names.get(key, "")) for key in keys if key in names]
 
 
@@ -82,7 +82,7 @@ async def name_collections(
                 Collection.library_id == library.id, Collection.key.in_(chunk)
             )
         )
-        names.update(found.tuples().all())
+        names.update(found.all())
     return [(key, names.get(key, "")) for key in keys if key in names]
 
 

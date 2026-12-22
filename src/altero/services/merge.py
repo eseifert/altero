@@ -208,9 +208,7 @@ async def merge_items(
                     FullText.item_id.in_([item.id for item in attachments])
                 )
             )
-        )
-        .tuples()
-        .all()
+        ).all()
     )
     attachment_plan = await mergeattachments.plan_attachments(
         master,

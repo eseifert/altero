@@ -173,7 +173,7 @@ async def count_subcollections(
         )
         .group_by(Collection.parent_id)
     )
-    return {parent_id: count for parent_id, count in result.all()}
+    return {parent_id: count for parent_id, count in result.all() if parent_id is not None}
 
 
 async def count_items(session: AsyncSession, collections: Sequence[Collection]) -> dict[int, int]:

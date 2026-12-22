@@ -852,8 +852,8 @@ async def _links(session: AsyncSession, item: Item) -> _Links:
         .where(CollectionItem.item_id == item.id)
     )
     return _Links(
-        tags={(name, type_): tag_id for name, type_, tag_id in tags.tuples()},
-        collections=dict(collections.tuples().all()),
+        tags={(name, type_): tag_id for name, type_, tag_id in tags},
+        collections=dict(collections.all()),
     )
 
 
@@ -1071,7 +1071,7 @@ async def _check_parent(
                 ItemField.item_id == parent.id, ItemField.field.in_(("linkMode", "contentType"))
             )
         )
-        stored = dict(rows.tuples().all())
+        stored = dict(rows.all())
         if parent.item_type != "attachment" or stored.get("linkMode") == "linked_url":
             raise InvalidInputError(
                 f"Parent item {parent.key} of annotation must be a file attachment"
@@ -1285,7 +1285,7 @@ async def _refile(
                 Collection.library_id == library.id, Collection.key.in_(wanted)
             )
         )
-        ids = dict(rows.tuples().all())
+        ids = dict(rows.all())
     for key in wanted:
         if key not in ids or (inside is not None and ids[key] not in inside):
             raise MissingObjectError(f"Collection {key} not found", collection=key)
@@ -1593,7 +1593,7 @@ async def refile_items(
             .join(Collection, Collection.id == CollectionItem.collection_id)
             .where(CollectionItem.item_id.in_(chunk))
         )
-        for item_id, key, collection_id in rows.tuples():
+        for item_id, key, collection_id in rows:
             filed[item_id][key] = collection_id
 
     adding = list(dict.fromkeys(add))
@@ -1604,7 +1604,7 @@ async def refile_items(
                 Collection.library_id == library.id, Collection.key.in_(adding)
             )
         )
-        found = dict(rows.tuples().all())
+        found = dict(rows.all())
 
     for item in items:
         keep = {key: cid for key, cid in filed[item.id].items() if key not in remove}
@@ -1781,7 +1781,7 @@ async def _remove(
         below: list[int] = []
         for chunk in chunked(frontier):
             rows = await session.execute(select(Item.id, Item.key).where(Item.parent_id.in_(chunk)))
-            for item_id, key in rows.tuples():
+            for item_id, key in rows:
                 if item_id not in keys:
                     keys[item_id] = key
                     below.append(item_id)
@@ -1799,7 +1799,7 @@ async def _remove(
             rows = await session.execute(
                 select(Item.key, Item.created_by_user_id).where(Item.id.in_(chunk))
             )
-            creators.update(rows.tuples().all())
+            creators.update(rows.all())
         files.extend(
             await session.scalars(
                 select(Item.key).where(
@@ -1890,7 +1890,7 @@ async def _authors_below(session: AsyncSession, parents: list[int]) -> set[int |
             rows = await session.execute(
                 select(Item.id, Item.created_by_user_id).where(Item.parent_id.in_(chunk))
             )
-            for item_id, author in rows.tuples():
+            for item_id, author in rows:
                 authors.add(author)
                 below.append(item_id)
         if not below:
@@ -1925,7 +1925,7 @@ async def delete_items(
                 Item.library_id == library.id, Item.key.in_(chunk)
             )
         )
-        for key, item_id, author, of_a_note in rows.tuples():
+        for key, item_id, author, of_a_note in rows:
             found[key] = (item_id, author)
             if of_a_note:
                 notes.add(key)

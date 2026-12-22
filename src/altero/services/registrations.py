@@ -389,7 +389,7 @@ async def consume_email_verification(
     return key is not None
 
 
-def _reviewer_query(actor_id: int) -> Select[tuple[int]]:
+def _reviewer_query(actor_id: int) -> Select[int]:
     return select(User.id).where(
         User.id == actor_id, User.administrator.is_(True), User.disabled_at.is_(None)
     )

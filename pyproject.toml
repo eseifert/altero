@@ -24,10 +24,11 @@ dependencies = [
     "pydantic-settings>=2.10",
     # Cancellation while a browser disconnects must finish connection cleanup
     # and return its pool slot, including under AnyIO's repeated cancellation.
-    # 2.1 removes the loader hook used by the parameter-limit regression suite.
-    "sqlalchemy[asyncio]>=2.0.57,<2.1",
+    # The parameter-limit tests reach into a private loader class, which a new
+    # minor release may rename, as 2.1 did.
+    "sqlalchemy[asyncio]>=2.1.10,<2.2",
     "aiosqlite>=0.21",
-    "uvicorn[standard]>=0.36",
+    "uvicorn[standard]>=0.58.0",
     "python-multipart>=0.0.32",
     "argon2-cffi>=25.1.0",
     # 0.12.1 suppresses labels for missing values, fixing the stray edition
@@ -53,7 +54,7 @@ dependencies = [
     # subtree, which is the specific defence -- see services/saml.py. It brings
     # lxml and cryptography, both of which publish manylinux wheels for 3.14,
     # so docker/Dockerfile needs no build tooling.
-    "signxml>=5.1.0",
+    "signxml>=5.5.0",
     # WebAuthn, for passkeys. Hand-rolled the way services/totp.py hand-rolls
     # RFC 6238 would be a mistake of a different kind: RFC 6238 publishes test
     # vectors an implementation can be held against, and WebAuthn publishes no
@@ -63,7 +64,7 @@ dependencies = [
     "webauthn>=3.0.0",
     # Duplicate merging reads PDF text and embedded annotations. ICU matches
     # the desktop's locale-sensitive tie ordering of equally frequent words.
-    "pypdf>=6.21.4",
+    "pypdf>=7.4.2",
     "PyICU>=2.17",
 ]
 
