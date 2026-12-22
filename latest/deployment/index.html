@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../assets/logo/favicon-light.svg">
-      <meta name="generator" content="zensical-0.1.6">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -40,7 +40,7 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.66234c7e.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
@@ -2486,7 +2486,9 @@ update keeps the existing volume and needs neither <code>pg_upgrade</code> nor a
 <p>The <a href="https://www.postgresql.org/about/news/postgresql-187-1712-1616-1520-1425-and-19-rc-2-released-3442/">November 12, 2026 PostgreSQL update</a>
 ships security and correctness fixes in 18.7, 17.12, 16.16, 15.20 and 14.25.
 PostgreSQL 14 has reached end of life; plan a major upgrade if you still use it.
-PostgreSQL 19 RC 2 is a prerelease, and is not the Compose or CI default.</p>
+altero also works with PostgreSQL 19, but Compose stays on 18: the image for a
+new major version does not start on an older version's data. To move, dump the
+database and restore it into 19, or use <code>pg_upgrade</code>.</p>
 <p>Review the <a href="https://www.postgresql.org/docs/release/18.7/">18.7 release notes</a>
 and the notes for your installed major version before restarting clients.
 altero's attachment full-text search uses a GIN index with <code>gin_trgm_ops</code> and
@@ -2647,7 +2649,7 @@ it is unset, those URLs use the request's address instead.</p>
 <p>Configure your proxy to:</p>
 <ul>
 <li>Accept attachment uploads at least as large as <code>ALTERO_MAX_UPLOAD_MB</code> (1 GiB by default). A smaller proxy limit produces <code>413</code> errors.
-  altero holds every other request body to what its route needs (8 MiB for the browser interface, 64 KiB for OAuth, 128 MiB for the API), compressed or inflated, and answers <code>413</code> beyond it. Compressed bodies being inflated share 512 MiB per process, beyond which they get <code>503</code> with <code>Retry-After</code>; a library archive being restored is not limited, though what it unpacks to is. Limit request header size at the proxy, which altero does not do.</li>
+  altero holds every other request body to what its route needs (64 KiB for signing in, registering and OAuth, 8 MiB for the rest of the browser interface, 128 MiB for the API), compressed or inflated, and answers <code>413</code> beyond it. Compressed bodies being inflated share 512 MiB per process, beyond which they get <code>503</code> with <code>Retry-After</code>; a library archive being restored is not limited, though what it unpacks to is. Limit request header size at the proxy, which altero does not do.</li>
 <li>Pass WebSocket upgrades for <code>/stream</code>, used by Zotero Desktop.</li>
 <li>Stream <code>/web/libraries/&lt;id&gt;/events</code> without buffering, used for live browser updates. Allow idle connections for at least a minute.</li>
 <li>Preserve altero's security headers and cache directives. Dynamic responses use <code>Cache-Control: no-store</code> by default because the same URL can return different accounts' data. Allow revalidation of <code>/app/sw.js</code> and <code>/app/manifest.webmanifest</code> on each visit.</li>
@@ -2886,7 +2888,7 @@ one library's data and files; it does not contain instance accounts or API keys.
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.action.edit","content.code.annotate","content.code.copy","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      <script src="../assets/javascripts/bundle.40ef154a.min.js"></script>
       
       
     

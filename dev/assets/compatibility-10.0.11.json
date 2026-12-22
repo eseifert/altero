@@ -1,0 +1,365 @@
+{
+  "desktop_version": "10.0.11",
+  "cells": [
+    {
+      "scenario": "baseline",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 15,
+      "report_sha256": "47194a57e89da2dffabbbd583ca85aeab93da09c2108f60b5335e167c71f0444",
+      "snapshots_sha256": "40f0009916ca071111cfd15a0a2a4c183ff944b84ecebda89dd9975ded278e76",
+      "finished_at": "2026-12-22T01:07:40.391654+00:00"
+    },
+    {
+      "scenario": "relationships",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 6,
+      "report_sha256": "47194a57e89da2dffabbbd583ca85aeab93da09c2108f60b5335e167c71f0444",
+      "snapshots_sha256": "20220ce6c03f9d204f2815b1dbd9c0db0df45ab6800d3620264c624bbb18e022",
+      "finished_at": "2026-12-22T01:07:40.391654+00:00"
+    },
+    {
+      "scenario": "settings",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 11,
+      "report_sha256": "47194a57e89da2dffabbbd583ca85aeab93da09c2108f60b5335e167c71f0444",
+      "snapshots_sha256": "1e0a17561617ee20e1a741aabadc15f61237486a259650440e004f12c0706d65",
+      "finished_at": "2026-12-22T01:07:40.391654+00:00"
+    },
+    {
+      "scenario": "graphs",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 17,
+      "report_sha256": "47194a57e89da2dffabbbd583ca85aeab93da09c2108f60b5335e167c71f0444",
+      "snapshots_sha256": "3119f5a90f8e0ea45d4bbf48480b1a58465a0f6ab78a008cdb6b4c8a1c8fde9c",
+      "finished_at": "2026-12-22T01:07:40.391654+00:00"
+    },
+    {
+      "scenario": "resync",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 13,
+      "report_sha256": "47194a57e89da2dffabbbd583ca85aeab93da09c2108f60b5335e167c71f0444",
+      "snapshots_sha256": "760df97e6bf2c783da76daa0d6202e32db9476095a7fcd567ac9e8ba432078f6",
+      "finished_at": "2026-12-22T01:07:40.391654+00:00"
+    },
+    {
+      "scenario": "streaming-reconnect",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 6,
+      "report_sha256": "47194a57e89da2dffabbbd583ca85aeab93da09c2108f60b5335e167c71f0444",
+      "snapshots_sha256": "89b6466a20524f1a03ac0fc893e75b5418ff2908b66afd7e78cffe56345e38a0",
+      "finished_at": "2026-12-22T01:07:40.391654+00:00"
+    },
+    {
+      "scenario": "child-promotion",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 6,
+      "report_sha256": "47194a57e89da2dffabbbd583ca85aeab93da09c2108f60b5335e167c71f0444",
+      "snapshots_sha256": "a068f263ca1d396fc75254a28c92d734a661bbe221a261dcbb633d72564871bd",
+      "finished_at": "2026-12-22T01:07:40.391654+00:00"
+    },
+    {
+      "scenario": "reader-rendering",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 12,
+      "report_sha256": "47194a57e89da2dffabbbd583ca85aeab93da09c2108f60b5335e167c71f0444",
+      "snapshots_sha256": "283e6651c28cc78694011712ba0a91a36263501ba548ff3604deb899f519c714",
+      "finished_at": "2026-12-22T01:07:40.391654+00:00"
+    },
+    {
+      "scenario": "credential-limits",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 12,
+      "report_sha256": "47194a57e89da2dffabbbd583ca85aeab93da09c2108f60b5335e167c71f0444",
+      "snapshots_sha256": "9e1ae85c1efce9170df5760534766d7a1e3b9041ca7b20cd2b65728c6b2f80d0",
+      "finished_at": "2026-12-22T01:07:40.391654+00:00"
+    },
+    {
+      "scenario": "web-merge-undo",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 11,
+      "report_sha256": "47194a57e89da2dffabbbd583ca85aeab93da09c2108f60b5335e167c71f0444",
+      "snapshots_sha256": "3cae061ced62abc563259c8b18015ef4a187848b1ab45aac2337fca9c337543c",
+      "finished_at": "2026-12-22T01:07:40.391654+00:00"
+    },
+    {
+      "scenario": "web-merge",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 11,
+      "report_sha256": "47194a57e89da2dffabbbd583ca85aeab93da09c2108f60b5335e167c71f0444",
+      "snapshots_sha256": "5119af449782a2da5decc0986f65c6938123c4cb289aa3b1646d0bdee832e243",
+      "finished_at": "2026-12-22T01:07:40.391654+00:00"
+    },
+    {
+      "scenario": "conflicts",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 21,
+      "report_sha256": "47194a57e89da2dffabbbd583ca85aeab93da09c2108f60b5335e167c71f0444",
+      "snapshots_sha256": "e2a3665e6443662bce6a2c1ede6d3f33d65ab9b81b6927d5be15867c8571e40d",
+      "finished_at": "2026-12-22T01:07:40.391654+00:00"
+    },
+    {
+      "scenario": "server-crash",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 7,
+      "report_sha256": "47194a57e89da2dffabbbd583ca85aeab93da09c2108f60b5335e167c71f0444",
+      "snapshots_sha256": "de865ad270991cd0eb47ed7c32a06110cb5ca950be1be48ce584911a306a0f27",
+      "finished_at": "2026-12-22T01:07:40.391654+00:00"
+    },
+    {
+      "scenario": "web-editing",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 7,
+      "report_sha256": "47194a57e89da2dffabbbd583ca85aeab93da09c2108f60b5335e167c71f0444",
+      "snapshots_sha256": "1cb60aefeb57d1531ec7409699348fa31105351e1e663cb4ba2bb5cd42015073",
+      "finished_at": "2026-12-22T01:07:40.391654+00:00"
+    },
+    {
+      "scenario": "filing",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 7,
+      "report_sha256": "7cb404a66d0e0f3f548a37c237119ab5681019f609d89fd878a7275fc30b3a5f",
+      "snapshots_sha256": "a5b5c84fdc3559ac77887871f5ae6ed07aadcf5d349ab7c35ec0efb6fe373bb9",
+      "finished_at": "2026-12-22T01:06:13.877054+00:00"
+    },
+    {
+      "scenario": "recovery",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 16,
+      "report_sha256": "7cb404a66d0e0f3f548a37c237119ab5681019f609d89fd878a7275fc30b3a5f",
+      "snapshots_sha256": "21b795c1f00d608792266bcd2db21832cf6cd13ebc9b90494ff383299a5f1c55",
+      "finished_at": "2026-12-22T01:06:13.877054+00:00"
+    },
+    {
+      "scenario": "fulltext",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 9,
+      "report_sha256": "7cb404a66d0e0f3f548a37c237119ab5681019f609d89fd878a7275fc30b3a5f",
+      "snapshots_sha256": "5b7e7d72bf36a68f6b0afe759b7a0a5455019ba31fbf1ca908f2b3280fbcc5c8",
+      "finished_at": "2026-12-22T01:06:13.877054+00:00"
+    },
+    {
+      "scenario": "partial-failures",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 10,
+      "report_sha256": "7cb404a66d0e0f3f548a37c237119ab5681019f609d89fd878a7275fc30b3a5f",
+      "snapshots_sha256": "336a4c2c860367d60579848f7d7e53a642f3cf4a1723116c31f580ccdcc37c1c",
+      "finished_at": "2026-12-22T01:06:13.877054+00:00"
+    },
+    {
+      "scenario": "http-policy",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 7,
+      "report_sha256": "7cb404a66d0e0f3f548a37c237119ab5681019f609d89fd878a7275fc30b3a5f",
+      "snapshots_sha256": "a66f13d810114eed40c196f11a416bac189839fc4c6b6271f07a8f22866353f5",
+      "finished_at": "2026-12-22T01:06:13.877054+00:00"
+    },
+    {
+      "scenario": "file-lifecycle",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 16,
+      "report_sha256": "7cb404a66d0e0f3f548a37c237119ab5681019f609d89fd878a7275fc30b3a5f",
+      "snapshots_sha256": "66900be2427601bfb0b18fa976e4c942a41ce1f1a5ef628cece9cf3ecfd886a1",
+      "finished_at": "2026-12-22T01:06:13.877054+00:00"
+    },
+    {
+      "scenario": "transient-errors",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 22,
+      "report_sha256": "7cb404a66d0e0f3f548a37c237119ab5681019f609d89fd878a7275fc30b3a5f",
+      "snapshots_sha256": "63e43404c7c03ec8b523065a8bfdff8f83525f660720d503866adc7a18fc2d9a",
+      "finished_at": "2026-12-22T01:06:13.877054+00:00"
+    },
+    {
+      "scenario": "parent-rejection",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 8,
+      "report_sha256": "7cb404a66d0e0f3f548a37c237119ab5681019f609d89fd878a7275fc30b3a5f",
+      "snapshots_sha256": "e14ce3f720d36ffcc67d456063b2dba06b6df5a944c5beb1d197f0856d02e3e2",
+      "finished_at": "2026-12-22T01:06:13.877054+00:00"
+    },
+    {
+      "scenario": "child-demotion",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 6,
+      "report_sha256": "7cb404a66d0e0f3f548a37c237119ab5681019f609d89fd878a7275fc30b3a5f",
+      "snapshots_sha256": "c5d9fa7fdef30fd5dfab032930c1abc22b7ceb56bf0a644df42c7d996a783d66",
+      "finished_at": "2026-12-22T01:06:13.877054+00:00"
+    },
+    {
+      "scenario": "zipped-digest-race",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 13,
+      "report_sha256": "7cb404a66d0e0f3f548a37c237119ab5681019f609d89fd878a7275fc30b3a5f",
+      "snapshots_sha256": "efe098080bbe76c96a8913798c45eb6c9f6f948ffc6064422a1763ff22edf8b4",
+      "finished_at": "2026-12-22T01:06:13.877054+00:00"
+    },
+    {
+      "scenario": "web-undo",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 15,
+      "report_sha256": "7cb404a66d0e0f3f548a37c237119ab5681019f609d89fd878a7275fc30b3a5f",
+      "snapshots_sha256": "1bc77d4b51ec47812e4c0da3a5f64bc7d1995e53947d8500a5d6fbd959ad57e0",
+      "finished_at": "2026-12-22T01:06:13.877054+00:00"
+    },
+    {
+      "scenario": "note-corpus",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 5,
+      "report_sha256": "7cb404a66d0e0f3f548a37c237119ab5681019f609d89fd878a7275fc30b3a5f",
+      "snapshots_sha256": "1baa5def98a19ff88258e968763771266e22274b80d36f416ab26421e0fe6f36",
+      "finished_at": "2026-12-22T01:06:13.877054+00:00"
+    },
+    {
+      "scenario": "web-merge-files",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 9,
+      "report_sha256": "7cb404a66d0e0f3f548a37c237119ab5681019f609d89fd878a7275fc30b3a5f",
+      "snapshots_sha256": "4c9a188164146ea1c01c9eb15a25cbb770a9ca9137dd0c72dbc665bc67a4ccb1",
+      "finished_at": "2026-12-22T01:06:13.877054+00:00"
+    },
+    {
+      "scenario": "groups",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 19,
+      "report_sha256": "cdea452be35f4ab569226c3e9285950361f753de84c146584943e0768b158a24",
+      "snapshots_sha256": "b75c53eab86b4f7745352cd31d734f9bc276964082fad76d49305d1029d45e1d",
+      "finished_at": "2026-12-22T01:10:12.656366+00:00"
+    },
+    {
+      "scenario": "files",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 20,
+      "report_sha256": "cdea452be35f4ab569226c3e9285950361f753de84c146584943e0768b158a24",
+      "snapshots_sha256": "5c6bd5f6913d85e93e6aa9d5702b26fbd4749fd216632d02378a94ec4bd7705e",
+      "finished_at": "2026-12-22T01:10:12.656366+00:00"
+    },
+    {
+      "scenario": "credentials",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 12,
+      "report_sha256": "cdea452be35f4ab569226c3e9285950361f753de84c146584943e0768b158a24",
+      "snapshots_sha256": "891c56ff66f8ee07bcba90572b1325f209d665b5af5947d52abd222b8b3f4524",
+      "finished_at": "2026-12-22T01:10:12.656366+00:00"
+    },
+    {
+      "scenario": "read-races",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 24,
+      "report_sha256": "cdea452be35f4ab569226c3e9285950361f753de84c146584943e0768b158a24",
+      "snapshots_sha256": "e5e29e6df6c69d69db5db29330917f0cc55f968d01a2204bfb8bb05b047d3b29",
+      "finished_at": "2026-12-22T01:10:12.656366+00:00"
+    },
+    {
+      "scenario": "server-writes",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 8,
+      "report_sha256": "cdea452be35f4ab569226c3e9285950361f753de84c146584943e0768b158a24",
+      "snapshots_sha256": "528153356f20bf723da27720bdeb7208adb7f8295399fb6f8514ebd21df5a9bc",
+      "finished_at": "2026-12-22T01:10:12.656366+00:00"
+    },
+    {
+      "scenario": "upload-interruption",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 8,
+      "report_sha256": "cdea452be35f4ab569226c3e9285950361f753de84c146584943e0768b158a24",
+      "snapshots_sha256": "b12fe9c287bfce9a614e294a233ddc3859037b42ceb5433ad50643394473477a",
+      "finished_at": "2026-12-22T01:10:12.656366+00:00"
+    },
+    {
+      "scenario": "missing-parent",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 8,
+      "report_sha256": "cdea452be35f4ab569226c3e9285950361f753de84c146584943e0768b158a24",
+      "snapshots_sha256": "608f300e44b8c61517241467e8d83e6a9a4fbb790dd6426404dc17383e019af1",
+      "finished_at": "2026-12-22T01:10:12.656366+00:00"
+    },
+    {
+      "scenario": "type-change",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 6,
+      "report_sha256": "cdea452be35f4ab569226c3e9285950361f753de84c146584943e0768b158a24",
+      "snapshots_sha256": "f41a615d2c3bbbf17c9154a6a6fd4f3be0c9cdc2c8bcf990a03da28aaab06e4a",
+      "finished_at": "2026-12-22T01:10:12.656366+00:00"
+    },
+    {
+      "scenario": "backup-rewind",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 10,
+      "report_sha256": "cdea452be35f4ab569226c3e9285950361f753de84c146584943e0768b158a24",
+      "snapshots_sha256": "c1f772632f6fd1b6aa1436ab320fac39b291942420d187042a971ae7384d90f5",
+      "finished_at": "2026-12-22T01:10:12.656366+00:00"
+    },
+    {
+      "scenario": "graph-races",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 19,
+      "report_sha256": "cdea452be35f4ab569226c3e9285950361f753de84c146584943e0768b158a24",
+      "snapshots_sha256": "580a36855ad37e9863df3fcce0251e7477814c6d2354dc8cb7aea0f4a3a65cd6",
+      "finished_at": "2026-12-22T01:10:12.656366+00:00"
+    },
+    {
+      "scenario": "web-copy-undo",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 14,
+      "report_sha256": "cdea452be35f4ab569226c3e9285950361f753de84c146584943e0768b158a24",
+      "snapshots_sha256": "bbc8a06fc7c79145f6286e8bdf65e564ab418cd48265ff005f7affb57b0863a6",
+      "finished_at": "2026-12-22T01:10:12.656366+00:00"
+    },
+    {
+      "scenario": "web-notes",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 8,
+      "report_sha256": "cdea452be35f4ab569226c3e9285950361f753de84c146584943e0768b158a24",
+      "snapshots_sha256": "6fc2a848e76db0df836cc9b4ecda8426067c7d88cdce627ee41c9149b56cd6f4",
+      "finished_at": "2026-12-22T01:10:12.656366+00:00"
+    },
+    {
+      "scenario": "web-files",
+      "backend": "sqlite",
+      "status": "passed",
+      "phases": 11,
+      "report_sha256": "cdea452be35f4ab569226c3e9285950361f753de84c146584943e0768b158a24",
+      "snapshots_sha256": "5299d6fe8c8864e2f7130ac3fa04ae769c45d3a5c20089742fbbe5131b20c027",
+      "finished_at": "2026-12-22T01:10:12.656366+00:00"
+    }
+  ]
+}

@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../assets/logo/favicon-light.svg">
-      <meta name="generator" content="zensical-0.1.6">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -40,7 +40,7 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.66234c7e.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
@@ -2805,8 +2805,8 @@ checkouts. Earlier runs are kept as history further down.</p>
 </table>
 <!-- /desktop-matrix -->
 
-<p>Results above are local executions with the pinned Linux x86-64 Zotero 10.0.10
-archive on Python 3.14.10, all 40 scenarios with the schema corpus: 80
+<p>Results above are local executions with the Linux x86-64 Zotero 10.0.10
+archive, pinned at the time, on Python 3.14.10, all 40 scenarios with the schema corpus: 80
 combinations and 930 phases. SQLite ran on 2026-12-04 against <code>e99cab8</code>;
 PostgreSQL ran on 2026-12-05 against <code>265df87</code>, which adds hiding the images
 embedded in hidden notes. PostgreSQL uses the existing 18.4 container, with a
@@ -2868,6 +2868,15 @@ synced note or item could exploit. Its 31 contract functions are unchanged from
 10.0.7. The network-consumer review gate passed after seven changed call sites,
 all outside the Zotero API, were reviewed again. The source-replay suite passed
 333 tests with no skips against the 10.0.10 sources, with Node 24.22.1.</p>
+<p>On 2026-12-22 the pins moved to Zotero 10.0.11, which fixes further security
+issues. It has no tag in the source repository, so the code packaged in the
+official Linux build was compared with the version commit on the 10.0 branch.
+Its 31 contract functions are unchanged from 10.0.10. Three network consumers
+were reviewed again because code beside their calls changed. All 354
+source-replay checks passed, and two real profiles passed all 40 desktop
+scenarios (465 phases) on SQLite; the
+<a href="../assets/compatibility-10.0.11.json">evidence summary</a> records them. The desktop
+scenarios have not been run on PostgreSQL with 10.0.11.</p>
 <p>The earlier 10.0.6 browser-merge checks also ran with deliberate omissions
 after their intact baselines passed. Missing replacement history failed at
 <code>Desktop merge history is missing</code> after five phases; disabling PDF text
@@ -3015,7 +3024,7 @@ altero retains both PDFs when that combination would occur; see
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.action.edit","content.code.annotate","content.code.copy","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      <script src="../assets/javascripts/bundle.40ef154a.min.js"></script>
       
       
     

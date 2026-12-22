@@ -29,7 +29,7 @@
       
       
       <link rel="icon" href="../assets/logo/favicon-light.svg">
-      <meta name="generator" content="zensical-0.1.6">
+      <meta name="generator" content="zensical-0.1.7">
     
     
       
@@ -40,7 +40,7 @@
       
         
       
-      <link rel="stylesheet" href="../assets/stylesheets/modern/main.66234c7e.min.css">
+      <link rel="stylesheet" href="../assets/stylesheets/modern/main.eb881c21.min.css">
       
         
           
@@ -1449,6 +1449,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#links-to-other-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Links to other pages
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#pagination-of-the-sync-formats" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2738,6 +2749,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#links-to-other-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Links to other pages
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#pagination-of-the-sync-formats" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3672,6 +3694,8 @@ choose among the tags those items carry.</p>
 <p><strong><code>sort=addedBy</code> orders by the author's displayed name.</strong> Where nobody is recorded — any personal library, and group items written before authorship was recorded — it sorts by <code>dateAdded</code> instead of failing.</p>
 <p>The sort <em>direction</em> still follows the sort's name: anything starting with <code>date</code> defaults to descending, everything else to ascending. So <code>sort=addedBy</code> ascends even when it falls back to <code>dateAdded</code>, while <code>sort=dateAdded</code> descends. This is zotero.org's behavior.</p>
 <p><strong><code>sort=editedBy</code> is altero's own.</strong> It has been requested from zotero.org since 2023 (<a href="https://github.com/zotero/dataserver/issues/153">dataserver#153</a>) and not built. zotero.org answers <code>Invalid 'sort' value</code> to it; no client sends it today.</p>
+<h3 id="links-to-other-pages">Links to other pages<a class="headerlink" href="#links-to-other-pages" title="Permanent link">&para;</a></h3>
+<p>The <code>Link</code> header and the links of an Atom feed leave out an API key given in <code>key</code>, as on zotero.org: they are stored and passed on. A client that authenticates by that parameter adds it again to each link it follows.</p>
 <h3 id="pagination-of-the-sync-formats">Pagination of the sync formats<a class="headerlink" href="#pagination-of-the-sync-formats" title="Permanent link">&para;</a></h3>
 <p><code>format=keys</code> and <code>format=versions</code> have no page limit by default: they return everything in one response, with no <code>Link</code> header.</p>
 <p>This matters. The desktop reads the whole of <code>format=versions</code> to decide what to sync. Cutting it to the usual 25 would not cause an error — the client would silently believe the library holds 25 objects. An explicit <code>limit</code> is still honored and is not capped at 100.</p>
@@ -3771,6 +3795,7 @@ choose among the tags those items carry.</p>
 <p><strong><code>md5</code> and <code>mtime</code> are <code>null</code> until a file has been uploaded</strong>, on attachments that store a file. A write that sends either as empty does not overwrite a stored value. The Android app depends on this: an empty string instead of <code>null</code> stopped it from ever uploading the file.</p>
 <h3 id="timestamps">Timestamps<a class="headerlink" href="#timestamps" title="Permanent link">&para;</a></h3>
 <p><code>dateAdded</code> and <code>dateModified</code> come from the client and are stored unchanged, so uploading an existing library keeps its history. A time given with an offset, such as <code>+02:00</code>, is stored and served in UTC, as on zotero.org. <code>serverDateModified</code> is always the server's own time, so no client can reorder results by changing its own clock.</p>
+<p>Many other clients read an item, change it and send all of it back, <code>dateModified</code> included. As on zotero.org, a <code>dateModified</code> equal to the stored one is therefore only taken as meant from a client whose <code>User-Agent</code> names Zotero or Firefox. From any other, an edit sets it to the time of the edit.</p>
 <h3 id="citations-and-bibliographies">Citations and bibliographies<a class="headerlink" href="#citations-and-bibliographies" title="Permanent link">&para;</a></h3>
 <p>Citation rendering runs locally with packaged CSL styles. No network fetch is
 needed during a request. CSL field mapping follows Zotero's schema.</p>
@@ -3986,9 +4011,10 @@ risks data the client cannot clean up. Group members need Zotero 10.0.10 or
 later; see <a href="../clients/">client setup</a>.</p>
 <h3 id="the-streaming-api">The streaming API<a class="headerlink" href="#the-streaming-api" title="Permanent link">&para;</a></h3>
 <p>Served at <code>/stream</code>, not on a separate host, and the client is pointed at it with <code>extensions.zotero.streaming.url</code>. It follows the <a href="https://www.zotero.org/support/dev/web_api/v3/streaming_api">published protocol</a>. Both ways of subscribing work: an API key in the handshake, and <code>createSubscriptions</code> naming a key and no topics, which is what the desktop sends.</p>
-<p><strong>Three topics that are not libraries</strong> are accepted, because the client asks for them on every connection:</p>
+<p><strong>Topics that are not libraries</strong> are accepted, because the client asks for them on every connection:</p>
 <ul>
 <li><strong><code>styles</code> and <code>translators</code></strong> are accepted but never fire; the client updates those on its own schedule.</li>
+<li><strong><code>plugin-blocklist</code></strong> fires every six hours. While connected, Zotero 11 stops checking zotero.org's list of blocked plugins and waits for this message; altero cannot tell when that list changes, so it asks the client to look as often as an unconnected one would.</li>
 <li><strong><code>login-session:&lt;token&gt;</code></strong> tells the client the moment a login is approved, instead of at its next poll. It needs the session's token, and on approval it carries the same body the poll returns. An approval from <code>altero login approve</code> on the command line is not announced; the client's poll finishes the login as before.</li>
 </ul>
 <p><strong>Removing a subscription that does not exist is ignored</strong>, instead of closing with 4409. The client's login flow does exactly that, and treats an unexpected close as its own error and stops reconnecting.</p>
@@ -4035,7 +4061,7 @@ later; see <a href="../clients/">client setup</a>.</p>
 <h3 id="my-publications">My Publications<a class="headerlink" href="#my-publications" title="Permanent link">&para;</a></h3>
 <p><code>/users/&lt;id&gt;/publications/items</code> can be read <strong>without a key</strong>, as on zotero.org. Only items marked <code>inPublications</code> appear, in <code>items</code>, <code>items/top</code> and by key; any other key answers 404, so an item hidden from the list cannot be fetched directly either.</p>
 <p>As on zotero.org, a published item is served without what concerns only its owner: its tags, collections, relations, the <code>deleted</code> and <code>inPublications</code> flags, and <code>dateAdded</code> and <code>dateModified</code>. <code>numChildren</code> counts its published children, and a trashed item is not shown, even with <code>includeTrashed</code>. Its <code>self</code> and <code>up</code> links point into My Publications too, and <code>publications/items/&lt;key&gt;/children</code> lists the children published with it. The profile page serves items the same way.</p>
-<p><strong>Nor can a reader search by what is left out.</strong> zotero.org still filters a published list by its tags and orders it by its dates, which tells anybody which item carries a private tag and in what order the owner added things. altero ignores <code>tag</code> here, and orders by the version every item shows wherever the order would be by <code>dateAdded</code>, <code>dateModified</code>, <code>serverDateModified</code>, <code>addedBy</code> or <code>editedBy</code>. That includes the default order, by <code>dateModified</code>.</p>
+<p><strong>Nor can a reader search by what is left out.</strong> zotero.org still filters a published list by its tags and orders it by its dates, which tells anybody which item carries a private tag and in what order the owner added things. altero ignores <code>tag</code> here, for a published item's children too, and orders by the version every item shows wherever the order would be by <code>dateAdded</code>, <code>dateModified</code>, <code>serverDateModified</code>, <code>addedBy</code> or <code>editedBy</code>. That includes the default order, by <code>dateModified</code>.</p>
 <p><code>publications/collections</code> and <code>publications/searches</code> answer 404, as on zotero.org. Nothing can be written here: an item joins the list by being saved in the library with <code>inPublications</code> set.</p>
 <p>There is no group version. My Publications belongs to a person, which is also why <code>inPublications</code> is refused on a group item.</p>
 <p><code>publications/settings</code> and <code>publications/deleted</code> are served and always empty, because the client polls both and treats anything but 200 as a failed sync.</p>
@@ -4276,7 +4302,7 @@ the supplied version.</p>
 <p>altero serves the same paths for ordinary users, with an <strong>API key</strong> and <strong>JSON</strong> in the shape <code>GET /groups/&lt;id&gt;</code> already returns, so what was read can be sent back. Inventing a separate administrator credential would have meant a second kind of credential on a server whose permissions are otherwise per library.</p>
 <p><code>PUT</code> replaces and <code>PATCH</code> updates, as for items. A <code>PUT</code> without a <code>type</code> makes the group private, the safe default.</p>
 <p><strong>Members are invited, never added.</strong> <code>POST /groups/&lt;id&gt;/users</code> takes exactly one of <code>email</code>, <code>username</code> or <code>userID</code>, with optional <code>role</code> and <code>permission</code>. An <code>email</code> gets the same invitation as the browser sends, within the same limits, and the answer is <code>202</code> with the invitation. The person joins only when they accept it. The answer does not say whether the address belongs to an account.</p>
-<p>A <code>username</code> (in any letter case) or <code>userID</code> is for when there is no address to send to. The invitation goes to that account's notifications, and also to its confirmed address when email is configured. The answer is <code>202</code> with an empty body, whether or not the account exists, so it reveals neither that nor the name behind an id. For the same reason, these invitations are not listed among the group's pending invitations and cannot be withdrawn; they lapse unanswered after 14 days. They count against the same limits, and the per-recipient limit applies to the account however it is named.</p>
+<p>A <code>username</code> (in any letter case) or <code>userID</code> is for when there is no address to send to. The invitation goes to that account's notifications, and also to its confirmed address when email is configured. The answer is <code>202</code> with an empty body, whether or not the account exists, so it reveals neither that nor the name behind an id. For the same reason, these invitations are not listed among the group's pending invitations and cannot be withdrawn; they lapse unanswered after 14 days. They count against the same limits, with one for each username or id given; an account already invited as often as the limit allows gets nothing more that day, and the inviter is not told, since that would connect an id with a username.</p>
 <p>Member and owner changes answer an id outside the group as they answer an id nobody holds. An operator adds an account directly with <code>altero group member</code>.</p>
 <table>
 <thead>
@@ -4732,7 +4758,7 @@ person or assertion.</p>
       <script id="__config" type="application/json">{"annotate":null,"base":"..","features":["content.action.edit","content.code.annotate","content.code.copy","content.tooltips","navigation.footer","navigation.indexes","navigation.instant","navigation.instant.prefetch","navigation.path","navigation.tabs","navigation.top","navigation.tracking","search.highlight","toc.follow"],"redirect":null,"search":"../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"default":"latest","provider":"mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      <script src="../assets/javascripts/bundle.40ef154a.min.js"></script>
       
       
     
