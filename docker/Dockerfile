@@ -11,7 +11,7 @@
 
 # The web interface is built first, in its own stage, so that node and its
 # 200-odd packages never reach the served image.
-FROM node:24-trixie-slim AS web
+FROM node:26-trixie-slim AS web
 WORKDIR /build
 # .npmrc comes along: it is what keeps a dependency's install hook -- the font
 # packages' telemetry -- from running while the image is built.
@@ -25,7 +25,7 @@ RUN cd web && npm run build
 
 # altero and its dependencies are installed here, and only the result reaches
 # the served image: uv is a build tool, and 50 MB of one.
-FROM python:3.14-slim-trixie AS build
+FROM python:3.15-slim-trixie AS build
 # PyICU supplies the desktop's collation for duplicate PDF fingerprints. Only
 # its runtime library reaches the final image; headers and compiler stay here.
 RUN apt-get update && apt-get install -y --no-install-recommends g++ pkg-config libicu-dev \
@@ -55,7 +55,7 @@ COPY src ./src
 COPY --from=web /build/src/altero/web/static ./src/altero/web/static
 RUN uv sync --frozen --no-dev --extra postgres
 
-FROM python:3.14-slim-trixie
+FROM python:3.15-slim-trixie
 RUN apt-get update && apt-get install -y --no-install-recommends libicu76 \
     && rm -rf /var/lib/apt/lists/*
 
