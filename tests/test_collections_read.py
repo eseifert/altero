@@ -247,6 +247,8 @@ class TestTags:
         ("path", "expected"),
         [
             ("/tags?tagType=0", ["manual"]),
+            ("/tags?tagType=99999999999999999999", []),
+            ("/tags?tagType=-99999999999999999999", ["auto", "manual"]),
             ("/tags?tagType=1", ["auto"]),
             ("/tags?tagType=-1", ["manual"]),
             ("/tags?tagType=0%20||%201", ["auto", "manual"]),

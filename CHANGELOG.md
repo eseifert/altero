@@ -40,6 +40,7 @@ gained a capability worth naming.
 - Run the GitHub workflows on actions that use Node 24, as GitHub retires Node 20.
 - Compatibility checks pin dataserver 2d4ed78; its new releases need no change here.
 - Tell Zotero 11 to reread its list of blocked plugins every six hours, as it stops checking while connected.
+- Answer a `tagType` too large for the database instead of failing with a 500.
 
 ## [1.0.0-rc.6] — 2026-12-15
 

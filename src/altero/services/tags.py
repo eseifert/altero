@@ -64,7 +64,9 @@ def _named(query: ListQuery) -> list[str] | None:
 
 
 #: A tag type as ``tagType`` names it, and what separates the types it names.
-_WHOLE = re.compile(r"[+-]?\d+")
+#: No longer than the column holds: a number past it matches nothing, and binding
+#: it is an error in the driver rather than an answer.
+_WHOLE = re.compile(r"[+-]?\d{1,9}")
 _OR = re.compile(r"\s+\|\|\s+")
 
 
