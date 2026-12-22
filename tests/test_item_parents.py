@@ -215,6 +215,43 @@ class TestWhatMayHaveAParent:
     ) -> None:
         await made(client, {"itemType": "book", "parentItem": False})
 
+    async def test_a_note_made_into_a_book_leaves_its_parent(
+        self, client: httpx2.AsyncClient, library: Library
+    ) -> None:
+        """Under a parent it would be in no top-level listing, and the parent
+        could be made its child in turn."""
+        parent = await book(client)
+        note = await made(client, {"itemType": "note", "note": "n", "parentItem": parent})
+        version = (await client.get(f"/users/1/items/{note}", headers=JSON)).json()["version"]
+
+        body = await post(
+            client, {"key": note, "version": version, "itemType": "book", "title": "Now a book"}
+        )
+
+        assert body["failed"] == {}
+        assert "parentItem" not in body["successful"]["0"]["data"]
+        top = await client.get("/users/1/items/top?format=keys", headers=JSON)
+        assert set(top.text.split()) == {parent, note}
+
+
+async def test_items_that_are_each_others_parent_can_be_deleted(
+    client: httpx2.AsyncClient, session: AsyncSession, library: Library
+) -> None:
+    """Such a loop could be written by an earlier version; it kept the trash
+    of its library from being emptied."""
+    one = await make_item(session, library, key="AAAA2345", item_type="book")
+    two = await make_item(session, library, key="BBBB2345", item_type="note", parent=one)
+    one.parent_id = two.id
+    await session.commit()
+
+    response = await client.delete(
+        "/users/1/items?itemKey=AAAA2345", headers=JSON | {"If-Unmodified-Since-Version": "10"}
+    )
+
+    assert response.status_code == 204, response.text
+    deleted = (await client.get("/users/1/deleted?since=10", headers=JSON)).json()
+    assert sorted(deleted["items"]) == ["AAAA2345", "BBBB2345"]
+
 
 class TestNotes:
     async def test_a_note_goes_under_a_regular_item(

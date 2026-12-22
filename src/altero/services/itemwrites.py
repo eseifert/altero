@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, NamedTuple
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.db import chunked
@@ -1443,6 +1443,11 @@ async def save_item(
             # Upstream's `setSourceKey` throws without a code here, which
             # reaches the client as a 500; it is the client's mistake.
             raise InvalidInputError("Only notes, attachments and annotations can have a parent")
+    elif parsed["item_type"] not in CHILD_TYPES and item.parent_id is not None:
+        # A note made into a book leaves its parent. Upstream keeps it there,
+        # where the book is in no listing, and its former parent can then be
+        # made into a note below it.
+        parsed["unparenting"] = True
 
     # Looked up before anything is assigned: see `_apply`.
     parent = await _parent(session, library, parsed, permit)
@@ -1758,12 +1763,6 @@ def _copy_file(source: Item, target: Item, *, include: bool, writable: bool) -> 
     target.registered_zip = source.registered_zip
 
 
-#: How deep the walk below the named items goes before it gives up. Zotero
-#: nests three levels at most -- an annotation under an attachment under an
-#: item -- so anything deeper is a loop in the parent column, not a library.
-_DEEPEST = 16
-
-
 async def _remove(
     session: AsyncSession, library: Library, named: dict[int, str], version: int
 ) -> None:
@@ -1773,27 +1772,22 @@ async def _remove(
     reader empties can hold thousands.
     """
     # A note or attachment cannot outlive its parent: it has nothing left to
-    # attach to, and the row it points at would be gone. Each item is deleted
-    # at the deepest level it is found at, so that whatever is below it goes
-    # first -- including an item that was named and is also below another.
-    depth = dict.fromkeys(named, 0)
+    # attach to, and the row it points at would be gone. An item already found
+    # is not descended into again, so items that are each other's parent end
+    # the walk rather than keeping it going.
     keys = dict(named)
     frontier = list(named)
-    for level in range(1, _DEEPEST + 1):
+    while frontier:
         below: list[int] = []
         for chunk in chunked(frontier):
             rows = await session.execute(select(Item.id, Item.key).where(Item.parent_id.in_(chunk)))
             for item_id, key in rows.tuples():
-                depth[item_id] = level
-                keys[item_id] = key
-                below.append(item_id)
-        if not below:
-            break
+                if item_id not in keys:
+                    keys[item_id] = key
+                    below.append(item_id)
         frontier = below
-    else:
-        raise InvalidInputError("Items nest deeper than any library can")
 
-    everything = list(depth)
+    everything = list(keys)
     tag_ids: set[int] = set()
     # Kept in the delete log for a group item, so that re-creating it under
     # its key keeps who created it.
@@ -1841,10 +1835,17 @@ async def _remove(
         ):
             await session.execute(delete(model).where(model.item_id.in_(chunk)))
 
-    for level in sorted(set(depth.values()), reverse=True):
-        at_level = [item_id for item_id, found in depth.items() if found == level]
-        for chunk in chunked(at_level):
-            await session.execute(delete(Item).where(Item.id.in_(chunk)))
+    # Let go of each other first: a parent may be in an earlier chunk than its
+    # child, and in a loop there is no order that would do.
+    for chunk in chunked(everything):
+        await session.execute(
+            update(Item)
+            .where(Item.id.in_(chunk), Item.parent_id.is_not(None))
+            .values(parent_id=None)
+            .execution_options(synchronize_session=False)
+        )
+    for chunk in chunked(everything):
+        await session.execute(delete(Item).where(Item.id.in_(chunk)))
 
     await _drop_unused_tags(session, sorted(tag_ids))
     await settings.forget_pages(session, library, files)
@@ -1871,6 +1872,12 @@ async def _drop_unused_tags(session: AsyncSession, tag_ids: list[int]) -> None:
                 ~select(ItemTag.item_id).where(ItemTag.tag_id == Tag.id).exists(),
             )
         )
+
+
+#: How deep the walk below the named items goes before it gives up. Zotero
+#: nests three levels at most -- an annotation under an attachment under an
+#: item -- so anything deeper is a loop in the parent column, not a library.
+_DEEPEST = 16
 
 
 async def _authors_below(session: AsyncSession, parents: list[int]) -> set[int | None]:
