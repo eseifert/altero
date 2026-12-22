@@ -26,9 +26,22 @@ export function containsEmoji(text: string): boolean {
   return EMOJI.test(text)
 }
 
-/** Each coloured tag's colour and place, by name. */
-export function colorIndex(colors: TagColor[]): Map<string, { color: string; position: number }> {
-  return new Map(colors.map((entry, position) => [entry.name, { color: entry.color, position }]))
+/**
+ * Each coloured tag's colour and place, by name.
+ *
+ * The setting is synced as whoever wrote it left it, and any member of a group
+ * can, so an entry that is no tag and colour is passed over.
+ */
+export function colorIndex(
+  colors: (Partial<TagColor> | null)[],
+): Map<string, { color: string; position: number }> {
+  const index = new Map<string, { color: string; position: number }>()
+  colors.forEach((entry, position) => {
+    if (typeof entry?.name === 'string' && typeof entry.color === 'string') {
+      index.set(entry.name, { color: entry.color, position })
+    }
+  })
+  return index
 }
 
 export function compareTags(

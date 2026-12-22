@@ -24,6 +24,7 @@ gained a capability worth naming.
 - Keep whole groups in the duplicates view when the library changes elsewhere; some lost a row.
 - Empty the search field when another library is opened, which lists it unfiltered.
 - Show a citation only under the item it was made for, also when another is opened meanwhile.
+- Show an item's tags even if the library's synced tag colors hold a broken entry.
 
 ## [1.0.0-rc.7] — 2026-12-22
 

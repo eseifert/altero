@@ -71,6 +71,12 @@ describe('tag order', () => {
     expect(order).toEqual(['urgent', 'appendix', '⭐ starred', 'apple', 'Banana', 'zebra'])
   })
 
+  it('passes over an entry that is no tag and colour', () => {
+    const colors = colorIndex([null, { name: 'urgent' }, { color: '#FF6666' }, { name: 'late', color: '#5FB236' }])
+
+    expect([...colors.keys()]).toEqual(['late'])
+  })
+
   it('counts a pictograph as an emoji and a copyright sign as not', () => {
     expect(containsEmoji('read 📚')).toBe(true)
     expect(containsEmoji('© 2020')).toBe(false)
