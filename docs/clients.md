@@ -9,7 +9,7 @@ community basic-sync report, with broader coverage still unverified; see
 **Before you begin:** use a test profile or a library you can recreate.
 
 > [!IMPORTANT]
-> Use Zotero 10.0.10 or later, especially for group libraries. Earlier versions
+> Use Zotero 10.0.11 or later, especially for group libraries. Earlier versions
 > can run code or open local files from a note or item that another group
 > member synced. zotero.org alters what it sends those versions to protect
 > them; altero sends every library exactly as it is stored.

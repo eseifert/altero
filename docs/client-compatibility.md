@@ -481,8 +481,8 @@ Zotero 10.0.10 Linux x86-64; actual desktop profiles.
 
 <!-- /desktop-matrix -->
 
-Results above are local executions with the pinned Linux x86-64 Zotero 10.0.10
-archive on Python 3.14.10, all 40 scenarios with the schema corpus: 80
+Results above are local executions with the Linux x86-64 Zotero 10.0.10
+archive, pinned at the time, on Python 3.14.10, all 40 scenarios with the schema corpus: 80
 combinations and 930 phases. SQLite ran on 2026-12-04 against `e99cab8`;
 PostgreSQL ran on 2026-12-05 against `265df87`, which adds hiding the images
 embedded in hidden notes. PostgreSQL uses the existing 18.4 container, with a
@@ -554,6 +554,16 @@ synced note or item could exploit. Its 31 contract functions are unchanged from
 10.0.7. The network-consumer review gate passed after seven changed call sites,
 all outside the Zotero API, were reviewed again. The source-replay suite passed
 333 tests with no skips against the 10.0.10 sources, with Node 24.22.1.
+
+On 2026-12-22 the pins moved to Zotero 10.0.11, which fixes further security
+issues. It has no tag in the source repository, so the code packaged in the
+official Linux build was compared with the version commit on the 10.0 branch.
+Its 31 contract functions are unchanged from 10.0.10. Three network consumers
+were reviewed again because code beside their calls changed. All 354
+source-replay checks passed, and two real profiles passed all 40 desktop
+scenarios (465 phases) on SQLite; the
+[evidence summary](assets/compatibility-10.0.11.json) records them. The desktop
+scenarios have not been run on PostgreSQL with 10.0.11.
 
 The earlier 10.0.6 browser-merge checks also ran with deliberate omissions
 after their intact baselines passed. Missing replacement history failed at

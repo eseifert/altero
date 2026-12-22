@@ -46,6 +46,7 @@ gained a capability worth naming.
 - Keep note text that could not be saved in the browser tab, and save it when the note is next opened.
 - List known limits such as SQLite's text sorting and tags containing `/` in the status page.
 - Test altero on PostgreSQL 19 as well; Compose stays on 18, as a new major version needs its data moved first.
+- Recommend Zotero 10.0.11 or later for its security fixes, and pin the compatibility checks to it.
 
 ## [1.0.0-rc.6] — 2026-12-15
 

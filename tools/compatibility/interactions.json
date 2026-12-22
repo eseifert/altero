@@ -1,5 +1,5 @@
 {
-  "revision": "0bb71e3d9a14b5f1ccfe71c71f246c7b310de948",
+  "revision": "9861934b5a82e07f54ac2fcfa35f6ad40ebcc886",
   "consumers": {
     "chrome/content/zotero/actors/translation/http.js::this.request": {
       "sha256": "de12ec4a2c843ccd82fefacf508e8c55746f65a510c6b2729ec30b0c258c2170",
@@ -82,7 +82,7 @@
       "reason": "Dictionary downloads use dictionaries.url or the Zotero dictionary repository."
     },
     "chrome/content/zotero/xpcom/editorInstance.js::<top-level>": {
-      "sha256": "dd12e6abeb01ee5a3da69bb270be0ccf46ce30e240e0268450a324f38ef82181",
+      "sha256": "0299d59f44cc7160ea01abb109d7e7ef832974060a4b71cd034d8d7be7f0e239",
       "status": "external",
       "reason": "Editor downloads embedded image source URLs."
     },
@@ -177,7 +177,7 @@
       "reason": "MIME discovery probes the supplied document URL."
     },
     "chrome/content/zotero/xpcom/pdfWorker/manager.js::<top-level>": {
-      "sha256": "a9ec7a18bcb2a46267bbe8cf6c9d1bec4a105f2b7601e18d1680d6082c6b221e",
+      "sha256": "60a8cc8d7ab406e587bb1cf36ce221366a6e924f72e6f21abc809e262a0a9c4c",
       "status": "external",
       "reason": "PDF worker fetches packaged assets."
     },
@@ -530,7 +530,7 @@
       "reason": "General HTTP/file/resource transport accepts caller-supplied URLs; does not define a library endpoint."
     },
     "chrome/content/zotero/xpcom/zotero.js::_reportBuildMismatch": {
-      "sha256": "93eec4ca24a09885d49d46e504dc27c8e97d0ba96139982aecf63166d45068ea",
+      "sha256": "f3eadfe9b39c10c7ef3016ea29e8ecf20ca539e03851092bdfa0c337779edcb3",
       "status": "external",
       "reason": "Build-mismatch reports go to REPOSITORY_URL; this is not a Zotero API operation."
     }
