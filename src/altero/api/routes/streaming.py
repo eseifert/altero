@@ -25,6 +25,7 @@ rather than leave it pointing there.
 
 import asyncio
 import logging
+import random
 from collections import Counter
 from collections.abc import Callable, Generator
 from contextlib import contextmanager
@@ -69,12 +70,23 @@ MAX_MESSAGE = 256 * 1024
 INVALID_KEY = 4403
 TOO_MANY_SUBSCRIPTIONS = 4413
 
-#: Topics that are nobody's library and that this server never publishes to.
-#: The client subscribes to both whenever it is set to update translators and
-#: styles automatically; refusing them put an error in its log on every
-#: connection and changed nothing, because its own repository timer is what
-#: fetches those.
-PUBLIC_TOPICS = frozenset({"styles", "translators"})
+#: Topics that are nobody's library. The client subscribes to the first two
+#: whenever it is set to update translators and styles automatically; refusing
+#: them put an error in its log on every connection. Nothing is published to
+#: them, because its own repository timer is what fetches those.
+BLOCKLIST_TOPIC = "plugin-blocklist"
+PUBLIC_TOPICS = frozenset({"styles", "translators", BLOCKLIST_TOPIC})
+
+#: How often a connection watching :data:`BLOCKLIST_TOPIC` is told to fetch
+#: zotero.org's list of blocked plugins again. Zotero 11 reads it on starting
+#: and every six hours, except while connected here: then it waits to be told.
+#: This server does not learn when the list changes, so it says so as often as
+#: the client would have asked.
+BLOCKLIST_SECONDS = 6 * 60 * 60.0
+
+#: The longest the client is asked to wait before fetching it, in milliseconds.
+#: Clients that all reconnected after a restart would otherwise ask at once.
+BLOCKLIST_SPREAD = 10 * 60 * 1000
 
 #: Sent for a message that is not JSON, or names no action this server has.
 #: The documentation does not give a code for it; 4400 continues the series and
@@ -577,7 +589,10 @@ async def _serve(websocket: WebSocket) -> None:
     with broker.attach() as queue:
         reader = asyncio.create_task(_read(connection))
         writer = asyncio.create_task(_write(connection, queue))
-        done, pending = await asyncio.wait({reader, writer}, return_when=asyncio.FIRST_COMPLETED)
+        reminder = asyncio.create_task(_remind(connection))
+        done, pending = await asyncio.wait(
+            {reader, writer, reminder}, return_when=asyncio.FIRST_COMPLETED
+        )
 
         for task in pending:
             task.cancel()
@@ -596,6 +611,17 @@ async def _read(connection: Connection) -> None:
     """Act on the client's messages until it goes away."""
     while True:
         await connection.handle(await connection.websocket.receive_text())
+
+
+async def _remind(connection: Connection) -> None:
+    """Say every so often that the list of blocked plugins may have changed."""
+    while True:
+        await asyncio.sleep(BLOCKLIST_SECONDS)
+        if connection.watching(BLOCKLIST_TOPIC):
+            delay = random.randrange(BLOCKLIST_SPREAD)
+            await connection.send(
+                {"event": "topicUpdated", "topic": BLOCKLIST_TOPIC, "delay": delay}
+            )
 
 
 async def _write(connection: Connection, queue: asyncio.Queue[Event]) -> None:

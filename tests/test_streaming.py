@@ -357,6 +357,28 @@ class TestWhatTheClientAsksFor:
         assert created["errors"] == []
         assert created["subscriptions"] == [{"topics": ["styles", "translators"]}]
 
+    async def test_a_watcher_of_the_plugin_blocklist_is_told_to_read_it_again(
+        self, account, http: TestClient, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # Zotero 11 stops asking for the list itself while connected.
+        monkeypatch.setattr(streaming_route, "BLOCKLIST_SECONDS", 0.2)
+        with http.websocket_connect(STREAM_PATH) as socket:
+            receive(socket)
+            socket.send_text(
+                json.dumps(
+                    {
+                        "action": "createSubscriptions",
+                        "subscriptions": [{"topics": ["plugin-blocklist"]}],
+                    }
+                )
+            )
+            created, first, second = receive(socket, 3)
+
+        assert created["errors"] == []
+        for notice in (first, second):
+            assert (notice["event"], notice["topic"]) == ("topicUpdated", "plugin-blocklist")
+            assert 0 <= notice["delay"] < 10 * 60 * 1000
+
     async def test_a_login_session_can_be_watched(
         self, account, session: AsyncSession, http: TestClient
     ) -> None:

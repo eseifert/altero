@@ -495,9 +495,10 @@ later; see [client setup](clients.md).
 
 Served at `/stream`, not on a separate host, and the client is pointed at it with `extensions.zotero.streaming.url`. It follows the [published protocol][streaming]. Both ways of subscribing work: an API key in the handshake, and `createSubscriptions` naming a key and no topics, which is what the desktop sends.
 
-**Three topics that are not libraries** are accepted, because the client asks for them on every connection:
+**Topics that are not libraries** are accepted, because the client asks for them on every connection:
 
 - **`styles` and `translators`** are accepted but never fire; the client updates those on its own schedule.
+- **`plugin-blocklist`** fires every six hours. While connected, Zotero 11 stops checking zotero.org's list of blocked plugins and waits for this message; altero cannot tell when that list changes, so it asks the client to look as often as an unconnected one would.
 - **`login-session:<token>`** tells the client the moment a login is approved, instead of at its next poll. It needs the session's token, and on approval it carries the same body the poll returns. An approval from `altero login approve` on the command line is not announced; the client's poll finishes the login as before.
 
 **Removing a subscription that does not exist is ignored**, instead of closing with 4409. The client's login flow does exactly that, and treats an unexpected close as its own error and stops reconnecting.
