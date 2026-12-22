@@ -42,6 +42,20 @@ test('trash undo stays reachable with keyboard focus and survives a reload', asy
   await expect(page.locator('.library__row').filter({ hasText: title })).toBeVisible()
 })
 
+test('the undo button stays readable under the pointer in both themes', async ({ page }, info) => {
+  const title = `Undo contrast (${info.project.name})`
+  await makeItem(title)
+  await signIn(page)
+  await page.locator('.library__row').filter({ hasText: title }).click()
+  await page.locator('.detail').getByRole('button', { name: 'Move to trash', exact: true }).click()
+  // The pointer holds the toast open while both themes are checked.
+  await page.locator('.toast__action').hover()
+  for (const colorScheme of ['light', 'dark'] as const) {
+    await page.emulateMedia({ colorScheme })
+    expect(await accessibilityProblems(page)).toEqual([])
+  }
+})
+
 test('filing undo preserves a membership the selection already had', async ({ page }, info) => {
   const name = `Undo filing (${info.project.name})`
   const made = await api('collections', 'POST', [{ name }])

@@ -99,6 +99,9 @@ export async function openItem(page: Page, title: string): Promise<void> {
 
 /** What axe finds that a person would trip over, rather than every best practice. */
 export async function accessibilityProblems(page: Page): Promise<string[]> {
+  // A toast fading in has too little contrast for a moment, which is no finding.
+  await page.locator('.toast').evaluateAll((toasts) =>
+    Promise.allSettled(toasts.flatMap((toast) => toast.getAnimations().map((animation) => animation.finished))))
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
   return results.violations
     .filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')

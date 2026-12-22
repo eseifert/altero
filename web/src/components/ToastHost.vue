@@ -102,8 +102,9 @@ function leaveFocus(id: number, event: FocusEvent): void {
   cursor: pointer;
 }
 
+/* A stronger tint takes the label below the contrast it needs in the dark theme. */
 .toast__action:hover {
-  background: color-mix(in srgb, var(--md-sys-color-inverse-primary) 12%, transparent);
+  background: color-mix(in srgb, var(--md-sys-color-inverse-primary) 6%, transparent);
 }
 
 .toast__dismiss {
