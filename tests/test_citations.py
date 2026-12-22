@@ -213,6 +213,43 @@ class TestRendering:
 
         assert expected in re.sub(r"<[^>]+>", "", html)
 
+    @pytest.mark.parametrize(
+        ("begin", "end", "style", "expected"),
+        [
+            ([1995], [1996], "apa", "Doe, J. (1995\u20131996). A"),
+            ([-1000], [-900], "apa", "Doe, J. (1000\u2013900 B.C.E.). A"),
+            ([-100], [50], "apa", "Doe, J. (100 B.C.E.\u201350 C.E.). A"),
+            ([2021, 5], [2021, 6], "apa", "Doe, J. (2021, May\u2013June). A"),
+            ([2021, 5, 1], [2021, 5, 4], "apa", "Doe, J. (2021, May 1\u20134). A"),
+            ([2021, 5, 1], [2021, 5, 4], "ieee", "Things, May 01\u201304, 2021"),
+            ([2004, 5, 30], [2004, 6, 2], "ieee", "Things, May 30\u2013Jun. 02, 2004"),
+            ([2021, 12], [2022, 1], "ieee", "Things, Dec. 2021\u2013Jan. 2022"),
+            ([2021], [2021, 5], "apa", "Doe, J. (2021). A"),
+        ],
+    )
+    def test_a_range_is_printed_as_zotero_prints_it(
+        self, begin: list[int], end: list[int], style: str, expected: str
+    ) -> None:
+        """What citeproc-js in Zotero 11 prints, except that it gives a range
+        across the eras one era, and refuses one that is given to the month at
+        one end only. citeproc-py lost the year of a range within it."""
+        issued = {"date-parts": [begin, end]}
+
+        html = bibliography([self._csl(type="article-magazine", issued=issued)], style=style)
+
+        assert expected in re.sub(r"<[^>]+>", "", html)
+
+    def test_two_ranges_of_one_author_are_told_apart_after_the_range(self) -> None:
+        items = [
+            self._csl(id=f"1/{key}", title=key, issued={"date-parts": [[1995], [1996]]})
+            for key in ("AAAA2345", "BBBB2345")
+        ]
+
+        html = bibliography(items, style="apa")
+
+        assert "(1995\u20131996a)" in html
+        assert "(1995\u20131996b)" in html
+
     def test_works_of_one_author_and_year_are_told_apart_by_suffix(self) -> None:
         """As citeproc-js, which upstream renders with, does: 2019a and 2019b."""
         first = self._csl(id="1/AAAA2345", title="First")
