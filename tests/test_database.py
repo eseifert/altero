@@ -2,6 +2,8 @@
 
 import asyncio
 import os
+import sqlite3
+import time
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from threading import Event
@@ -83,6 +85,36 @@ class TestPlannerStatistics:
 
 
 class TestConnectionSettings:
+    async def test_a_connection_does_not_wait_for_somebody_elses_write(
+        self, tmp_path: Path
+    ) -> None:
+        """Opening one refreshes the statistics, which is a write of its own,
+        so a read that needed a new connection waited five seconds."""
+        path = tmp_path / "busy.sqlite"
+        database = Database(Settings(database_url=f"sqlite+aiosqlite:///{path}"))
+        await database.create_all()
+        async with database.session_factory() as session:
+            await make_user(session, user_id=1)
+        await _add_items(database, 20)
+        await database.dispose()
+
+        writer = sqlite3.connect(path, isolation_level=None)
+        writer.execute("BEGIN IMMEDIATE")
+        try:
+            started = time.monotonic()
+            async with database.engine.connect() as connection:
+                count = await connection.scalar(text("SELECT count(*) FROM items"))
+                timeout = await connection.scalar(text("PRAGMA busy_timeout"))
+            waited = time.monotonic() - started
+        finally:
+            writer.close()
+            await database.dispose()
+
+        assert count == 20
+        assert waited < 2
+        # What the connection is then used for still waits its turn.
+        assert timeout == 5000
+
     async def test_a_sqlite_connection_reads_through_a_memory_mapping(self, tmp_path: Path) -> None:
         """Shared through the OS page cache, so no memory per connection."""
         database = Database(Settings(database_url=f"sqlite+aiosqlite:///{tmp_path / 'db.sqlite'}"))

@@ -312,13 +312,18 @@ def _configure_sqlite(engine: AsyncEngine) -> None:
         # bounded cost, and only where statistics are missing or a table has
         # grown or shrunk enough to make them misleading -- usually nothing.
         cursor.execute(f"PRAGMA analysis_limit={ANALYSIS_LIMIT}")
+        # Statistics are written, so this can find another write holding the
+        # database. It does not wait for that one: whoever asked for the
+        # connection would wait too, a plain read included. A connection
+        # without them still works; the next one, or the periodic run, catches
+        # up.
+        cursor.execute("PRAGMA busy_timeout=0")
         try:
             cursor.execute(OPTIMIZE)
-        except sqlite3.OperationalError:
-            # Statistics are written, so this can find a long write holding the
-            # database. A connection without them still works; the next one, or
-            # the periodic run, catches up.
-            logger.warning("Could not refresh SQLite's planner statistics", exc_info=True)
+        except sqlite3.OperationalError as error:
+            logger.info("SQLite's planner statistics were not refreshed: %s", error)
+        finally:
+            cursor.execute(f"PRAGMA busy_timeout={BUSY_TIMEOUT_MS}")
         cursor.close()
 
 

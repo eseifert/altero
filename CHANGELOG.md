@@ -15,6 +15,7 @@ gained a capability worth naming.
 - Serve the `/items/new` template of each annotation type with its own fields, as zotero.org does.
 - Search collections by name with `collections?q=`, which was ignored.
 - Answer other requests while a large library is written to an archive, which held them up for seconds.
+- Open a new SQLite connection at once while something else is writing, instead of after five seconds.
 
 ## [1.0.0-rc.7] — 2026-12-22
 
