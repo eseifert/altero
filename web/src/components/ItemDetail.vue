@@ -177,17 +177,20 @@ const citing = ref(false)
 const citationError = ref<string | null>(null)
 
 async function cite(): Promise<void> {
+  const key = props.item.key
   citing.value = true
   citationError.value = null
   try {
     const payload = await request<{ bib: string }>(
-      `/web/libraries/${props.libraryId}/items/${props.item.key}/citation?style=${style.value}`,
+      `/web/libraries/${props.libraryId}/items/${key}/citation?style=${style.value}`,
     )
-    bibliography.value = payload.bib
+    // Another item may have been opened while this was rendered.
+    if (props.item.key === key) bibliography.value = payload.bib
   } catch (thrown) {
+    if (props.item.key !== key) return
     citationError.value = thrown instanceof Error ? thrown.message : String(thrown)
   } finally {
-    citing.value = false
+    if (props.item.key === key) citing.value = false
   }
 }
 
@@ -198,6 +201,7 @@ watch(
   () => {
     bibliography.value = null
     citationError.value = null
+    citing.value = false
   },
 )
 

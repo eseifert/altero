@@ -170,11 +170,13 @@ async function cite(key: string): Promise<void> {
     const payload = await request<{ bib: string }>(
       `/web/profiles/${encodeURIComponent(props.username)}/items/${key}/citation?style=${style.value}`,
     )
-    bibliography.value = payload.bib
+    // Another entry may have been opened while this was rendered.
+    if (store.opened === key) bibliography.value = payload.bib
   } catch (thrown) {
+    if (store.opened !== key) return
     citationError.value = thrown instanceof Error ? thrown.message : String(thrown)
   } finally {
-    citing.value = false
+    if (store.opened === key) citing.value = false
   }
 }
 
@@ -185,6 +187,7 @@ watch(
   () => {
     bibliography.value = null
     citationError.value = null
+    citing.value = false
   },
 )
 

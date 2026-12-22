@@ -373,6 +373,22 @@ describe('ItemDetail', () => {
     expect(wrapper.find('.detail__bib').exists()).toBe(false)
   })
 
+  it('drops a citation that arrives after another item was selected', async () => {
+    let answer = (_payload: { bib: string }) => {}
+    requestMock.mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    const wrapper = detail()
+    await wrapper.get('.detail__button').trigger('click')
+
+    await wrapper.setProps({
+      item: { ...ARTICLE, key: 'CCCC2345', data: { ...ARTICLE.data, title: 'Another' } },
+    })
+    answer({ bib: '<div>Doe, J. (2019).</div>' })
+    await new Promise((resolve) => setTimeout(resolve, 0))
+
+    expect(wrapper.find('.detail__bib').exists()).toBe(false)
+    expect(wrapper.get<HTMLButtonElement>('.detail__button').element.disabled).toBe(false)
+  })
+
   it('shows a note as text rather than as a field list', () => {
     const note: ItemEnvelope = {
       key: 'CCCC2345',

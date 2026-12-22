@@ -23,6 +23,7 @@ gained a capability worth naming.
 - Clear the upload panel at sign-out and stop what it was sending, so the next account does not see it.
 - Keep whole groups in the duplicates view when the library changes elsewhere; some lost a row.
 - Empty the search field when another library is opened, which lists it unfiltered.
+- Show a citation only under the item it was made for, also when another is opened meanwhile.
 
 ## [1.0.0-rc.7] — 2026-12-22
 
