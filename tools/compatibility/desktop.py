@@ -29,7 +29,7 @@ def prepare_profile(root: Path, server_url: str) -> Path:
             "zotero": dict(
                 id=PLUGIN_ID,
                 strict_min_version="7.0",
-                strict_max_version="10.*",
+                strict_max_version="11.*",
                 update_url="https://altero.invalid/acceptance-updates.json",
             )
         },

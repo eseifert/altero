@@ -16,6 +16,17 @@ async function writeFailure(error) {
   Services.startup.quit(Services.startup.eForceQuit);
 }
 
+// Zotero adds a new setting to its cache only after committing the row, so one
+// the reader is saving can be in the database and not yet have metadata.
+async function settledSettings(libraryID) {
+  for (let attempt = 0; attempt < 100; attempt++) {
+    const names = await Zotero.DB.columnQueryAsync("SELECT setting FROM syncedSettings WHERE libraryID=?", libraryID);
+    if (names.every(name => Zotero.SyncedSettings.getMetadata(libraryID, name))) return names;
+    await Zotero.Promise.delay(50);
+  }
+  throw new Error("Zotero did not load a saved setting");
+}
+
 async function runAcceptance() {
   await Zotero.uiReadyPromise;
   await Zotero.Schema.schemaUpdatePromise;
@@ -298,8 +309,9 @@ async function runAcceptance() {
   }
   const settings = {};
   if (libraryID) {
+    const names = await settledSettings(libraryID);
     unsynced.setting = await Zotero.SyncedSettings.getUnsynced(libraryID);
-    for (const name of await Zotero.DB.columnQueryAsync("SELECT setting FROM syncedSettings WHERE libraryID=?", libraryID)) {
+    for (const name of names) {
       settings[name] = {value: Zotero.SyncedSettings.get(libraryID, name), version: Number(Zotero.SyncedSettings.getMetadata(libraryID, name).version)};
     }
   }

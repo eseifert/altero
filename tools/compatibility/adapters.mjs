@@ -11,6 +11,7 @@ export function adapterScript(name) {
       Sync: {Runner: {sync: async options => syncs.push(options)},
         Data: {Local: {filterSkippedLibraries: libraries => libraries.filter(l => !l.skipped)}}},
       Schema: {onUpdateNotification: async () => {}},
+      Plugins: {onStreamerConnected() {}, onStreamerDisconnected() {}},
       Utilities: {Internal: {delayGenerator: function* (intervals) {
         for (const ms of intervals) { delays.push(ms); yield Promise.resolve(); }
       }}},
