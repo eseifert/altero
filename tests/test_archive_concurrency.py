@@ -5,6 +5,7 @@ import json
 import zipfile
 from contextlib import suppress
 from pathlib import Path
+from typing import Any
 
 import pytest
 from sqlalchemy import Select, select, update
@@ -49,13 +50,13 @@ async def test_an_archive_does_not_mix_two_committed_states(
             )
             await writer.commit()
 
-    scalars = AsyncSession.scalars
+    read = transfer._rows
     writer = None
 
-    async def held(self: AsyncSession, statement, *args, **kwargs):
+    async def held(session: AsyncSession, statement: Select[Any]) -> list[Any]:
         nonlocal writer
-        rows = await scalars(self, statement, *args, **kwargs)
-        if isinstance(statement, Select) and statement.column_descriptions[0].get("expr") is Item:
+        rows = await read(session, statement)
+        if statement.column_descriptions[0].get("expr") is Item:
             writer = asyncio.create_task(change())
             # The writer commits between table reads, without waiting for the
             # archive; the export's snapshot keeps it out of the archive.
@@ -64,7 +65,7 @@ async def test_an_archive_does_not_mix_two_committed_states(
             assert writer.done()
         return rows
 
-    monkeypatch.setattr(AsyncSession, "scalars", held)
+    monkeypatch.setattr(transfer, "_rows", held)
     async with database.session_factory() as session:
         archive = await transfer.export_library(
             session,
