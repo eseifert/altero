@@ -3873,6 +3873,44 @@ reproduce numbered-style <code>second-field-align</code>. They disambiguate as c
 does: year suffixes such as 2020a and 2020b, given names for a shared surname,
 and style conditions such as MLA adding a title only to tell works apart. APA may repeat a title when an
 item lacks an author, a <a href="https://github.com/citeproc-py/citeproc-py/issues/91">known processor limitation</a>.</p>
+<p><strong>Dates are cited as Zotero 11 cites them</strong>, in formatted citations and CSL
+JSON. zotero.org does not read these forms yet and takes a single year from most
+of them.</p>
+<table>
+<thead>
+<tr>
+<th>Written in a date field</th>
+<th>Cited as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1995–1996</code>, <code>1995-96</code>, <code>2021/2026</code></td>
+<td>A range</td>
+</tr>
+<tr>
+<td><code>ca. 1995</code>, <code>~2002</code>, <code>2004-06~</code></td>
+<td>An approximate date, if the style marks them</td>
+</tr>
+<tr>
+<td><code>429 BCE</code>, <code>-0429</code>, <code>1000-900 BCE</code></td>
+<td>Years before the common era</td>
+</tr>
+<tr>
+<td><code>"Spring 1995, reprinted"</code></td>
+<td>The text between the quotation marks</td>
+</tr>
+<tr>
+<td><code>1996-1995</code>, <code>2021-13</code></td>
+<td>As written, because no such range or date exists</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Other exports still write one year</strong>, because Zotero's own translators do. Sorting by date and <code>parsedDate</code> are unchanged, as on zotero.org.</li>
+<li><strong>A range from one era to the other names both</strong>: <code>100 B.C.E.–50 C.E.</code>, where Zotero prints <code>100–50 B.C.E.</code></li>
+<li><strong>These dates are not read from Extra</strong>, as in <code>issued: 2021/2026</code>; Zotero 11 does read them there.</li>
+</ul>
 <h3 id="item-type-schema">Item type schema<a class="headerlink" href="#item-type-schema" title="Permanent link">&para;</a></h3>
 <p>These came from comparing all 163 schema responses with the live API.</p>
 <ul>

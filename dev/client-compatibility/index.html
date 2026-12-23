@@ -2591,7 +2591,7 @@ a catalogue entry and is normally unset.</p>
 <p>These are local runs of the commits named below, not results for later
 checkouts. Earlier runs are kept as history further down.</p>
 <!-- desktop-matrix -->
-<p>Zotero 10.0.10 Linux x86-64; actual desktop profiles.</p>
+<p>Zotero 11.0 Linux x86-64; actual desktop profiles.</p>
 <table>
 <thead>
 <tr>
@@ -2805,15 +2805,18 @@ checkouts. Earlier runs are kept as history further down.</p>
 </table>
 <!-- /desktop-matrix -->
 
-<p>Results above are local executions with the Linux x86-64 Zotero 10.0.10
-archive, pinned at the time, on Python 3.14.10, all 40 scenarios with the schema corpus: 80
-combinations and 930 phases. SQLite ran on 2026-12-04 against <code>e99cab8</code>;
-PostgreSQL ran on 2026-12-05 against <code>265df87</code>, which adds hiding the images
-embedded in hidden notes. PostgreSQL uses the existing 18.4 container, with a
-fresh database per scenario. <strong>Not run</strong> means there is no successful result
-recorded for that combination; executable inventory entries and scheduled CI
-jobs do not count as passes.</p>
-<p>The previous matrix used Zotero 10.0.7, pinned at the time: the original 36
+<p>Results above are local executions with the pinned Linux x86-64 Zotero 11.0
+archive on Python 3.14.10, all 40 scenarios with the schema corpus: 80
+combinations and 930 phases. Both databases ran on 2026-12-22 and 2026-12-23
+against the checkout that moved the pins, PostgreSQL 18.7 with a fresh database
+per scenario. <strong>Not run</strong> means there is no successful result recorded for that
+combination; executable inventory entries and scheduled CI jobs do not count as
+passes.</p>
+<p>The matrix before it used Zotero 10.0.10 with the same scenarios and phase
+counts: SQLite on 2026-12-04 against <code>e99cab8</code>, and PostgreSQL 18.4 on
+2026-12-05 against <code>265df87</code>. Its evidence summary is
+<a href="../assets/compatibility-10.0.10.json"><code>compatibility-10.0.10.json</code></a>.</p>
+<p>An earlier matrix used Zotero 10.0.7, pinned at the time: the original 36
 scenarios on each database on 2026-10-30 against the beta.7 release candidate,
 and the undo scenarios below. Its evidence summary is
 <a href="../assets/compatibility-10.0.7.json"><code>compatibility-10.0.7.json</code></a>.</p>
@@ -2842,15 +2845,16 @@ report and phase-snapshot hashes. These are local Linux checks; the scenario is
 also included in the scheduled/manual PostgreSQL CI matrix. No hosted run or
 non-Linux execution is claimed for this addition.</p>
 <p>The machine-readable evidence summary for the current matrix is
-<a href="../assets/compatibility-10.0.10.json"><code>compatibility-10.0.10.json</code></a>. It records
+<a href="../assets/compatibility-11.0.json"><code>compatibility-11.0.json</code></a>. It records
 phase counts and SHA-256 hashes of each report and its phase snapshots. Retained
 reports, profiles, files and failed attempts live in ignored local run
 directories. Regenerate the matrix from them with:</p>
-<div class="language-sh highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tools.compatibility<span class="w"> </span>matrix<span class="w"> </span>--desktop-version<span class="w"> </span><span class="m">10</span>.0.10<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span>--report<span class="w"> </span>.compatibility/rc5-10.0.10-sqlite/acceptance.json<span class="w"> </span><span class="se">\</span>
-</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span>--report<span class="w"> </span>.compatibility/rc5-10.0.10-pg/acceptance.json<span class="w"> </span><span class="se">\</span>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-12-1"><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>tools.compatibility<span class="w"> </span>matrix<span class="w"> </span>--desktop-version<span class="w"> </span><span class="m">11</span>.0<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-12-2"><a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span>--report<span class="w"> </span>.compatibility/zotero-11.0/sqlite-1/acceptance.json<span class="w"> </span><span class="se">\</span>
+</span><span id="__span-12-3"><a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">  </span>--report<span class="w"> </span>.compatibility/zotero-11.0/pg-1/acceptance.json<span class="w"> </span><span class="se">\</span>
 </span><span id="__span-12-4"><a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">  </span>--output<span class="w"> </span>.compatibility/results.json<span class="w"> </span>--markdown<span class="w"> </span>.compatibility/matrix.md
 </span></code></pre></div>
+<p>Repeat <code>--report</code> for every part of a run that was split into groups.</p>
 <p>The command verifies scenario completion, nonempty phases, snapshot existence,
 the requested desktop version and recorded database backend. It rejects missing
 or mismatched evidence. Interrupted phases retain their process exit status;
@@ -2878,6 +2882,17 @@ scenarios (465 phases) on each database: SQLite against the checkout that moved
 the pins, PostgreSQL 18.7 against the 1.0.0-rc.7 preparation. The evidence
 summaries for <a href="../assets/compatibility-10.0.11.json">SQLite</a> and
 <a href="../assets/compatibility-10.0.11-postgresql.json">PostgreSQL</a> record them.</p>
+<p>On 2026-12-23 the pins moved to Zotero 11.0, which needed no change to the
+server to sync. It has no tag either, so the packaged code was compared with the
+11.0 branch. Of the 31 contract functions one was renamed, and the network
+consumers were reviewed again. All 354 source-replay checks passed, four of them
+on a second run after timing out on a busy machine. The desktop scenarios are in
+the <a href="#successfully-tested-matrix">matrix</a> above. One of them, <code>reader-rendering</code>,
+first failed on SQLite because of the harness defect below.</p>
+<p>Zotero 11 needed two corrections to the harness. The streaming replay lacked the
+plugin hooks the client now calls when it connects. Snapshots could also read a
+setting the reader had just saved before Zotero had added it to its cache; they
+now wait for it.</p>
 <p>The earlier 10.0.6 browser-merge checks also ran with deliberate omissions
 after their intact baselines passed. Missing replacement history failed at
 <code>Desktop merge history is missing</code> after five phases; disabling PDF text
