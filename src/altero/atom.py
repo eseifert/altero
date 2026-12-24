@@ -325,7 +325,7 @@ def newest(entries: Sequence[Entry], fallback: str) -> str:
 def _is_well_formed(markup: str) -> bool:
     """Return whether ``markup`` can go into the document as XML.
 
-    A bibliography comes out of citeproc as HTML, which is XHTML in every case
+    A bibliography comes out of citeprocx as HTML, which is XHTML in every case
     seen so far but is not guaranteed to be. Checking rather than assuming is
     what keeps a stray unescaped ampersand from making the whole feed
     unparseable for the reader that asked for it.

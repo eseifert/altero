@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.cite import bibliography, bibtex, citation, csl_date, csl_item, ris, style_path
 from altero.cite.layout import Layout
+from altero.errors import RequestTooLargeError
 from altero.models import Item, Library, LibraryType
 from altero.services.auth import get_library
 from tests.factories import make_api_key, make_item, make_user
@@ -285,7 +286,7 @@ class TestRendering:
             ([2021, 5, 1], [2021, 5, 4], "ieee", "Things, May 01\u201304, 2021"),
             ([2004, 5, 30], [2004, 6, 2], "ieee", "Things, May 30\u2013Jun. 02, 2004"),
             ([2021, 12], [2022, 1], "ieee", "Things, Dec. 2021\u2013Jan. 2022"),
-            ([2021], [2021, 5], "apa", "Doe, J. (2021). A"),
+            ([2021], [2021, 5], "apa", "Doe, J. (2021, May). A"),
         ],
     )
     def test_a_range_is_printed_as_zotero_prints_it(
@@ -293,7 +294,7 @@ class TestRendering:
     ) -> None:
         """What citeproc-js in Zotero 11 prints, except that it gives a range
         across the eras one era, and refuses one that is given to the month at
-        one end only. citeproc-py lost the year of a range within it."""
+        one end only."""
         issued = {"date-parts": [begin, end]}
 
         html = bibliography([self._csl(type="article-magazine", issued=issued)], style=style)
@@ -418,6 +419,50 @@ class TestRendering:
         html = bibliography([self._csl(page="1536-538")], style=style)
 
         assert expected in html
+
+    def test_a_number_stands_in_a_column_beside_its_entry(self) -> None:
+        html = bibliography([self._csl()], style="ieee")
+
+        assert re.search(
+            r'<div class="csl-left-margin" style="[^"]*width: 1em;">\[1\]</div>'
+            r'<div class="csl-right-inline" style="[^"]*">J\. Doe, ',
+            html,
+        )
+
+    def test_a_title_standing_in_for_an_author_is_printed_once(self) -> None:
+        html = bibliography([self._csl(author=[])], style="apa")
+
+        assert html.count("A study of things") == 1
+
+    @pytest.mark.parametrize(
+        ("extra", "expected"),
+        [
+            ("original-date: 1890", "(Original work published 1890)"),
+            ("DOI: 10.1000/xyz\nread twice", "https://doi.org/10.1000/xyz"),
+        ],
+    )
+    def test_a_variable_in_extra_is_cited(self, extra: str, expected: str) -> None:
+        """Zotero has no field for some variables, so people write them there."""
+        html = bibliography([self._csl(note=extra)], style="apa")
+
+        assert expected in html
+        assert "read twice" not in html
+
+    def test_a_style_without_a_bibliography_lists_citations(self) -> None:
+        items = [self._csl(), self._csl(id="1/BBBB2345", title="Another")]
+
+        html = bibliography(items, style="bluebook-inline")
+
+        assert html.startswith("<ol>\n\t<li>")
+        assert html.count("<li>") == 2
+
+    def test_more_text_than_can_be_cited_is_refused(self) -> None:
+        """The processor bounds an entry, so an item cannot take the server's
+        memory. That is the item's fault rather than the server's."""
+        crowd = [{"family": "D" * 255, "given": "J" * 255} for _ in range(3000)]
+
+        with pytest.raises(RequestTooLargeError, match="1/AAAA2345"):
+            bibliography([self._csl(author=crowd)], style="bibtex")
 
 
 class TestLayout:
@@ -547,8 +592,7 @@ class TestFormats:
     @pytest.mark.parametrize(
         "locale",
         [
-            # citeproc-py puts the name into an XPath expression: this one made
-            # the single rendering thread count every element, nested.
+            # An XPath expression, which a processor could take the name into.
             'x" or count(//*[count(//*[count(//*)>0])>0])>0 or "a"="b',
             'x"]|//*|//*[@xml:lang="',
             "../../en-US",
@@ -557,7 +601,7 @@ class TestFormats:
     async def test_a_locale_that_could_not_be_one_falls_back_to_english(
         self, client: httpx2.AsyncClient, library: Library, article: Item, locale: str
     ) -> None:
-        """As an unknown locale does, and without asking citeproc about it."""
+        """As an unknown locale does."""
         english = await client.get("/users/1/items?format=bib", headers=AUTH)
 
         response = await asyncio.wait_for(
@@ -1296,13 +1340,13 @@ class TestTheRenderer:
         render._bibliography_of.cache_clear()
         render._citation_of.cache_clear()
         seen: list[str] = []
-        original = render._render
+        original = render._document
 
         def counted(*args: Any, **kwargs: Any) -> Any:
             seen.append(threading.current_thread().name)
             return original(*args, **kwargs)
 
-        monkeypatch.setattr(render, "_render", counted)
+        monkeypatch.setattr(render, "_document", counted)
         return seen
 
     async def test_the_same_item_is_not_rendered_twice(

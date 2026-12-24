@@ -2,17 +2,13 @@
 
 Upstream posts the CSL JSON to a citation server running citeproc-js and then
 re-styles the HTML that comes back. There is no citation server here, so the
-same two steps happen in process: :mod:`citeproc` produces the entries, and
+same two steps happen in process: :mod:`citeprocx` produces the entries, and
 :mod:`altero.cite.layout` adds the markup the reference implementation puts
 around them.
 
-Rendering takes tens of milliseconds an item, so it runs on one dedicated
-worker thread rather than on the event loop, where a page of a hundred froze
-every other request for seconds. One thread and no more: a parsed style is
-cached and reused, and citeproc-py hangs the output formatter off that shared
-style, so two renders must not overlap. :func:`render_entries` and
-:func:`render_bibliography` are the way in; the functions they wrap are for the
-worker and for tests.
+Rendering runs on a worker thread, which leaves the event loop to other
+requests. :func:`render_entries` and :func:`render_bibliography` are the way in;
+the functions they wrap are for the worker and for tests.
 
 What comes out is decided entirely by the CSL JSON and the three options, so
 it is remembered by exactly those: an item rendered again unchanged is not
@@ -27,9 +23,12 @@ from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from typing import Any
 
+import citeprocx_locales
 import esjson as json
+from citeprocx import CiteprocError, Document, Style
 
-from . import rendereddates
+from altero.errors import RequestTooLargeError
+
 from .layout import Layout
 from .styles import DEFAULT_LOCALE, DEFAULT_STYLE, style_path
 
@@ -39,72 +38,15 @@ _URL = re.compile(r"(?<![\"'>=])\bhttps?://[^\s<>\"']+[^\s<>\"'.,;:)\]]")
 #: Text outside of a tag, which is the only place a link may be introduced.
 _TEXT_OUTSIDE_TAGS = re.compile(r"(<[^>]*>)|([^<]+)")
 
-#: The tags citeproc-js reads as formatting inside a field rather than as text.
-#: Everything else in a field is text and is escaped before rendering.
-_RICH_TEXT = re.compile(
-    r"</?(?:i|b|sub|sup)>"
-    r'|<span (?:class="(?:nocase|nodecor)"|style="font-variant:\s*small-caps;?")>'
-    r"|</span>",
-    re.IGNORECASE,
-)
-
-#: Escapes for a field's text. Numeric, because citeproc-py may change the case
-#: of a field (`text-case`), and `&AMP;` is not something to rely on.
-_TEXT_ESCAPES = str.maketrans({"&": "&#38;", "<": "&#60;", ">": "&#62;"})
-
-
-def _as_text(value: Any) -> Any:
-    """Escape every string in a CSL value, keeping the rich-text tags.
-
-    citeproc-py escapes the text a style supplies but writes a field's value into
-    its HTML as it stands, so a title could carry an element -- and a handler --
-    into every page and client that shows a bibliography. citeproc-js, which
-    upstream renders with, escapes it.
-    """
-    if isinstance(value, list):
-        return [_as_text(part) for part in value]
-    if isinstance(value, dict):
-        return {name: _as_text(part) for name, part in value.items()}
-    if not isinstance(value, str):
-        return value
-    parts, end = [], 0
-    for tag in _RICH_TEXT.finditer(value):
-        parts.append(value[end : tag.start()].translate(_TEXT_ESCAPES))
-        parts.append(tag.group(0))
-        end = tag.end()
-    parts.append(value[end:].translate(_TEXT_ESCAPES))
-    return "".join(parts)
-
-
-#: What a locale looks like: a language and subtags, as in ``en-US`` or
-#: ``zh-Hant-TW``. citeproc-py builds an XPath expression from the name it is
-#: given, so anything else could be a query of the caller's own -- one that took
-#: a minute on the single rendering thread was a request anybody could send.
-_LOCALE = re.compile(r"[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*")
-
-
-def _locale(name: str) -> str:
-    """Return ``name`` if it can be a locale, or the default as an unknown one gets."""
-    return name if len(name) <= 35 and _LOCALE.fullmatch(name) else DEFAULT_LOCALE
-
 
 @lru_cache(maxsize=32)
-def _style(name: str, locale: str) -> Any:
-    """Return the parsed style, kept for reuse across requests.
+def _style(path: str) -> tuple[Style, Layout]:
+    """Return the compiled style and its layout, kept for reuse across requests.
 
-    Parsing a style is tens of milliseconds and the same handful are asked for
-    over and over, so they are cached. Validation is off: the styles come from
-    the CSL repository, and validating each one needs the RNC schema toolchain.
+    Reading them takes a few milliseconds and the same handful are asked for
+    over and over. A compiled style is at most some 200 kB.
     """
-    from citeproc import CitationStylesStyle
-
-    return CitationStylesStyle(style_path(name), locale=locale, validate=False)
-
-
-@lru_cache(maxsize=32)
-def _layout(name: str) -> Layout:
-    """Return how the style lays a bibliography out, kept as the style itself is."""
-    return Layout.read(style_path(name))
+    return Style.from_path(path), Layout.read(path)
 
 
 def _linkwrap(markup: str) -> str:
@@ -134,28 +76,43 @@ def _linkwrap(markup: str) -> str:
     return _TEXT_OUTSIDE_TAGS.sub(wrap, markup)
 
 
-def _render(items: list[dict[str, Any]], style_name: str, locale: str) -> tuple[Any, list[Any]]:
-    """Register ``items`` against a style and return the bibliography and cites."""
-    from citeproc import Citation, CitationItem, CitationStylesBibliography, formatter
-    from citeproc.source.json import CiteProcJSON
+def _citable(item: dict[str, Any]) -> dict[str, Any]:
+    """Return an item without a season that has a number in it.
 
-    rendereddates.install()
-    style = _style(style_name, _locale(locale))
-    source = CiteProcJSON(
-        [
-            {
-                name: value if name in ("id", "type") else _as_text(value)
-                for name, value in item.items()
-            }
-            for item in items
-        ]
-    )
-    bibliography = CitationStylesBibliography(style, source, formatter.html)
+    ``May  -June 2004`` is no season but what was left of a date that could not
+    be read. zotero.org's CSL JSON has it, and a citation is better off without.
+    """
+    return {
+        name: {part: text for part, text in value.items() if part != "season"}
+        if isinstance(value, dict) and re.search(r"\d", value.get("season", ""))
+        else value
+        for name, value in item.items()
+    }
 
-    citations = [Citation([CitationItem(item["id"])]) for item in items]
-    for citation in citations:
-        bibliography.register(citation)
-    return bibliography, citations
+
+def _document(style: Style, items: list[dict[str, Any]], locale: str) -> Document:
+    """Return a document that cites each of ``items`` once, in their order.
+
+    citeprocx escapes the text of a field, keeping the few tags citeproc-js
+    reads as formatting, and renders in English where it has no such locale.
+
+    Raises:
+        RequestTooLargeError: An item takes more text than citeprocx writes,
+            a megabyte for one entry. A style that prints every one of a few
+            thousand authors gets there.
+    """
+    locales = citeprocx_locales.for_style(style, locale)
+    document = Document(style, locales=locales, lang=locale)
+    document.add_references(json.dumps([_citable(item) for item in items]))
+    for item in items:
+        document.append(item["id"])
+    try:
+        document.update()
+    except CiteprocError as error:
+        if error.kind != "limit":
+            raise
+        raise RequestTooLargeError(f"Cannot cite so much text: {error}") from error
+    return document
 
 
 def bibliography(
@@ -174,17 +131,12 @@ def bibliography(
     if not items:
         return ""
 
-    rendered, citations = _render(items, style, locale)
-
-    if not rendered.style.has_bibliography():
-        entries = [str(rendered.cite(citation, lambda _: None)) for citation in citations]
-        markup = "<ol>\n\t<li>" + "</li>\n\t<li>".join(entries) + "</li>\n</ol>"
-        return _linkwrap(markup) if linkwrap else markup
-
-    rendered.sort()
-    entries = [str(entry) for entry in rendered.bibliography()]
-
-    markup = _layout(style).wrap(entries)
+    compiled, layout = _style(style_path(style))
+    with _document(compiled, items, locale) as document:
+        if compiled.has_bibliography:
+            markup = layout.wrap([entry.text for entry in document.bibliography])
+        else:
+            markup = "<ol>\n\t<li>" + "</li>\n\t<li>".join(document) + "</li>\n</ol>"
     return _linkwrap(markup) if linkwrap else markup
 
 
@@ -196,9 +148,9 @@ def citation(
     linkwrap: bool = False,
 ) -> str:
     """Return one item's in-text citation, in the span upstream wraps it in."""
-    rendered, citations = _render([item], style, locale)
-    text = str(rendered.cite(citations[0], lambda _: None))
-    markup = f"<span>{text}</span>"
+    compiled, _ = _style(style_path(style))
+    with _document(compiled, [item], locale) as document:
+        markup = f"<span>{document[0]}</span>"
     return _linkwrap(markup) if linkwrap else markup
 
 

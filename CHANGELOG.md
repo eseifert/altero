@@ -32,6 +32,9 @@ gained a capability worth naming.
 - Pin the compatibility checks to Zotero 11.0, which needs no change to the server to sync.
 - Cite a magazine article dated “Spring 2019” in APA, which failed, and print “forthcoming” once instead of twice.
 - Cite date ranges, approximate dates, years BCE and dates in quotation marks as Zotero 11 does.
+- Render citations with citeprocx instead of citeproc-py: many times faster and much closer to Zotero's output.
+- Set the numbers of IEEE and other numbered bibliographies in a column beside the entries, as zotero.org does.
+- Cite variables written in Extra, such as `original-date: 1890`, and print the title once in APA without an author.
 
 ## [1.0.0-rc.7] — 2026-12-22
 

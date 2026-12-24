@@ -281,6 +281,7 @@ needed during a request. CSL field mapping follows Zotero's schema.
 | `include` outside JSON, an unknown include, or `none` combined with another | 400 |
 | Unknown style name | 404; renamed styles retain their aliases |
 | Style supplied as a URL | 400; arbitrary remote styles are not fetched |
+| An item with more than 1 MiB of text to print, such as thousands of authors | 413 |
 
 `include` accepts `data`, `bib`, `citation`, `csljson`, `none` and supported
 export formats, and adds them in name order, as upstream sorts them. Atom uses
@@ -317,11 +318,17 @@ Deliberate output differences:
 - BibTeX and BibLaTeX write a field once where Zotero writes it again for an identifier in Extra, keeping the first, which BibTeX reads.
 - BibTeX and BibLaTeX leave white space and `" # % ' ( ) , = { } ~ \` out of an item's own citation key, which Zotero writes as it is.
 
-Formatted citations preserve hanging indents and line spacing but do not
-reproduce numbered-style `second-field-align`. They disambiguate as citeproc-js
-does: year suffixes such as 2020a and 2020b, given names for a shared surname,
-and style conditions such as MLA adding a title only to tell works apart. APA may repeat a title when an
-item lacks an author, a [known processor limitation](https://github.com/citeproc-py/citeproc-py/issues/91).
+Formatted citations come from [citeprocx](https://github.com/eseifert/citeprocx),
+whose output is mostly the same as that of Zotero's citeproc-js. They keep hanging
+indents, line spacing and the column of numbers in styles such as IEEE. Similar
+works are told apart in the same way: year suffixes such as 2020a and 2020b,
+given names for a shared surname, and style conditions such as MLA adding a
+title only where it is needed. Where the two processors
+[differ on purpose](https://github.com/eseifert/citeprocx/blob/main/docs/behaviour.md),
+it is mostly because the CSL specification asks for something else.
+
+Variables Zotero has no field for can stand in Extra on lines of their own, such
+as `original-date: 1890`, and are cited as Zotero cites them.
 
 **Dates are cited as Zotero 11 cites them**, in formatted citations and CSL
 JSON. zotero.org does not read these forms yet and takes a single year from most
@@ -337,7 +344,7 @@ of them.
 
 - **Other exports still write one year**, because Zotero's own translators do. Sorting by date and `parsedDate` are unchanged, as on zotero.org.
 - **A range from one era to the other names both**: `100 B.C.E.–50 C.E.`, where Zotero prints `100–50 B.C.E.`
-- **These dates are not read from Extra**, as in `issued: 2021/2026`; Zotero 11 does read them there.
+- **A date in Extra**, as in `issued: 2021/2026`, is cited if the item's own date is empty; Zotero 11 always prefers the one in Extra.
 
 ### Item type schema
 

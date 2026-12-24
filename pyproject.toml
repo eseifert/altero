@@ -31,9 +31,9 @@ dependencies = [
     "uvicorn[standard]>=0.58.0",
     "python-multipart>=0.0.32",
     "argon2-cffi>=25.1.0",
-    # 0.12.1 suppresses labels for missing values, fixing the stray edition
-    # label in the default style's in-text citations.
-    "citeproc-py>=0.13.2",
+    # Before 1.0, a new minor version may change its interface or its output.
+    "citeprocx[locales]>=0.3.0,<0.4",
+    # The published CSL styles as files. Only the name comes from citeproc-py.
     "citeproc-py-styles>=0.1.6",
     "dateparser>=1.4.1",
     "bibtexparser>=2.1.0",
