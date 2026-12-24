@@ -61,6 +61,16 @@ const BIBLIOGRAPHY: Policy = {
     'padding-left',
     'text-indent',
     'margin-bottom',
+    // A numbered style sets the number in a column beside the entry.
+    'clear',
+    'float',
+    'width',
+    'text-align',
+    'padding-right',
+    'margin',
+    // An annotation is indented within its entry.
+    'padding',
+    'border-left',
     'font-variant',
     'font-style',
     'font-weight',

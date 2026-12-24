@@ -9,7 +9,8 @@ import httpx2
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.cite import bibliography, bibtex, citation, csl_date, csl_item, ris
+from altero.cite import bibliography, bibtex, citation, csl_date, csl_item, ris, style_path
+from altero.cite.layout import Layout
 from altero.models import Item, Library, LibraryType
 from altero.services.auth import get_library
 from tests.factories import make_api_key, make_item, make_user
@@ -417,6 +418,63 @@ class TestRendering:
         html = bibliography([self._csl(page="1536-538")], style=style)
 
         assert expected in html
+
+
+class TestLayout:
+    """The inline styles api.zotero.org puts on a numbered bibliography."""
+
+    @staticmethod
+    def _entry(label: str, text: str) -> str:
+        return (
+            f'<div class="csl-left-margin">{label}</div><div class="csl-right-inline">{text}</div>'
+        )
+
+    def test_labels_stand_in_a_column_as_wide_as_the_longest(self) -> None:
+        layout = Layout(entry_spacing=0, align_labels=True)
+
+        html = layout.wrap([self._entry("[9]", "One"), self._entry("[<b>10</b>]", "Two")])
+
+        assert html == (
+            '<div class="csl-bib-body" style="line-height: 1.35; ">\n'
+            '  <div class="csl-entry" style="clear: left; ">'
+            '<div class="csl-left-margin" style="float: left; padding-right: 0.5em; '
+            'text-align: right; width: 2em;">[9]</div>'
+            '<div class="csl-right-inline" style="margin: 0 .4em 0 2.5em;">One</div></div>\n'
+            '  <div class="csl-entry" style="clear: left; ">'
+            '<div class="csl-left-margin" style="float: left; padding-right: 0.5em; '
+            'text-align: right; width: 2em;">[<b>10</b>]</div>'
+            '<div class="csl-right-inline" style="margin: 0 .4em 0 2.5em;">Two</div></div>\n'
+            "</div>"
+        )
+
+    def test_entries_beside_a_label_are_still_spaced(self) -> None:
+        html = Layout(align_labels=True).wrap([self._entry("1.", "One"), self._entry("2.", "Two")])
+
+        assert html.count('style="clear: left; margin-bottom: 1em;"') == 1
+        assert html.count('style="clear: left; "') == 1
+
+    def test_a_hanging_indent_applies_to_the_text_beside_a_label(self) -> None:
+        html = Layout(hanging_indent=True, align_labels=True).wrap([self._entry("1.", "One")])
+
+        assert 'style="line-height: 1.35; "' in html
+        assert "margin: 0 .4em 0 1.5em;padding-left: 2em; text-indent:-2em;" in html
+
+    def test_a_whole_entry_set_as_its_label_gets_no_column(self) -> None:
+        """A few published styles do this, and a column as wide as the entry
+        would end up out of sight."""
+        html = Layout(align_labels=True).wrap([self._entry("Doe, Jane and John Smith", "One")])
+
+        assert "width" not in html
+        assert 'style="float: left; padding-right: 0.5em; "' in html
+
+    @pytest.mark.parametrize(
+        ("style", "expected"),
+        [("ieee", True), ("nature", True), ("apa", False), ("bibtex", False)],
+    )
+    def test_whether_labels_are_aligned_is_read_from_the_style(
+        self, style: str, expected: bool
+    ) -> None:
+        assert Layout.read(style_path(style)).align_labels is expected
 
 
 class TestFormats:

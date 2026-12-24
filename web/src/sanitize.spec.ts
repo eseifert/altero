@@ -125,6 +125,18 @@ describe('cleaning a bibliography', () => {
     expect(cleaned).toContain('<div class="csl-entry" dir="auto">Doe, J. <i>A study</i>.</div>')
   })
 
+  it('keeps the number of an entry in a column beside it', () => {
+    const cleaned = cleanBibliography(
+      '<div class="csl-entry" style="clear: left; ">' +
+        '<div class="csl-left-margin" style="float: left; padding-right: 0.5em; text-align: right; width: 1em;">[1]</div>' +
+        '<div class="csl-right-inline" style="margin: 0 .4em 0 1.5em;">J. Doe</div></div>',
+    )
+
+    expect(cleaned).toContain('style="clear: left"')
+    expect(cleaned).toContain('style="float: left; padding-right: 0.5em; text-align: right; width: 1em"')
+    expect(cleaned).toContain('style="margin: 0 .4em 0 1.5em"')
+  })
+
   it('drops a handler however it got there', () => {
     expect(cleanBibliography('<div class="csl-entry"><img src=x onerror="alert(1)"></div>')).not.toMatch(
       /onerror/i,
