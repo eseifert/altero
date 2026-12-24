@@ -2,10 +2,9 @@
 
 Upstream posts the CSL JSON to a citation server running citeproc-js and then
 re-styles the HTML that comes back. There is no citation server here, so the
-same two steps happen in process: :mod:`citeproc` produces the entries, and the
-wrapper markup below reproduces what the reference implementation adds around
-them -- line height, hanging indent and entry spacing read from the style, as
-the desktop client's own ``makeFormattedBibliography`` does.
+same two steps happen in process: :mod:`citeproc` produces the entries, and
+:mod:`altero.cite.layout` adds the markup the reference implementation puts
+around them.
 
 Rendering takes tens of milliseconds an item, so it runs on one dedicated
 worker thread rather than on the event loop, where a page of a hundred froze
@@ -31,15 +30,8 @@ from typing import Any
 import esjson as json
 
 from . import rendereddates
+from .layout import Layout
 from .styles import DEFAULT_LOCALE, DEFAULT_STYLE, style_path
-
-#: Smallest line height the reference implementation will emit, whatever the
-#: style asks for.
-_MIN_LINE_SPACING = 1.35
-
-#: Indent applied to a style that asks for a hanging indent. CSL 1.0.1 states it
-#: as a flag; this is the width the client turns that flag into.
-_HANGING_INDENT_EM = 2
 
 #: A bare URL in rendered output, for `linkwrap`.
 _URL = re.compile(r"(?<![\"'>=])\bhttps?://[^\s<>\"']+[^\s<>\"'.,;:)\]]")
@@ -109,22 +101,10 @@ def _style(name: str, locale: str) -> Any:
     return CitationStylesStyle(style_path(name), locale=locale, validate=False)
 
 
-def _bibliography_options(style: Any) -> tuple[float, int, bool]:
-    """Return the line spacing, entry spacing and hanging indent of a style."""
-    element = style.root.find("{*}bibliography")
-    if element is None:
-        return _MIN_LINE_SPACING, 1, False
-
-    def number(name: str, default: float) -> float:
-        try:
-            return float(element.get(name, default))
-        except TypeError, ValueError:
-            return default
-
-    line_spacing = max(number("line-spacing", 1), _MIN_LINE_SPACING)
-    entry_spacing = int(number("entry-spacing", 1))
-    hanging_indent = element.get("hanging-indent") == "true"
-    return line_spacing, entry_spacing, hanging_indent
+@lru_cache(maxsize=32)
+def _layout(name: str) -> Layout:
+    """Return how the style lays a bibliography out, kept as the style itself is."""
+    return Layout.read(style_path(name))
 
 
 def _linkwrap(markup: str) -> str:
@@ -204,22 +184,7 @@ def bibliography(
     rendered.sort()
     entries = [str(entry) for entry in rendered.bibliography()]
 
-    line_spacing, entry_spacing, hanging_indent = _bibliography_options(rendered.style)
-    body_style = f"line-height: {line_spacing:g}; "
-    if hanging_indent:
-        body_style += f"padding-left: {_HANGING_INDENT_EM}em; text-indent:-{_HANGING_INDENT_EM}em;"
-
-    lines = [f'<div class="csl-bib-body" style="{body_style}">']
-    for position, entry in enumerate(entries):
-        spacing = (
-            f' style="margin-bottom: {entry_spacing}em;"'
-            if entry_spacing and position < len(entries) - 1
-            else ""
-        )
-        lines.append(f'  <div class="csl-entry"{spacing}>{entry}</div>')
-    lines.append("</div>")
-
-    markup = "\n".join(lines)
+    markup = _layout(style).wrap(entries)
     return _linkwrap(markup) if linkwrap else markup
 
 
