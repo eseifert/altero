@@ -8,9 +8,19 @@ from typing import Any
 
 import httpx2
 import pytest
+from dateparser.languages import Locale
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.cite import bibliography, bibtex, citation, csl_date, csl_item, ris, style_path
+from altero.cite import (
+    bibliography,
+    bibtex,
+    citation,
+    csl_date,
+    csl_item,
+    dates,
+    ris,
+    style_path,
+)
 from altero.cite.layout import Layout
 from altero.cite.render import entries
 from altero.errors import RequestTooLargeError
@@ -155,8 +165,46 @@ class TestDates:
         current date, which turns "no date" into this morning."""
         assert csl_date(raw) == {"literal": raw}
 
-    def test_a_date_in_another_language_is_read(self) -> None:
-        assert csl_date("15. März 2020") == {"date-parts": [[2020, 3, 15]]}
+    @pytest.mark.parametrize(
+        ("raw", "expected"),
+        [
+            ("15. März 2020", [2020, 3, 15]),
+            ("3 Απριλίου 2004", [2004, 4, 3]),
+            ("2019년 4월 3일", [2019, 4, 3]),
+            ("2019. 4월경", [2019, 4]),
+            ("2019年四月", [2019, 4]),
+            ("ژانویه ۲۰۰۴", [2004, 1]),
+            ("13/5/2014", [2014, 5, 13]),
+        ],
+    )
+    def test_a_date_in_another_language_is_read(self, raw: str, expected: list[int]) -> None:
+        assert csl_date(raw) == {"date-parts": [expected]}
+
+    @pytest.mark.parametrize(
+        ("raw", "asked"),
+        [
+            ("forthcoming", set()),
+            ("April 2019", {"en"}),
+            ("Spring 2019", {"en"}),
+            ("15. März 2020", {"en", "de"}),
+        ],
+    )
+    def test_only_languages_that_may_read_a_date_are_asked(
+        self, raw: str, asked: set[str], monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Each of the 205 takes some 15 ms to prepare, so asking all of them
+        made the first such date after a start take over three seconds."""
+        languages = set()
+        is_applicable = Locale.is_applicable
+
+        def record(locale: Locale, *args: Any, **kwargs: Any) -> bool:
+            languages.add(locale.shortname)
+            return is_applicable(locale, *args, **kwargs)
+
+        monkeypatch.setattr(Locale, "is_applicable", record)
+        dates.date_parts.cache_clear()
+        dates.date_parts(raw)
+        assert languages == asked
 
     def test_a_very_long_text_is_not_read_as_a_date(self) -> None:
         """It took ten seconds for 8,000 characters. A year in it still counts."""

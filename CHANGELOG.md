@@ -18,6 +18,7 @@ gained a capability worth naming.
 - Open a new SQLite connection at once while something else is writing, instead of after five seconds.
 - Give a Zotero client one key when its sign-in is approved several times at once.
 - Stop reading a date after 100 characters: a long one took seconds to export or cite.
+- Cite or export the first date such as “forthcoming” or “Spring 2019” after a start without a wait of seconds.
 - Export the full date and the access date to RIS, and `urldate` to BibTeX and BibLaTeX, as Zotero does.
 - Return an application's OAuth `state` and `nonce` whole up to 4,096 characters; they were cut at 255.
 - Clear the upload panel at sign-out and stop what it was sending, so the next account does not see it.

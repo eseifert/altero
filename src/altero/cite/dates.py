@@ -19,8 +19,10 @@ year out of such a date; those are answered by :func:`plain_csl_date`.
 """
 
 import re
+import unicodedata
 from calendar import monthrange
 from functools import lru_cache
+from itertools import chain
 from typing import Any
 
 #: A complete or partial ISO date, which is the common case and is answered
@@ -59,6 +61,8 @@ _YEAR_RANGE = re.compile(r"([0-9]{4})-([0-9]{2}|[0-9]{4})")
 #: Any four-digit year, used as the last resort before giving up on a date.
 _YEAR = re.compile(r"\b(\d{4})\b")
 
+_DIGIT = re.compile(r"\d")
+
 #: The longest text handed to :mod:`dateparser`, which takes over a second for
 #: a thousand characters of the wrong kind. No date is as long, and a field may
 #: hold 65,000.
@@ -80,18 +84,71 @@ _SETTINGS = {
     "REQUIRE_PARTS": ["year"],
 }
 
+#: The letters of Korean, taken apart by normalization, and of Japanese and Chinese.
+_CJK = r"\u1100-\u11ff\u3040-\u30ff\u3400-\u9fff"
+
+#: A word in a date. Each of the letters above counts as one, because spaces do
+#: not separate words there: ``2019年四月``.
+_WORD = re.compile(rf"[{_CJK}]|[^\W\d_{_CJK}]+")
+
+#: Arabic and Persian are often typed with each other's yeh and kaf, and
+#: :mod:`dateparser` reads either.
+_SAME_LETTERS = str.maketrans("\u06cc\u06a9", "\u064a\u0643")
+
+
+def _words(text: str) -> set[str]:
+    """Return the words of a text, without case and accents."""
+    letters = (c for c in unicodedata.normalize("NFKD", text) if unicodedata.category(c) != "Mn")
+    return set(_WORD.findall("".join(letters).lower().translate(_SAME_LETTERS)))
+
 
 @lru_cache(maxsize=1)
-def _parser() -> Any:
-    """Return the shared parser, built on first use.
+def _vocabulary() -> dict[str, set[str]]:
+    """Return the languages that know each word :mod:`dateparser` finds in dates."""
+    from dateparser.languages.loader import LocaleDataLoader
 
-    Importing :mod:`dateparser` costs the better part of a second and loads a
-    pile of language data, so a server that never renders a citation never pays
-    for it.
+    vocabulary: dict[str, set[str]] = {}
+    # A loader of its own, which takes its copy of the data with it.
+    for language in LocaleDataLoader().get_locales():
+        known = [entry for entry in language.info.values() if isinstance(entry, list)]
+        known += language.info.get("relative-type", {}).values()
+        for text in chain.from_iterable(known):
+            if isinstance(text, str):
+                for word in _words(text):
+                    vocabulary.setdefault(word, set()).add(language.shortname)
+    return vocabulary
+
+
+@lru_cache(maxsize=256)
+def _parser(languages: tuple[str, ...] | None) -> Any:
+    """Return the shared parser for some languages, or for all, built on first use.
+
+    Importing :mod:`dateparser` takes a while, so a server that never renders a
+    citation never does.
     """
     from dateparser.date import DateDataParser
 
-    return DateDataParser(settings=_SETTINGS)
+    return DateDataParser(languages=languages and list(languages), settings=_SETTINGS)
+
+
+def _read(value: str) -> Any:
+    """Return what :mod:`dateparser` reads in a text, asking few of its languages.
+
+    Left to itself, it tries all 205 on a text that none can read, such as
+    ``Spring 2019``, and prepares each of them on first use, which takes seconds.
+    English goes first there as well. After it, only a language that knows a
+    word of the text is asked. Number words do not count, so ``UN 2004`` is not
+    January 2004 in French.
+    """
+    parsed = _parser(("en",)).get_date_data(value)
+    if parsed["date_obj"] is not None:
+        return parsed
+    words = _words(value)
+    if not words:
+        return _parser(None).get_date_data(value)
+    vocabulary = _vocabulary()
+    languages = set().union(*(vocabulary.get(word, ()) for word in words)) - {"en"}
+    return _parser(tuple(sorted(languages))).get_date_data(value) if languages else parsed
 
 
 @lru_cache(maxsize=4096)
@@ -116,10 +173,11 @@ def date_parts(raw: str) -> tuple[int, ...] | None:
             known.append(int(part))
         return tuple(known)
 
-    if len(value) > _LONGEST:
+    # Without a digit there is no year, and nothing is read without one.
+    if len(value) > _LONGEST or not _DIGIT.search(value):
         return None
     try:
-        parsed = _parser().get_date_data(value)
+        parsed = _read(value)
     except ValueError, TypeError, RecursionError, OverflowError:
         # dateparser raises on some malformed input rather than reporting it as
         # unparseable, and a bad date in one field must not fail the request.
