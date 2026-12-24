@@ -6,20 +6,16 @@ same two steps happen in process: :mod:`citeprocx` produces the entries, and
 :mod:`altero.cite.layout` adds the markup the reference implementation puts
 around them.
 
-Rendering runs on a worker thread, which leaves the event loop to other
-requests. :func:`render_entries` and :func:`render_bibliography` are the way in;
-the functions they wrap are for the worker and for tests.
-
-What comes out is decided entirely by the CSL JSON and the three options, so
-it is remembered by exactly those: an item rendered again unchanged is not
-rendered again, and an item that changed is different JSON.
+A page of a hundred items takes some 30 ms, so :func:`render_entries` and
+:func:`render_bibliography` do it on a thread and leave the event loop to other
+requests. Any number can run at once: compiled styles and locales never change,
+and each call has a document of its own.
 """
 
 import asyncio
 import html
 import re
 from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from typing import Any
 
@@ -90,54 +86,93 @@ def _citable(item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _document(style: Style, items: list[dict[str, Any]], locale: str) -> Document:
-    """Return a document that cites each of ``items`` once, in their order.
+def _document(style: Style, locale: str) -> Document:
+    """Return an empty document, in English where there is no such locale."""
+    return Document(style, locales=citeprocx_locales.for_style(style, locale), lang=locale)
+
+
+def _update(document: Document, items: list[dict[str, Any]]) -> None:
+    """Put ``items`` into a document and render what they change.
 
     citeprocx escapes the text of a field, keeping the few tags citeproc-js
-    reads as formatting, and renders in English where it has no such locale.
+    reads as formatting.
 
     Raises:
         RequestTooLargeError: An item takes more text than citeprocx writes,
             a megabyte for one entry. A style that prints every one of a few
             thousand authors gets there.
     """
-    locales = citeprocx_locales.for_style(style, locale)
-    document = Document(style, locales=locales, lang=locale)
     document.add_references(json.dumps([_citable(item) for item in items]))
-    for item in items:
-        document.append(item["id"])
+    if not document:
+        for item in items:
+            document.append(item["id"])
     try:
         document.update()
     except CiteprocError as error:
         if error.kind != "limit":
             raise
         raise RequestTooLargeError(f"Cannot cite so much text: {error}") from error
-    return document
+
+
+def _bibliography(document: Document, style: Style, layout: Layout) -> str:
+    """Return a document's bibliography.
+
+    A style that defines none -- some numeric styles do not -- falls back to an
+    ordered list of citations, which is what upstream does when the citation
+    server returns nothing.
+    """
+    if style.has_bibliography:
+        return layout.wrap([entry.text for entry in document.bibliography])
+    return "<ol>\n\t<li>" + "</li>\n\t<li>".join(document) + "</li>\n</ol>"
 
 
 def bibliography(
-    items: list[dict[str, Any]],
+    items: Sequence[dict[str, Any]],
     *,
     style: str = DEFAULT_STYLE,
     locale: str = DEFAULT_LOCALE,
     linkwrap: bool = False,
 ) -> str:
-    """Return ``items`` as an HTML bibliography.
-
-    A style that defines no bibliography -- some numeric styles do not -- falls
-    back to an ordered list of citations, which is what upstream does when the
-    citation server returns nothing.
-    """
+    """Return ``items`` as one HTML bibliography."""
     if not items:
         return ""
-
     compiled, layout = _style(style_path(style))
-    with _document(compiled, items, locale) as document:
-        if compiled.has_bibliography:
-            markup = layout.wrap([entry.text for entry in document.bibliography])
-        else:
-            markup = "<ol>\n\t<li>" + "</li>\n\t<li>".join(document) + "</li>\n</ol>"
+    with _document(compiled, locale) as document:
+        _update(document, list(items))
+        markup = _bibliography(document, compiled, layout)
     return _linkwrap(markup) if linkwrap else markup
+
+
+def entries(
+    items: Sequence[dict[str, Any]],
+    *,
+    bib: bool = True,
+    cite: bool = True,
+    style: str = DEFAULT_STYLE,
+    locale: str = DEFAULT_LOCALE,
+    linkwrap: bool = False,
+) -> list[tuple[str | None, str | None]]:
+    """Return each item's own bibliography entry and in-text citation, in order.
+
+    ``None`` stands for whichever of the two was not asked for. The citation is
+    in the span upstream wraps it in.
+    """
+    compiled, layout = _style(style_path(style))
+    wrap = _linkwrap if linkwrap else str
+    rendered: list[tuple[str | None, str | None]] = []
+    # One document for all of them, because opening it takes longer than to
+    # render an item. With the same id, each item replaces the one before, so
+    # none is told apart from another as in a common bibliography.
+    with _document(compiled, locale) as document:
+        for item in items:
+            _update(document, [{**item, "id": "item"}])
+            rendered.append(
+                (
+                    wrap(_bibliography(document, compiled, layout)) if bib else None,
+                    wrap(f"<span>{document[0]}</span>") if cite else None,
+                )
+            )
+    return rendered
 
 
 def citation(
@@ -147,45 +182,9 @@ def citation(
     locale: str = DEFAULT_LOCALE,
     linkwrap: bool = False,
 ) -> str:
-    """Return one item's in-text citation, in the span upstream wraps it in."""
-    compiled, _ = _style(style_path(style))
-    with _document(compiled, [item], locale) as document:
-        markup = f"<span>{document[0]}</span>"
-    return _linkwrap(markup) if linkwrap else markup
-
-
-#: The one thread every render runs on. See the module docstring.
-_RENDERER = ThreadPoolExecutor(max_workers=1, thread_name_prefix="altero-cite")
-
-#: How many rendered entries are remembered. An entry is a few hundred bytes.
-CACHE_SIZE = 4096
-
-
-@lru_cache(maxsize=CACHE_SIZE)
-def _bibliography_of(payload: str, style: str, locale: str, linkwrap: bool) -> str:
-    return bibliography(json.loads(payload), style=style, locale=locale, linkwrap=linkwrap)
-
-
-@lru_cache(maxsize=CACHE_SIZE)
-def _citation_of(payload: str, style: str, locale: str, linkwrap: bool) -> str:
-    return citation(json.loads(payload), style=style, locale=locale, linkwrap=linkwrap)
-
-
-def _key(value: Any) -> str:
-    """The JSON a render is remembered by: the same item always reads the same."""
-    return json.dumps(value, sort_keys=True, ensure_ascii=False)
-
-
-def _entries(
-    payloads: list[str], bib: bool, cite: bool, style: str, locale: str, linkwrap: bool
-) -> list[tuple[str | None, str | None]]:
-    return [
-        (
-            _bibliography_of(f"[{payload}]", style, locale, linkwrap) if bib else None,
-            _citation_of(payload, style, locale, linkwrap) if cite else None,
-        )
-        for payload in payloads
-    ]
+    """Return one item's in-text citation."""
+    ((_, markup),) = entries([item], bib=False, style=style, locale=locale, linkwrap=linkwrap)
+    return markup or ""
 
 
 async def render_entries(
@@ -197,16 +196,9 @@ async def render_entries(
     locale: str = DEFAULT_LOCALE,
     linkwrap: bool = False,
 ) -> list[tuple[str | None, str | None]]:
-    """Return each item's own bibliography entry and in-text citation, in order.
-
-    ``None`` stands for whichever of the two was not asked for. One trip to the
-    renderer for the lot, so a page of them waits behind no other request's
-    renders but its own.
-    """
-    payloads = [_key(item) for item in items]
-    loop = asyncio.get_running_loop()
-    return await loop.run_in_executor(
-        _RENDERER, _entries, payloads, bib, cite, style, locale, linkwrap
+    """Return what :func:`entries` does, without holding up the event loop."""
+    return await asyncio.to_thread(
+        entries, items, bib=bib, cite=cite, style=style, locale=locale, linkwrap=linkwrap
     )
 
 
@@ -217,8 +209,7 @@ async def render_bibliography(
     locale: str = DEFAULT_LOCALE,
     linkwrap: bool = False,
 ) -> str:
-    """Return ``items`` as one HTML bibliography, as :func:`bibliography` does."""
-    loop = asyncio.get_running_loop()
-    return await loop.run_in_executor(
-        _RENDERER, _bibliography_of, _key(list(items)), style, locale, linkwrap
+    """Return what :func:`bibliography` does, without holding up the event loop."""
+    return await asyncio.to_thread(
+        bibliography, items, style=style, locale=locale, linkwrap=linkwrap
     )

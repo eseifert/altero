@@ -2,6 +2,7 @@
 
 import asyncio
 import re
+import threading
 import time
 from typing import Any
 
@@ -11,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.cite import bibliography, bibtex, citation, csl_date, csl_item, ris, style_path
 from altero.cite.layout import Layout
+from altero.cite.render import entries
 from altero.errors import RequestTooLargeError
 from altero.models import Item, Library, LibraryType
 from altero.services.auth import get_library
@@ -1327,60 +1329,55 @@ class TestExportFormats:
         assert response.status_code == 400
 
 
-class TestTheRenderer:
-    """Rendering is slow, so it happens once per item and off the event loop."""
+class TestAPageOfEntries:
+    """A page is rendered in one go, and off the event loop."""
 
-    @pytest.fixture
-    def renders(self, monkeypatch: pytest.MonkeyPatch) -> list[str]:
-        """Record the thread each render ran on, with nothing remembered yet."""
-        import threading
+    def _csl(self, key: str, **variables: Any) -> dict[str, Any]:
+        return {
+            "id": f"1/{key}",
+            "type": "article-journal",
+            "title": "A study of things",
+            "author": [{"family": "Doe", "given": "Jane"}],
+            "issued": {"date-parts": [[2019]]},
+            **variables,
+        }
 
-        from altero.cite import render
+    @pytest.mark.parametrize("style", ["apa", "ieee", "bluebook-inline"])
+    def test_an_entry_does_not_depend_on_the_others(self, style: str) -> None:
+        """Each stands beside its own item: no 2019a and 2019b, no [2], and
+        nothing of the item before it."""
+        items = [
+            self._csl("AAAA2345", DOI="10.1000/xyz", note="original-date: 1890"),
+            self._csl("BBBB2345"),
+            self._csl("CCCC2345", author=[{"family": "Doe", "given": "John"}]),
+            self._csl("DDDD2345", title=""),
+        ]
 
-        render._bibliography_of.cache_clear()
-        render._citation_of.cache_clear()
-        seen: list[str] = []
-        original = render._document
+        together = entries(items, style=style, linkwrap=True)
 
-        def counted(*args: Any, **kwargs: Any) -> Any:
-            seen.append(threading.current_thread().name)
-            return original(*args, **kwargs)
+        assert together == [entries([item], style=style, linkwrap=True)[0] for item in items]
 
-        monkeypatch.setattr(render, "_document", counted)
-        return seen
+    def test_only_what_was_asked_for_is_returned(self) -> None:
+        ((bib, cite),) = entries([self._csl("AAAA2345")], bib=False, style="apa")
 
-    async def test_the_same_item_is_not_rendered_twice(
-        self, client: httpx2.AsyncClient, article: Item, renders: list[str]
-    ) -> None:
-        for _ in range(2):
-            response = await client.get(
-                "/users/1/items?include=bib,citation&itemKey=AAAA2345", headers=AUTH
-            )
-            assert "Doe" in response.json()[0]["bib"]
-
-        assert len(renders) == 2  # a bibliography entry and a citation, once each
-
-    async def test_a_changed_item_is_rendered_again(
-        self,
-        client: httpx2.AsyncClient,
-        session: AsyncSession,
-        article: Item,
-        renders: list[str],
-    ) -> None:
-        await client.get("/users/1/items/AAAA2345?format=bib", headers=AUTH)
-        stored = (await client.get("/users/1/items/AAAA2345", headers=AUTH)).json()["data"]
-        await client.post(
-            "/users/1/items", headers=AUTH, json=[{**stored, "title": "A study of other things"}]
-        )
-
-        response = await client.get("/users/1/items/AAAA2345?format=bib", headers=AUTH)
-
-        assert "Other Things" in response.text
-        assert len(renders) == 2
+        assert bib is None
+        assert cite == "<span>(Doe, 2019)</span>"
 
     async def test_rendering_leaves_the_event_loop_free(
-        self, client: httpx2.AsyncClient, article: Item, renders: list[str]
+        self, client: httpx2.AsyncClient, article: Item, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        await client.get("/users/1/items/AAAA2345?format=bib", headers=AUTH)
+        from altero.cite import render
 
-        assert renders == ["altero-cite_0"]
+        threads: list[threading.Thread] = []
+        original = render._update
+
+        def recorded(*args: Any) -> None:
+            threads.append(threading.current_thread())
+            original(*args)
+
+        monkeypatch.setattr(render, "_update", recorded)
+        await client.get("/users/1/items/AAAA2345?format=bib", headers=AUTH)
+        await client.get("/users/1/items?include=bib", headers=AUTH)
+
+        assert len(threads) == 2
+        assert threading.main_thread() not in threads
