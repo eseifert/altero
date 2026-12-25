@@ -7,6 +7,7 @@ from typing import Any
 
 import httpx2
 import pytest
+from fastapi import FastAPI
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -337,3 +338,54 @@ async def test_pdfs_are_read_before_the_library_is_locked(
     assert response.status_code == 200, response.text
     assert "pdf" in events
     assert events.index("lock") > max(i for i, event in enumerate(events) if event == "pdf")
+
+
+async def test_no_file_is_read_for_a_merge_that_cannot_happen(
+    client: httpx2.AsyncClient,
+    session: AsyncSession,
+    case: MergeCase,
+    settings: Settings,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Read before the version was looked at, they cost as much as a merge and
+    could be read again and again."""
+    for parent in (case.master, case.other):
+        await attachment(session, case.library, parent, settings.storage_path)
+    read: list[Any] = []
+
+    async def inspecting(*args: Any, **kwargs: Any) -> pdfmerge.PDFInfo:
+        read.append(args)
+        return pdfmerge.PDFInfo()
+
+    monkeypatch.setattr(pdfmerge, "inspect_pdf", inspecting)
+
+    response = await client.post(case.url, headers=headers(client, "11"), json=case.body())
+
+    assert response.status_code == 412
+    assert not read
+
+
+async def test_no_connection_is_held_while_files_are_read(
+    app: FastAPI,
+    client: httpx2.AsyncClient,
+    session: AsyncSession,
+    case: MergeCase,
+    settings: Settings,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    for parent in (case.master, case.other):
+        await attachment(session, case.library, parent, settings.storage_path)
+    await session.commit()
+    held: list[int] = []
+
+    async def inspecting(*args: Any, **kwargs: Any) -> pdfmerge.PDFInfo:
+        held.append(app.state.database.engine.pool.checkedout())
+        return pdfmerge.PDFInfo()
+
+    monkeypatch.setattr(pdfmerge, "inspect_pdf", inspecting)
+
+    response = await client.post(case.url, headers=headers(client), json=case.body())
+
+    assert response.status_code == 200, response.text
+    assert held
+    assert set(held) == {0}

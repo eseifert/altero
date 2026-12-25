@@ -132,6 +132,9 @@ async def read_files_ahead(
     loads must not be what the merge reads once the library is locked. Whether
     the merge is allowed is asked there, under the lock, and an item that
     changed in between only means a file read again.
+
+    Ends the session's transaction before reading: a PDF takes up to half a
+    minute, and a connection held meanwhile is one nobody else can have.
     """
     targets = list(
         await session.scalars(select(Item).where(Item.library_id == library.id, Item.key.in_(keys)))
@@ -141,6 +144,7 @@ async def read_files_ahead(
             select(Item).where(Item.parent_id.in_([item.id for item in targets])).order_by(Item.id)
         )
     )
+    await session.commit()
     return await mergeattachments.warm(children, storage_root, locale=locale)
 
 

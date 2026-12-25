@@ -358,6 +358,10 @@ def _retyped(item: Item, item_type: str, discard: list[str]) -> dict[str, Any]:
     return patch
 
 
+#: The answer to a merge of items that are no longer what the person looked at.
+MERGE_CONFLICT = "The library has changed; review the items before merging"
+
+
 class RelatedItems(BaseModel):
     """The items to relate to the one in the path."""
 
@@ -1337,6 +1341,11 @@ async def merge_items(
     expected = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
     if expected is None:
         raise PreconditionRequiredError("If-Unmodified-Since-Version not provided")
+    if library.version != expected:
+        # Asked again under the lock. Asked here as well so that files are read
+        # only for a merge that can happen, and so that the ones read are those
+        # of the very version merged: any other would be parsed under the lock.
+        raise PreconditionFailedError(MERGE_CONFLICT)
     language = locales.normalise_language(locale or user.language) or locales.DEFAULT_LANGUAGE
 
     # Every PDF parsed and file hashed before the lock, which on SQLite holds
@@ -1355,7 +1364,7 @@ async def merge_items(
 
     library = await writes.lock_library(session, library)
     if library.version != expected:
-        raise PreconditionFailedError("The library has changed; review the items before merging")
+        raise PreconditionFailedError(MERGE_CONFLICT)
     master, *others = await items_service.get_items(
         session, library, [body.master, *body.others], permit=access
     )

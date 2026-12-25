@@ -4,6 +4,7 @@ The PDFs are deliberately tiny and generated locally, with actual content
 streams and annotation dictionaries, rather than mocked parser results.
 """
 
+import asyncio
 from io import BytesIO
 from pathlib import Path
 
@@ -143,6 +144,24 @@ async def test_worker_timeout_keeps_the_file(
     info = await pdfmerge.inspect_pdf(path)
     assert info.has_annotations is True
     assert info.text_hash is None
+
+
+async def test_only_a_few_are_read_at_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Each takes a core and up to 768 MiB, and anybody may merge at any time."""
+    running = most = 0
+
+    async def reading(path: Path, locale: str, *, text: bool) -> pdfmerge.PDFInfo:
+        nonlocal running, most
+        running += 1
+        most = max(most, running)
+        await asyncio.sleep(0.01)
+        running -= 1
+        return pdfmerge.PDFInfo()
+
+    monkeypatch.setattr(pdfmerge, "_inspect_in_worker", reading)
+    await asyncio.gather(*(pdfmerge.inspect_pdf(tmp_path / "paper.pdf") for _ in range(10)))
+
+    assert most == pdfmerge.MAX_WORKERS
 
 
 def test_too_little_unique_text_has_no_fingerprint() -> None:

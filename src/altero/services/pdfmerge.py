@@ -12,6 +12,7 @@ document consuming server resources after its request had ended.
 """
 
 import asyncio
+import functools
 import hashlib
 import logging
 import sys
@@ -27,6 +28,9 @@ from pypdf import PdfReader
 
 logger = logging.getLogger(__name__)
 WORKER_TIMEOUT = 30
+#: How many PDFs are parsed at once, for all merges together: each takes a core
+#: and up to 768 MiB for as long as :data:`WORKER_TIMEOUT` allows.
+MAX_WORKERS = 2
 MAX_TEXT_FILE_SIZE = 500_000_000
 #: Largest plain-text attachment whose text is compared when merging. Unlike a
 #: PDF, which is parsed in a worker held to 768 MiB, its text is read whole in
@@ -117,6 +121,12 @@ def _inspect(path: Path, locale: str, *, text: bool) -> PDFInfo:
         return PDFInfo(hash_text("\n".join(pages_text), locale) if extract else None, annotated)
 
 
+@functools.lru_cache(maxsize=1)
+def _slots(loop: asyncio.AbstractEventLoop) -> asyncio.Semaphore:
+    """The workers that may run at once. One event loop's, as tests run many."""
+    return asyncio.Semaphore(MAX_WORKERS)
+
+
 async def inspect_pdf(path: Path, locale: str = "en-US", *, text: bool = True) -> PDFInfo:
     """Read a PDF in a disposable worker, assuming possible markup on failure.
 
@@ -124,6 +134,11 @@ async def inspect_pdf(path: Path, locale: str = "en-US", *, text: bool = True) -
     matched. The worker never reads a path supplied by an HTTP client: the
     merge service resolves the attachment's registered file in the store.
     """
+    async with _slots(asyncio.get_running_loop()):
+        return await _inspect_in_worker(path, locale, text=text)
+
+
+async def _inspect_in_worker(path: Path, locale: str, *, text: bool) -> PDFInfo:
     try:
         process = await asyncio.create_subprocess_exec(
             sys.executable,
