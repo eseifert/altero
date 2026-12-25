@@ -32,7 +32,7 @@ import { useCarry } from '@/dragging'
 import { useFileDrop } from '@/filedrop'
 import { useRowTransitions } from '@/rowtransitions'
 import { exportable } from '@/exportformats'
-import { COMPACT, NARROW, useDrawer, useMedia } from '@/layout'
+import { COMPACT, NARROW, useBackCloses, useDrawer, useMedia } from '@/layout'
 import { fieldLabel, loadLabels, titleField } from '@/items/labels'
 import { getItemTitle } from '@/items/titles'
 import { colorIndex, compareTags } from '@/items/tags'
@@ -1640,6 +1640,17 @@ watch(reading, async (now) => {
       ?.focus({ preventScroll: true })
   }
 })
+
+useBackCloses(
+  computed(() => reading.value || drawer.modal.value),
+  () => (drawer.modal.value ? drawer.hide() : closePane()),
+)
+
+/** Close whichever pane is open, the way its own button does. */
+function closePane(): unknown {
+  const merging = library.scope === 'duplicates' && !duplicateInspection.value && duplicateReviewKeys.value.length > 1
+  return merging ? closeMergeReview() : closeItemDetail()
+}
 
 function sortIndicator(field: string): string {
   if (library.sort !== field) return ''

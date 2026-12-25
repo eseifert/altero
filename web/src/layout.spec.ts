@@ -1,8 +1,8 @@
 import { mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { defineComponent, h, useTemplateRef } from 'vue'
+import { defineComponent, h, nextTick, ref, useTemplateRef } from 'vue'
 
-import { isolate, useDrawer, type Drawer } from './layout'
+import { isolate, useBackCloses, useDrawer, type Drawer } from './layout'
 
 let page: HTMLElement
 beforeEach(() => {
@@ -69,5 +69,38 @@ describe('useDrawer', () => {
     expect([made.open.value, made.modal.value]).toEqual([true, false])
     expect(inert('#opener')).toBe(false)
     expect(document.activeElement!.id).toBe('opener')
+  })
+})
+
+describe('useBackCloses', () => {
+  const settled = () => new Promise((done) => setTimeout(done, 20))
+  const pane = () => Boolean((history.state as { pane?: boolean } | null)?.pane)
+
+  it('closes the pane on Back, and takes its entry out when closed otherwise', async () => {
+    const open = ref(false)
+    let closed = 0
+    const wrapper = mount(defineComponent({
+      setup() {
+        useBackCloses(open, () => {
+          closed += 1
+          open.value = false
+        })
+        return () => null
+      },
+    }))
+    open.value = true
+    await nextTick()
+    expect(pane()).toBe(true)
+    history.back()
+    await settled()
+    expect([closed, open.value, pane()]).toEqual([1, false, false])
+
+    open.value = true
+    await nextTick()
+    expect(pane()).toBe(true)
+    open.value = false
+    await settled()
+    expect([closed, pane()]).toEqual([1, false])
+    wrapper.unmount()
   })
 })
