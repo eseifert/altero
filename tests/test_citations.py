@@ -187,6 +187,8 @@ class TestDates:
             ("April 2019", {"en"}),
             ("Spring 2019", {"en"}),
             ("15. März 2020", {"en", "de"}),
+            ("13/14/2019 99", {"en"}),
+            ("1/2/3/4/5/6/7/8", {"en"}),
         ],
     )
     def test_only_languages_that_may_read_a_date_are_asked(

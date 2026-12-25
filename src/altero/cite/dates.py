@@ -120,15 +120,15 @@ def _vocabulary() -> dict[str, set[str]]:
 
 
 @lru_cache(maxsize=256)
-def _parser(languages: tuple[str, ...] | None) -> Any:
-    """Return the shared parser for some languages, or for all, built on first use.
+def _parser(languages: tuple[str, ...]) -> Any:
+    """Return the shared parser for some languages, built on first use.
 
     Importing :mod:`dateparser` takes a while, so a server that never renders a
     citation never does.
     """
     from dateparser.date import DateDataParser
 
-    return DateDataParser(languages=languages and list(languages), settings=_SETTINGS)
+    return DateDataParser(languages=list(languages), settings=_SETTINGS)
 
 
 def _read(value: str) -> Any:
@@ -138,14 +138,13 @@ def _read(value: str) -> Any:
     ``Spring 2019``, and prepares each of them on first use, which takes seconds.
     English goes first there as well. After it, only a language that knows a
     word of the text is asked. Number words do not count, so ``UN 2004`` is not
-    January 2004 in French.
+    January 2004 in French. A text of nothing but numbers, in whichever digits,
+    is read in English or not at all: no other language knows more about it.
     """
     parsed = _parser(("en",)).get_date_data(value)
-    if parsed["date_obj"] is not None:
-        return parsed
     words = _words(value)
-    if not words:
-        return _parser(None).get_date_data(value)
+    if parsed["date_obj"] is not None or not words:
+        return parsed
     vocabulary = _vocabulary()
     languages = set().union(*(vocabulary.get(word, ()) for word in words)) - {"en"}
     return _parser(tuple(sorted(languages))).get_date_data(value) if languages else parsed
