@@ -2128,7 +2128,7 @@ function sortLabel(column: { field: string; label: string }): string {
         promises cell-by-cell navigation that nothing here implements, and the
         header cells are sort controls rather than headers.
       -->
-      <div v-else class="library__table">
+      <div class="library__table">
         <div class="library__line table-head">
           <!-- One box for the whole page, and only while Select is on: a column
                of checkboxes over a list nobody is picking from is a column of
@@ -2282,7 +2282,8 @@ function sortLabel(column: { field: string; label: string }): string {
       </div>
 
       <footer class="library__footer">
-        <span>{{ t('{count} item | {count} items', library.total) }}</span>
+        <!-- An empty list has said so already. -->
+        <span v-if="library.total">{{ t('{count} item | {count} items', library.total) }}</span>
         <AppButton
           v-if="library.hasMore"
           class="library__more"
