@@ -1542,6 +1542,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#one-component-per-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        One component per task
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tables" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1579,6 +1590,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Rows
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#three-widths" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Three widths
       </span>
     </span>
   </a>
@@ -1828,6 +1850,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#one-component-per-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        One component per task
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#tables" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -1865,6 +1898,17 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         Rows
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#three-widths" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Three widths
       </span>
     </span>
   </a>
@@ -2044,7 +2088,80 @@ spacing, rounding and fill.</p>
 </tr>
 </tbody>
 </table>
-<p>Buttons within cards fit their labels rather than stretching across the card.</p>
+<p>Buttons within cards fit their labels rather than stretching across the card.
+Put them in <code>.card__actions</code>, the main action first and Cancel after it. Use
+<code>.facts</code> for a list of names and values.</p>
+<h2 id="one-component-per-task">One component per task<a class="headerlink" href="#one-component-per-task" title="Permanent link">&para;</a></h2>
+<p>The same kind of action uses the same component and the same words everywhere.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A button with words</td>
+<td><code>AppButton</code>; <code>size="small"</code> in rows, <code>danger</code> for what takes something away</td>
+</tr>
+<tr>
+<td>A menu</td>
+<td><code>AppMenu</code></td>
+</tr>
+<tr>
+<td>Asking before something that cannot be undone</td>
+<td><code>ConfirmBox</code>, in the place it is about</td>
+</tr>
+<tr>
+<td>A text field; a select or checkbox</td>
+<td><code>AppTextField</code>; <code>.control</code> and <code>.check</code> from <code>controls.css</code></td>
+</tr>
+<tr>
+<td>A screen's heading, note and messages</td>
+<td><code>page.css</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Word</th>
+<th>For</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Close</td>
+<td>Leaving a pane or dialog that only shows something</td>
+</tr>
+<tr>
+<td>Cancel</td>
+<td>Leaving without doing what was offered</td>
+</tr>
+<tr>
+<td>Done</td>
+<td>Leaving what has taken effect already, such as sharing links</td>
+</tr>
+<tr>
+<td>Back</td>
+<td>Returning to what the screen or pane was opened from</td>
+</tr>
+<tr>
+<td>Create, Save</td>
+<td>Finishing a form for something new or changed</td>
+</tr>
+<tr>
+<td>Revoke</td>
+<td>Ending a key, link, session or invitation</td>
+</tr>
+<tr>
+<td>Reload</td>
+<td>Fetching the current state again</td>
+</tr>
+</tbody>
+</table>
+<p>A dialog's title names the thing, so its button needs only the verb.</p>
 <h2 id="tables">Tables<a class="headerlink" href="#tables" title="Permanent link">&para;</a></h2>
 <p>Use a filled <code>.table-head</code> above rows on the page surface. <code>.table-rows</code>
 provides internal and closing hairlines. Put the divider on the line wrapper,
@@ -2054,7 +2171,10 @@ leading edge. Selection must remain stronger than hover and recognizable
 without color alone.</p>
 <h2 id="icon-buttons-and-toolbars">Icon buttons and toolbars<a class="headerlink" href="#icon-buttons-and-toolbars" title="Permanent link">&para;</a></h2>
 <p>Group related icon actions in <code>.toolbar</code>, with plain <code>.icon-button</code> controls.
-A close button for the surrounding pane stays outside its content toolbar.</p>
+A close button for the surrounding pane stays outside its content toolbar, at
+the end of the heading; Back stands before it.</p>
+<p>Actions of a row may wait for hover or focus where there is a pointer. Without
+one, put them in an <code>AppMenu</code> that is always visible.</p>
 <p>Use <code>--on</code> for an active toggle and <code>--danger</code> for destructive actions.
 Every icon-only control needs <code>aria-label</code> and <code>title</code>. Decorative icons beside
 text use <code>aria-hidden</code>.</p>
@@ -2071,6 +2191,36 @@ settings and administration panels. Hover uses the shared translucent state
 layer; current rows use the selection fill.</p>
 <p>Collection and tag counts use <code>count-badge</code>, with tabular digits and a neutral
 fill distinct from selection.</p>
+<h2 id="three-widths">Three widths<a class="headerlink" href="#three-widths" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Width</th>
+<th>Library</th>
+<th>Settings and administration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Above 60rem</td>
+<td>Tree, list and details side by side</td>
+<td>Sections beside their panel</td>
+</tr>
+<tr>
+<td>40 to 60rem</td>
+<td>Tree in a drawer</td>
+<td>Sections in a row above it, from 48rem down</td>
+</tr>
+<tr>
+<td>Below 40rem</td>
+<td>One pane at a time</td>
+<td>As above</td>
+</tr>
+</tbody>
+</table>
+<p>Nothing scrolls sideways but a row of sections or a wide table within its own
+box. Leave out empty fields and repeated headings before making text smaller.
+See <a href="../web/implementation/#narrow-screens">narrow screens</a>.</p>
 <h2 id="spacing-and-shape">Spacing and shape<a class="headerlink" href="#spacing-and-shape" title="Permanent link">&para;</a></h2>
 <p>Use <code>--md-spacing-1</code> through <code>-7</code>: 4, 8, 12, 16, 24, 32 and 48 pixels.
 Card gaps use <code>-3</code>, space between cards uses <code>-4</code>, and card padding and page

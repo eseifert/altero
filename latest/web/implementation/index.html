@@ -1577,6 +1577,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#narrow-screens" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Narrow screens
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1814,6 +1831,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Design">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#narrow-screens" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Narrow screens
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1958,7 +1992,9 @@ Theme selection follows the operating system unless the user overrides it.
 Style guards check surface use, contrast, fonts and logical CSS properties.</p>
 <p>Fonts are self-hosted IBM Plex Sans, with Japanese, Arabic and Hebrew faces.
 Use the supplied stylesheets and <code>font-display: swap</code>; script-specific sheets
-load on demand. Keep package installation scripts disabled to avoid telemetry.
+load on demand. The build takes <code>local()</code> out of the Japanese faces: looking for
+248 of them among the installed fonts delays every page load. Keep package
+installation scripts disabled to avoid telemetry.
 No font request should reach a third party.</p>
 <p>Use logical start/end properties for right-to-left layout. Mixed-language
 content determines its own direction. Verify mouse, touch and splitter-key
@@ -1966,17 +2002,17 @@ behavior in both directions.</p>
 <p>Popup command menus keep their items outside the sequential tab order. Arrow
 keys move inside; Tab and Shift+Tab close the menu and continue from its trigger.
 Escape restores the trigger, while moving focus outside dismisses the menu
-without taking focus back. The theme trigger also opens with Up/Down arrows.</p>
-<p>The theme menu focuses its opening target immediately after showing the popover;
+without taking focus back. The trigger also opens with Up/Down arrows.</p>
+<p><code>AppMenu.vue</code> is the one menu: a button and a list of actions, links, radios and
+checks. It focuses its opening target immediately after showing the popover;
 the queued toggle event must not reset subsequent keyboard navigation.
-The theme menu uses an auto popover in the top layer when popovers with a
-source, CSS anchors, logical placement and flip fallbacks are all supported.
-Its source associates it with its trigger without inline styles or shared anchor
-names. Native dismissal updates the interface state; keyboard opening enters the
-menu while pointer opening keeps focus on its trigger. If a required feature is
-missing, the same menu uses its existing absolute positioning and outside-click
-handling. No polyfill or browser-target change is required. Keep virtual-caret editor menus
-on their existing positioning path.</p>
+It is an auto popover in the top layer where <code>showPopover</code> accepts a source,
+which keeps the trigger inside the popover's light dismissal. Elsewhere the same
+list is fixed to the window and handles outside presses itself. Both are placed
+from the trigger in script, below it or above it, whichever has room. Native
+dismissal updates the interface state; keyboard opening enters the menu while
+pointer opening keeps focus on its trigger. Keep virtual-caret editor menus on
+their existing positioning path.</p>
 <p>Collapsible sections use <code>interpolate-size: allow-keywords</code> when available,
 scoped to their active transition. Older browsers retain measured CSSOM heights.
 Both paths retire departing controls, release heights after completion or
@@ -1987,6 +2023,16 @@ The component owns rename drafts and errors; callers provide library filtering
 or item-only removal. Pending additions and removals project over current tags
 without mutating synced item versions. Queued writes rebase; a refused write
 removes only its own projection. Navigation discards unsent operations.</p>
+<h3 id="narrow-screens">Narrow screens<a class="headerlink" href="#narrow-screens" title="Permanent link">&para;</a></h3>
+<p><code>layout.ts</code> holds the two widths at which panes give way: below 60rem the tree
+is a drawer, and below 40rem an open item stands in the list's place. The
+stylesheets of <code>LibraryView.vue</code> repeat both widths; change them together.</p>
+<ul>
+<li>A drawer takes focus, makes the page behind it <code>inert</code>, keeps Tab inside for browsers without <code>inert</code>, and returns focus when it closes. While an item is carried, it opens at the screen's edge without doing so.</li>
+<li>The browser's Back closes a drawer or an open item through one extra history entry, removed when they close otherwise.</li>
+<li>Rows change to two lines by the width of the list, not the window, with a media query for browsers without container queries. Do not put <code>container-type</code> on an ancestor of a menu or dialog: it would become the containing block of fixed elements.</li>
+<li>Tools that fold away move to <strong>More</strong> with the same names. Keep creating an item and searching outside it.</li>
+</ul>
 <h2 id="durable-sign-in-budgets">Durable sign-in budgets<a class="headerlink" href="#durable-sign-in-budgets" title="Permanent link">&para;</a></h2>
 <p><code>services/loginlimits.py</code> reserves an account and address allowance in
 <code>login_attempts</code>. Reservations commit before verification so concurrent requests and worker restarts share a budget;
@@ -2072,7 +2118,7 @@ that every pair has the same identifier or item type.</p>
 instead of desktop field popups. Group selection, individual inspection and
 membership changes have ordinary click/tap controls; coarse pointers retain
 44-pixel targets. On a narrow screen, activating a group reveals its pane and
-closing it returns focus to the group.</p>
+going back returns focus to the group.</p>
 <p>The duplicates pane uses
 <code>POST /web/libraries/{id}/items/merge</code>, authenticated by the browser session
 and CSRF token. It accepts:</p>
