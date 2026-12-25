@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import postcss from 'postcss'
 import { describe, expect, it } from 'vitest'
 
-import config, { swapFontDisplay } from '../../vite.config'
+import config, { ownJapaneseFaces, swapFontDisplay } from '../../vite.config'
 
 const HERE = fileURLToPath(new URL('./', import.meta.url))
 const WEB = fileURLToPath(new URL('../../', import.meta.url))
@@ -119,5 +119,42 @@ describe('font-display', () => {
 
     expect(css).toContain('font-display: block')
     expect(css).not.toContain('swap')
+  })
+})
+
+describe('the Japanese faces', () => {
+  const PACKAGED = readFileSync(
+    `${WEB}node_modules/${readFileSync(`${HERE}fonts-jp.css`, 'utf8').match(/@import\s+'([^']+)'/)![1]}`,
+    'utf8',
+  )
+  const run = (css: string) => postcss([ownJapaneseFaces]).process(css, { from: undefined }).css
+
+  function declared(css: string, name: string): string[] {
+    const values: string[] = []
+    postcss.parse(css).walkDecls(name, (declaration) => void values.push(declaration.value))
+    return values
+  }
+
+  it('are not looked for among the fonts installed, and are otherwise as IBM made them', () => {
+    const css = run(PACKAGED)
+
+    // Not a test of nothing: this is what the package ships.
+    expect(PACKAGED).toContain('local(')
+    expect(css).not.toContain('local(')
+    expect(declared(css, 'src')).toHaveLength(declared(PACKAGED, 'src').length)
+    for (const source of declared(css, 'src')) expect(source).toMatch(/^url\([^)]+\) format\(['"]woff2['"]\)$/)
+    expect(declared(css, 'unicode-range')).toEqual(declared(PACKAGED, 'unicode-range'))
+  })
+
+  it('are the only ones, for the others are few', () => {
+    const latin = "@font-face { font-family: 'IBM Plex Sans'; src: local('IBM Plex Sans'), url(a.woff2); }"
+
+    expect(run(latin)).toBe(latin)
+  })
+
+  it('are changed by the build', () => {
+    const plugins = (config as { css?: { postcss?: { plugins?: unknown[] } } }).css?.postcss?.plugins
+
+    expect(plugins).toContain(ownJapaneseFaces)
   })
 })

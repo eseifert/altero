@@ -29,6 +29,30 @@ export const swapFontDisplay: PostcssPlugin = {
   },
 }
 
+/**
+ * Take `local()` out of the Japanese `@font-face` rules.
+ *
+ * Each of the 248 names the font twice as one that may be installed, and a
+ * browser looks for every one of them when the page is laid out, whatever its
+ * language. In Chromium on Linux that took over a second of each page load with
+ * a few thousand fonts installed, and a fifth of one with 22. The files
+ * are fetched by `unicode-range`, a hundredth at a time, so whoever has the
+ * font installed downloads only the few their text needs.
+ */
+export const ownJapaneseFaces: PostcssPlugin = {
+  postcssPlugin: 'altero-own-japanese-faces',
+  AtRule: {
+    'font-face': (rule: AtRule) => {
+      let japanese = false
+      rule.walkDecls('font-family', ({ value }) => void (japanese = value.includes('Plex Sans JP')))
+      if (!japanese) return
+      rule.walkDecls('src', (source) => {
+        source.value = source.value.replace(/local\([^)]*\)\s*,\s*/g, '')
+      })
+    },
+  },
+}
+
 /** What is worth compressing: text. Fonts and images are compressed already. */
 const COMPRESSIBLE = /\.(js|css|svg|json|txt)$/
 
@@ -111,7 +135,7 @@ export function serviceWorker(): VitePlugin {
 
 export default defineConfig({
   plugins: [vue(), serviceWorker(), precompress()],
-  css: { postcss: { plugins: [swapFontDisplay] } },
+  css: { postcss: { plugins: [swapFontDisplay, ownJapaneseFaces] } },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

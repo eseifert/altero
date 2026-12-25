@@ -70,7 +70,9 @@ Style guards check surface use, contrast, fonts and logical CSS properties.
 
 Fonts are self-hosted IBM Plex Sans, with Japanese, Arabic and Hebrew faces.
 Use the supplied stylesheets and `font-display: swap`; script-specific sheets
-load on demand. Keep package installation scripts disabled to avoid telemetry.
+load on demand. The build takes `local()` out of the Japanese faces: looking for
+248 of them among the installed fonts delays every page load. Keep package
+installation scripts disabled to avoid telemetry.
 No font request should reach a third party.
 
 Use logical start/end properties for right-to-left layout. Mixed-language
