@@ -9,6 +9,7 @@ import './styles/fonts.css'
 import './styles/tokens.css'
 import './styles/base.css'
 import './styles/controls.css'
+import './styles/page.css'
 import './styles/dialog.css'
 import './styles/motion.css'
 

@@ -64,30 +64,30 @@ onMounted(() => page(0))
 
 <template>
   <section class="card registrations">
-    <p>{{ t('Only verified requests appear here. Approval creates an account; the applicant then chooses a password.') }}</p>
+    <p class="card__note">{{ t('Only verified requests appear here. Approval creates an account; the applicant then chooses a password.') }}</p>
     <AppButton variant="text" :disabled="busy || loading" @click="page(after)">{{ t('Refresh') }}</AppButton>
-    <p v-if="loading" role="status">{{ t('Loading…') }}</p>
-    <p v-else-if="!rows.length">{{ t('No requests await approval.') }}</p>
-    <ul v-else class="registrations__list">
+    <p v-if="loading" class="card__note" role="status">{{ t('Loading…') }}</p>
+    <p v-else-if="!rows.length" class="card__note">{{ t('No requests await approval.') }}</p>
+    <ul v-else class="card__rows">
       <li v-for="row in rows" :key="row.id" class="registrations__row">
         <div>
           <strong dir="auto">{{ row.username }}</strong>
           <span v-if="row.displayName" dir="auto"> · {{ row.displayName }}</span>
-          <p dir="auto">{{ row.email }}</p>
-          <p>{{ t('Created {date}', { date: formatDate(row.created) }) }}</p>
-          <p>{{ t('Request expires: {date}', { date: formatDate(row.expires) }) }}</p>
+          <p class="card__note" dir="auto">{{ row.email }}</p>
+          <p class="card__note">{{ t('Created {date}', { date: formatDate(row.created) }) }}</p>
+          <p class="card__note">{{ t('Request expires: {date}', { date: formatDate(row.expires) }) }}</p>
         </div>
         <AppButton variant="outlined" size="small" :disabled="busy" @click="choose(row)">{{ t('Review') }}</AppButton>
         <form v-if="selected?.id === row.id" class="registrations__decision" @submit.prevent="decide('approve')">
           <ConfirmIdentity :key="proofRevision" v-model="password" v-model:ready="confirmed" />
-          <div class="registrations__actions">
+          <div class="card__actions">
             <AppButton type="submit" :disabled="!confirmed || busy" :loading="busy">{{ t('Approve') }}</AppButton>
             <AppButton type="button" variant="text" danger :disabled="busy" @click="decide('reject')">{{ t('Reject') }}</AppButton>
           </div>
         </form>
       </li>
     </ul>
-    <div class="registrations__actions">
+    <div class="card__actions">
       <AppButton v-if="after" variant="text" :disabled="busy || loading" @click="page(0)">{{ t('First page') }}</AppButton>
       <AppButton v-if="rows.length === 50" variant="text" :disabled="busy || loading" @click="page(rows[rows.length - 1]!.id)">{{ t('Next page') }}</AppButton>
     </div>
@@ -95,10 +95,22 @@ onMounted(() => page(0))
 </template>
 
 <style scoped>
-.registrations { display: grid; gap: var(--md-spacing-3); }
-.registrations__list { list-style: none; margin: 0; padding: 0; }
-.registrations__row { padding-block: var(--md-spacing-3); border-block-end: 1px solid var(--md-sys-color-outline-variant); overflow-wrap: anywhere; }
-.registrations__row p { margin-block: var(--md-spacing-1); }
-.registrations__decision { display: grid; gap: var(--md-spacing-3); }
-.registrations__actions { display: flex; flex-wrap: wrap; gap: var(--md-spacing-2); }
+@import '@/styles/surfaces.css';
+
+.registrations__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--md-spacing-2);
+  padding-block: var(--md-spacing-3);
+  overflow-wrap: anywhere;
+}
+
+.registrations__decision {
+  display: flex;
+  flex: 1 1 100%;
+  flex-direction: column;
+  gap: var(--md-spacing-3);
+}
 </style>

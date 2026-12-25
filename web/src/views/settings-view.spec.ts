@@ -146,12 +146,12 @@ describe('the settings panel', () => {
 
     await wrapper.findAll('.audience input[type="radio"]')[2].trigger('change')
     await settle(wrapper)
-    expect(wrapper.get('.section-panel__notice').text()).toBe('Saved.')
+    expect(wrapper.get('.message').text()).toBe('Saved.')
 
     await wrapper.findAll('.section-panel__section')[3].trigger('click')
     await settle(wrapper)
 
-    expect(wrapper.find('.section-panel__notice').exists()).toBe(false)
+    expect(wrapper.find('.message').exists()).toBe(false)
   })
 })
 
@@ -516,7 +516,7 @@ describe('confirmation after changing language', () => {
 
     await wrapper.get('select').setValue(chosen)
     await wrapper.get('.card button').trigger('click')
-    await vi.waitFor(() => expect(wrapper.get('.section-panel__notice').text()).toBe(`fixture ${target}`))
+    await vi.waitFor(() => expect(wrapper.get('.message').text()).toBe(`fixture ${target}`))
     expect(document.documentElement.dir).toBe(direction)
   })
 
@@ -538,14 +538,14 @@ describe('confirmation after changing language', () => {
     try {
       await wrapper.get('.card button').trigger('click')
       await settle(wrapper)
-      expect(wrapper.find('.section-panel__notice').exists()).toBe(false)
+      expect(wrapper.find('.message').exists()).toBe(false)
       expect(wrapper.get('.card button').attributes('disabled')).toBeDefined()
       expect(document.documentElement.lang).toBe('en-US')
     } finally {
       release()
       await settle(wrapper)
     }
-    await vi.waitFor(() => expect(wrapper.get('.section-panel__notice').text()).toBe('fixture ar'))
+    await vi.waitFor(() => expect(wrapper.get('.message').text()).toBe('fixture ar'))
   })
 })
 

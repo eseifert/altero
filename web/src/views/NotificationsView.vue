@@ -30,18 +30,18 @@ function when(iso: string): string {
 </script>
 
 <template>
-  <section class="notifications">
-    <header class="notifications__header">
-      <h1>{{ t('Notifications') }}</h1>
+  <section class="page notifications">
+    <header class="page__header">
+      <h1 class="page__title">{{ t('Notifications') }}</h1>
       <AppButton v-if="store.hasUnread" variant="text" @click="store.markAllRead()">
         {{ t('Mark all read') }}
       </AppButton>
     </header>
 
-    <p v-if="store.error" class="notifications__error" role="alert">{{ store.error }}</p>
+    <p v-if="store.error" class="message message--error" role="alert">{{ store.error }}</p>
 
     <section v-if="store.invitations.length" class="notifications__group">
-      <h2>{{ t('Invitations') }}</h2>
+      <h2 class="page__section">{{ t('Invitations') }}</h2>
       <ul class="notifications__list">
         <li v-for="invitation in store.invitations" :key="invitation.id" class="card invitation">
           <div>
@@ -75,8 +75,8 @@ function when(iso: string): string {
     </section>
 
     <section class="notifications__group">
-      <h2 v-if="store.invitations.length">{{ t('Everything else') }}</h2>
-      <p v-if="!store.notifications.length && !store.busy" class="notifications__empty">
+      <h2 v-if="store.invitations.length" class="page__section">{{ t('Everything else') }}</h2>
+      <p v-if="!store.notifications.length && !store.busy" class="page__note">
         {{ t('Nothing to show.') }}
       </p>
       <ul v-else class="notifications__list">
@@ -104,23 +104,10 @@ function when(iso: string): string {
 <style scoped>
 @import '@/styles/surfaces.css';
 
-.notifications {
+.notifications__group {
   display: flex;
   flex-direction: column;
-  gap: var(--md-spacing-5);
-}
-
-.notifications__header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-}
-
-.notifications__group h2 {
-  margin: 0 0 var(--md-spacing-3);
-  font-size: var(--md-sys-typescale-title-medium-size);
-  font-weight: var(--md-sys-typescale-weight-medium);
-  color: var(--md-sys-color-on-surface-variant);
+  gap: var(--md-spacing-3);
 }
 
 .notifications__list {
@@ -132,25 +119,12 @@ function when(iso: string): string {
   gap: var(--md-spacing-2);
 }
 
-.notifications__empty,
-.notifications__error {
-  margin: 0;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-body-medium-size);
-}
-
-.notifications__error {
-  padding: var(--md-spacing-3) var(--md-spacing-4);
-  border-radius: var(--md-sys-shape-corner-small);
-  background: var(--md-sys-color-error-container);
-  color: var(--md-sys-color-on-error-container);
-}
-
 .invitation {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--md-spacing-4);
+  flex-flow: row wrap;
+  gap: var(--md-spacing-3) var(--md-spacing-4);
   padding: var(--md-spacing-4);
 }
 
@@ -172,6 +146,7 @@ function when(iso: string): string {
   display: flex;
   gap: var(--md-spacing-2);
   flex: none;
+  margin-inline-start: auto;
 }
 
 .notice {

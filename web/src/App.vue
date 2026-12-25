@@ -200,6 +200,12 @@ async function signOut(): Promise<void> {
 @import '@/styles/surfaces.css';
 
 .shell {
+  /* The room at the sides of the bar and of the page under it. A phone has
+     none to give away. */
+  --page-inline: var(--md-spacing-5);
+  /* How tall the bar is, for whatever has to stop underneath it. */
+  --shell-bar: calc(3.5rem + env(safe-area-inset-top));
+
   display: flex;
   flex-direction: column;
   min-height: 100%;
@@ -225,8 +231,10 @@ async function signOut(): Promise<void> {
   align-items: center;
   justify-content: space-between;
   gap: var(--md-spacing-4);
-  padding: var(--md-spacing-2) var(--md-spacing-5);
-  padding-block-start: max(var(--md-spacing-2), env(safe-area-inset-top));
+  box-sizing: border-box;
+  height: var(--shell-bar);
+  padding-inline: var(--page-inline);
+  padding-block-start: env(safe-area-inset-top);
   border-bottom: 1px solid var(--md-sys-color-outline-variant);
   background: var(--md-sys-color-surface-container);
 }
@@ -353,7 +361,7 @@ async function signOut(): Promise<void> {
   justify-content: space-between;
   gap: var(--md-spacing-3);
   margin: 0;
-  padding: var(--md-spacing-3) var(--md-spacing-5);
+  padding: var(--md-spacing-1) var(--page-inline);
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
   font-size: var(--md-sys-typescale-body-medium-size);
@@ -364,26 +372,13 @@ async function signOut(): Promise<void> {
   width: 100%;
   max-width: 64rem;
   margin: 0 auto;
-  padding: var(--md-spacing-6) var(--md-spacing-5);
+  padding: var(--md-spacing-4) var(--page-inline) var(--md-spacing-5);
 }
 
 /* Still bounded: a table stretched across an ultrawide display is no easier to
    read than a cramped one. */
 .shell--wide .shell__main {
   max-width: 110rem;
-}
-
-/* The auth screens hold a single narrow column, centred across the page. */
-.shell--bare .shell__notice {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--md-spacing-3);
-  margin: 0;
-  padding: var(--md-spacing-3) var(--md-spacing-5);
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
-  font-size: var(--md-sys-typescale-body-medium-size);
 }
 
 /*
@@ -398,5 +393,19 @@ async function signOut(): Promise<void> {
   align-items: flex-start;
   justify-content: center;
   padding-top: var(--md-spacing-7);
+}
+
+@media (max-width: 40rem) {
+  .shell {
+    --page-inline: var(--md-spacing-4);
+  }
+
+  .shell__main {
+    padding-block-start: var(--md-spacing-3);
+  }
+
+  .shell--bare .shell__main {
+    padding-block-start: var(--md-spacing-5);
+  }
 }
 </style>

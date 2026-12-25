@@ -97,24 +97,6 @@ onMounted(async () => {
 }
 
 
-/* Two columns, the label narrow and the value taking what is left: a column
-   of numbers is read down, so they line up on their own left edge. */
-.facts {
-  display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-  gap: 0.35rem var(--md-spacing-4);
-  margin: 0;
-  font-size: var(--md-sys-typescale-body-medium-size);
-}
-
-.facts dt {
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.facts dd {
-  margin: 0;
-}
-
 .facts__path {
   overflow-wrap: anywhere;
   font-family: var(--md-sys-typescale-code-family, monospace);

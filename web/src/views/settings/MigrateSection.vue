@@ -158,7 +158,7 @@ async function begin(): Promise<void> {
 
 <template>
   <section class="card">
-    <h2 class="card__title">{{ t('Copy your library from zotero.org') }}</h2>
+    <h3 class="card__title">{{ t('Copy your library from zotero.org') }}</h3>
     <p class="settings__detail">
       {{
         t('Reads your personal library from zotero.org — items, collections, tags, saved searches, notes and attached files — and puts it here, keeping the versions your Zotero clients know.')

@@ -29,7 +29,7 @@ test('password changes revoke other sessions while their browser stays open', as
     const replacement = 'Replacement password for session checks'
     await detail.getByLabel('New password for this account', { exact: true }).fill(replacement)
     await detail.getByRole('button', { name: 'Set password', exact: true }).click()
-    await expect(page.locator('.section-panel__notice')).toBeVisible()
+    await expect(page.locator('.message')).toBeVisible()
     expect((await otherPage.request.get('/web/account')).status()).toBe(401)
     expect(otherPage.isClosed()).toBe(false)
     await page.screenshot({ path: info.outputPath('admin-password.png'), fullPage: true })

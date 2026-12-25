@@ -268,11 +268,11 @@ describe('the administration screens', () => {
     const wrapper = await open('retention')
     await button(wrapper, 'See what would go').trigger('click')
     await flush()
-    expect(wrapper.get('.section-panel__notice').text()).toBe('Checked.')
+    expect(wrapper.get('.message').text()).toBe('Checked.')
 
     await go('overview')
 
-    expect(wrapper.find('.section-panel__notice').exists()).toBe(false)
+    expect(wrapper.find('.message').exists()).toBe(false)
   })
 
   it('leaves a refusal behind too', async () => {
@@ -284,11 +284,11 @@ describe('the administration screens', () => {
     const wrapper = await open('retention')
     await button(wrapper, 'See what would go').trigger('click')
     await flush()
-    expect(wrapper.get('.section-panel__failure').text()).toBe('Forbidden')
+    expect(wrapper.get('.message--error').text()).toBe('Forbidden')
 
     await go('overview')
 
-    expect(wrapper.find('.section-panel__failure').exists()).toBe(false)
+    expect(wrapper.find('.message--error').exists()).toBe(false)
   })
 })
 

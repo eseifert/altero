@@ -38,7 +38,7 @@ defineProps<{
 <template>
   <div class="section-panel">
     <aside class="section-panel__panel">
-      <h1 class="section-panel__title">{{ title }}</h1>
+      <h1 class="page__title section-panel__title">{{ title }}</h1>
       <nav class="section-panel__sections" :aria-label="title">
         <RouterLink
           v-for="section in sections"
@@ -61,8 +61,8 @@ defineProps<{
         Above the section rather than inside it: one place for "that worked"
         and "that did not", wherever on the screen the thing that failed was.
       -->
-      <p v-if="notice" class="section-panel__notice">{{ notice }}</p>
-      <p v-if="failure" class="section-panel__failure" role="alert">{{ failure }}</p>
+      <p v-if="notice" class="message" role="status">{{ notice }}</p>
+      <p v-if="failure" class="message message--error" role="alert">{{ failure }}</p>
 
       <!-- Keyed, so switching sections builds a fresh one rather than
            reusing the fields of the last: a password typed into one section's
@@ -85,12 +85,7 @@ defineProps<{
   flex-direction: column;
   gap: var(--md-spacing-4);
   position: sticky;
-  top: var(--md-spacing-4);
-}
-
-.section-panel__title {
-  margin: 0;
-  font-size: var(--md-sys-typescale-title-large-size, 1.35rem);
+  top: calc(var(--shell-bar) + var(--md-spacing-4));
 }
 
 .section-panel__sections {
@@ -136,30 +131,13 @@ defineProps<{
   gap: var(--md-spacing-4);
   min-width: 0;
   /* The cards are forms. Wider than this and a text field is a runway. */
-  max-width: 34rem;
+  max-width: 40rem;
 }
 
 .section-panel__heading {
   margin: 0;
-  font-size: var(--md-sys-typescale-title-large-size, 1.35rem);
-}
-
-.section-panel__notice,
-.section-panel__failure {
-  margin: 0;
-  padding: var(--md-spacing-3) var(--md-spacing-4);
-  border-radius: var(--md-sys-shape-corner-small);
-  font-size: var(--md-sys-typescale-body-medium-size);
-}
-
-.section-panel__notice {
-  background: var(--md-sys-color-secondary-container);
-  color: var(--md-sys-color-on-secondary-container);
-}
-
-.section-panel__failure {
-  background: var(--md-sys-color-error-container);
-  color: var(--md-sys-color-on-error-container);
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line);
 }
 
 /* Narrow enough that a column of its own would leave the forms unusable: the

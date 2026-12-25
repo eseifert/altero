@@ -149,7 +149,7 @@ const restore = () =>
 
 <template>
   <section class="card">
-    <h2 class="card__title">{{ t('Export a library') }}</h2>
+    <h3 class="card__title">{{ t('Export a library') }}</h3>
     <p class="settings__detail">
       {{
         t('An archive holds everything in the library — items, collections, tags, saved searches and attached files — at the versions your Zotero clients know. Keep it as a backup, or restore it on another altero server.')
@@ -175,7 +175,7 @@ const restore = () =>
   </section>
 
   <section class="card">
-    <h2 class="card__title">{{ t('Restore a library') }}</h2>
+    <h3 class="card__title">{{ t('Restore a library') }}</h3>
     <p class="settings__detail">
       {{
         t('Reads an archive back into a library of yours. The library is restored to the state the archive holds, versions included, so a Zotero client that synced with it carries on where it left off.')

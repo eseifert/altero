@@ -1,0 +1,62 @@
+/*
+ * What every screen is laid out with: a page, its heading, and what it says
+ * about how something went.
+ *
+ * Global, like `dialog.css`: a heading that is a different size on one screen,
+ * or a failure that is a box here and red text there, reads as a second
+ * application.
+ */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-4);
+}
+
+/* The title, and at the other end what can be done to the whole page. */
+.page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--md-spacing-2) var(--md-spacing-3);
+  min-height: var(--control-height);
+}
+
+.page__title {
+  flex: 1 1 0;
+  min-width: 8rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--md-sys-typescale-title-large-size);
+  line-height: var(--md-sys-typescale-title-large-line);
+}
+
+.page__section {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-title-medium-size);
+  font-weight: var(--md-sys-typescale-weight-medium);
+}
+
+/* A quiet line: how many there are, that there are none, that it is loading. */
+.page__note {
+  margin: 0;
+  color: var(--md-sys-color-on-surface-variant);
+  font-size: var(--md-sys-typescale-body-medium-size);
+}
+
+/* That something worked, and that it did not. */
+.message {
+  margin: 0;
+  padding: var(--md-spacing-2) var(--md-spacing-4);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  overflow-wrap: anywhere;
+}
+
+.message--error {
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
+}

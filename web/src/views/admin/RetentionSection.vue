@@ -159,7 +159,7 @@ function sweep(preview: boolean) {
         :error="invalid(field.name) ? refusal(field.name) : null"
       />
 
-      <div class="retention__actions">
+      <div class="card__actions">
         <AppButton :disabled="busy || unusable" @click="save">{{ t('Save') }}</AppButton>
       </div>
     </section>
@@ -173,7 +173,7 @@ function sweep(preview: boolean) {
           )
         }}
       </p>
-      <div class="retention__actions">
+      <div class="card__actions">
         <AppButton variant="text" :disabled="busy" @click="sweep(true)">
           {{ t('See what would go') }}
         </AppButton>
@@ -200,12 +200,6 @@ function sweep(preview: boolean) {
 }
 
 
-
-.retention__actions {
-  display: flex;
-  gap: var(--md-spacing-2);
-  align-items: center;
-}
 
 .retention__report {
   margin: 0;

@@ -209,7 +209,7 @@ function when(iso: string | null): string {
 
 <template>
   <section v-if="!auth.ssoOnly" class="card">
-    <h2 class="card__title">{{ t('Password') }}</h2>
+    <h3 class="card__title">{{ t('Password') }}</h3>
     <AppTextField
       v-model="currentPassword"
       :label="t('Current password')"
@@ -234,7 +234,7 @@ function when(iso: string | null): string {
   </section>
 
   <section v-if="!auth.ssoOnly" class="card">
-    <h2 class="card__title">{{ t('Authenticator app') }}</h2>
+    <h3 class="card__title">{{ t('Authenticator app') }}</h3>
 
     <template v-if="account?.totpEnabled">
       <p class="settings__detail">{{ t('Signing in asks for a code.') }}</p>
@@ -275,7 +275,7 @@ function when(iso: string | null): string {
   </section>
 
   <section v-if="!auth.ssoOnly" class="card">
-    <h2 class="card__title">{{ t('Codes by email') }}</h2>
+    <h3 class="card__title">{{ t('Codes by email') }}</h3>
 
     <template v-if="account?.emailCodesEnabled">
       <p class="settings__detail">{{ t('Signing in asks for a code sent to your address.') }}</p>
@@ -318,7 +318,7 @@ function when(iso: string | null): string {
   </section>
 
   <section v-if="!auth.ssoOnly && (canUsePasskeys || keys.length)" class="card">
-    <h2 class="card__title">{{ t('Passkeys') }}</h2>
+    <h3 class="card__title">{{ t('Passkeys') }}</h3>
     <p class="settings__detail">
       {{
         t(
@@ -368,7 +368,7 @@ function when(iso: string | null): string {
   </section>
 
   <section v-if="auth.providers.length || connections.length" class="card">
-    <h2 class="card__title">{{ t('Connected accounts') }}</h2>
+    <h3 class="card__title">{{ t('Connected accounts') }}</h3>
     <p class="settings__detail">
       {{ t('Sign in here with an account you already have somewhere else.') }}
     </p>
@@ -408,7 +408,7 @@ function when(iso: string | null): string {
   </section>
 
   <section class="card">
-    <h2 class="card__title">{{ t('Signed-in browsers') }}</h2>
+    <h3 class="card__title">{{ t('Signed-in browsers') }}</h3>
     <ul class="settings__list">
       <li v-for="entry in account?.sessions ?? []" :key="entry.id">
         <div>

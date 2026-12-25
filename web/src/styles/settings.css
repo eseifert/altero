@@ -39,9 +39,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: var(--md-spacing-3);
 }
 
 .settings__list li {
@@ -49,6 +46,16 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--md-spacing-3);
+  padding-block: var(--md-spacing-2);
+}
+
+.settings__list li + li {
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.settings__list li > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .settings__entry {

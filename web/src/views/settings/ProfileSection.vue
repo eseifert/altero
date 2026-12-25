@@ -109,7 +109,7 @@ const saveEmail = () =>
        say which section this is, and a card that repeats it reads as a
        mistake. -->
   <section class="card">
-    <h2 class="card__title">{{ t('Name') }}</h2>
+    <h3 class="card__title">{{ t('Name') }}</h3>
     <p class="settings__detail">
       {{ t('Signed in as {username}.', { username: account?.user.username ?? '' }) }}
     </p>
@@ -122,7 +122,7 @@ const saveEmail = () =>
     the same question continued: this is how you appear to other people.
   -->
   <section class="card">
-    <h2 class="card__title">{{ t('Public page') }}</h2>
+    <h3 class="card__title">{{ t('Public page') }}</h3>
     <p class="settings__detail">
       {{ t('The work you add to My Publications is shown on your public page.') }}
       <RouterLink
@@ -152,10 +152,10 @@ const saveEmail = () =>
   </section>
 
   <section class="card">
-    <h2 class="card__title">{{ t('Email address') }}</h2>
-    <p class="settings__detail">
-      {{ account?.user.email }}
-      <span v-if="account?.user.emailVerified"> — {{ t('confirmed') }}</span>
+    <h3 class="card__title">{{ t('Email address') }}</h3>
+    <p v-if="account?.user.email" class="settings__detail">
+      {{ account.user.email }}
+      <span v-if="account.user.emailVerified"> — {{ t('confirmed') }}</span>
       <span v-else> — {{ t('not confirmed yet') }}</span>
     </p>
     <template v-if="!auth.ssoOnly">

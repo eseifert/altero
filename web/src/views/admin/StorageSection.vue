@@ -180,23 +180,6 @@ onMounted(async () => {
 }
 
 
-.facts {
-  display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-  gap: 0.35rem var(--md-spacing-4);
-  margin: 0;
-  font-size: var(--md-sys-typescale-body-medium-size);
-}
-
-.facts dt {
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.facts dd {
-  margin: 0;
-}
-
-
 .storage__purge {
   display: flex;
   flex-wrap: wrap;

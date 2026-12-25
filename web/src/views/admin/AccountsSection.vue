@@ -189,7 +189,7 @@ const remove = (account: Account) =>
           :label="t('Your password')"
           autocomplete="current-password"
         />
-        <div class="accounts__actions">
+        <div class="card__actions">
           <AppButton type="submit" :disabled="busy">{{ t('Create') }}</AppButton>
           <AppButton variant="text" :disabled="busy" @click="draft = null">
             {{ t('Cancel') }}
@@ -242,7 +242,7 @@ const remove = (account: Account) =>
               autocomplete="current-password"
             />
 
-            <div class="accounts__actions">
+            <div class="card__actions">
               <AppButton
                 variant="outlined"
                 size="small"
@@ -270,7 +270,7 @@ const remove = (account: Account) =>
               </AppButton>
             </div>
 
-            <div v-if="!auth.ssoOnly" class="accounts__actions">
+            <div v-if="!auth.ssoOnly" class="accounts__password">
               <AppTextField
                 v-model="replacement"
                 type="password"
@@ -381,11 +381,19 @@ const remove = (account: Account) =>
   padding: var(--md-spacing-3) 0.6rem var(--md-spacing-4);
 }
 
-.accounts__actions {
+.accounts__password {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: flex-end;
   gap: var(--md-spacing-2);
+}
+
+.accounts__password > :first-child {
+  flex: 1 1 14rem;
+}
+
+.accounts__password > .app-button {
+  align-self: flex-end;
 }
 
 .accounts__link {
@@ -396,19 +404,4 @@ const remove = (account: Account) =>
 }
 
 
-.facts {
-  display: grid;
-  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
-  gap: 0.35rem var(--md-spacing-4);
-  margin: 0;
-  font-size: var(--md-sys-typescale-body-medium-size);
-}
-
-.facts dt {
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.facts dd {
-  margin: 0;
-}
 </style>

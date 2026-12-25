@@ -43,8 +43,8 @@ test.describe('account locale preferences', () => {
       expect((await saved).ok()).toBe(true)
       await expect(page.locator('html')).toHaveAttribute('lang', resolved)
       await expect(page.locator('html')).toHaveAttribute('dir', direction)
-      await expect(page.locator('.section-panel__notice')).toBeVisible()
-      await expect(page.locator('.section-panel__notice')).toHaveCSS('direction', direction)
+      await expect(page.locator('.message')).toBeVisible()
+      await expect(page.locator('.message')).toHaveCSS('direction', direction)
     }
     try {
       await save('ar', 'ar', 'rtl')

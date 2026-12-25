@@ -188,10 +188,10 @@ const remove = (provider: Provider) =>
   </section>
 
   <section v-for="provider in providers" :key="provider.id" class="card">
-    <h2 class="card__title">
+    <h3 class="card__title">
       <span dir="auto">{{ provider.displayName || provider.slug }}</span>
       <span v-if="!provider.enabled" class="chip">{{ t('Off') }}</span>
-    </h2>
+    </h3>
     <p class="settings__detail" dir="auto">{{ provider.issuer || provider.idpEntityId }}</p>
     <p v-if="provider.kind === 'saml'" class="settings__detail">{{ t('SAML') }}</p>
     <p v-else class="settings__detail">
@@ -202,15 +202,13 @@ const remove = (provider: Provider) =>
     </p>
     <p class="settings__detail">{{ t('Callback address') }}</p>
     <code class="card__inset settings__secret">{{ provider.redirectUri }}</code>
-    <div class="settings__field">
-      <AppButton variant="tonal" :loading="busy" @click="edit(provider)">
-        {{ t('Change') }}
-      </AppButton>
-    </div>
+    <AppButton variant="tonal" :loading="busy" @click="edit(provider)">
+      {{ t('Change') }}
+    </AppButton>
   </section>
 
   <section v-if="editing" class="card">
-    <h2 class="card__title">{{ isNew ? t('Add a provider') : t('Change this provider') }}</h2>
+    <h3 class="card__title">{{ isNew ? t('Add a provider') : t('Change this provider') }}</h3>
 
     <AppTextField
       v-if="isNew"
@@ -304,7 +302,7 @@ const remove = (provider: Provider) =>
       autocomplete="current-password"
     />
 
-    <div class="settings__field">
+    <div class="card__actions">
       <AppButton :loading="busy" :disabled="auth.ssoOnly && !confirmed" @click="save">{{ t('Save') }}</AppButton>
       <AppButton variant="text" @click="cancel">{{ t('Cancel') }}</AppButton>
       <AppButton
@@ -324,7 +322,7 @@ const remove = (provider: Provider) =>
   </section>
 
   <section v-if="!editing" class="card">
-    <div class="settings__field">
+    <div class="card__actions">
       <AppButton variant="tonal" @click="add('oidc')">
         {{ t('Add an OpenID Connect provider') }}
       </AppButton>
