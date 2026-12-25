@@ -51,6 +51,9 @@ async function taggedPair(page: Page, direction: string, project: string, suffix
 for (const [locale, direction] of [['en-US', 'ltr'], ['ar-EG', 'rtl']] as const) {
   test.describe(`shared tag pills in ${direction}`, () => {
     test.use({ locale })
+    // Wide enough for the library's tags and the item's to be compared side by
+    // side; a phone project still brings its finger.
+    test.beforeEach(({ page }) => page.setViewportSize({ width: 1280, height: 900 }))
 
     test('orders global and item tags by color position, emoji and locale', async ({ page, request }, info) => {
       const suffix = `${direction}-${info.project.name}`
@@ -86,7 +89,7 @@ for (const [locale, direction] of [['en-US', 'ltr'], ['ar-EG', 'rtl']] as const)
     })
 
     for (const scheme of ['light', 'dark'] as const) {
-      test(`matches ${scheme} styles without resizing while editing`, async ({ page }, info) => {
+      test(`matches ${scheme} styles without resizing while editing`, async ({ page, isMobile }, info) => {
         const { global, detail } = await taggedPair(page, direction, info.project.name, `-${scheme}`)
         await expect(global.locator('.tag-pill__count')).toHaveText('2')
         await expect(detail.locator('.tag-pill__count')).toHaveCount(0)
@@ -100,7 +103,8 @@ for (const [locale, direction] of [['en-US', 'ltr'], ['ar-EG', 'rtl']] as const)
         await detail.hover()
         expect(await appearance(detail)).toEqual(hovered)
         expect(await accessibilityProblems(page)).toEqual([])
-        for (const selected of [false, true]) {
+        // Without hover the pencil comes with choosing the tag.
+        for (const selected of isMobile ? [true] : [false, true]) {
           if (selected) await global.locator('.tag-pill__name').click()
           await global.hover()
           const closed = await frame(global)
@@ -120,7 +124,7 @@ for (const [locale, direction] of [['en-US', 'ltr'], ['ar-EG', 'rtl']] as const)
       })
     }
 
-    test('edits inline while preserving filtering and rename scopes', async ({ page }, info) => {
+    test('edits inline while preserving filtering and rename scopes', async ({ page, isMobile }, info) => {
       const { tag, title, first, second, global, detail } = await taggedPair(page, direction, info.project.name)
       await page.emulateMedia({ colorScheme: 'dark' })
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
@@ -151,6 +155,7 @@ for (const [locale, direction] of [['en-US', 'ltr'], ['ar-EG', 'rtl']] as const)
       await expect(renamed.locator('input')).toHaveCount(0)
       expect((await api(`items/${first}`)).data.tags).toEqual([{ tag: localName }])
 
+      if (isMobile) await filter.click()
       await global.locator('.tag-pill__edit').click()
       await expect(page.locator('dialog[open]')).toHaveCount(0)
       await expect(global.locator('input')).toBeFocused()

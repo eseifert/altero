@@ -191,7 +191,8 @@ keyboard modifiers.
 
 ## Tags
 
-Selecting a sidebar tag filters the list. Its pencil renames it **throughout
+Selecting a sidebar tag filters the list. Its pencil, which appears under the
+pointer or on a selected tag, renames it **throughout
 the library**, including items outside the current view. Renaming onto an
 existing name combines the tags. This has no undo.
 

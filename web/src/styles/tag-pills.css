@@ -96,6 +96,44 @@ button.tag-pill__name {
   color: var(--md-sys-color-on-surface);
 }
 
+/* A filter is read far more often than it is renamed, so the pencil waits over
+   the count until the pointer or the focus is on the pill. The cross that
+   leaves the field takes the same place, so the pill keeps its size. */
+.tag-pill--filter .tag-pill__action {
+  position: absolute;
+  inset-inline-end: 0.35rem;
+  opacity: 0;
+}
+
+.tag-pill--filter:hover .tag-pill__action,
+.tag-pill--filter:focus-within .tag-pill__action {
+  opacity: 1;
+}
+
+.tag-pill--filter:hover .tag-pill__count:not(:last-child),
+.tag-pill--filter:focus-within .tag-pill__count:not(:last-child) {
+  opacity: 0;
+}
+
+/* Nothing hovers for a finger: the tag that is switched on shows it. */
+@media (hover: none) {
+  .tag-pill--filter .tag-pill__action {
+    display: none;
+  }
+
+  .tag-pill--filter.tag-pill--selected .tag-pill__action,
+  .tag-pill--filter.tag-pill--editing .tag-pill__action {
+    position: static;
+    display: grid;
+    opacity: 1;
+  }
+
+  .tag-pill--filter:hover .tag-pill__count:not(:last-child),
+  .tag-pill--filter:focus-within .tag-pill__count:not(:last-child) {
+    opacity: 1;
+  }
+}
+
 /* A dot preserves the tag color without making its text hard to read. */
 .tag-pill__swatch {
   flex: none;
@@ -103,6 +141,7 @@ button.tag-pill__name {
   block-size: 0.6rem;
   border-radius: 50%;
   background: var(--tag-color);
+  margin-inline-end: 0.2rem;
   box-shadow: 0 0 0 1px var(--md-sys-color-outline-variant);
 }
 

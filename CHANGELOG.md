@@ -41,6 +41,7 @@ gained a capability worth naming.
 - Fold the tools that do not fit on a phone into one menu, and list each item there on two lines.
 - Put groups, settings, administration, the color theme and Sign out in one account menu.
 - Leave an item's empty fields out of its details until they are asked for.
+- Show the actions of collections and tags when they are pointed at, focused or selected, instead of on every row.
 - Use the same buttons, menus and confirmations, and the same words, for the same action on every screen.
 - Lay a group's page out in two columns, with a member's actions in a menu.
 - Keep a selected item's row marked while the pointer is on it, and mark its leading edge in right-to-left languages.

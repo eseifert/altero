@@ -91,7 +91,7 @@ function leave(event: FocusEvent): void {
   <li
     ref="root"
     class="tag-pill"
-    :class="{ 'tag-pill--selected': selected, 'tag-pill--editing': editing }"
+    :class="{ 'tag-pill--selected': selected, 'tag-pill--editing': editing, 'tag-pill--filter': filterable }"
     :style="color ? { '--tag-color': color } : undefined"
     :data-tag-name="name"
     @focusout="leave"

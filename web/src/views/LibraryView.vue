@@ -2916,13 +2916,13 @@ function sortLabel(column: { field: string; label: string }): string {
   text-overflow: ellipsis;
 }
 
-/* The same hover-revealed pair the collection rows carry, so the library's
-   plus and a collection's plus look and behave alike. Transparent rather than
-   absent, so arriving with the pointer does not move the label. */
+/* Over the end of the row rather than beside it, so that a name has the whole
+   width until the pointer arrives. A finger has no way to ask, so for one the
+   control is simply there. */
 .library__actions {
+  position: absolute;
+  inset-inline-end: 0.25rem;
   display: flex;
-  flex: none;
-  gap: 0.1rem;
   opacity: 0;
   transition: opacity 120ms ease;
 }
@@ -2930,6 +2930,11 @@ function sortLabel(column: { field: string; label: string }): string {
 .library__nav-row:hover .library__actions,
 .library__nav-row:focus-within .library__actions {
   opacity: 1;
+}
+
+.library__nav-row:hover .library__library:not(:only-child),
+.library__nav-row:focus-within .library__library:not(:only-child) {
+  padding-inline-end: 2rem;
 }
 
 .library__action {
@@ -2956,6 +2961,7 @@ function sortLabel(column: { field: string; label: string }): string {
    sidebar is showing all of it. */
 @media (hover: none) {
   .library__actions {
+    position: static;
     opacity: 1;
   }
 }
@@ -2990,7 +2996,7 @@ function sortLabel(column: { field: string; label: string }): string {
   }
 
   .library__row:not(.library__row--head) {
-    padding: var(--md-spacing-4);
+    padding-block: var(--md-spacing-3);
   }
 }
 

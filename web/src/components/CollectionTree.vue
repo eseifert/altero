@@ -3,8 +3,10 @@ import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/components/AppIcon.vue'
+import AppMenu from '@/components/AppMenu.vue'
 import Collapse from '@/components/Collapse.vue'
 import SidebarIcon from '@/components/SidebarIcon.vue'
+import { useMedia } from '@/layout'
 import type { CollectionNode } from '@/stores/library'
 
 const { t } = useI18n()
@@ -45,6 +47,9 @@ const emit = defineEmits<{
 function target(node: CollectionNode): string {
   return `collection:${node.key}`
 }
+
+/** Nothing to point with, so nothing to reveal: the errands go in a menu. */
+const touch = useMedia('(hover: none)')
 
 const expanded = ref<Set<string>>(new Set())
 
@@ -146,7 +151,21 @@ function toggle(key: string): void {
           What hovering and focusing change is whether they are drawn, not
           whether they are there.
         -->
-        <span v-if="editable" class="tree__actions">
+        <AppMenu
+          v-if="editable && touch"
+          class="tree__menu"
+          :label="node.data.name"
+          :button-label="t('Settings for “{name}”', { name: node.data.name })"
+          icon="more"
+          :icon-size="20"
+          plain
+          :entries="[
+            { id: 'add', label: t('New collection'), kind: 'action', icon: 'plus' },
+            { id: 'settings', label: t('Collection settings'), kind: 'action', icon: 'edit' },
+          ]"
+          @choose="$event === 'add' ? emit('add', node) : emit('settings', node)"
+        />
+        <span v-else-if="editable" class="tree__actions">
           <button
             class="tree__action"
             type="button"
@@ -199,6 +218,7 @@ function toggle(key: string): void {
 }
 
 .tree__row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.15rem;
@@ -272,11 +292,13 @@ function toggle(key: string): void {
   margin-inline-start: auto;
 }
 
-/* Transparent rather than absent, so the row does not change width when the
-   pointer arrives and the names below it do not shift sideways. */
+/* Over the end of the row rather than beside it: held open in every row, the
+   room for them is room the names do not have. In the document all along, so
+   that a keyboard reaches them. */
 .tree__actions {
+  position: absolute;
+  inset-inline-end: 0.25rem;
   display: flex;
-  flex: none;
   gap: 0.1rem;
   opacity: 0;
   transition: opacity 120ms ease;
@@ -285,6 +307,17 @@ function toggle(key: string): void {
 .tree__row:hover .tree__actions,
 .tree__row:focus-within .tree__actions {
   opacity: 1;
+}
+
+/* The count steps aside for them, and the name stops short of them. */
+.tree__row:hover .tree__name:not(:last-child),
+.tree__row:focus-within .tree__name:not(:last-child) {
+  padding-inline-end: 3.6rem;
+}
+
+.tree__row:hover .tree__name:not(:last-child) .tree__count,
+.tree__row:focus-within .tree__name:not(:last-child) .tree__count {
+  visibility: hidden;
 }
 
 .tree__action {
@@ -306,11 +339,15 @@ function toggle(key: string): void {
   color: var(--md-sys-color-on-surface);
 }
 
-/* Coarse pointers have no hover to reveal anything with, and a phone showing
-   the sidebar is showing the whole of it. */
 @media (hover: none) {
-  .tree__actions {
-    opacity: 1;
+  .tree__row:hover .tree__name:not(:last-child),
+  .tree__row:focus-within .tree__name:not(:last-child) {
+    padding-inline-end: 0.4rem;
+  }
+
+  .tree__row:hover .tree__name:not(:last-child) .tree__count,
+  .tree__row:focus-within .tree__name:not(:last-child) .tree__count {
+    visibility: visible;
   }
 }
 

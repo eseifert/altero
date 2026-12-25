@@ -87,6 +87,9 @@ Group related icon actions in `.toolbar`, with plain `.icon-button` controls.
 A close button for the surrounding pane stays outside its content toolbar, at
 the end of the heading; Back stands before it.
 
+Actions of a row may wait for hover or focus where there is a pointer. Without
+one, put them in an `AppMenu` that is always visible.
+
 Use `--on` for an active toggle and `--danger` for destructive actions.
 Every icon-only control needs `aria-label` and `title`. Decorative icons beside
 text use `aria-hidden`.
