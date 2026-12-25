@@ -76,6 +76,18 @@ async def held_while_waiting(
         ("POST", "/groups/50/users"),
         ("PUT", "/groups/50/users/1"),
         ("POST", "/keys/sessions"),
+        ("POST", "/groups/50/items"),
+        ("PUT", "/groups/50/items/ABCD2345"),
+        ("PATCH", "/groups/50/items/ABCD2345"),
+        ("POST", "/groups/50/collections"),
+        ("PUT", "/groups/50/collections/ABCD2345"),
+        ("POST", "/groups/50/searches"),
+        ("PUT", "/groups/50/searches/ABCD2345"),
+        ("POST", "/groups/50/settings"),
+        ("PUT", "/groups/50/settings/tagColors"),
+        ("POST", "/groups/50/fulltext"),
+        ("PUT", "/groups/50/items/ABCD2345/fulltext"),
+        ("PATCH", "/groups/50/tags/old"),
     ],
 )
 async def test_a_write_holds_none(
@@ -88,6 +100,26 @@ async def test_a_write_holds_none(
 
     held = await held_while_waiting(
         app, method, path, CLIENT | {"Content-Type": "application/json", "Content-Length": "2"}
+    )
+
+    assert held
+    assert set(held) == {0}
+
+
+@pytest.mark.parametrize("library", ["/users/1", "/groups/50"])
+async def test_an_upload_holds_none(
+    app: FastAPI, client: httpx2.AsyncClient, session: AsyncSession, library: str
+) -> None:
+    await make_user(session, user_id=1)
+    await make_api_key(session, key=KEY, user_id=1, all_groups_read=True, all_groups_write=True)
+    await make_group(session, group_id=50, owner_id=1)
+    await session.close()
+
+    held = await held_while_waiting(
+        app,
+        "POST",
+        f"{library}/items/ABCD2345/file",
+        CLIENT | {"Content-Type": "application/x-www-form-urlencoded", "Content-Length": "2"},
     )
 
     assert held

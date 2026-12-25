@@ -208,15 +208,22 @@ async def get_file_readable_library(library: LibraryDep, access: AccessDep) -> L
 FileReadableLibraryDep = Annotated[Library, Depends(get_file_readable_library)]
 
 
-async def get_writable_library(library: LibraryDep, access: AccessDep) -> Library:
+async def get_writable_library(
+    library: LibraryDep, access: AccessDep, session: SessionDep
+) -> Library:
     """Return the addressed library, requiring write access to it.
 
     Write access to the library, which is not the same as permission to make
     any particular write: a member restricted to adding, or to their own items,
     passes here and is refused further in, where what they are writing is known.
+
+    The transaction ends here. Finding out what may be done to a group takes
+    queries of its own, and the body that comes next takes as long as its
+    sender likes: a connection held for it is one nobody else can have.
     """
     if not access.write:
         raise ForbiddenError("Forbidden")
+    await session.commit()
     return library
 
 
@@ -229,9 +236,11 @@ async def get_file_writable_library(
     """Return the addressed library, requiring the right to put files in it.
 
     Separate from write access because a group says separately who may upload
-    -- see :func:`altero.services.auth.require_file_write`.
+    -- see :func:`altero.services.auth.require_file_write`. It ends the
+    transaction as :func:`get_writable_library` does.
     """
     await auth.require_file_write(session, library, api_key, access)
+    await session.commit()
     return library
 
 
