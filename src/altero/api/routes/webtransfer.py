@@ -33,10 +33,10 @@ from altero.api.deps import PathId, SessionDep
 from altero.api.jsonbody import JsonRoute
 from altero.api.jsonresponse import JSONResponse
 from altero.api.local_auth import SsoOnlyDep
-from altero.api.routes.web import AuthenticatedDep, CsrfDep, CurrentUserDep
+from altero.api.routes.web import SESSION_COOKIE, AuthenticatedDep, CsrfDep, CurrentUserDep
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
 from altero.models import Library, LibraryType, User
-from altero.services import account, groups, transfer
+from altero.services import account, groups, transfer, websessions
 
 logger = logging.getLogger(__name__)
 
@@ -146,6 +146,14 @@ async def restore_archive(
     """
     library = await _library_or_404(session, library_id)
     await _may_import(session, library, user)
+
+    async def confirm() -> None:
+        """Ask again, once the archive is here, whether this is still allowed."""
+        token = request.cookies.get(SESSION_COOKIE)
+        if await websessions.lookup(session, token) is None:
+            raise ForbiddenError("You are no longer signed in")
+        await _may_import(session, library, user)
+
     # An archive arrives as slowly as its sender likes, and there are only so
     # many connections to hold while it does.
     await session.commit()
@@ -160,6 +168,7 @@ async def restore_archive(
             password = form.get("currentPassword")
             current_password = password if isinstance(password, str) else None
             replace = str(form.get("replace", "")).lower() in ("true", "1", "on", "yes")
+            await confirm()
             await account.require_proof(
                 session, user, record, password=current_password, sso_only=sso_only
             )
@@ -183,6 +192,7 @@ async def restore_archive(
                 file_limit=request.app.state.settings.max_upload_bytes,
                 document_limit=request.app.state.settings.restore_document_mb * 1024 * 1024,
                 documents_limit=request.app.state.settings.restore_documents_mb * 1024 * 1024,
+                confirm=confirm,
             )
         except (KeyError, TypeError, ValueError) as error:
             # A record missing what an export writes, or holding the wrong kind

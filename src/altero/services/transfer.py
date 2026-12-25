@@ -20,7 +20,7 @@ import time
 import zipfile
 import zlib
 from collections import defaultdict
-from collections.abc import Callable, Sequence
+from collections.abc import Awaitable, Callable, Sequence
 from datetime import datetime
 from pathlib import Path
 from typing import IO, Any
@@ -632,6 +632,7 @@ async def import_library(
     file_limit: int | None = None,
     document_limit: int = DOCUMENT_LIMIT,
     documents_limit: int = DOCUMENTS_LIMIT,
+    confirm: Callable[[], Awaitable[None]] | None = None,
 ) -> Library:
     """Restore an archive into the library it names, and return it.
 
@@ -649,6 +650,11 @@ async def import_library(
     rather than by the file they uploaded. Without it, an archive naming
     somebody else's library would be restored over *that* library.
 
+    ``confirm`` is called once the library is locked and before anything in it
+    changes, and stops the restore by raising: an archive takes a while to
+    arrive and to unpack, and whoever sent it may have lost the right to
+    restore it meanwhile.
+
     The version counter comes from the archive either way. Restoring over a
     library that has since gone further therefore moves it backwards, and a
     client that synced past that point will not notice what changed underneath
@@ -665,6 +671,7 @@ async def import_library(
             file_limit=file_limit,
             document_limit=document_limit,
             documents_limit=documents_limit,
+            confirm=confirm,
             stored=stored,
         )
     except BaseException:
@@ -687,6 +694,7 @@ async def _restore(
     file_limit: int | None,
     document_limit: int,
     documents_limit: int,
+    confirm: Callable[[], Awaitable[None]] | None,
     stored: dict[str, int],
 ) -> Library:
     """:func:`import_library`, recording in ``stored`` the files it brings into the store."""
@@ -747,6 +755,8 @@ async def _restore(
         )
 
         library = await writes.lock_library(session, library)
+        if confirm is not None:
+            await confirm()
 
         if not await is_empty(session, library):
             if not replace:

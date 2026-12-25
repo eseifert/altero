@@ -20,10 +20,11 @@ from typing import Any
 
 import httpx2
 import pytest
-from sqlalchemy import select
+from fastapi import FastAPI
+from sqlalchemy import delete, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import Item, Library, LibraryType, User
+from altero.models import Group, Item, Library, LibraryType, User, WebSession
 from altero.services import passwords, transfer
 from altero.settings import Settings
 from tests import factories
@@ -405,6 +406,78 @@ class TestRestore:
         )
 
         assert response.status_code == 403
+
+
+class TestAnArchiveTakesAWhileToArrive:
+    """As long as its sender likes, and what they may do can change meanwhile."""
+
+    @pytest.fixture
+    async def group(self, ada: httpx2.AsyncClient, session: AsyncSession) -> int:
+        """A group of Ada's that Grace administers, holding one item."""
+        made = (await ada.post("/web/groups", json={"name": "Engine"}, headers=csrf(ada))).json()
+        library = await session.get(Library, made["id"])
+        assert library is not None
+        await seed(session, library, "Notes on the engine")
+        await factories.make_user(session, user_id=2, username="grace")
+        await factories.add_group_member(session, library_id=library.id, user_id=2, role="admin")
+        return library.id
+
+    async def _restore(
+        self, app: FastAPI, ada: httpx2.AsyncClient, library_id: int, meanwhile: list[Any]
+    ) -> httpx2.Response:
+        """Empty the library with an archive, running ``meanwhile`` before its last bytes."""
+        nothing = (await ada.post("/web/groups", json={"name": "Empty"}, headers=csrf(ada))).json()
+        content = (await ada.get(f"/web/libraries/{nothing['id']}/archive")).content
+        request = ada.build_request(
+            "POST",
+            f"/web/libraries/{library_id}/archive",
+            headers=csrf(ada),
+            **upload(content, replace="true"),
+        )
+        whole = await request.aread()
+
+        async def body() -> AsyncIterator[bytes]:
+            yield whole[:100]
+            async with app.state.database.session_factory() as session:
+                for statement in meanwhile:
+                    await session.execute(statement)
+                await session.commit()
+            yield whole[100:]
+
+        return await ada.post(
+            f"/web/libraries/{library_id}/archive",
+            headers=csrf(ada) | {"Content-Type": request.headers["Content-Type"]},
+            content=body(),
+        )
+
+    async def _items(self, session: AsyncSession, library_id: int) -> int:
+        return len((await session.scalars(select(Item).where(Item.library_id == library_id))).all())
+
+    async def test_a_group_given_away_meanwhile_is_not_replaced(
+        self, app: FastAPI, ada: httpx2.AsyncClient, session: AsyncSession, group: int
+    ) -> None:
+        given_away = update(Group).where(Group.library_id == group).values(owner_id=2)
+
+        response = await self._restore(app, ada, group, [given_away])
+
+        assert response.status_code == 403
+        assert await self._items(session, group) == 1
+
+    async def test_nor_by_a_browser_signed_out_meanwhile(
+        self, app: FastAPI, ada: httpx2.AsyncClient, session: AsyncSession, group: int
+    ) -> None:
+        response = await self._restore(app, ada, group, [delete(WebSession)])
+
+        assert response.status_code == 403
+        assert await self._items(session, group) == 1
+
+    async def test_it_is_replaced_if_nothing_changed(
+        self, app: FastAPI, ada: httpx2.AsyncClient, session: AsyncSession, group: int
+    ) -> None:
+        response = await self._restore(app, ada, group, [])
+
+        assert response.status_code == 200, response.text
+        assert await self._items(session, group) == 0
 
 
 class TestAnArchiveIsReadOnlyForItsOwner:
