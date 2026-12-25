@@ -287,6 +287,113 @@ async def _rows[Row](session: AsyncSession, statement: Select[Row]) -> list[Row]
     return [row async for row in result]
 
 
+def _item_record(item: Item, keys: dict[int, str]) -> dict[str, Any]:
+    return {
+        "key": item.key,
+        "version": item.version,
+        "itemType": item.item_type,
+        "parent": keys.get(item.parent_id) if item.parent_id else None,
+        "deleted": item.deleted,
+        "inPublications": item.in_publications,
+        "sortTitle": item.sort_title,
+        "sortCreator": item.sort_creator,
+        "sortDate": item.sort_date,
+        "dateAdded": _moment(item.date_added),
+        "dateModified": _moment(item.date_modified),
+        "serverDateModified": _moment(item.server_date_modified),
+        "registeredMd5": item.registered_md5,
+        "registeredZip": item.registered_zip,
+        "fields": [{"field": f.field, "value": f.value} for f in item.fields],
+        "creators": [
+            {
+                "position": c.position,
+                "creatorType": c.creator_type,
+                "firstName": c.first_name,
+                "lastName": c.last_name,
+                "name": c.name,
+            }
+            for c in item.creators
+        ],
+        "relations": [{"predicate": r.predicate, "object": r.object} for r in item.relations],
+    }
+
+
+def _collection_record(
+    collection: Collection, keys: dict[int, str], members: list[str]
+) -> dict[str, Any]:
+    return {
+        "key": collection.key,
+        "version": collection.version,
+        "name": collection.name,
+        "parent": keys.get(collection.parent_id) if collection.parent_id else None,
+        "deleted": collection.deleted,
+        "dateAdded": _moment(collection.date_added),
+        "dateModified": _moment(collection.date_modified),
+        "serverDateModified": _moment(collection.server_date_modified),
+        "items": sorted(members),
+        "relations": [{"predicate": r.predicate, "object": r.object} for r in collection.relations],
+    }
+
+
+def _search_record(search: SavedSearch) -> dict[str, Any]:
+    return {
+        "key": search.key,
+        "version": search.version,
+        "name": search.name,
+        "deleted": search.deleted,
+        "dateAdded": _moment(search.date_added),
+        "dateModified": _moment(search.date_modified),
+        "serverDateModified": _moment(search.server_date_modified),
+        "conditions": [
+            {
+                "position": c.position,
+                "condition": c.condition,
+                "operator": c.operator,
+                "value": c.value,
+            }
+            for c in search.conditions
+        ],
+    }
+
+
+def _tag_record(tag: Tag, members: list[str]) -> dict[str, Any]:
+    return {
+        "key": tag.key,
+        "name": tag.name,
+        "type": tag.type,
+        "version": tag.version,
+        "dateAdded": _moment(tag.date_added),
+        "dateModified": _moment(tag.date_modified),
+        "serverDateModified": _moment(tag.server_date_modified),
+        "items": sorted(members),
+    }
+
+
+def _setting_record(setting: Setting) -> dict[str, Any]:
+    return {"name": setting.name, "value": setting.value, "version": setting.version}
+
+
+def _fulltext_record(text: FullText, keys: dict[int, str]) -> dict[str, Any]:
+    return {
+        "item": keys[text.item_id],
+        "content": text.content,
+        "version": text.version,
+        "indexedChars": text.indexed_chars,
+        "totalChars": text.total_chars,
+        "indexedPages": text.indexed_pages,
+        "totalPages": text.total_pages,
+    }
+
+
+def _deletion_record(record: DeletedObject) -> dict[str, Any]:
+    return {
+        "objectType": record.object_type,
+        "key": record.key,
+        "version": record.version,
+        "deleted": _moment(record.deleted),
+    }
+
+
 def _documents(
     *,
     items: list[Item],
@@ -303,117 +410,16 @@ def _documents(
     keys_by_id = {item.id: item.key for item in items}
     collection_keys = {collection.id: collection.key for collection in collections}
     return {
-        "items.json": [
-            {
-                "key": item.key,
-                "version": item.version,
-                "itemType": item.item_type,
-                "parent": keys_by_id.get(item.parent_id) if item.parent_id else None,
-                "deleted": item.deleted,
-                "inPublications": item.in_publications,
-                "sortTitle": item.sort_title,
-                "sortCreator": item.sort_creator,
-                "sortDate": item.sort_date,
-                "dateAdded": _moment(item.date_added),
-                "dateModified": _moment(item.date_modified),
-                "serverDateModified": _moment(item.server_date_modified),
-                "registeredMd5": item.registered_md5,
-                "registeredZip": item.registered_zip,
-                "fields": [{"field": f.field, "value": f.value} for f in item.fields],
-                "creators": [
-                    {
-                        "position": c.position,
-                        "creatorType": c.creator_type,
-                        "firstName": c.first_name,
-                        "lastName": c.last_name,
-                        "name": c.name,
-                    }
-                    for c in item.creators
-                ],
-                "relations": [
-                    {"predicate": r.predicate, "object": r.object} for r in item.relations
-                ],
-            }
-            for item in items
-        ],
+        "items.json": [_item_record(item, keys_by_id) for item in items],
         "collections.json": [
-            {
-                "key": collection.key,
-                "version": collection.version,
-                "name": collection.name,
-                "parent": collection_keys.get(collection.parent_id)
-                if collection.parent_id
-                else None,
-                "deleted": collection.deleted,
-                "dateAdded": _moment(collection.date_added),
-                "dateModified": _moment(collection.date_modified),
-                "serverDateModified": _moment(collection.server_date_modified),
-                "items": sorted(membership.get(collection.id, [])),
-                "relations": [
-                    {"predicate": r.predicate, "object": r.object} for r in collection.relations
-                ],
-            }
+            _collection_record(collection, collection_keys, membership.get(collection.id, []))
             for collection in collections
         ],
-        "searches.json": [
-            {
-                "key": search.key,
-                "version": search.version,
-                "name": search.name,
-                "deleted": search.deleted,
-                "dateAdded": _moment(search.date_added),
-                "dateModified": _moment(search.date_modified),
-                "serverDateModified": _moment(search.server_date_modified),
-                "conditions": [
-                    {
-                        "position": c.position,
-                        "condition": c.condition,
-                        "operator": c.operator,
-                        "value": c.value,
-                    }
-                    for c in search.conditions
-                ],
-            }
-            for search in searches
-        ],
-        "tags.json": [
-            {
-                "key": tag.key,
-                "name": tag.name,
-                "type": tag.type,
-                "version": tag.version,
-                "dateAdded": _moment(tag.date_added),
-                "dateModified": _moment(tag.date_modified),
-                "serverDateModified": _moment(tag.server_date_modified),
-                "items": sorted(item_tags.get(tag.id, [])),
-            }
-            for tag in tags
-        ],
-        "settings.json": [
-            {"name": setting.name, "value": setting.value, "version": setting.version}
-            for setting in settings
-        ],
-        "fulltext.json": [
-            {
-                "item": keys_by_id[text.item_id],
-                "content": text.content,
-                "version": text.version,
-                "indexedChars": text.indexed_chars,
-                "totalChars": text.total_chars,
-                "indexedPages": text.indexed_pages,
-                "totalPages": text.total_pages,
-            }
-            for text in fulltext
-        ],
-        "deleted.json": [
-            {
-                "objectType": record.object_type,
-                "key": record.key,
-                "version": record.version,
-                "deleted": _moment(record.deleted),
-            }
-            for record in deletions
-        ],
+        "searches.json": [_search_record(search) for search in searches],
+        "tags.json": [_tag_record(tag, item_tags.get(tag.id, [])) for tag in tags],
+        "settings.json": [_setting_record(setting) for setting in settings],
+        "fulltext.json": [_fulltext_record(text, keys_by_id) for text in fulltext],
+        "deleted.json": [_deletion_record(record) for record in deletions],
     }
 
 
