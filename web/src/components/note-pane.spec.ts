@@ -303,3 +303,52 @@ describe('a note being typed when the page goes', () => {
     expect(keptDraft(1, 1, 'NOTE2345')).toBeNull()
   })
 })
+
+describe('a note left with its conflict unanswered', () => {
+  const theirs = note('<p>theirs</p>', 9)
+
+  async function disputed() {
+    useAuthStore().user = { id: 1, username: 'ada' } as never
+    const save = vi.fn().mockRejectedValue(new EditConflict(theirs, { note: '<p>mine</p>' }))
+    const wrapper = pane(note('<p>a</p>'), save)
+    typed(wrapper, '<p>mine</p>')
+    await vi.advanceTimersByTimeAsync(1000)
+    await flushPromises()
+    expect(wrapper.find('.conflict').exists()).toBe(true)
+    typed(wrapper, '<p>mine, and more</p>')
+    return { wrapper, save }
+  }
+
+  it.each([
+    ['is closed', (wrapper: Wrapper) => wrapper.unmount()],
+    ['is reloaded', () => window.dispatchEvent(new Event('pagehide'))],
+  ])('keeps what was typed since when it %s, over the version it began with', async (_, leave) => {
+    const { wrapper } = await disputed()
+
+    leave(wrapper)
+
+    // Not over theirs: opened again, it has to ask again.
+    expect(keptDraft(1, 1, 'NOTE2345')).toMatchObject({ html: '<p>mine, and more</p>', item: { version: 3 } })
+  })
+
+  it('says so', async () => {
+    const { wrapper } = await disputed()
+
+    wrapper.unmount()
+
+    expect(useToastStore().toasts.map((toast) => toast.message)).toEqual([
+      'Not saved. Changed elsewhere while you were editing.',
+    ])
+  })
+
+  it('writes over theirs once told to, with all that was typed', async () => {
+    const { wrapper, save } = await disputed()
+    save.mockResolvedValue(note('<p>mine, and more</p>', 10))
+
+    await wrapper.findAll('.conflict__choose')[0].trigger('click')
+    await flushPromises()
+
+    expect(save).toHaveBeenLastCalledWith({ note: '<p>mine, and more</p>' }, { on: { library: 1, item: theirs } })
+    expect(keptDraft(1, 1, 'NOTE2345')).toBeNull()
+  })
+})

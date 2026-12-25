@@ -78,6 +78,8 @@ let written = props.item.data.note ?? ''
  *  this draft began with rather than one that came in since. */
 const library = props.libraryId
 let base = kept?.item ?? props.item
+/** What ``base`` was before a conflict, until the reader has answered it. */
+let disputed: ItemEnvelope | null = null
 /** Set once the pane is gone and has nowhere of its own to say a save failed. */
 let closed = false
 let timer: ReturnType<typeof setTimeout> | undefined
@@ -121,6 +123,7 @@ async function flush(keepalive = false): Promise<void> {
       if (thrown instanceof EditConflict) {
         state.value = 'conflict'
         // What the reader is asked about, so what keeping theirs replaces.
+        disputed = base
         base = thrown.fresh
         conflict.value = {
           mine: noteToTitle(pending),
@@ -143,13 +146,16 @@ async function flush(keepalive = false): Promise<void> {
 function keep(html: string): void {
   // Not once its account has signed out, which took its drafts with it.
   if (account !== null && auth.user?.id === account) {
-    keepDraft(account, library, { html, item: base })
+    // Over the version it began with while that is in dispute, so that the
+    // question is asked again when the note is opened again.
+    keepDraft(account, library, { html, item: disputed ?? base })
   }
 }
 
 /** Writes the note as typed here over the other one. */
 function keepMine(): void {
   conflict.value = null
+  disputed = null
   state.value = 'idle'
   void flush()
 }
@@ -157,6 +163,7 @@ function keepMine(): void {
 /** Takes the other one, which the item already holds, and drops what was typed. */
 function keepTheirs(): void {
   conflict.value = null
+  disputed = null
   state.value = 'idle'
   pending = null
   if (account !== null) dropDraft(account, library, props.item.key)
@@ -200,7 +207,7 @@ function hidden(): void {
  */
 function leaving(): void {
   const unsaved = pending ?? sending
-  if (unsaved !== null && state.value !== 'conflict') keep(unsaved)
+  if (unsaved !== null) keep(unsaved)
   void flush(true)
 }
 
@@ -218,6 +225,11 @@ onBeforeUnmount(() => {
   window.removeEventListener('pagehide', leaving)
   release()
   closed = true
+  // Nothing is saved while the question is open, so what was typed since waits.
+  if (state.value === 'conflict' && pending !== null) {
+    keep(pending)
+    sayNotSaved(true)
+  }
   void flush()
 })
 
