@@ -22,8 +22,8 @@ The bell in the header opens your notifications. The account button beside it
 leads to your groups, settings and administration (administrators only), sets
 the color theme and signs you out.
 
-<img src="assets/screenshots/header-buttons-light.png#gh-light-mode-only" width="284" alt="Header buttons for notifications, groups, administration, settings and color theme">
-<img src="assets/screenshots/header-buttons-dark.png#gh-dark-mode-only" width="284" alt="Header buttons for notifications, groups, administration, settings and color theme">
+<img src="assets/screenshots/account-menu-light.png#gh-light-mode-only" width="209" alt="The account menu with groups, settings, administration, the color theme and Sign out">
+<img src="assets/screenshots/account-menu-dark.png#gh-dark-mode-only" width="209" alt="The account menu with groups, settings, administration, the color theme and Sign out">
 
 Registration may be closed. Ask the administrator for an account or use a group
 invitation. If your organization requires institutional sign-in, use the provider

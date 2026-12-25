@@ -134,9 +134,12 @@ test('link the desktop', async ({ page, request, scheme }) => {
   await capture(page, 'link-account', scheme, page.locator('section.auth-form'), 24)
 })
 
-test('header buttons', async ({ page, scheme }) => {
+test('account menu', async ({ page, scheme }) => {
   await signIn(page)
-  await capture(page, 'header-buttons', scheme, page.locator('.shell__actions'), 8)
+  await page.getByRole('button', { name: 'Account', exact: true }).click()
+  const menu = page.getByRole('menu', { name: 'Account', exact: true })
+  await expect(menu).toBeVisible()
+  await capture(page, 'account-menu', scheme, [page.locator('.shell__actions'), menu], 8)
 })
 
 test('api keys', async ({ page, scheme }) => {
@@ -192,15 +195,10 @@ test('phone', async ({ browser, scheme }) => {
   const page = await context.newPage()
   try {
     await signIn(page)
-    // The whole library: a collection of four is too short to scroll its heading to the top.
-    await page.locator('.library__tools').getByRole('button', { name: 'Select' }).click()
+    await page.locator('.library__tools').getByRole('button', { name: 'More', exact: true }).click()
+    await page.getByRole('menuitem', { name: 'Select', exact: true }).click()
     await page.getByRole('checkbox', { name: /^Select “A Mathematical Theory of Communication/ }).check()
     await page.getByRole('checkbox', { name: /^Select “Error Detecting/ }).check()
-    // The list's heading just under the sticky header, rather than the sidebar's tags.
-    await page.getByRole('heading', { name: 'My Library', exact: true }).evaluate((heading) => {
-      const header = document.querySelector('header')?.getBoundingClientRect().height ?? 0
-      window.scrollTo({ top: heading.getBoundingClientRect().top + window.scrollY - header - 16, behavior: 'instant' })
-    })
     await capture(page, 'phone-selection', scheme)
   } finally {
     await context.close()
