@@ -8,6 +8,7 @@ import ConflictNotice from '@/components/ConflictNotice.vue'
 import { useCarry } from '@/dragging'
 import { fieldLabel } from '@/items/labels'
 import { sayNotSaved } from '@/items/notsaved'
+import { holdsEdits } from '@/notes/unsaved'
 import { EditConflict } from '@/stores/library'
 import type { CreatorEntry, SaveItem } from '@/stores/library'
 
@@ -73,7 +74,8 @@ const conflict = ref<CreatorEntry[] | null>(null)
 const busy = ref(false)
 /** Set once the pane is gone and has nowhere of its own to say a save failed. */
 let closed = false
-onBeforeUnmount(() => (closed = true))
+/** The list on its way to the server, which leaving another row sends no second time. */
+let sending: string | null = null
 
 /** The stored list the rows were last read from, as the API writes it. */
 let base = '[]'
@@ -137,13 +139,29 @@ async function commit(): Promise<void> {
     reset()
     return
   }
-  if (!props.save || JSON.stringify(list) === stored) return
+  if (!props.save || [stored, sending].includes(JSON.stringify(list))) return
   await write(list)
 }
+
+/** Save the name being typed, if there is one. */
+async function commitTyping(): Promise<void> {
+  if (typing()) await commit()
+}
+
+const release = holdsEdits(commitTyping)
+
+/* Closing the pane leaves the creator, which not every browser reports. */
+onBeforeUnmount(() => {
+  release()
+  void commitTyping()
+  closed = true
+  if (conflict.value) sayNotSaved(true)
+})
 
 async function write(list: CreatorEntry[]): Promise<void> {
   if (!props.save) return
   busy.value = true
+  sending = JSON.stringify(list)
   failure.value = null
   conflict.value = null
   try {
@@ -165,6 +183,7 @@ async function write(list: CreatorEntry[]): Promise<void> {
     reset()
   } finally {
     busy.value = false
+    sending = null
   }
 }
 

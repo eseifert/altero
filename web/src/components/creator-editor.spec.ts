@@ -25,9 +25,9 @@ function editor(
   return mount(
     {
       components: { CreatorEditor },
-      props: ['creators', 'editable', 'save'],
+      props: ['creators', 'editable', 'save', 'gone'],
       template:
-        '<dl><CreatorEditor item-key="AAAA2345" :creators="creators" :roles="[\'author\', \'editor\', \'contributor\']" :editable="editable" :save="save" /></dl>',
+        '<dl><CreatorEditor v-if="!gone" item-key="AAAA2345" :creators="creators" :roles="[\'author\', \'editor\', \'contributor\']" :editable="editable" :save="save" /></dl>',
     },
     {
       props: { creators, editable: options.editable ?? true, save: options.save ?? vi.fn().mockResolvedValue(null) },
@@ -299,5 +299,40 @@ describe('CreatorEditor', () => {
 
     expect(save).toHaveBeenCalledTimes(2)
     expect(wrapper.find('.conflict').exists()).toBe(false)
+  })
+
+  it('saves a name still being typed when the pane goes', async () => {
+    const save = vi.fn().mockResolvedValue(null)
+    const wrapper = editor([ADA], { save })
+    const [last] = names(wrapper)
+    ;(last.element as HTMLInputElement).focus()
+    await last.setValue('King')
+
+    await wrapper.setProps({ gone: true })
+
+    expect(save.mock.calls).toEqual([[{ creators: [{ ...ADA, lastName: 'King' }] }]])
+  })
+
+  it('does not send a list twice while it is on its way', async () => {
+    const save = vi.fn(() => new Promise(() => {}))
+    const wrapper = editor([ADA, CHARLES], { save })
+    const [last] = names(wrapper)
+    await last.setValue('King')
+    await last.trigger('blur')
+    ;(names(wrapper, 1)[0].element as HTMLInputElement).focus()
+
+    await wrapper.setProps({ gone: true })
+
+    expect(save).toHaveBeenCalledTimes(1)
+  })
+
+  it('writes nothing when the pane goes with nothing typed', async () => {
+    // Stored with a space the rows would trim, which nobody here has edited.
+    const save = vi.fn().mockResolvedValue(null)
+    const wrapper = editor([{ ...ADA, firstName: 'Ada ' }], { save })
+
+    await wrapper.setProps({ gone: true })
+
+    expect(save).not.toHaveBeenCalled()
   })
 })

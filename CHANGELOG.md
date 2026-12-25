@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Save a field, creator or tag still being typed when the browser's Back button closes the item.
 - Keep a late answer about one item off the next one, which could be given the other's title, creators or type.
 - Keep a group open when a late answer about another one arrives, which could have the wrong group deleted.
 - Drop a question about deleting when another library is opened, where it would have emptied the wrong trash.

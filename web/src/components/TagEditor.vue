@@ -4,8 +4,9 @@ import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/components/AppIcon.vue'
 import TagPill from '@/components/TagPill.vue'
+import { sayNotSaved } from '@/items/notsaved'
 import { colorIndex, compareTags } from '@/items/tags'
-import { useLibraryStore } from '@/stores/library'
+import { EditConflict, useLibraryStore } from '@/stores/library'
 import type { ItemEnvelope, SaveItem } from '@/stores/library'
 import { useLocaleStore } from '@/stores/locale'
 
@@ -54,6 +55,8 @@ const canEdit = computed(() => props.editable && Boolean(props.save))
 const failure = ref<string | null>(null)
 let queue: Promise<void> = Promise.resolve()
 let generation = 0
+/** Set once the pane is gone and has nowhere of its own to say a save failed. */
+let closed = false
 
 /**
  * Apply ``change`` to the tags the item has when its turn comes.
@@ -98,7 +101,8 @@ async function changeTags(change: (current: Tag[]) => Tag[]): Promise<void> {
   try {
     await write(change, true)
   } catch (thrown) {
-    if (run === generation) failure.value = thrown instanceof Error ? thrown.message : String(thrown)
+    if (closed) sayNotSaved(thrown instanceof EditConflict)
+    else if (run === generation) failure.value = thrown instanceof Error ? thrown.message : String(thrown)
   }
 }
 
@@ -264,7 +268,14 @@ function reset(): void {
 }
 
 watch(() => props.item.key, reset)
-onBeforeUnmount(reset)
+
+/* Closing the pane leaves the box, which not every browser reports. */
+onBeforeUnmount(() => {
+  const left = open.value ? draft.value.trim() : ''
+  closed = true
+  reset()
+  if (left) void changeTags(adding([left]))
+})
 </script>
 
 <template>

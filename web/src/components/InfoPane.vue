@@ -15,6 +15,7 @@ import { dateOrder } from '@/items/dates'
 import { showEmptyFields, toggleEmptyFields } from '@/items/emptyfields'
 import { fieldLabel, itemTypeLabel, regularItemTypes, typeOutline } from '@/items/labels'
 import { sayNotSaved } from '@/items/notsaved'
+import { holdsEdits } from '@/notes/unsaved'
 import { EditConflict } from '@/stores/library'
 import type { CreatorEntry, ItemEnvelope, SaveItem } from '@/stores/library'
 import { useLocaleStore } from '@/stores/locale'
@@ -410,7 +411,19 @@ defineExpose({
   edit: open,
 })
 
-onBeforeUnmount(() => (closed = true))
+const release = holdsEdits(commit)
+
+/* A field may still be open when the pane goes: the browser's Back closes it
+   without the field being left first, and a field taken off the page reports
+   that it lost focus in some browsers only. It is saved as leaving it would
+   save it, and where that ends in a question nobody is there to answer, a
+   message says that it was not. */
+onBeforeUnmount(() => {
+  release()
+  void commit()
+  closed = true
+  if (conflict.value || pendingName.value) sayNotSaved(conflict.value !== null)
+})
 </script>
 
 <template>

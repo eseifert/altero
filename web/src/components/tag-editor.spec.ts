@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { colorIndex, compareTags, containsEmoji } from '@/items/tags'
 import { useLibraryStore } from '@/stores/library'
 import type { ItemChanges, ItemEnvelope, SaveItem, SaveOptions } from '@/stores/library'
+import { useToastStore } from '@/stores/toasts'
 
 import TagEditor from './TagEditor.vue'
 
@@ -194,6 +195,31 @@ describe('TagEditor', () => {
 
     expect(save).toHaveBeenCalledWith({ tags: [{ tag: 'squid' }] }, expect.anything())
     expect(wrapper.find('input').exists()).toBe(false)
+  })
+
+  it('adds what was typed when the pane goes with the box still open', async () => {
+    const save = vi.fn().mockResolvedValue(null)
+    const wrapper = editor(article([{ tag: 'whales' }]), { save })
+    await addTag(wrapper)
+    await wrapper.get('input').setValue('squid')
+
+    wrapper.unmount()
+    await flushPromises()
+
+    expect(save.mock.calls.map(([changes]) => changes)).toEqual([
+      { tags: [{ tag: 'whales' }, { tag: 'squid' }] },
+    ])
+  })
+
+  it('says that a tag was not added when the pane is gone by then', async () => {
+    const wrapper = editor(article([]), { save: vi.fn().mockRejectedValue(new Error('offline')) })
+    await addTag(wrapper)
+    await wrapper.get('input').setValue('squid')
+
+    wrapper.unmount()
+    await flushPromises()
+
+    expect(useToastStore().toasts.map((toast) => toast.message)).toEqual(['Not saved.'])
   })
 
   it('writes a second tag on top of the first, never beside it', async () => {

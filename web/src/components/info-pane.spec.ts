@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/api/client'
 import { EMPTY_FIELDS_STORAGE_KEY, showEmptyFields } from '@/items/emptyfields'
 import { loadLabels, resetLabels } from '@/items/labels'
+import { writeEdits } from '@/notes/unsaved'
 import { EditConflict } from '@/stores/library'
 import type { ItemChanges, ItemEnvelope, SaveItem } from '@/stores/library'
 import { useToastStore } from '@/stores/toasts'
@@ -398,6 +399,62 @@ describe('InfoPane', () => {
 
     expect(save).toHaveBeenCalledTimes(1)
     expect((wrapper.get('select').element as HTMLSelectElement).value).toBe('book')
+  })
+})
+
+/* The browser's Back closes the pane on a phone without the field being left
+   first, and only some browsers say that a field taken away has lost focus. */
+describe('a field still open when the pane goes', () => {
+  async function typing(save: () => ReturnType<SaveItem>) {
+    const wrapper = pane({ save })
+    await wrapper.get('.info__value').trigger('click')
+    await wrapper.get('textarea').setValue('Mine')
+    return wrapper
+  }
+
+  function toasts(): string[] {
+    return useToastStore().toasts.map((toast) => toast.message)
+  }
+
+  it('is saved', async () => {
+    const save = vi.fn().mockResolvedValue(BOOK)
+    const wrapper = await typing(save)
+
+    wrapper.unmount()
+    await flushPromises()
+
+    expect(save.mock.calls).toEqual([[{ fields: { title: 'Mine' } }]])
+    expect(toasts()).toEqual([])
+  })
+
+  it('is said not to be saved where that fails', async () => {
+    const wrapper = await typing(vi.fn().mockRejectedValue(new Error('offline')))
+
+    wrapper.unmount()
+    await flushPromises()
+
+    expect(toasts()).toEqual(['Not saved.'])
+  })
+
+  it('is said not to be saved where somebody else changed it meanwhile', async () => {
+    const save = vi.fn().mockResolvedValue(BOOK)
+    const wrapper = await typing(save)
+    await wrapper.setProps({ item: { ...BOOK, version: 5, data: { ...BOOK.data, title: 'Theirs' } } })
+
+    wrapper.unmount()
+
+    expect(save).not.toHaveBeenCalled()
+    expect(toasts()).toEqual(['Not saved. Changed elsewhere while you were editing.'])
+  })
+
+  it('is written before what would make that impossible', async () => {
+    const save = vi.fn().mockResolvedValue(BOOK)
+    const wrapper = await typing(save)
+
+    await writeEdits()
+    wrapper.unmount()
+
+    expect(save.mock.calls).toEqual([[{ fields: { title: 'Mine' } }]])
   })
 })
 
