@@ -145,11 +145,19 @@ export function useCarry<T>(): Carry<T> {
        reason the carry waits. */
     const block = (blocked: Event) => blocked.preventDefault()
 
+    const aim = (x: number, y: number) => {
+      const under = dropAt(x, y)
+      target.value = under && drop.accepts(under) ? under : null
+    }
+
     /*
      * Scroll the pane or the window when the carry nears its edge.
      *
      * Without this a tree taller than the window can only be dropped into as
      * far as it is visible, which on a phone is about four rows.
+     *
+     * What is underneath is looked up again on every frame, because it changes
+     * while the pointer rests: the pane scrolls, or a drawer slides in.
      */
     const nudge = () => {
       const { y } = position.value
@@ -161,6 +169,7 @@ export function useCarry<T>(): Carry<T> {
         const scroller = pane && pane.scrollHeight > pane.clientHeight ? pane : window
         scroller.scrollBy(0, above ? -SPEED : SPEED)
       }
+      aim(position.value.x, y)
       scrolling = requestAnimationFrame(nudge)
     }
 
@@ -169,11 +178,6 @@ export function useCarry<T>(): Carry<T> {
       carrying.value = carried
       if (touch) document.addEventListener('touchmove', block, { passive: false })
       scrolling = requestAnimationFrame(nudge)
-    }
-
-    const aim = (x: number, y: number) => {
-      const under = dropAt(x, y)
-      target.value = under && drop.accepts(under) ? under : null
     }
 
     const move = (moved: PointerEvent) => {

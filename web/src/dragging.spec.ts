@@ -130,3 +130,21 @@ it.each(['Escape', 'blur', 'unmount'] as const)('cleans up an active gesture on 
   expect(onDrop).not.toHaveBeenCalled()
   scope.stop()
 })
+
+it.each(['mouse', 'touch'])('names the row that comes to lie under a %s held still', async (pointerType) => {
+  const { carry, scope } = gesture(undefined, pointerType)
+  if (pointerType === 'touch') pointer('pointermove')
+  expect(carry.target.value).toBe('collection:AAAA2345')
+
+  // The list scrolls below it, or the tree slides in: the pointer has not moved.
+  const next = document.createElement('div')
+  next.dataset.drop = 'collection:BBBB2345'
+  document.elementFromPoint = () => next
+  await vi.advanceTimersByTimeAsync(50)
+  expect(carry.target.value).toBe('collection:BBBB2345')
+
+  document.elementFromPoint = () => null
+  await vi.advanceTimersByTimeAsync(50)
+  expect(carry.target.value).toBeNull()
+  scope.stop()
+})
