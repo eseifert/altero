@@ -38,6 +38,7 @@ gained a capability worth naming.
 - Cite variables written in Extra, such as `original-date: 1890`, and print the title once in APA without an author.
 - Put groups, settings, administration, the color theme and Sign out in one account menu.
 - Use the same buttons, menus and confirmations, and the same words, for the same action on every screen.
+- Lay a group's page out in two columns, with a member's actions in a menu.
 
 ## [1.0.0-rc.7] — 2026-12-22
 

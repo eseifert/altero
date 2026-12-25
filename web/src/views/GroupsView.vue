@@ -320,261 +320,276 @@ const editedDescription = computed({
       </ul>
     </template>
 
-    <!-- One group -->
-    <div v-if="open" class="card panel">
-      <p class="card__note">
-        {{ t('Sync clients see this as group {id}.', { id: open.groupId }) }}
-      </p>
-
-      <template v-if="canAdminister">
-        <AppTextField v-model="editedName" :label="t('Name')" />
-        <AppTextField v-model="editedDescription" :label="t('Description')" />
-        <AppButton :loading="store.busy" @click="rename(editedName, editedDescription)">
-          {{ t('Save') }}
-        </AppButton>
-
-        <h3>{{ t('Who may do what') }}</h3>
-        <label class="choice">
-          <span>{{ t('Visibility') }}</span>
-          <select
-            class="control"
-            :value="open.type"
-            @change="setPolicy('type', ($event.target as HTMLSelectElement).value)"
-          >
-            <option value="Private">{{ t('Private') }}</option>
-            <option value="PublicClosed">{{ t('Public, invitation only') }}</option>
-            <option value="PublicOpen">{{ t('Public') }}</option>
-          </select>
-        </label>
-        <label class="choice">
-          <span>{{ t('Who may read the library') }}</span>
-          <select
-            class="control"
-            :value="open.libraryReading"
-            @change="setPolicy('libraryReading', ($event.target as HTMLSelectElement).value)"
-          >
-            <option value="members">{{ t('Members') }}</option>
-            <option value="all">{{ t('Anyone') }}</option>
-          </select>
-        </label>
-        <p v-if="open.libraryReading === 'all' && open.type === 'Private'" class="card__note">
-          {{ t('A private group stays private whatever this says. Make it public as well to share it.') }}
-        </p>
-        <label class="choice">
-          <span>{{ t('Who may add and change items') }}</span>
-          <select
-            class="control"
-            :value="open.libraryEditing"
-            @change="setPolicy('libraryEditing', ($event.target as HTMLSelectElement).value)"
-          >
-            <option value="members">{{ t('Members') }}</option>
-            <option value="admins">{{ t('Administrators') }}</option>
-          </select>
-        </label>
-        <label class="choice">
-          <span>{{ t('Who may upload files') }}</span>
-          <select
-            class="control"
-            :value="open.fileEditing"
-            @change="setPolicy('fileEditing', ($event.target as HTMLSelectElement).value)"
-          >
-            <option value="none">{{ t('Nobody') }}</option>
-            <option value="members">{{ t('Members') }}</option>
-            <option value="admins">{{ t('Administrators') }}</option>
-          </select>
-        </label>
-      </template>
-
-      <h3>{{ t('Recent activity') }}</h3>
-      <p v-if="!log.length" class="card__note">
-        {{ t('Nothing has happened here yet.') }}
-      </p>
-      <ul v-else class="activity">
-        <li v-for="entry in log" :key="entry.id" class="activity__entry">
-          <span class="activity__what">{{ describe(entry) + ' ' }}</span>
-          <span class="activity__who">
-            <span dir="auto">{{ entry.actor ? entry.actor.name || entry.actor.username : t('Somebody') }}</span>
-            ·
-            {{ formatDate(entry.when) }}
-          </span>
-          <ul v-if="entry.objects.length" class="activity__objects">
-            <li
-              v-for="touched in entry.objects.slice(0, NAMES_SHOWN)"
-              :key="touched.key"
-              class="activity__object"
-              dir="auto"
-            >
-              {{ touched.name || t('(untitled)') }}
-            </li>
-            <li v-if="entry.objects.length > NAMES_SHOWN" class="activity__more">
-              {{
-                t(
-                  '{count} more | {count} more',
-                  { count: entry.objects.length - NAMES_SHOWN },
-                  entry.objects.length - NAMES_SHOWN,
-                )
-              }}
+    <!-- One group: who is in it and what they did, beside how it is run. -->
+    <div v-if="open" class="group">
+      <div class="group__column">
+        <section class="card">
+          <h2 class="card__title">{{ t('Members') }}</h2>
+          <ul class="card__rows members">
+            <li v-for="member in open.members" :key="member.id" class="member">
+              <div class="member__who">
+                <p class="member__name" dir="auto">{{ member.displayName || member.username }}</p>
+                <p class="card__note">
+                  {{ member.owner ? t('Owner') : member.role === 'admin' ? t('Administrator') : t('Member') }}
+                </p>
+              </div>
+              <template v-if="canAdminister && !member.owner">
+                <!-- How far this member may go, which is a different question
+                     from whether they help run the group. Not offered for an
+                     administrator: they can edit any membership including their
+                     own, so a restriction on one would be a thing the screen
+                     showed and nothing enforced, and the server refuses it. -->
+                <select
+                  v-if="member.role !== 'admin'"
+                  class="control control--small member__permission"
+                  :value="member.permission"
+                  :aria-label="t('Can')"
+                  :title="t('Can')"
+                  @change="
+                    setPermission(
+                      member.id,
+                      ($event.target as HTMLSelectElement).value as MemberPermission,
+                    )
+                  "
+                >
+                  <option v-for="entry in PERMISSIONS" :key="entry.name" :value="entry.name">
+                    {{ entry.label() }}
+                  </option>
+                </select>
+                <AppMenu
+                  :label="member.displayName || member.username"
+                  :button-label="`${t('More')}: ${member.displayName || member.username}`"
+                  icon="more"
+                  plain
+                  :entries="memberEntries(member)"
+                  @choose="chooseMember($event, member)"
+                />
+              </template>
+              <AppButton
+                v-else-if="member.id === auth.user?.id && !member.owner"
+                variant="text"
+                size="small"
+                danger
+                @click="confirming = 'leave'"
+              >
+                {{ t('Leave') }}
+              </AppButton>
             </li>
           </ul>
-        </li>
-      </ul>
-
-      <h3>{{ t('Tell me about') }}</h3>
-      <p class="card__note">
-        {{
-          auth.user?.email
-            ? t('Sent to {email}, once a group has been quiet for a while.', {
-                email: auth.user.email,
-              })
-            : t('Shown in your notifications. Add an email address to receive them as mail too.')
-        }}
-      </p>
-      <ul class="notify">
-        <li v-for="kind in NOTIFICATION_KINDS" :key="kind.name">
-          <label class="check">
-            <input
-              type="checkbox"
-              :checked="open.notifications?.[kind.name] ?? false"
-              @change="
-                setNotification(kind.name, ($event.target as HTMLInputElement).checked)
-              "
-            />
-            <span>{{ kind.label() }}</span>
-          </label>
-        </li>
-      </ul>
-
-      <h3>{{ t('Members') }}</h3>
-      <ul class="card__rows members">
-        <li v-for="member in open.members" :key="member.id" class="member">
-          <div class="member__who">
-            <p class="member__name" dir="auto">{{ member.displayName || member.username }}</p>
-            <p class="card__note">
-              {{ member.owner ? t('Owner') : member.role === 'admin' ? t('Administrator') : t('Member') }}
-            </p>
-          </div>
-          <template v-if="canAdminister && !member.owner">
-            <!-- How far this member may go, which is a different question
-                 from whether they help run the group. Not offered for an
-                 administrator: they can edit any membership including their
-                 own, so a restriction on one would be a thing the screen
-                 showed and nothing enforced, and the server refuses it. -->
-            <select
-              v-if="member.role !== 'admin'"
-              class="control control--small member__permission"
-              :value="member.permission"
-              :aria-label="t('Can')"
-              :title="t('Can')"
-              @change="
-                setPermission(
-                  member.id,
-                  ($event.target as HTMLSelectElement).value as MemberPermission,
-                )
-              "
-            >
-              <option v-for="entry in PERMISSIONS" :key="entry.name" :value="entry.name">
-                {{ entry.label() }}
-              </option>
-            </select>
-            <AppMenu
-              :label="member.displayName || member.username"
-              :button-label="`${t('More')}: ${member.displayName || member.username}`"
-              icon="more"
-              plain
-              :entries="memberEntries(member)"
-              @choose="chooseMember($event, member)"
-            />
-          </template>
-          <AppButton
-            v-else-if="member.id === auth.user?.id && !member.owner"
-            variant="text"
-            size="small"
+          <ConfirmBox
+            v-if="confirming === 'leave'"
+            role="alert"
             danger
-            @click="confirming = 'leave'"
+            :action="t('Leave')"
+            @confirm="removeMember(auth.user!.id)"
+            @cancel="confirming = null"
           >
-            {{ t('Leave') }}
-          </AppButton>
-        </li>
-      </ul>
-      <ConfirmBox
-        v-if="confirming === 'leave'"
-        role="alert"
-        danger
-        :action="t('Leave')"
-        @confirm="removeMember(auth.user!.id)"
-        @cancel="confirming = null"
-      >
-        {{ t('Leave this group? You will lose access to its library.') }}
-      </ConfirmBox>
+            {{ t('Leave this group? You will lose access to its library.') }}
+          </ConfirmBox>
+        </section>
 
-      <template v-if="canAdminister">
-        <h3>{{ t('Invitations') }}</h3>
-        <p class="card__note">
-          {{ t('An invitation reaches an address rather than an account, so somebody without one here can still be asked.') }}
-        </p>
-        <ul v-if="open.invitations?.length" class="card__rows members">
-          <li v-for="invitation in open.invitations" :key="invitation.id" class="member">
-            <div class="member__who">
-              <p class="member__name" dir="auto">{{ invitation.email }}</p>
-              <p class="card__note">
-                {{ invitation.role === 'admin' ? t('Administrator') : t('Member') }}
-                <template v-if="invitation.permission !== 'inherit'">
+        <section v-if="canAdminister" class="card">
+          <h2 class="card__title">{{ t('Invitations') }}</h2>
+          <p class="card__note">
+            {{ t('An invitation reaches an address rather than an account, so somebody without one here can still be asked.') }}
+          </p>
+          <ul v-if="open.invitations?.length" class="card__rows members">
+            <li v-for="invitation in open.invitations" :key="invitation.id" class="member">
+              <div class="member__who">
+                <p class="member__name" dir="auto">{{ invitation.email }}</p>
+                <p class="card__note">
+                  {{ invitation.role === 'admin' ? t('Administrator') : t('Member') }}
+                  <template v-if="invitation.permission !== 'inherit'">
+                    ·
+                    {{ PERMISSIONS.find((entry) => entry.name === invitation.permission)?.label() }}
+                  </template>
                   ·
-                  {{ PERMISSIONS.find((entry) => entry.name === invitation.permission)?.label() }}
-                </template>
-                ·
-                {{ t('Expires {when}.', { when: formatDate(invitation.expires) }) }}
-              </p>
-            </div>
-            <AppButton variant="text" size="small" danger @click="revoke(invitation.id)">
-              {{ t('Revoke') }}
-            </AppButton>
-          </li>
-        </ul>
-        <form class="invite" @submit.prevent="invite">
-          <AppTextField v-model="inviteEmail" :label="t('Email address')" type="email" />
-          <label class="choice">
-            <span>{{ t('Role') }}</span>
-            <select v-model="inviteRole" class="control">
-              <option value="member">{{ t('Member') }}</option>
-              <option value="admin">{{ t('Administrator') }}</option>
-            </select>
-          </label>
-          <!-- Said on the offer rather than set afterwards: "come and read
-               this" and "come and help with this" are different invitations,
-               and the person accepting is told which one they were sent. -->
-          <label v-if="inviteRole === 'member'" class="choice">
-            <span>{{ t('Can') }}</span>
-            <select v-model="invitePermission" class="control">
-              <option v-for="entry in PERMISSIONS" :key="entry.name" :value="entry.name">
-                {{ entry.label() }}
-              </option>
-            </select>
-          </label>
-          <AppButton type="submit" :loading="store.busy">{{ t('Invite') }}</AppButton>
-        </form>
-      </template>
+                  {{ t('Expires {when}.', { when: formatDate(invitation.expires) }) }}
+                </p>
+              </div>
+              <AppButton variant="text" size="small" danger @click="revoke(invitation.id)">
+                {{ t('Revoke') }}
+              </AppButton>
+            </li>
+          </ul>
+          <form class="invite" @submit.prevent="invite">
+            <AppTextField v-model="inviteEmail" :label="t('Email address')" type="email" />
+            <label class="choice">
+              <span>{{ t('Role') }}</span>
+              <select v-model="inviteRole" class="control">
+                <option value="member">{{ t('Member') }}</option>
+                <option value="admin">{{ t('Administrator') }}</option>
+              </select>
+            </label>
+            <!-- Said on the offer rather than set afterwards: "come and read
+                 this" and "come and help with this" are different invitations,
+                 and the person accepting is told which one they were sent. -->
+            <label v-if="inviteRole === 'member'" class="choice">
+              <span>{{ t('Can') }}</span>
+              <select v-model="invitePermission" class="control">
+                <option v-for="entry in PERMISSIONS" :key="entry.name" :value="entry.name">
+                  {{ entry.label() }}
+                </option>
+              </select>
+            </label>
+            <AppButton type="submit" :loading="store.busy">{{ t('Invite') }}</AppButton>
+          </form>
+        </section>
 
-      <template v-if="open.owner">
-        <h3>{{ t('Delete this group') }}</h3>
-        <p class="card__note">
-          {{ t('Everything in it is deleted: items, collections, tags and attachments. Nothing is moved to the trash.') }}
-        </p>
-        <ConfirmBox
-          v-if="confirming === 'delete'"
-          role="alert"
-          danger
-          :action="t('Delete')"
-          :busy="store.busy"
-          @confirm="destroy"
-          @cancel="confirming = null"
+        <section class="card">
+          <h2 class="card__title">{{ t('Recent activity') }}</h2>
+          <p v-if="!log.length" class="card__note">
+            {{ t('Nothing has happened here yet.') }}
+          </p>
+          <ul v-else class="card__rows activity">
+            <li v-for="entry in log" :key="entry.id" class="activity__entry">
+              <span class="activity__what">{{ describe(entry) + ' ' }}</span>
+              <span class="card__note activity__who">
+                <span dir="auto">{{ entry.actor ? entry.actor.name || entry.actor.username : t('Somebody') }}</span>
+                ·
+                {{ formatDate(entry.when) }}
+              </span>
+              <ul v-if="entry.objects.length" class="activity__objects">
+                <li
+                  v-for="touched in entry.objects.slice(0, NAMES_SHOWN)"
+                  :key="touched.key"
+                  class="activity__object"
+                  dir="auto"
+                >
+                  {{ touched.name || t('(untitled)') }}
+                </li>
+                <li v-if="entry.objects.length > NAMES_SHOWN" class="activity__more">
+                  {{
+                    t(
+                      '{count} more | {count} more',
+                      { count: entry.objects.length - NAMES_SHOWN },
+                      entry.objects.length - NAMES_SHOWN,
+                    )
+                  }}
+                </li>
+              </ul>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="group__column">
+        <form
+          v-if="canAdminister"
+          class="card"
+          @submit.prevent="rename(editedName, editedDescription)"
         >
-          {{ t('Delete “{name}” and everything in it?', { name: open.name }) }}
-        </ConfirmBox>
-        <AppButton v-else variant="outlined" danger @click="confirming = 'delete'">
-          {{ t('Delete') }}
-        </AppButton>
-      </template>
+          <h2 class="card__title">{{ t('Settings') }}</h2>
+          <AppTextField v-model="editedName" :label="t('Name')" />
+          <AppTextField
+            v-model="editedDescription"
+            :label="t('Description')"
+            :hint="t('Sync clients see this as group {id}.', { id: open.groupId })"
+          />
+          <AppButton type="submit" :loading="store.busy">{{ t('Save') }}</AppButton>
+        </form>
+
+        <section v-if="canAdminister" class="card">
+          <h2 class="card__title">{{ t('Who may do what') }}</h2>
+          <label class="choice">
+            <span>{{ t('Visibility') }}</span>
+            <select
+              class="control"
+              :value="open.type"
+              @change="setPolicy('type', ($event.target as HTMLSelectElement).value)"
+            >
+              <option value="Private">{{ t('Private') }}</option>
+              <option value="PublicClosed">{{ t('Public, invitation only') }}</option>
+              <option value="PublicOpen">{{ t('Public') }}</option>
+            </select>
+          </label>
+          <label class="choice">
+            <span>{{ t('Who may read the library') }}</span>
+            <select
+              class="control"
+              :value="open.libraryReading"
+              @change="setPolicy('libraryReading', ($event.target as HTMLSelectElement).value)"
+            >
+              <option value="members">{{ t('Members') }}</option>
+              <option value="all">{{ t('Anyone') }}</option>
+            </select>
+          </label>
+          <p v-if="open.libraryReading === 'all' && open.type === 'Private'" class="card__note">
+            {{ t('A private group stays private whatever this says. Make it public as well to share it.') }}
+          </p>
+          <label class="choice">
+            <span>{{ t('Who may add and change items') }}</span>
+            <select
+              class="control"
+              :value="open.libraryEditing"
+              @change="setPolicy('libraryEditing', ($event.target as HTMLSelectElement).value)"
+            >
+              <option value="members">{{ t('Members') }}</option>
+              <option value="admins">{{ t('Administrators') }}</option>
+            </select>
+          </label>
+          <label class="choice">
+            <span>{{ t('Who may upload files') }}</span>
+            <select
+              class="control"
+              :value="open.fileEditing"
+              @change="setPolicy('fileEditing', ($event.target as HTMLSelectElement).value)"
+            >
+              <option value="none">{{ t('Nobody') }}</option>
+              <option value="members">{{ t('Members') }}</option>
+              <option value="admins">{{ t('Administrators') }}</option>
+            </select>
+          </label>
+        </section>
+
+        <section class="card">
+          <h2 class="card__title">{{ t('Tell me about') }}</h2>
+          <p class="card__note">
+            {{
+              auth.user?.email
+                ? t('Sent to {email}, once a group has been quiet for a while.', {
+                    email: auth.user.email,
+                  })
+                : t('Shown in your notifications. Add an email address to receive them as mail too.')
+            }}
+          </p>
+          <ul class="notify">
+            <li v-for="kind in NOTIFICATION_KINDS" :key="kind.name">
+              <label class="check">
+                <input
+                  type="checkbox"
+                  :checked="open.notifications?.[kind.name] ?? false"
+                  @change="
+                    setNotification(kind.name, ($event.target as HTMLInputElement).checked)
+                  "
+                />
+                <span>{{ kind.label() }}</span>
+              </label>
+            </li>
+          </ul>
+        </section>
+
+        <section v-if="open.owner" class="card">
+          <h2 class="card__title">{{ t('Delete this group') }}</h2>
+          <p class="card__note">
+            {{ t('Everything in it is deleted: items, collections, tags and attachments. Nothing is moved to the trash.') }}
+          </p>
+          <ConfirmBox
+            v-if="confirming === 'delete'"
+            role="alert"
+            danger
+            :action="t('Delete')"
+            :busy="store.busy"
+            @confirm="destroy"
+            @cancel="confirming = null"
+          >
+            {{ t('Delete “{name}” and everything in it?', { name: open.name }) }}
+          </ConfirmBox>
+          <AppButton v-else variant="outlined" danger @click="confirming = 'delete'">
+            {{ t('Delete') }}
+          </AppButton>
+        </section>
+      </div>
     </div>
   </section>
 </template>
@@ -590,10 +605,11 @@ const editedDescription = computed({
   max-width: 40rem;
 }
 
+/* As many cards side by side as fit, and one on a phone. */
 .groups__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--md-spacing-2);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: var(--md-spacing-3);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -605,14 +621,24 @@ const editedDescription = computed({
   gap: var(--md-spacing-1);
   box-sizing: border-box;
   width: 100%;
+  height: 100%;
   padding: var(--md-spacing-4);
 }
 
-.panel h3 {
-  margin: var(--md-spacing-4) 0 0;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-title-medium-size);
-  font-weight: var(--md-sys-typescale-weight-medium);
+.group,
+.group__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--md-spacing-4);
+  min-width: 0;
+}
+
+@media (min-width: 56rem) {
+  .group {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+    align-items: start;
+  }
 }
 
 .choice {

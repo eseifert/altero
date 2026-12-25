@@ -163,7 +163,7 @@ test('group members', async ({ page, scheme }) => {
   await signIn(page)
   await page.goto('/app/groups')
   await page.locator('.groups__list button', { hasText: 'History of Science Reading Group' }).click()
-  const heading = page.getByRole('heading', { name: 'Members', level: 3 })
+  const heading = page.getByRole('heading', { name: 'Members', exact: true })
   await heading.scrollIntoViewIfNeeded()
   await capture(page, 'group-members', scheme, [heading, page.locator('ul.members')], 16)
 })
