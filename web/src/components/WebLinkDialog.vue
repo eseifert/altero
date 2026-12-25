@@ -68,7 +68,7 @@ function submit(): void {
         id="web-link-address"
         ref="field"
         v-model="address"
-        class="dialog__field"
+        class="control control--block"
         type="url"
         inputmode="url"
         autocomplete="url"
@@ -82,7 +82,7 @@ function submit(): void {
       <input
         id="web-link-title"
         v-model="title"
-        class="dialog__field"
+        class="control control--block"
         type="text"
         autocomplete="off"
         dir="auto"

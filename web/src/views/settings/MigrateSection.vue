@@ -184,7 +184,7 @@ async function begin(): Promise<void> {
         spellcheck="false"
       />
 
-      <label class="settings__check">
+      <label class="check">
         <input v-model="replace" type="checkbox" />
         <span>{{ t('Replace what my library here already holds') }}</span>
       </label>

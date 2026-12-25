@@ -223,7 +223,7 @@ function when(iso: string | null): string {
       autocomplete="new-password"
       :hint="t('At least {count} characters', { count: auth.passwordMinimumLength })"
     />
-    <label class="settings__check">
+    <label class="check">
       <input v-model="revokeCredentials" type="checkbox" />
       <span>{{ t('Also remove all API keys, passkeys, connected accounts and connected applications') }}</span>
     </label>

@@ -134,7 +134,7 @@ const saveEmail = () =>
     </p>
     <fieldset class="audience">
       <legend class="audience__legend">{{ t('Who can see it') }}</legend>
-      <label v-for="choice in AUDIENCES" :key="choice.value" class="audience__choice">
+      <label v-for="choice in AUDIENCES" :key="choice.value" class="check audience__choice">
         <input
           type="radio"
           name="profile-visibility"
@@ -185,14 +185,6 @@ const saveEmail = () =>
   margin-bottom: var(--md-spacing-2);
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-medium-size);
-}
-
-.audience__choice {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--md-spacing-3);
-  padding: var(--md-spacing-2) 0;
-  cursor: pointer;
 }
 
 .audience__label,

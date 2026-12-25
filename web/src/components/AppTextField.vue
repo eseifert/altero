@@ -48,7 +48,7 @@ const message = computed(() => props.error ?? props.hint ?? null)
       :id="id"
       v-model="model"
       dir="auto"
-      class="app-field__input"
+      class="control control--block app-field__input"
       :type="type"
       :autocomplete="autocomplete"
       :required="required"
@@ -76,35 +76,6 @@ const message = computed(() => props.error ?? props.hint ?? null)
   line-height: var(--md-sys-typescale-body-medium-line);
   color: var(--md-sys-color-on-surface-variant);
   text-transform: none;
-}
-
-.app-field__input {
-  width: 100%;
-  min-height: 48px;
-  padding: 0 var(--md-spacing-4);
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: var(--md-sys-shape-corner-extra-small);
-  background: var(--md-sys-color-surface);
-  color: var(--md-sys-color-on-surface);
-  font-family: inherit;
-  font-size: var(--md-sys-typescale-body-large-size);
-  transition: border-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
-}
-
-.app-field__input:focus {
-  /* Two pixels of the accent, drawn inside, so the field does not shift. */
-  border-color: var(--md-sys-color-primary);
-  outline: 1px solid var(--md-sys-color-primary);
-  outline-offset: -2px;
-}
-
-.app-field__input:disabled {
-  opacity: 0.38;
-  cursor: not-allowed;
-}
-
-.app-field--invalid .app-field__input {
-  border-color: var(--md-sys-color-error);
 }
 
 .app-field__message {

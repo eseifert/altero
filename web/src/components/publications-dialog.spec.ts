@@ -21,7 +21,7 @@ type Wrapper = ReturnType<typeof open>
 
 /** Tick the checkbox or radio whose label says `label`. */
 async function choose(wrapper: Wrapper, label: string) {
-  const found = wrapper.findAll('.dialog__check').find((entry) => entry.text().includes(label))
+  const found = wrapper.findAll('.check').find((entry) => entry.text().includes(label))
   if (!found) throw new Error(`No control labelled ${label}`)
   await found.get('input').setValue(true)
 }
@@ -72,7 +72,7 @@ describe('the My Publications wizard', () => {
   it('offers no files to include when there are none', () => {
     const wrapper = open({ hasFiles: false, hasNotes: false })
 
-    const boxes = wrapper.findAll('.dialog__check input')
+    const boxes = wrapper.findAll('.check input')
     expect(boxes[0].attributes('disabled')).toBeDefined()
     expect(boxes[1].attributes('disabled')).toBeDefined()
   })
@@ -177,7 +177,7 @@ describe('the My Publications wizard', () => {
     await press(wrapper)
     await choose(wrapper, 'under a Creative Commons license')
     await press(wrapper)
-    const radios = wrapper.findAll('.dialog__check input')
+    const radios = wrapper.findAll('.check input')
     await radios[2].setValue(true) // Adaptations: yes
     await radios[4].setValue(true) // Commercial: yes
 

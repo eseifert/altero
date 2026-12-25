@@ -264,12 +264,12 @@ const remove = (provider: Provider) =>
     <AppTextField v-model="editing.nameClaim as string" :label="t('Display name claim')" />
     <AppTextField v-model="editing.emailClaim as string" :label="t('Email claim')" />
 
-    <label v-if="editing.kind === 'oidc'" class="settings__check">
+    <label v-if="editing.kind === 'oidc'" class="check">
       <input v-model="editing.trustEmailVerified" type="checkbox" name="trustEmailVerified" />
       {{ t('Trust email_verified from this provider') }}
     </label>
 
-    <label class="settings__check">
+    <label class="check">
       <input v-model="editing.createAccounts" type="checkbox" />
       {{ t('Make an account for anyone who signs in this way') }}
     </label>
@@ -281,12 +281,12 @@ const remove = (provider: Provider) =>
     />
     <AppTextField v-model="editing.requiredValue as string" :label="t('Required value')" />
 
-    <label class="settings__check">
+    <label class="check">
       <input v-model="editing.revokeKeysOnLoss" type="checkbox" />
       {{ t('Also revoke API keys when somebody loses the required claim') }}
     </label>
 
-    <label class="settings__check">
+    <label class="check">
       <input v-model="editing.enabled" type="checkbox" />
       {{ t('Offer this on the sign-in page') }}
     </label>

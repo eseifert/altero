@@ -61,30 +61,6 @@
   overflow-wrap: anywhere;
 }
 
-.dialog__field {
-  width: 100%;
-  padding: 0.45rem 0.6rem;
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: var(--md-sys-shape-corner-small);
-  background: var(--md-sys-color-surface);
-  color: var(--md-sys-color-on-surface);
-  /* Inherited, and so 16px: anything smaller and iOS zooms the page in when
-     the field takes focus, and leaves it zoomed. */
-  font: inherit;
-}
-
-.dialog__field:focus {
-  border-color: var(--md-sys-color-primary);
-  outline: none;
-}
-
-.dialog__check {
-  display: flex;
-  align-items: center;
-  gap: var(--md-spacing-2);
-  font-size: var(--md-sys-typescale-body-medium-size);
-}
-
 .dialog__error {
   margin: 0;
   color: var(--md-sys-color-error);

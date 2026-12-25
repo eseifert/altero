@@ -635,13 +635,13 @@ describe('CollectionDialog', () => {
   it('starts in the field, which is the one thing it is for', () => {
     const wrapper = dialog()
 
-    expect(document.activeElement).toBe(wrapper.get('.dialog__field').element)
+    expect(document.activeElement).toBe(wrapper.get('.control').element)
   })
 
   it('emits the trimmed name', async () => {
     const wrapper = dialog()
 
-    await wrapper.get('.dialog__field').setValue('  Papers  ')
+    await wrapper.get('.control').setValue('  Papers  ')
     await wrapper.get('form').trigger('submit')
 
     expect(wrapper.emitted('submit')).toEqual([['Papers']])
@@ -676,7 +676,7 @@ describe('CollectionDialog', () => {
     const wrapper = dialog(['Ada'], { error: 'A collection needs a name.' })
 
     expect(wrapper.get('.dialog__error').text()).toBe('A collection needs a name.')
-    expect(wrapper.get('.dialog__field').attributes('aria-describedby')).toBe(
+    expect(wrapper.get('.control').attributes('aria-describedby')).toBe(
       wrapper.get('.dialog__error').attributes('id'),
     )
   })

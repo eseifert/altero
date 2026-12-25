@@ -93,7 +93,7 @@ describe('the export dialog', () => {
   it('asks which items when there is more than one answer', () => {
     const wrapper = open([SELECTION, LIBRARY])
 
-    const offered = wrapper.findAll('.dialog__check').map((entry) => entry.text())
+    const offered = wrapper.findAll('.check').map((entry) => entry.text())
 
     expect(offered).toEqual(['3 items selected', 'My Library'])
     expect(wrapper.find('legend').text()).toBe('What to export')

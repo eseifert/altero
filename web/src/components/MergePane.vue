@@ -183,7 +183,7 @@ async function submit() {
       </div>
       <fieldset v-if="adjusting && snapshot" :disabled="busy || stale" class="merge-pane__members">
         <legend>{{ t('Select') }}</legend>
-        <label v-for="item in items" :key="item.key">
+        <label v-for="item in items" :key="item.key" class="check">
           <input type="checkbox" :value="item.key" :checked="included.has(item.key)" :aria-label="t('Select “{name}”', { name: getItemTitle(item) || t('(untitled)') })" @change="toggleItem(item.key)">
           <span dir="auto">{{ getItemTitle(item) || t('(untitled)') }}</span>
         </label>
@@ -192,7 +192,7 @@ async function submit() {
         <label class="merge-pane__master" :for="`${id}-master`">
           {{ t('Choose the version of the item to use as the master item:') }}
         </label>
-        <select :id="`${id}-master`" name="merge-master" :value="master" :disabled="busy || stale" @change="chooseMaster(($event.target as HTMLSelectElement).value)">
+        <select class="control control--block" :id="`${id}-master`" name="merge-master" :value="master" :disabled="busy || stale" @change="chooseMaster(($event.target as HTMLSelectElement).value)">
           <option v-for="(item, index) in selectedItems" :key="item.key" :value="item.key">
             {{ formatDateTime(String(item.data.dateAdded ?? '')) || t('Version {version}', { version: index + 1 }) }} — {{ getItemTitle(item) || t('(untitled)') }}
           </option>
@@ -201,7 +201,7 @@ async function submit() {
         <p v-if="alternatives.length" class="merge-pane__instruction">{{ t('Select fields to keep from other versions of the item:') }}</p>
         <div v-for="field in alternatives" :key="field.name" class="merge-pane__field">
           <label :for="`${id}-${field.name}`">{{ field.name === 'creators' ? t('Creators') : fieldLabel(field.name) }}</label>
-          <select :id="`${id}-${field.name}`" v-model="choices[field.name]" :name="`merge-${field.name}`" :disabled="busy || stale" :title="describe(field.values[choices[field.name] ?? 0])" @change="confirming = false">
+          <select class="control control--block" :id="`${id}-${field.name}`" v-model="choices[field.name]" :name="`merge-${field.name}`" :disabled="busy || stale" :title="describe(field.values[choices[field.name] ?? 0])" @change="confirming = false">
             <option v-for="(value, index) in field.values" :key="index" :value="index">{{ describe(value) }}</option>
           </select>
           <details v-if="describe(field.values[choices[field.name] ?? 0]).length > 160">
@@ -266,23 +266,8 @@ async function submit() {
   font-weight: 500;
 }
 
-.merge-pane__members label {
-  display: flex;
-  align-items: center;
-  gap: var(--md-spacing-2);
-  min-block-size: 32px;
-  cursor: pointer;
-}
-
 .merge-pane__members span {
   overflow-wrap: anywhere;
-}
-
-.merge-pane__members input {
-  flex-shrink: 0;
-  inline-size: 24px;
-  block-size: 24px;
-  accent-color: var(--md-sys-color-primary);
 }
 
 .merge-pane__master, .merge-pane__instruction {
@@ -316,19 +301,6 @@ async function submit() {
   overflow-wrap: anywhere;
 }
 
-.merge-pane select {
-  min-inline-size: 0;
-  inline-size: 100%;
-  min-block-size: 32px;
-  padding: var(--md-spacing-1);
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: var(--md-sys-shape-corner-extra-small);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  font-size: var(--md-sys-typescale-body-medium-size);
-}
-
 .merge-pane__inspect button {
   display: flex;
   align-items: center;
@@ -359,7 +331,7 @@ async function submit() {
 
 
 @media (pointer: coarse) {
-  .merge-pane select, .merge-pane .icon-button, .merge-pane__inspect button, .merge-pane__members label, .merge-pane__field summary {
+  .merge-pane .icon-button, .merge-pane__inspect button, .merge-pane__members label, .merge-pane__field summary {
     min-block-size: 44px;
   }
 

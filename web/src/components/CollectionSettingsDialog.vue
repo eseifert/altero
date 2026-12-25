@@ -89,7 +89,7 @@ function submit(): void {
         id="collection-settings-name"
         ref="field"
         v-model="name"
-        class="dialog__field"
+        class="control control--block"
         type="text"
         dir="auto"
         autocomplete="off"
@@ -108,7 +108,7 @@ function submit(): void {
       <select
         id="collection-settings-parent"
         v-model="parentKey"
-        class="dialog__field"
+        class="control control--block"
         :disabled="busy"
       >
         <option v-for="place in places" :key="place.key ?? ''" :value="place.key" dir="auto">

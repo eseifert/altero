@@ -122,7 +122,7 @@ async function copy(url: string): Promise<void> {
       <div v-if="issued?.url" class="share__issued">
         <label class="dialog__label" for="share-url">{{ t('The link') }}</label>
         <div class="share__url-row">
-          <input id="share-url" class="dialog__field" type="text" dir="ltr" readonly :value="issued.url" />
+          <input id="share-url" class="control control--block" type="text" dir="ltr" readonly :value="issued.url" />
           <AppButton variant="text" @click="copy(issued.url)">
             {{ copied ? t('Copied') : t('Copy') }}
           </AppButton>
@@ -134,17 +134,17 @@ async function copy(url: string): Promise<void> {
       </div>
 
       <form v-else class="share__form" @submit.prevent="submit">
-        <label class="share__choice">
+        <label class="check">
           <input v-model="subcollections" type="checkbox" />
           <span>{{ t('Include the collections inside this one') }}</span>
         </label>
-        <label class="share__choice">
+        <label class="check">
           <input v-model="files" type="checkbox" />
           <span>{{ t('Include attached files') }}</span>
         </label>
 
         <label class="dialog__label" for="share-expires">{{ t('Stops working on') }}</label>
-        <input id="share-expires" v-model="expires" class="dialog__field" type="date" />
+        <input id="share-expires" v-model="expires" class="control control--block" type="date" />
         <p class="share__hint">{{ t('Leave this empty for a link that never stops working.') }}</p>
 
         <p v-if="error" class="dialog__error" role="alert">{{ error }}</p>
@@ -212,12 +212,6 @@ async function copy(url: string): Promise<void> {
   gap: 0.6rem;
 }
 
-.share__choice {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
 /* The field takes what is left: a share link is longer than the dialog is wide
    and the button must not be pushed off the end of it. */
 .share__url-row {
@@ -226,7 +220,7 @@ async function copy(url: string): Promise<void> {
   gap: 0.5rem;
 }
 
-.share__url-row .dialog__field {
+.share__url-row .control {
   flex: 1 1 auto;
   min-width: 0;
 }

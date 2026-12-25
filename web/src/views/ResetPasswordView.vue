@@ -99,7 +99,7 @@ async function submit(): Promise<void> {
           autocomplete="new-password"
           :error="failure"
         />
-        <label class="reset__check">
+        <label class="check reset__check">
           <input v-model="revoke" type="checkbox" />
           <span>{{ t('Also remove all API keys, passkeys, connected accounts and connected applications') }}</span>
         </label>
@@ -150,19 +150,7 @@ async function submit(): Promise<void> {
 @import '@/styles/auth-form.css';
 
 .reset__check {
-  display: flex;
-  align-items: center;
-  gap: var(--md-spacing-2);
   margin-block: var(--md-spacing-3);
-  font-size: var(--md-sys-typescale-body-medium-size);
-  color: var(--md-sys-color-on-surface-variant);
 }
 
-.reset__check input {
-  accent-color: var(--md-sys-color-primary);
-  /* As in settings: the box is the target, at the size WCAG 2.2 asks. */
-  flex: none;
-  width: 1.5rem;
-  height: 1.5rem;
-}
 </style>

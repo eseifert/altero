@@ -151,11 +151,11 @@ function lastSeen(entry: KeyEntry): string {
           :label="t('What is it for?')"
           :hint="t('For example, my laptop')"
         />
-        <label class="settings__check">
+        <label class="check">
           <input v-model="newKeyWrite" type="checkbox" />
           <span>{{ t('Allow changes (Zotero needs this to sync)') }}</span>
         </label>
-        <label class="settings__check">
+        <label class="check">
           <input v-model="newKeyGroups" type="checkbox" />
           <span>{{ t('Include group libraries') }}</span>
         </label>

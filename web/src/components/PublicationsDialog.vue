@@ -194,11 +194,11 @@ function advance(): void {
           }}
         </p>
 
-        <label class="dialog__check">
+        <label class="check">
           <input v-model="includeFiles" type="checkbox" :disabled="!hasFiles || busy" />
           <span>{{ t('Include files') }}</span>
         </label>
-        <label class="dialog__check">
+        <label class="check">
           <input v-model="includeNotes" type="checkbox" :disabled="!hasNotes || busy" />
           <span>{{ t('Include notes') }}</span>
         </label>
@@ -211,7 +211,7 @@ function advance(): void {
              answered. Its wording follows the files checkbox, because
              distributing somebody's PDF is a larger claim than listing their
              paper. -->
-        <label class="dialog__check publish__claim">
+        <label class="check publish__claim">
           <input v-model="confirmed" type="checkbox" :disabled="busy" />
           <span v-if="includeFiles">
             {{ t('I created this work and have the rights to distribute the files included.') }}
@@ -221,7 +221,7 @@ function advance(): void {
       </template>
 
       <template v-else-if="page === 'sharing'">
-        <label v-if="hasRights" class="dialog__check">
+        <label v-if="hasRights" class="check">
           <input v-model="keepRights" type="checkbox" :disabled="busy" />
           <span>{{ t('Keep the existing Rights field') }}</span>
         </label>
@@ -239,15 +239,15 @@ function advance(): void {
             <legend class="dialog__label">
               {{ t('Would you like to allow your work to be shared by others?') }}
             </legend>
-            <label class="dialog__check">
+            <label class="check">
               <input v-model="sharing" type="radio" value="reserved" :disabled="busy" />
               <span>{{ t('No, publish my work here only') }}</span>
             </label>
-            <label class="dialog__check">
+            <label class="check">
               <input v-model="sharing" type="radio" value="cc" :disabled="busy" />
               <span>{{ t('Yes, under a Creative Commons license') }}</span>
             </label>
-            <label class="dialog__check">
+            <label class="check">
               <input v-model="sharing" type="radio" value="cc0" :disabled="busy" />
               <span>{{ t('Yes, and place my work in the public domain') }}</span>
             </label>
@@ -268,15 +268,15 @@ function advance(): void {
           <legend class="dialog__label">
             {{ t('Allow adaptations of your work to be shared?') }}
           </legend>
-          <label class="dialog__check">
+          <label class="check">
             <input v-model="adaptations" type="radio" value="no" :disabled="busy" />
             <span>{{ t('No') }}</span>
           </label>
-          <label class="dialog__check">
+          <label class="check">
             <input v-model="adaptations" type="radio" value="sharealike" :disabled="busy" />
             <span>{{ t('Yes, as long as others share alike') }}</span>
           </label>
-          <label class="dialog__check">
+          <label class="check">
             <input v-model="adaptations" type="radio" value="yes" :disabled="busy" />
             <span>{{ t('Yes') }}</span>
           </label>
@@ -284,11 +284,11 @@ function advance(): void {
 
         <fieldset class="publish__group">
           <legend class="dialog__label">{{ t('Allow commercial uses of your work?') }}</legend>
-          <label class="dialog__check">
+          <label class="check">
             <input v-model="commercial" type="radio" value="no" :disabled="busy" />
             <span>{{ t('No') }}</span>
           </label>
-          <label class="dialog__check">
+          <label class="check">
             <input v-model="commercial" type="radio" value="yes" :disabled="busy" />
             <span>{{ t('Yes') }}</span>
           </label>

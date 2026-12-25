@@ -185,7 +185,7 @@ const restore = () =>
     <template v-if="importable.length">
       <label class="settings__field">
         <span class="settings__field-label">{{ t('Restore into') }}</span>
-        <select v-model="target" class="settings__select">
+        <select v-model="target" class="control control--block">
           <option v-for="library in importable" :key="library.id" :value="library.id">
             {{ name(library) }}
           </option>
@@ -194,11 +194,11 @@ const restore = () =>
 
       <label class="settings__field">
         <span class="settings__field-label">{{ t('Archive') }}</span>
-        <input ref="picker" class="settings__file" type="file" accept=".zip,application/zip"
+        <input ref="picker" class="control control--block settings__file" type="file" accept=".zip,application/zip"
                @change="chooseFile" />
       </label>
 
-      <label class="settings__check">
+      <label class="check">
         <input v-model="replace" type="checkbox" />
         <span>{{ t('Replace what this library already holds') }}</span>
       </label>
@@ -256,14 +256,9 @@ const restore = () =>
 <style scoped>
 @import '@/styles/settings.css';
 
+/* The browser's own button sits inside the box, so the text is centered on it. */
 .settings__file {
-  padding: 0.5rem 0.6rem;
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: var(--md-sys-shape-corner-small);
-  background: var(--md-sys-color-surface);
-  color: inherit;
-  font: inherit;
-  font-size: var(--md-sys-typescale-body-medium-size);
+  padding-block: 0.35rem;
 }
 
 .settings__restored {

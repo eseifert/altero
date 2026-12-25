@@ -1,0 +1,112 @@
+/*
+ * A field, a select or a date: one box to put a value in, wherever it is.
+ *
+ * Global, like `dialog.css`, because this is what a field *is* here. Every
+ * `<input>` that holds text and every `<select>` wears `.control`; what a
+ * component adds is where it goes and how wide it is.
+ */
+
+.control {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: var(--control-height);
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--md-sys-color-outline);
+  border-radius: var(--md-sys-shape-corner-small);
+  background-color: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font: inherit;
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: var(--md-sys-typescale-body-medium-line);
+  transition: border-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+}
+
+/* As wide as what it is in, for a field with a label over it. */
+.control--block {
+  display: block;
+  width: 100%;
+}
+
+.control--small {
+  min-height: var(--control-height-small);
+  padding-block: 0.125rem;
+}
+
+.control:focus {
+  /* Two pixels of the accent, drawn inside, so the field does not shift. */
+  border-color: var(--md-sys-color-primary);
+  outline: 1px solid var(--md-sys-color-primary);
+  outline-offset: -2px;
+}
+
+.control:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.control[aria-invalid='true'] {
+  border-color: var(--md-sys-color-error);
+}
+
+/*
+ * The same arrow in every browser, drawn as two triangles in the text's own
+ * color: a picture would need a file for each theme. The list that opens stays
+ * the platform's, which on a phone is the wheel or sheet its owner knows.
+ */
+select.control {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-inline-end: 1.9rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position:
+    calc(100% - 0.95rem) calc(50% + 1px),
+    calc(100% - 0.65rem) calc(50% + 1px);
+  background-size: 0.3rem 0.3rem;
+  background-repeat: no-repeat;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+[dir='rtl'] select.control {
+  background-position:
+    0.65rem calc(50% + 1px),
+    0.95rem calc(50% + 1px);
+}
+
+/* iOS zooms the page in on a field with smaller text than this, and leaves it
+   zoomed. */
+@media (pointer: coarse) {
+  .control {
+    font-size: 1rem;
+  }
+}
+
+/*
+ * A box to tick, or one of several to choose: 24 CSS pixels, because the box
+ * is the target and the browser's own is well under what WCAG 2.2 asks (2.5.8).
+ * The label goes around it, so that the words are pressed as well.
+ */
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--md-spacing-2);
+  font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: 1.5rem;
+  cursor: pointer;
+}
+
+/* A name can be one long word, which wraps rather than widening the page. */
+.check > :not(input) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.check > input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.125rem;
+  accent-color: var(--md-sys-color-primary);
+}

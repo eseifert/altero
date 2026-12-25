@@ -85,14 +85,14 @@ function start(): void {
       <p v-if="scopes.length < 2" class="dialog__what" dir="auto">{{ scopes[0]?.label }}</p>
       <fieldset v-else class="dialog__choices">
         <legend class="dialog__label">{{ t('What to export') }}</legend>
-        <label v-for="entry in scopes" :key="entry.id" class="dialog__check">
+        <label v-for="entry in scopes" :key="entry.id" class="check">
           <input v-model="scope" type="radio" name="export-scope" :value="entry.id" />
           <span dir="auto">{{ entry.label }}</span>
         </label>
       </fieldset>
 
       <label class="dialog__label" for="export-format">{{ t('Format:') }}</label>
-      <select id="export-format" ref="field" v-model="format" class="dialog__field">
+      <select id="export-format" ref="field" v-model="format" class="control control--block">
         <option v-for="entry in EXPORT_FORMATS" :key="entry.id" :value="entry.id">
           {{ entry.label }}
         </option>

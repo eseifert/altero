@@ -349,11 +349,11 @@ async function decide(approve: boolean): Promise<void> {
 
         <p class="authorize__heading">{{ t('Where it can reach:') }}</p>
         <div class="authorize__where">
-          <label class="authorize__choice">
+          <label class="check">
             <input v-model="narrowing" type="radio" :value="false" name="narrowing" />
             <span>{{ t('Everything the permissions above cover') }}</span>
           </label>
-          <label class="authorize__choice">
+          <label class="check">
             <input v-model="narrowing" type="radio" :value="true" name="narrowing" />
             <span>{{ t('Only the libraries and collections I choose') }}</span>
           </label>
@@ -366,7 +366,7 @@ async function decide(approve: boolean): Promise<void> {
             class="authorize__library"
           >
             <legend dir="auto">{{ library.name }}</legend>
-            <label class="authorize__choice">
+            <label class="check">
               <input
                 type="checkbox"
                 :checked="chosen.has(library.id)"
@@ -377,7 +377,7 @@ async function decide(approve: boolean): Promise<void> {
             <label
               v-for="row in tree(library)"
               :key="row.entry.key"
-              class="authorize__choice"
+              class="check"
               :style="{ paddingInlineStart: `${row.depth * 16}px` }"
             >
               <input
@@ -506,23 +506,6 @@ async function decide(approve: boolean): Promise<void> {
   display: flex;
   flex-direction: column;
   gap: var(--md-spacing-2);
-}
-
-.authorize__choice {
-  display: flex;
-  align-items: center;
-  gap: var(--md-spacing-2);
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-body-medium-size);
-}
-
-.authorize__choice input {
-  flex-shrink: 0;
-}
-
-.authorize__choice span {
-  min-inline-size: 0;
-  overflow-wrap: anywhere;
 }
 
 .authorize__library {

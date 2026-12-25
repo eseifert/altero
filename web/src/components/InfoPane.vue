@@ -383,7 +383,7 @@ watch(
         <select
           v-if="editing_ && !isAttachment"
           ref="typeSelect"
-          class="info__type"
+          class="control control--small info__type"
           :value="item.data.itemType"
           :aria-labelledby="`info-${item.key}-itemType`"
           :disabled="busy !== null"
@@ -689,16 +689,11 @@ watch(
 }
 
 .info__type {
-  box-sizing: border-box;
   flex: 1 1 0;
   min-width: 0;
+  max-width: none;
   margin-inline-start: -0.3rem;
-  padding: 0.15rem 0.3rem;
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: var(--md-sys-shape-corner-small);
-  background: var(--md-sys-color-surface);
-  color: inherit;
-  font: inherit;
+  padding-inline-start: 0.3rem;
 }
 
 /* An address opens from here: a control of its own, outlined like the

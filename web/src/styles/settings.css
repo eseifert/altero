@@ -27,15 +27,6 @@
   font-size: var(--md-sys-typescale-body-medium-size);
 }
 
-.settings__select {
-  padding: 0.5rem 0.6rem;
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: var(--md-sys-shape-corner-small);
-  background: var(--md-sys-color-surface);
-  color: inherit;
-  font: inherit;
-}
-
 /* Worn together with `.card__inset`, which is the surface; this is only what
    makes a secret legible character by character. */
 .settings__secret {
@@ -62,20 +53,4 @@
 
 .settings__entry {
   margin: 0;
-}
-
-.settings__check {
-  display: flex;
-  align-items: center;
-  gap: var(--md-spacing-2);
-  font-size: var(--md-sys-typescale-body-medium-size);
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.settings__check input {
-  accent-color: var(--md-sys-color-primary);
-  /* 24 CSS pixels: the box is the target, not the label beside it, and the
-     browser's own is well under what WCAG 2.2 asks (2.5.8). */
-  width: 1.5rem;
-  height: 1.5rem;
 }

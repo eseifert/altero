@@ -942,7 +942,7 @@ describe('making and removing collections', () => {
     const wrapper = await open()
 
     await libraryAction(wrapper).trigger('click')
-    await wrapper.get('.dialog__field').setValue('Papers')
+    await wrapper.get('.dialog .control').setValue('Papers')
     await wrapper.get('.dialog__body').trigger('submit')
     await settle(wrapper)
 
@@ -960,7 +960,7 @@ describe('making and removing collections', () => {
     await settle(wrapper)
 
     await libraryAction(wrapper).trigger('click')
-    await wrapper.get('.dialog__field').setValue('Papers')
+    await wrapper.get('.dialog .control').setValue('Papers')
     await wrapper.get('.dialog__body').trigger('submit')
     await settle(wrapper)
 
@@ -976,7 +976,7 @@ describe('making and removing collections', () => {
     await settle(wrapper)
 
     await rowAction(wrapper, 'Whales', 'add').trigger('click')
-    await wrapper.get('.dialog__field').setValue('Drafts')
+    await wrapper.get('.dialog .control').setValue('Drafts')
     await wrapper.get('.dialog__body').trigger('submit')
     await settle(wrapper)
 
@@ -1012,7 +1012,7 @@ describe('making and removing collections', () => {
     const wrapper = await open()
 
     await libraryAction(wrapper).trigger('click')
-    await wrapper.get('.dialog__field').setValue('   ')
+    await wrapper.get('.dialog .control').setValue('   ')
     await wrapper.get('.dialog__body').trigger('submit')
     await settle(wrapper)
 
@@ -1070,12 +1070,12 @@ describe('making and removing collections', () => {
     const wrapper = await open()
 
     await libraryAction(wrapper).trigger('click')
-    await wrapper.get('.dialog__field').setValue('Papers')
+    await wrapper.get('.dialog .control').setValue('Papers')
     await wrapper.get('.dialog__body').trigger('submit')
     await settle(wrapper)
 
     expect(wrapper.get('.dialog__error').text()).toContain('You cannot change this library')
-    expect((wrapper.get('.dialog__field').element as HTMLInputElement).value).toBe('Papers')
+    expect((wrapper.get('.dialog .control').element as HTMLInputElement).value).toBe('Papers')
     expect(wrapper.find('.library__state--error').exists()).toBe(false)
   })
 })
@@ -2864,7 +2864,7 @@ describe('publishing an item', () => {
 
   /** Tick the control whose label says `label`, wherever it is. */
   async function choose(wrapper: ReturnType<typeof mount>, label: string) {
-    const found = wrapper.findAll('.dialog__check').find((entry) => entry.text().includes(label))
+    const found = wrapper.findAll('.dialog .check').find((entry) => entry.text().includes(label))
     if (!found) throw new Error(`No control labelled ${label}`)
     await found.get('input').setValue(true)
   }
@@ -2923,7 +2923,7 @@ describe('publishing an item', () => {
 
     await drag(wrapper, publicationsRow(wrapper))
 
-    const boxes = wrapper.findAll('.dialog__check input')
+    const boxes = wrapper.findAll('.dialog .check input')
     expect(boxes[0].attributes('disabled')).toBeUndefined()
     expect(boxes[1].attributes('disabled')).toBeDefined()
   })
@@ -2967,7 +2967,7 @@ describe('publishing an item', () => {
     await settle(wrapper)
 
     expect(wrapper.find('.dialog').exists()).toBe(true)
-    const boxes = wrapper.findAll('.dialog__check input')
+    const boxes = wrapper.findAll('.dialog .check input')
     expect(boxes[1].attributes('disabled')).toBeUndefined()
   })
 
@@ -3142,7 +3142,7 @@ describe('exporting', () => {
 
   /** What the dialog says it can export, in the order it offers them. */
   function choices(wrapper: ReturnType<typeof mount>): string[] {
-    const radios = wrapper.findAll('.dialog__check')
+    const radios = wrapper.findAll('.dialog .check')
     return radios.length ? radios.map((entry) => entry.text()) : [wrapper.get('.dialog__what').text()]
   }
 

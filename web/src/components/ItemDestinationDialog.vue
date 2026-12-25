@@ -108,7 +108,7 @@ function submit(): void {
       <label class="dialog__label" for="item-destination">
         {{ (count ?? 1) > 1 ? t('Put them in') : t('Put it in') }}
       </label>
-      <select id="item-destination" ref="field" v-model="destination" class="dialog__field">
+      <select id="item-destination" ref="field" v-model="destination" class="control control--block">
         <option v-for="place in places" :key="place.key ?? ''" :value="`place:${place.key ?? ''}`" dir="auto">
           {{ '  '.repeat(place.depth) + place.label }}
         </option>
@@ -122,7 +122,7 @@ function submit(): void {
         follows, so the way to move something is to say so — here with a
         checkbox, in the list by holding Shift while dropping.
       -->
-      <label v-if="currentCollection && staying" class="dialog__check">
+      <label v-if="currentCollection && staying" class="check">
         <input v-model="takeOut" type="checkbox" />
         <span>
           {{

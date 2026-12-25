@@ -95,7 +95,7 @@ function label(id: string, name: string): string {
       </p>
 
       <label class="dialog__label" for="item-rights">{{ t('Choose a license') }}</label>
-      <select id="item-rights" ref="field" v-model="choice" class="dialog__field" :disabled="busy">
+      <select id="item-rights" ref="field" v-model="choice" class="control control--block" :disabled="busy">
         <option v-for="entry in LICENSES" :key="entry.id" :value="entry.id">
           {{ label(entry.id, entry.name) }}
         </option>
@@ -107,7 +107,7 @@ function label(id: string, name: string): string {
         <input
           id="item-rights-text"
           v-model="typed"
-          class="dialog__field"
+          class="control control--block"
           type="text"
           dir="auto"
           autocomplete="off"

@@ -297,7 +297,7 @@ describe('the consent screen', () => {
     await wrapper.findAll('input[type="radio"]')[1].setValue()
 
     const nested = wrapper
-      .findAll('.authorize__choice')
+      .findAll('.check')
       .find((label) => label.text() === '2026')
     expect(nested?.attributes('style')).toContain('padding-inline-start: 16px')
   })

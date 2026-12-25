@@ -93,7 +93,7 @@ function submit(): void {
         id="collection-name"
         ref="field"
         v-model="name"
-        class="dialog__field"
+        class="control control--block"
         type="text"
         dir="auto"
         autocomplete="off"
