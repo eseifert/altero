@@ -6,12 +6,12 @@ import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import ConflictNotice from '@/components/ConflictNotice.vue'
 import NoteEditor from '@/components/NoteEditor.vue'
+import { sayNotSaved } from '@/items/notsaved'
 import { noteToTitle } from '@/items/titles'
 import { dropDraft, keepDraft, keptDraft } from '@/notes/drafts'
 import { holdsEdits } from '@/notes/unsaved'
 import { useAuthStore } from '@/stores/auth'
 import { EditConflict, type ItemEnvelope, type SaveItem } from '@/stores/library'
-import { useToastStore } from '@/stores/toasts'
 
 /*
  * A note in the item pane, saved as it is typed.
@@ -30,7 +30,6 @@ import { useToastStore } from '@/stores/toasts'
  */
 
 const { t } = useI18n()
-const toasts = useToastStore()
 
 const props = defineProps<{
   item: ItemEnvelope
@@ -106,13 +105,7 @@ async function flush(): Promise<void> {
       if (account !== null && auth.user?.id === account) {
         keepDraft(account, library, { html: pending, item: base })
       }
-      if (closed) {
-        toasts.show(
-          thrown instanceof EditConflict
-            ? `${t('Not saved.')} ${t('Changed elsewhere while you were editing.')}`
-            : t('Not saved.'),
-        )
-      }
+      if (closed) sayNotSaved(thrown instanceof EditConflict)
       if (thrown instanceof EditConflict) {
         state.value = 'conflict'
         // What the reader is asked about, so what keeping theirs replaces.
