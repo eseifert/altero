@@ -395,6 +395,7 @@ export default {
   'Heading 1': 'শিরোনাম ১',
   'Heading 2': 'শিরোনাম ২',
   'Heading 3': 'শিরোনাম ৩',
+  'Hide empty fields': 'খালি ফিল্ড লুকান',
   'Hide from My Publications': 'আমার প্রকাশনা থেকে লুকান',
   'Highlight Text': 'টেক্সট হাইলাইট করুন',
   'Home': 'Home',
@@ -703,6 +704,7 @@ export default {
   'Short name': 'সংক্ষিপ্ত নাম',
   'Show in My Publications': 'আমার প্রকাশনায় দেখান',
   'Show keyboard shortcuts': 'কিবোর্ড শর্টকাট দেখান',
+  'Show empty fields': 'খালি ফিল্ড দেখান',
   'Show more': 'আরও দেখান',
   'Show the item’s details': 'আইটেমের বিবরণ দেখান',
   'Shown in your notifications. Add an email address to receive them as mail too.':

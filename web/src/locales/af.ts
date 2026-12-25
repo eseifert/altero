@@ -391,6 +391,7 @@ export default {
   'Heading 1': 'Opskrif 1',
   'Heading 2': 'Opskrif 2',
   'Heading 3': 'Opskrif 3',
+  'Hide empty fields': 'Versteek leë velde',
   'Hide from My Publications': 'Versteek uit My publikasies',
   'Highlight Text': 'Verligmerk teks',
   'Home': 'Home',
@@ -699,6 +700,7 @@ export default {
   'Short name': 'Kort naam',
   'Show in My Publications': 'Wys in My publikasies',
   'Show keyboard shortcuts': 'Wys kortpadsleutels',
+  'Show empty fields': 'Wys leë velde',
   'Show more': 'Wys meer',
   'Show the item’s details': 'Wys die item se besonderhede',
   'Shown in your notifications. Add an email address to receive them as mail too.':

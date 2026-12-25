@@ -392,6 +392,7 @@ export default {
   'Heading 1': 'Nagłówek 1',
   'Heading 2': 'Nagłówek 2',
   'Heading 3': 'Nagłówek 3',
+  'Hide empty fields': 'Ukryj puste pola',
   'Hide from My Publications': 'Ukryj w Moich publikacjach',
   'Highlight Text': 'Podświetl tekst',
   'Home': 'Home',
@@ -704,6 +705,7 @@ export default {
   'Short name': 'Krótka nazwa',
   'Show in My Publications': 'Pokaż w Moich publikacjach',
   'Show keyboard shortcuts': 'Pokaż skróty klawiszowe',
+  'Show empty fields': 'Pokaż puste pola',
   'Show more': 'Pokaż więcej',
   'Show the item’s details': 'Pokaż szczegóły elementu',
   'Shown in your notifications. Add an email address to receive them as mail too.':

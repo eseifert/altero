@@ -389,6 +389,7 @@ export default {
   'Heading 1': 'Kop 1',
   'Heading 2': 'Kop 2',
   'Heading 3': 'Kop 3',
+  'Hide empty fields': 'Lege velden verbergen',
   'Hide from My Publications': 'Verbergen in Mijn publicaties',
   'Highlight Text': 'Tekst markeren',
   'Home': 'Home',
@@ -702,6 +703,7 @@ export default {
   'Short name': 'Korte naam',
   'Show in My Publications': 'Tonen in Mijn publicaties',
   'Show keyboard shortcuts': 'Sneltoetsen tonen',
+  'Show empty fields': 'Lege velden tonen',
   'Show more': 'Meer tonen',
   'Show the item’s details': 'Details van het item tonen',
   'Shown in your notifications. Add an email address to receive them as mail too.':

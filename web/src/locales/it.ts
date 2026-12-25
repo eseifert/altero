@@ -388,6 +388,7 @@ export default {
   'Heading 1': 'Intestazione 1',
   'Heading 2': 'Intestazione 2',
   'Heading 3': 'Intestazione 3',
+  'Hide empty fields': 'Nascondi i campi vuoti',
   'Hide from My Publications': 'Nascondi da Le mie pubblicazioni',
   'Highlight Text': 'Evidenzia il testo',
   'Home': 'Home',
@@ -702,6 +703,7 @@ export default {
   'Short name': 'Nome breve',
   'Show in My Publications': 'Mostra in Le mie pubblicazioni',
   'Show keyboard shortcuts': 'Mostra le scorciatoie da tastiera',
+  'Show empty fields': 'Mostra i campi vuoti',
   'Show more': 'Mostra altri',
   'Show the item’s details': 'Mostra i dettagli dell’elemento',
   'Shown in your notifications. Add an email address to receive them as mail too.':

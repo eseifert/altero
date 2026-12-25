@@ -390,6 +390,7 @@ export default {
   'Heading 1': '1 goiburua',
   'Heading 2': '2 goiburua',
   'Heading 3': '3 goiburua',
+  'Hide empty fields': 'Ezkutatu eremu hutsak',
   'Hide from My Publications': 'Ezkutatu Nire argitalpenak ataletik',
   'Highlight Text': 'Testua nabarmendu',
   'Home': 'Home',
@@ -700,6 +701,7 @@ export default {
   'Short name': 'Izen laburra',
   'Show in My Publications': 'Erakutsi Nire argitalpenak atalean',
   'Show keyboard shortcuts': 'Erakutsi laster-teklak',
+  'Show empty fields': 'Erakutsi eremu hutsak',
   'Show more': 'Erakutsi gehiago',
   'Show the item’s details': 'Erakutsi elementuaren xehetasunak',
   'Shown in your notifications. Add an email address to receive them as mail too.':

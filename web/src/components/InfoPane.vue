@@ -4,6 +4,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { I18nT, useI18n } from 'vue-i18n'
 
 import { ApiError } from '@/api/client'
+import AppButton from '@/components/AppButton.vue'
 import ConfirmBox from '@/components/ConfirmBox.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import ConflictNotice from '@/components/ConflictNotice.vue'
@@ -11,6 +12,7 @@ import CreatorEditor from '@/components/CreatorEditor.vue'
 import { formatDateTime } from '@/formats'
 import { holdsStoredFile } from '@/items/attachments'
 import { dateOrder } from '@/items/dates'
+import { showEmptyFields, toggleEmptyFields } from '@/items/emptyfields'
 import { fieldLabel, itemTypeLabel, regularItemTypes, typeOutline } from '@/items/labels'
 import { EditConflict } from '@/stores/library'
 import type { CreatorEntry, ItemEnvelope, SaveItem } from '@/stores/library'
@@ -19,9 +21,9 @@ import { useLocaleStore } from '@/stores/locale'
 /*
  * The item pane's Info section: the item's type and fields, edited in place.
  *
- * Drawn the way the desktop's item pane draws it -- every field of the type,
- * in the schema's order, so that an empty one can be filled -- when the item
- * can be changed, and only what the item says when it cannot. A value is
+ * Drawn the way the desktop's item pane draws it, in the schema's order. What
+ * the item says comes first; where it can be changed, a button brings up the
+ * fields that are empty, so that they can be filled. A value is
  * edited where it stands: a press opens it, Enter or leaving it saves, and
  * Escape puts it back. Each save is one request, stating the version it
  * replaces, and the pane says when it has landed.
@@ -111,6 +113,48 @@ const rightsEditable = computed(
   () => props.editable && !WITHOUT_RIGHTS.has(props.item.data.itemType),
 )
 
+/** Listed whether or not they are filled in: an item is asked for its title. */
+const KEPT = new Set(['title', 'nameOfAct', 'caseName', 'subject'])
+
+const editableFields = computed(() =>
+  (outline.value?.fields ?? []).filter((name) => !HIDDEN.has(name)),
+)
+
+/** Whether a field has something to show, or something is being done to it. */
+function kept(name: string): boolean {
+  return (
+    value(name) !== '' ||
+    [editing.value, busy.value, saved.value, failure.value?.name, conflict.value?.name].includes(name) ||
+    // What somebody publishing a work wants to change, so it says when it is
+    // not stated.
+    (name === 'rights' && Boolean(props.item.data.inPublications))
+  )
+}
+
+/* An item with nothing filled in is one just made, and is there to be filled
+   in: all its fields stay for as long as it is open, not until the first. */
+const blank = ref<string | null>(null)
+watch(
+  // The names of the fields may arrive after the item does.
+  () => `${props.item.key}:${editableFields.value.length > 0}`,
+  () => {
+    const empty = editableFields.value.length > 0 && editableFields.value.every((name) => value(name) === '')
+    blank.value = empty ? props.item.key : null
+  },
+  { immediate: true },
+)
+
+const showsEmpty = computed(() => showEmptyFields.value || blank.value === props.item.key)
+
+/** Whether there is anything for the button to bring up or put away. */
+const offersEmpty = computed(
+  () =>
+    editing_.value &&
+    !isAttachment.value &&
+    blank.value !== props.item.key &&
+    editableFields.value.some((name) => value(name) === '' && !KEPT.has(name)),
+)
+
 const rows = computed(() => {
   const order = outline.value?.fields ?? []
   if (editing_.value && isAttachment.value) {
@@ -124,7 +168,7 @@ const rows = computed(() => {
     ]
   }
   if (editing_.value) {
-    return order.filter((name) => !HIDDEN.has(name))
+    return editableFields.value.filter((name) => showsEmpty.value || KEPT.has(name) || kept(name))
   }
   const present = Object.keys(props.item.data).filter(
     (name) => !HIDDEN.has(name) && value(name) !== '',
@@ -555,6 +599,16 @@ watch(
         <dd :class="{ info__fixed: editing_ }">{{ stamp.text }}</dd>
       </template>
     </dl>
+
+    <AppButton
+      v-if="offersEmpty"
+      class="info__empty"
+      size="small"
+      variant="text"
+      @click="toggleEmptyFields()"
+    >
+      {{ showEmptyFields ? t('Hide empty fields') : t('Show empty fields') }}
+    </AppButton>
   </div>
 </template>
 
@@ -568,6 +622,12 @@ watch(
   align-items: start;
   margin: 0;
   font-size: var(--md-sys-typescale-body-medium-size);
+  line-height: 1.4;
+}
+
+.info__empty {
+  align-self: flex-start;
+  margin-inline-start: -0.75rem;
 }
 
 /* The label's padding is the value's, so a label and the first line of its

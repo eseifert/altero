@@ -380,6 +380,7 @@ export default {
   'Heading 1': '標題 1',
   'Heading 2': '標題 2',
   'Heading 3': '標題 3',
+  'Hide empty fields': '隱藏空白欄位',
   'Hide from My Publications': '從我的著作中隱藏',
   'Highlight Text': '突顯文字',
   'Home': 'Home',
@@ -668,6 +669,7 @@ export default {
   'Short name': '簡稱',
   'Show in My Publications': '在我的著作中顯示',
   'Show keyboard shortcuts': '顯示鍵盤快速鍵',
+  'Show empty fields': '顯示空白欄位',
   'Show more': '顯示更多',
   'Show the item’s details': '顯示項目詳細資料',
   'Shown in your notifications. Add an email address to receive them as mail too.':

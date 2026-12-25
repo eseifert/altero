@@ -56,6 +56,8 @@ test('a field edited in the pane is still there after a reload', async ({ page }
   await signIn(page)
   await openItem(page, 'Notes on the Analytical Engine')
 
+  // Left out of the pane while it is empty, and remembered once asked for.
+  await page.getByRole('button', { name: 'Show empty fields', exact: true }).click()
   const row = page.locator('.detail dd').filter({ has: page.locator('[aria-labelledby$="-place"]') })
   await row.locator('.info__value').click()
   await row.locator('textarea').fill(place)
@@ -244,6 +246,7 @@ test('an edit over a change made elsewhere to another field is saved', async ({ 
   const date = testInfo.project.name === 'phone' ? '1834' : '1833'
   await signIn(page)
   await openItem(page, 'Letter to Charles Babbage')
+  await page.getByRole('button', { name: 'Show empty fields', exact: true }).click()
   await changeElsewhere('Letter to Charles Babbage', { extra: `synced (${testInfo.project.name})` })
 
   const row = page.locator('.detail dd').filter({ has: page.locator('[aria-labelledby$="-date"]') })
@@ -265,6 +268,7 @@ test('an edit over a change made elsewhere to the same field asks which to keep'
   const theirs = `Theirs (${testInfo.project.name})`
   await signIn(page)
   await openItem(page, 'Letter to Charles Babbage')
+  await page.getByRole('button', { name: 'Show empty fields', exact: true }).click()
   await changeElsewhere('Letter to Charles Babbage', { letterType: theirs })
 
   const row = page.locator('.detail dd').filter({ has: page.locator('[aria-labelledby$="-letterType"]') })

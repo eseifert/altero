@@ -396,6 +396,7 @@ export default {
   'Heading 1': 'Pamagat 1',
   'Heading 2': 'Pamagat 2',
   'Heading 3': 'Pamagat 3',
+  'Hide empty fields': 'Itago ang mga field na walang laman',
   'Hide from My Publications': 'Itago mula sa Aking Mga Publikasyon',
   'Highlight Text': 'I-highlight ang Teksto',
   'Home': 'Home',
@@ -709,6 +710,7 @@ export default {
   'Short name': 'Maikling pangalan',
   'Show in My Publications': 'Ipakita sa Aking Mga Publikasyon',
   'Show keyboard shortcuts': 'Ipakita ang mga keyboard shortcut',
+  'Show empty fields': 'Ipakita ang mga field na walang laman',
   'Show more': 'Magpakita pa',
   'Show the item’s details': 'Ipakita ang mga detalye ng item',
   'Shown in your notifications. Add an email address to receive them as mail too.':

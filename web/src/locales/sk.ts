@@ -393,6 +393,7 @@ export default {
   'Heading 1': 'Nadpis 1',
   'Heading 2': 'Nadpis 2',
   'Heading 3': 'Nadpis 3',
+  'Hide empty fields': 'Skryť prázdne polia',
   'Hide from My Publications': 'Skryť z Mojich publikácií',
   'Highlight Text': 'Zvýrazniť text',
   'Home': 'Home',
@@ -707,6 +708,7 @@ export default {
   'Short name': 'Krátky názov',
   'Show in My Publications': 'Zobraziť v Mojich publikáciách',
   'Show keyboard shortcuts': 'Zobraziť klávesové skratky',
+  'Show empty fields': 'Zobraziť prázdne polia',
   'Show more': 'Zobraziť viac',
   'Show the item’s details': 'Zobraziť podrobnosti záznamu',
   'Shown in your notifications. Add an email address to receive them as mail too.':

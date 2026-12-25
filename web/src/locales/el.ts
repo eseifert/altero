@@ -383,6 +383,7 @@ export default {
   'Heading 1': 'Επικεφαλίδα 1',
   'Heading 2': 'Επικεφαλίδα 2',
   'Heading 3': 'Επικεφαλίδα 3',
+  'Hide empty fields': 'Απόκρυψη κενών πεδίων',
   'Hide from My Publications': 'Απόκρυψη από τις Δημοσιεύσεις μου',
   'Highlight Text': 'Επισήμανση κειμένου',
   'Home': 'Home',
@@ -685,6 +686,7 @@ export default {
   'Short name': 'Σύντομο όνομα',
   'Show in My Publications': 'Εμφάνιση στις Δημοσιεύσεις μου',
   'Show keyboard shortcuts': 'Εμφάνιση συντομεύσεων πληκτρολογίου',
+  'Show empty fields': 'Εμφάνιση κενών πεδίων',
   'Show more': 'Εμφάνιση περισσότερων',
   'Show the item’s details': 'Εμφάνιση λεπτομερειών στοιχείου',
   'Shown in your notifications. Add an email address to receive them as mail too.':

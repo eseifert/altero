@@ -380,6 +380,7 @@ export default {
   'Heading 1': '제목 1',
   'Heading 2': '제목 2',
   'Heading 3': '제목 3',
+  'Hide empty fields': '빈 필드 숨기기',
   'Hide from My Publications': '내 출판물에서 숨기기',
   'Highlight Text': '글자 강조',
   'Home': 'Home',
@@ -673,6 +674,7 @@ export default {
   'Short name': '짧은 이름',
   'Show in My Publications': '내 출판물에 표시',
   'Show keyboard shortcuts': '키보드 단축키 보기',
+  'Show empty fields': '빈 필드 표시',
   'Show more': '더 보기',
   'Show the item’s details': '항목 세부 정보 보기',
   'Shown in your notifications. Add an email address to receive them as mail too.':

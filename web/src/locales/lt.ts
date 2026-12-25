@@ -380,6 +380,7 @@ export default {
   'Heading 1': '1 antraštė',
   'Heading 2': '2 antraštė',
   'Heading 3': '3 antraštė',
+  'Hide empty fields': 'Nerodyti tuščių laukų',
   'Hide from My Publications': 'Nerodyti „Nuosavose publikacijose“',
   'Highlight Text': 'Paryškinti tekstą',
   'Home': 'Home',
@@ -675,6 +676,7 @@ export default {
   'Short name': 'Trumpasis pavadinimas',
   'Show in My Publications': 'Rodyti „Nuosavose publikacijose“',
   'Show keyboard shortcuts': 'Rodyti sparčiuosius klavišus',
+  'Show empty fields': 'Rodyti tuščius laukus',
   'Show more': 'Rodyti daugiau',
   'Show the item’s details': 'Rodyti įrašo informaciją',
   'Shown in your notifications. Add an email address to receive them as mail too.':

@@ -393,6 +393,7 @@ export default {
   'Heading 1': 'Encapçalament 1',
   'Heading 2': 'Encapçalament 2',
   'Heading 3': 'Encapçalament 3',
+  'Hide empty fields': 'Amaga els camps buits',
   'Hide from My Publications': 'Amaga de Les meves publicacions',
   'Highlight Text': 'Marca el text',
   'Home': 'Inici',
@@ -707,6 +708,7 @@ export default {
   'Short name': 'Nom curt',
   'Show in My Publications': 'Mostra a Les meves publicacions',
   'Show keyboard shortcuts': 'Mostra les dreceres de teclat',
+  'Show empty fields': 'Mostra els camps buits',
   'Show more': 'Mostra’n més',
   'Show the item’s details': 'Mostra els detalls de l’element',
   'Shown in your notifications. Add an email address to receive them as mail too.':

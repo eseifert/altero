@@ -385,6 +385,7 @@ export default {
   'Heading 1': 'शीर्षक 1',
   'Heading 2': 'शीर्षक 2',
   'Heading 3': 'शीर्षक 3',
+  'Hide empty fields': 'खाली फ़ील्ड छिपाएँ',
   'Hide from My Publications': 'मेरे प्रकाशन से छिपाएँ',
   'Highlight Text': 'टेक्स्ट हाइलाइट करें',
   'Home': 'Home',
@@ -682,6 +683,7 @@ export default {
   'Short name': 'संक्षिप्त नाम',
   'Show in My Publications': 'मेरे प्रकाशन में दिखाएँ',
   'Show keyboard shortcuts': 'कीबोर्ड शॉर्टकट दिखाएँ',
+  'Show empty fields': 'खाली फ़ील्ड दिखाएँ',
   'Show more': 'और दिखाएँ',
   'Show the item’s details': 'आइटम का विवरण दिखाएँ',
   'Shown in your notifications. Add an email address to receive them as mail too.':

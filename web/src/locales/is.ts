@@ -392,6 +392,7 @@ export default {
   'Heading 1': 'Fyrirsögn 1',
   'Heading 2': 'Fyrirsögn 2',
   'Heading 3': 'Fyrirsögn 3',
+  'Hide empty fields': 'Fela auð svæði',
   'Hide from My Publications': 'Fela í Ritverkunum mínum',
   'Highlight Text': 'Auðkenna texta',
   'Home': 'Home',
@@ -705,6 +706,7 @@ export default {
   'Short name': 'Stutt heiti',
   'Show in My Publications': 'Sýna í Ritverkunum mínum',
   'Show keyboard shortcuts': 'Sýna flýtilykla',
+  'Show empty fields': 'Sýna auð svæði',
   'Show more': 'Sýna meira',
   'Show the item’s details': 'Sýna upplýsingar færslunnar',
   'Shown in your notifications. Add an email address to receive them as mail too.':

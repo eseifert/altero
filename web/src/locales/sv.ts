@@ -390,6 +390,7 @@ export default {
   'Heading 1': 'Rubrik 1',
   'Heading 2': 'Rubrik 2',
   'Heading 3': 'Rubrik 3',
+  'Hide empty fields': 'Dölj tomma fält',
   'Hide from My Publications': 'Dölj i Mina publikationer',
   'Highlight Text': 'Färgöverstryk text',
   'Home': 'Home',
@@ -701,6 +702,7 @@ export default {
   'Short name': 'Kortnamn',
   'Show in My Publications': 'Visa i Mina publikationer',
   'Show keyboard shortcuts': 'Visa kortkommandon',
+  'Show empty fields': 'Visa tomma fält',
   'Show more': 'Visa fler',
   'Show the item’s details': 'Visa källans detaljer',
   'Shown in your notifications. Add an email address to receive them as mail too.':

@@ -390,6 +390,7 @@ export default {
   'Heading 1': 'Наслов 1',
   'Heading 2': 'Наслов 2',
   'Heading 3': 'Наслов 3',
+  'Hide empty fields': 'Сакриј празна поља',
   'Hide from My Publications': 'Сакриј из Мојих објава',
   'Highlight Text': 'Истакни текст',
   'Home': 'Home',
@@ -700,6 +701,7 @@ export default {
   'Short name': 'Кратки назив',
   'Show in My Publications': 'Прикажи у Мојим објавама',
   'Show keyboard shortcuts': 'Прикажи пречице на тастатури',
+  'Show empty fields': 'Прикажи празна поља',
   'Show more': 'Прикажи још',
   'Show the item’s details': 'Прикажи појединости ставке',
   'Shown in your notifications. Add an email address to receive them as mail too.':

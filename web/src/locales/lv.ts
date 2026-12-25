@@ -389,6 +389,7 @@ export default {
   'Heading 1': 'Virsraksts 1',
   'Heading 2': 'Virsraksts 2',
   'Heading 3': 'Virsraksts 3',
+  'Hide empty fields': 'Paslēpt tukšos laukus',
   'Hide from My Publications': 'Paslēpt no sadaļas „Manas publikācijas”',
   'Highlight Text': 'Izcelt tekstu',
   'Home': 'Home',
@@ -699,6 +700,7 @@ export default {
   'Short name': 'Īsais nosaukums',
   'Show in My Publications': 'Rādīt sadaļā „Manas publikācijas”',
   'Show keyboard shortcuts': 'Rādīt īsinājumtaustiņus',
+  'Show empty fields': 'Rādīt tukšos laukus',
   'Show more': 'Rādīt vairāk',
   'Show the item’s details': 'Rādīt vienuma informāciju',
   'Shown in your notifications. Add an email address to receive them as mail too.':

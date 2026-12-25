@@ -387,6 +387,7 @@ export default {
   'Heading 1': 'หัวเรื่อง 1',
   'Heading 2': 'หัวเรื่อง 2',
   'Heading 3': 'หัวเรื่อง 3',
+  'Hide empty fields': 'ซ่อนฟีลด์ที่ว่าง',
   'Hide from My Publications': 'ซ่อนจากผลงานตีพิมพ์ของฉัน',
   'Highlight Text': 'เน้นข้อความให้เด่นชัด',
   'Home': 'Home',
@@ -691,6 +692,7 @@ export default {
   'Short name': 'ชื่อย่อ',
   'Show in My Publications': 'แสดงในผลงานตีพิมพ์ของฉัน',
   'Show keyboard shortcuts': 'แสดงแป้นพิมพ์ลัด',
+  'Show empty fields': 'แสดงฟีลด์ที่ว่าง',
   'Show more': 'แสดงเพิ่มเติม',
   'Show the item’s details': 'แสดงรายละเอียดของรายการ',
   'Shown in your notifications. Add an email address to receive them as mail too.':

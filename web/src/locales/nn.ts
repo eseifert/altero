@@ -390,6 +390,7 @@ export default {
   'Heading 1': 'Overskrift 1',
   'Heading 2': 'Overskrift 2',
   'Heading 3': 'Overskrift 3',
+  'Hide empty fields': 'Gøym tomme felt',
   'Hide from My Publications': 'Gøym frå Publikasjonane mine',
   'Highlight Text': 'Merk tekst',
   'Home': 'Home',
@@ -702,6 +703,7 @@ export default {
   'Short name': 'Kortnamn',
   'Show in My Publications': 'Vis i Publikasjonane mine',
   'Show keyboard shortcuts': 'Vis snøggtastar',
+  'Show empty fields': 'Vis tomme felt',
   'Show more': 'Vis meir',
   'Show the item’s details': 'Vis detaljane for elementet',
   'Shown in your notifications. Add an email address to receive them as mail too.':

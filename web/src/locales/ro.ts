@@ -394,6 +394,7 @@ export default {
   'Heading 1': 'Titlu 1',
   'Heading 2': 'Titlu 2',
   'Heading 3': 'Titlu 3',
+  'Hide empty fields': 'Ascunde câmpurile goale',
   'Hide from My Publications': 'Ascunde din Publicațiile mele',
   'Highlight Text': 'Evidențiază text',
   'Home': 'Home',
@@ -709,6 +710,7 @@ export default {
   'Short name': 'Nume scurt',
   'Show in My Publications': 'Afișează în Publicațiile mele',
   'Show keyboard shortcuts': 'Afișează comenzile rapide de la tastatură',
+  'Show empty fields': 'Afișează câmpurile goale',
   'Show more': 'Afișează mai mult',
   'Show the item’s details': 'Afișează detaliile înregistrării',
   'Shown in your notifications. Add an email address to receive them as mail too.':

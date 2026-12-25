@@ -377,6 +377,7 @@ export default {
   'Heading 1': '标题1',
   'Heading 2': '标题2',
   'Heading 3': '标题3',
+  'Hide empty fields': '隐藏空字段',
   'Hide from My Publications': '从我的出版物中隐藏',
   'Highlight Text': '高亮文本',
   'Home': 'Home',
@@ -673,6 +674,7 @@ export default {
   'Short name': '短名称',
   'Show in My Publications': '在我的出版物中显示',
   'Show keyboard shortcuts': '显示键盘快捷键',
+  'Show empty fields': '显示空字段',
   'Show more': '显示更多',
   'Show the item’s details': '显示条目详情',
   'Shown in your notifications. Add an email address to receive them as mail too.':

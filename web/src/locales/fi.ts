@@ -389,6 +389,7 @@ export default {
   'Heading 1': 'Otsikko 1',
   'Heading 2': 'Otsikko 2',
   'Heading 3': 'Otsikko 3',
+  'Hide empty fields': 'Piilota tyhjät kentät',
   'Hide from My Publications': 'Piilota Omista julkaisuistani',
   'Highlight Text': 'Korosta teksti',
   'Home': 'Home',
@@ -699,6 +700,7 @@ export default {
   'Short name': 'Lyhyt nimi',
   'Show in My Publications': 'Näytä Omissa julkaisuissani',
   'Show keyboard shortcuts': 'Näytä pikanäppäimet',
+  'Show empty fields': 'Näytä tyhjät kentät',
   'Show more': 'Näytä lisää',
   'Show the item’s details': 'Näytä nimikkeen tiedot',
   'Shown in your notifications. Add an email address to receive them as mail too.':

@@ -389,6 +389,7 @@ export default {
   'Heading 1': 'Tiêu đề 1',
   'Heading 2': 'Tiêu đề 2',
   'Heading 3': 'Tiêu đề 3',
+  'Hide empty fields': 'Ẩn trường trống',
   'Hide from My Publications': 'Ẩn khỏi Các xuất bản của tôi',
   'Highlight Text': 'Đánh dấu đoạn văn bản',
   'Home': 'Home',
@@ -688,6 +689,7 @@ export default {
   'Short name': 'Tên ngắn',
   'Show in My Publications': 'Hiển thị trong Các xuất bản của tôi',
   'Show keyboard shortcuts': 'Hiển thị phím tắt',
+  'Show empty fields': 'Hiển thị trường trống',
   'Show more': 'Hiển thị thêm',
   'Show the item’s details': 'Hiển thị chi tiết của mục',
   'Shown in your notifications. Add an email address to receive them as mail too.':

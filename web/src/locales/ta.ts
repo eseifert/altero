@@ -395,6 +395,7 @@ export default {
   'Heading 1': 'தலைப்பு 1',
   'Heading 2': 'தலைப்பு 2',
   'Heading 3': 'தலைப்பு 3',
+  'Hide empty fields': 'காலியான புலங்களை மறை',
   'Hide from My Publications': 'எனது வெளியீடுகளிலிருந்து மறை',
   'Highlight Text': 'உரையை முன்னிலைப்படுத்து',
   'Home': 'Home',
@@ -712,6 +713,7 @@ export default {
   'Short name': 'சுருக்கப் பெயர்',
   'Show in My Publications': 'எனது வெளியீடுகளில் காட்டு',
   'Show keyboard shortcuts': 'விசைப்பலகை குறுக்குவழிகளைக் காட்டு',
+  'Show empty fields': 'காலியான புலங்களைக் காட்டு',
   'Show more': 'மேலும் காட்டு',
   'Show the item’s details': 'உருப்படியின் விவரங்களைக் காட்டு',
   'Shown in your notifications. Add an email address to receive them as mail too.':

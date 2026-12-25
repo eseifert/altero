@@ -3,6 +3,7 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ApiError } from '@/api/client'
+import { EMPTY_FIELDS_STORAGE_KEY, showEmptyFields } from '@/items/emptyfields'
 import { loadLabels, resetLabels } from '@/items/labels'
 import { EditConflict } from '@/stores/library'
 import type { ItemChanges, ItemEnvelope, SaveItem } from '@/stores/library'
@@ -44,6 +45,8 @@ const BOOK: ItemEnvelope = {
 
 beforeEach(async () => {
   setActivePinia(createPinia())
+  localStorage.removeItem(EMPTY_FIELDS_STORAGE_KEY)
+  showEmptyFields.value = false
   requestMock.mockReset()
   resetLabels()
   requestMock.mockResolvedValue(SCHEMA)
@@ -70,7 +73,37 @@ describe('InfoPane', () => {
     expect(wrapper.find('select').exists()).toBe(false)
   })
 
+  it('keeps the empty fields behind a button, and remembers which way it stands', async () => {
+    const wrapper = pane()
+
+    expect(labels(wrapper)).toEqual(['Item Type', 'Title', 'Author', 'Date', 'URL', 'Date Added'])
+
+    await wrapper.get('.info__empty').trigger('click')
+    expect(labels(wrapper)).toContain('Abstract')
+    expect(localStorage.getItem(EMPTY_FIELDS_STORAGE_KEY)).toBe('shown')
+
+    await wrapper.get('.info__empty').trigger('click')
+    expect(labels(wrapper)).not.toContain('Abstract')
+    expect(localStorage.getItem(EMPTY_FIELDS_STORAGE_KEY)).toBeNull()
+  })
+
+  it('lists every field of an item with nothing in it, until another is opened', async () => {
+    const made = { ...BOOK, key: 'NEWW2345', data: { itemType: 'book', dateAdded: BOOK.data.dateAdded } }
+    const wrapper = pane()
+    await wrapper.setProps({ item: made })
+    expect(labels(wrapper)).toContain('Edition')
+    expect(wrapper.find('.info__empty').exists()).toBe(false)
+
+    // Filling in the first field must not take the others away.
+    await wrapper.setProps({ item: { ...made, version: 4, data: { ...made.data, title: 'Whales' } } })
+    expect(labels(wrapper)).toContain('Edition')
+
+    await wrapper.setProps({ item: BOOK })
+    expect(labels(wrapper)).not.toContain('Edition')
+  })
+
   it('shows every field of the type where it can, so an empty one can be filled', () => {
+    showEmptyFields.value = true
     const wrapper = pane()
 
     // A book with no creators is offered one, after the title, in its
@@ -140,6 +173,7 @@ describe('InfoPane', () => {
   })
 
   it('takes a new line in the abstract, and saves it with Shift+Enter', async () => {
+    showEmptyFields.value = true
     const save = vi.fn().mockResolvedValue(BOOK)
     const wrapper = pane({ save })
 
@@ -177,6 +211,7 @@ describe('InfoPane', () => {
   it('opens a field at the height of the value it replaces', async () => {
     /* So that nothing around it moves; jsdom lays nothing out, so the height
        is the one the value is said to have. */
+    showEmptyFields.value = true
     const wrapper = pane()
     const shown = wrapper.get('#info-AAAA2345-abstractNote-value').element
     Object.defineProperty(shown, 'offsetHeight', { value: 57 })

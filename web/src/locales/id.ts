@@ -396,6 +396,7 @@ export default {
   'Heading 1': 'Judul 1',
   'Heading 2': 'Judul 2',
   'Heading 3': 'Judul 3',
+  'Hide empty fields': 'Sembunyikan isian kosong',
   'Hide from My Publications': 'Sembunyikan dari Publikasi Saya',
   'Highlight Text': 'Tandai Teks',
   'Home': 'Home',
@@ -708,6 +709,7 @@ export default {
   'Short name': 'Nama singkat',
   'Show in My Publications': 'Tampilkan di Publikasi Saya',
   'Show keyboard shortcuts': 'Tampilkan pintasan papan ketik',
+  'Show empty fields': 'Tampilkan isian kosong',
   'Show more': 'Tampilkan lebih banyak',
   'Show the item’s details': 'Tampilkan rincian item',
   'Shown in your notifications. Add an email address to receive them as mail too.':

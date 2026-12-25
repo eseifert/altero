@@ -390,6 +390,7 @@ export default {
   'Heading 1': 'Pealkiri 1',
   'Heading 2': 'Pealkiri 2',
   'Heading 3': 'Pealkiri 3',
+  'Hide empty fields': 'Peida tühjad väljad',
   'Hide from My Publications': 'Peida minu väljaannetest',
   'Highlight Text': 'Teksti esiletõstmine',
   'Home': 'Home',
@@ -701,6 +702,7 @@ export default {
   'Short name': 'Lühinimi',
   'Show in My Publications': 'Näita minu väljaannetes',
   'Show keyboard shortcuts': 'Näita kiirklahve',
+  'Show empty fields': 'Näita tühje välju',
   'Show more': 'Näita rohkem',
   'Show the item’s details': 'Näita kirje üksikasju',
   'Shown in your notifications. Add an email address to receive them as mail too.':

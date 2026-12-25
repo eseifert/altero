@@ -392,6 +392,7 @@ export default {
   'Heading 1': 'Başlık 1',
   'Heading 2': 'Başlık 2',
   'Heading 3': 'Başlık 3',
+  'Hide empty fields': 'Boş alanları gizle',
   'Hide from My Publications': 'Yayınlarım’da gizle',
   'Highlight Text': 'Metni Vurgula',
   'Home': 'Home',
@@ -705,6 +706,7 @@ export default {
   'Short name': 'Kısa ad',
   'Show in My Publications': 'Yayınlarım’da göster',
   'Show keyboard shortcuts': 'Klavye kısayollarını göster',
+  'Show empty fields': 'Boş alanları göster',
   'Show more': 'Daha fazla göster',
   'Show the item’s details': 'Eserin ayrıntılarını göster',
   'Shown in your notifications. Add an email address to receive them as mail too.':

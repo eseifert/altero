@@ -391,6 +391,7 @@ export default {
   'Heading 1': 'ចំណងជើង 1',
   'Heading 2': 'ចំណងជើង 2',
   'Heading 3': 'ចំណងជើង 3',
+  'Hide empty fields': 'លាក់វិស័យទទេ',
   'Hide from My Publications': 'លាក់ពីការបោះពុម្ពផ្សាយរបស់ខ្ញុំ',
   'Highlight Text': 'បន្លិចពណ៌អត្ថបទ',
   'Home': 'Home',
@@ -699,6 +700,7 @@ export default {
   'Short name': 'ឈ្មោះខ្លី',
   'Show in My Publications': 'បង្ហាញក្នុងការបោះពុម្ពផ្សាយរបស់ខ្ញុំ',
   'Show keyboard shortcuts': 'បង្ហាញផ្លូវកាត់ក្ដារចុច',
+  'Show empty fields': 'បង្ហាញវិស័យទទេ',
   'Show more': 'បង្ហាញបន្ថែម',
   'Show the item’s details': 'បង្ហាញព័ត៌មានលម្អិតរបស់ធាតុ',
   'Shown in your notifications. Add an email address to receive them as mail too.':

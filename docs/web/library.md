@@ -26,6 +26,7 @@ renders a reference in the style you choose.
 
 - **Create:** press **+** above the list and choose an item type. The new item goes into the current collection.
 - **Edit fields:** select a value, type, then press Enter or leave the field to save. Escape cancels. Use Shift+Enter to save multi-line fields such as Abstract and Extra.
+- **Fill in more fields:** choose **Show empty fields** below the fields. Your browser remembers the choice.
 - **Change type:** use the type menu. Review the warning if the new type cannot hold some fields.
 - **Edit creators:** choose a role and enter names. **More Options…** switches to a single name for an organization and offers reordering; the grip can also be dragged.
 - **Edit tags:** use **+** under **Tags**, the pencil to rename one on this item, or **×** to remove it from this item.

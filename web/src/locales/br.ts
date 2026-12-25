@@ -394,6 +394,7 @@ export default {
   'Heading 1': 'Titl 1',
   'Heading 2': 'Titl 2',
   'Heading 3': 'Titl 3',
+  'Hide empty fields': 'Kuzhat ar maeziennoù goullo',
   'Hide from My Publications': 'Kuzhat diouzh Ma embannadennoù',
   'Highlight Text': 'Usskediñ an destenn',
   'Home': 'Home',
@@ -710,6 +711,7 @@ export default {
   'Short name': 'Anv berr',
   'Show in My Publications': 'Diskouez e Ma embannadennoù',
   'Show keyboard shortcuts': 'Diskouez ar berradennoù klavier',
+  'Show empty fields': 'Diskouez ar maeziennoù goullo',
   'Show more': "Diskouez muioc'h",
   'Show the item’s details': 'Diskouez munudoù an elfenn',
   'Shown in your notifications. Add an email address to receive them as mail too.':

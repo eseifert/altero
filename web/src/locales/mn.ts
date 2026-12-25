@@ -392,6 +392,7 @@ export default {
   'Heading 1': 'Гарчиг 1',
   'Heading 2': 'Гарчиг 2',
   'Heading 3': 'Гарчиг 3',
+  'Hide empty fields': 'Хоосон талбаруудыг нуух',
   'Hide from My Publications': 'Миний нийтлэлүүдээс нуух',
   'Highlight Text': 'Текст тодруулах',
   'Home': 'Home',
@@ -703,6 +704,7 @@ export default {
   'Short name': 'Богино нэр',
   'Show in My Publications': 'Миний нийтлэлүүдэд харуулах',
   'Show keyboard shortcuts': 'Гарын товчлолыг харуулах',
+  'Show empty fields': 'Хоосон талбаруудыг харуулах',
   'Show more': 'Цааш харуулах',
   'Show the item’s details': "Зүйлийн дэлгэрэнгүйг харуулах",
   'Shown in your notifications. Add an email address to receive them as mail too.':

@@ -393,6 +393,7 @@ export default {
   'Heading 1': 'Заголовок 1',
   'Heading 2': 'Заголовок 2',
   'Heading 3': 'Заголовок 3',
+  'Hide empty fields': 'Скрыть пустые поля',
   'Hide from My Publications': 'Скрыть в Моих публикациях',
   'Highlight Text': 'Выделить текст цветом',
   'Home': 'Home',
@@ -702,6 +703,7 @@ export default {
   'Short name': 'Краткое имя',
   'Show in My Publications': 'Показывать в Моих публикациях',
   'Show keyboard shortcuts': 'Показать сочетания клавиш',
+  'Show empty fields': 'Показать пустые поля',
   'Show more': 'Показать ещё',
   'Show the item’s details': 'Показать сведения о записи',
   'Shown in your notifications. Add an email address to receive them as mail too.':

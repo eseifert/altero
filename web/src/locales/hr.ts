@@ -391,6 +391,7 @@ export default {
   'Heading 1': 'Naslov 1',
   'Heading 2': 'Naslov 2',
   'Heading 3': 'Naslov 3',
+  'Hide empty fields': 'Sakrij prazna polja',
   'Hide from My Publications': 'Sakrij iz Mojih publikacija',
   'Highlight Text': 'Istakni tekst',
   'Home': 'Home',
@@ -701,6 +702,7 @@ export default {
   'Short name': 'Kratki naziv',
   'Show in My Publications': 'Prikaži u Mojim publikacijama',
   'Show keyboard shortcuts': 'Prikaži tipkovničke prečace',
+  'Show empty fields': 'Prikaži prazna polja',
   'Show more': 'Prikaži više',
   'Show the item’s details': 'Prikaži pojedinosti stavke',
   'Shown in your notifications. Add an email address to receive them as mail too.':

@@ -399,6 +399,7 @@ export default {
   'Heading 1': 'Cabeçalho 1',
   'Heading 2': 'Cabeçalho 2',
   'Heading 3': 'Cabeçalho 3',
+  'Hide empty fields': 'Esconder os campos vazios',
   'Hide from My Publications': 'Esconder de Minhas Publicações',
   'Highlight Text': 'Realçar texto',
   'Home': 'Home',
@@ -709,6 +710,7 @@ export default {
   'Short name': 'Nome curto',
   'Show in My Publications': 'Mostrar em Minhas Publicações',
   'Show keyboard shortcuts': 'Mostrar os atalhos de teclado',
+  'Show empty fields': 'Mostrar os campos vazios',
   'Show more': 'Mostrar mais',
   'Show the item’s details': 'Mostrar os detalhes do item',
   'Shown in your notifications. Add an email address to receive them as mail too.':

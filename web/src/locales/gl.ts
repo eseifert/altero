@@ -393,6 +393,7 @@ export default {
   'Heading 1': 'Cabeceira 1',
   'Heading 2': 'Cabeceira 2',
   'Heading 3': 'Cabeceira 3',
+  'Hide empty fields': 'Agochar os campos baleiros',
   'Hide from My Publications': 'Agochar de As miñas publicacións',
   'Highlight Text': 'Resaltar texto',
   'Home': 'Inicio',
@@ -702,6 +703,7 @@ export default {
   'Short name': 'Nome curto',
   'Show in My Publications': 'Amosar en As miñas publicacións',
   'Show keyboard shortcuts': 'Amosar os atallos de teclado',
+  'Show empty fields': 'Amosar os campos baleiros',
   'Show more': 'Amosar máis',
   'Show the item’s details': 'Amosar os detalles do elemento',
   'Shown in your notifications. Add an email address to receive them as mail too.':

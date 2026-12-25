@@ -383,6 +383,7 @@ export default {
   'Heading 1': 'სათაური 1',
   'Heading 2': 'სათაური 2',
   'Heading 3': 'სათაური 3',
+  'Hide empty fields': 'ცარიელი ველების დამალვა',
   'Hide from My Publications': 'ჩემს პუბლიკაციებში დამალვა',
   'Highlight Text': 'ტექსტის გამოყოფა',
   'Home': 'Home',
@@ -674,6 +675,7 @@ export default {
   'Short name': 'მოკლე სახელი',
   'Show in My Publications': 'ჩემს პუბლიკაციებში ჩვენება',
   'Show keyboard shortcuts': 'კლავიატურის მალსახმობების ჩვენება',
+  'Show empty fields': 'ცარიელი ველების ჩვენება',
   'Show more': 'მეტის ჩვენება',
   'Show the item’s details': 'ჩანაწერის დეტალების ჩვენება',
   'Shown in your notifications. Add an email address to receive them as mail too.':

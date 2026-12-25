@@ -392,6 +392,7 @@ export default {
   'Heading 1': 'തലക്കെട്ട് 1',
   'Heading 2': 'തലക്കെട്ട് 2',
   'Heading 3': 'തലക്കെട്ട് 3',
+  'Hide empty fields': 'ശൂന്യമായ ഫീൽഡുകൾ മറയ്ക്കുക',
   'Hide from My Publications': 'എന്റെ പ്രസിദ്ധീകരണങ്ങളിൽ നിന്ന് മറയ്ക്കുക',
   'Highlight Text': 'ടെക്സ്റ്റ് ഹൈലൈറ്റ് ചെയ്യുക',
   'Home': 'Home',
@@ -709,6 +710,7 @@ export default {
   'Short name': 'ചുരുക്കപ്പേര്',
   'Show in My Publications': 'എന്റെ പ്രസിദ്ധീകരണങ്ങളിൽ കാണിക്കുക',
   'Show keyboard shortcuts': 'കീബോർഡ് കുറുക്കുവഴികൾ കാണിക്കുക',
+  'Show empty fields': 'ശൂന്യമായ ഫീൽഡുകൾ കാണിക്കുക',
   'Show more': 'കൂടുതൽ കാണിക്കുക',
   'Show the item’s details': 'ഇനത്തിന്റെ വിശദാംശങ്ങൾ കാണിക്കുക',
   'Shown in your notifications. Add an email address to receive them as mail too.':

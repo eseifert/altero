@@ -394,6 +394,7 @@ export default {
   'Heading 1': 'Заголовок 1',
   'Heading 2': 'Заголовок 2',
   'Heading 3': 'Заголовок 3',
+  'Hide empty fields': 'Приховати порожні поля',
   'Hide from My Publications': 'Приховати з Моїх публікацій',
   'Highlight Text': 'Виділити текст',
   'Home': 'Home',
@@ -703,6 +704,7 @@ export default {
   'Short name': 'Коротке ім’я',
   'Show in My Publications': 'Показувати в Моїх публікаціях',
   'Show keyboard shortcuts': 'Показати комбінації клавіш',
+  'Show empty fields': 'Показати порожні поля',
   'Show more': 'Показати ще',
   'Show the item’s details': 'Показати подробиці документа',
   'Shown in your notifications. Add an email address to receive them as mail too.':
