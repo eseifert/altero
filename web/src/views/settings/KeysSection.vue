@@ -6,7 +6,7 @@
  * settings to change a display name does not ask the server for credentials
  * nobody is looking at.
  */
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import { request } from '@/api/client'
@@ -20,6 +20,10 @@ import { message, usePanel } from './panel'
 const { t } = useI18n()
 const auth = useAuthStore()
 const confirmed = ref(false)
+const creating = ref(false)
+/* Coming back from the directory that vouched for the account: this form is
+   what the trip was for. */
+watch(confirmed, (now) => now && auth.ssoOnly && (creating.value = true))
 const identity = ref<InstanceType<typeof ConfirmIdentity> | null>(null)
 
 interface KeyEntry {
@@ -70,6 +74,7 @@ const createKey = () =>
     issuedKey.value = response.key
     newKeyName.value = ''
     newKeyPassword.value = ''
+    creating.value = false
     await load()
   }, t('Key created. Copy it now — it is not shown again.'))
 
@@ -143,38 +148,43 @@ function lastSeen(entry: KeyEntry): string {
       <AppButton variant="text" @click="issuedKey = null">{{ t('Done') }}</AppButton>
     </div>
 
-    <details class="settings__new-key">
-      <summary>{{ t('Create a key') }}</summary>
-      <div class="settings__new-key-body">
-        <AppTextField
-          v-model="newKeyName"
-          :label="t('What is it for?')"
-          :hint="t('For example, my laptop')"
-        />
-        <label class="check">
-          <input v-model="newKeyWrite" type="checkbox" />
-          <span>{{ t('Allow changes (Zotero needs this to sync)') }}</span>
-        </label>
-        <label class="check">
-          <input v-model="newKeyGroups" type="checkbox" />
-          <span>{{ t('Include group libraries') }}</span>
-        </label>
-        <ConfirmIdentity
-          v-if="auth.ssoOnly"
-          ref="identity"
-          v-model="newKeyPassword"
-          v-model:ready="confirmed"
-        />
-        <AppTextField
-          v-else
-          v-model="newKeyPassword"
-          :label="t('Current password')"
-          type="password"
-          autocomplete="current-password"
-        />
-        <AppButton :loading="busy" :disabled="auth.ssoOnly && !confirmed" @click="createKey">{{ t('Create key') }}</AppButton>
+    <AppButton v-if="!creating" variant="tonal" @click="creating = true">
+      {{ t('Create a key') }}
+    </AppButton>
+    <!-- Hidden rather than left out: proving who is there asks the server first. -->
+    <form v-show="creating" class="settings__new-key" @submit.prevent="createKey">
+      <h3 class="card__title">{{ t('Create a key') }}</h3>
+      <AppTextField
+        v-model="newKeyName"
+        :label="t('What is it for?')"
+        :hint="t('For example, my laptop')"
+      />
+      <label class="check">
+        <input v-model="newKeyWrite" type="checkbox" />
+        <span>{{ t('Allow changes (Zotero needs this to sync)') }}</span>
+      </label>
+      <label class="check">
+        <input v-model="newKeyGroups" type="checkbox" />
+        <span>{{ t('Include group libraries') }}</span>
+      </label>
+      <ConfirmIdentity
+        v-if="auth.ssoOnly"
+        ref="identity"
+        v-model="newKeyPassword"
+        v-model:ready="confirmed"
+      />
+      <AppTextField
+        v-else
+        v-model="newKeyPassword"
+        :label="t('Current password')"
+        type="password"
+        autocomplete="current-password"
+      />
+      <div class="card__actions">
+        <AppButton type="submit" :loading="busy" :disabled="auth.ssoOnly && !confirmed">{{ t('Create') }}</AppButton>
+        <AppButton variant="text" :disabled="busy" @click="creating = false">{{ t('Cancel') }}</AppButton>
       </div>
-    </details>
+    </form>
   </section>
 </template>
 
@@ -212,16 +222,9 @@ function lastSeen(entry: KeyEntry): string {
   border-radius: var(--md-sys-shape-corner-small);
 }
 
-.settings__new-key summary {
-  cursor: pointer;
-  color: var(--md-sys-color-primary);
-  font-size: var(--md-sys-typescale-label-large-size);
-}
-
-.settings__new-key-body {
+.settings__new-key {
   display: flex;
   flex-direction: column;
   gap: var(--md-spacing-3);
-  padding-top: var(--md-spacing-3);
 }
 </style>

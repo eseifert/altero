@@ -326,7 +326,7 @@ const remove = (provider: Provider) =>
       <AppButton variant="tonal" @click="add('oidc')">
         {{ t('Add an OpenID Connect provider') }}
       </AppButton>
-      <AppButton variant="outlined" @click="add('saml')">
+      <AppButton variant="tonal" @click="add('saml')">
         {{ t('Add a SAML provider') }}
       </AppButton>
     </div>

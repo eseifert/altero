@@ -13,10 +13,10 @@ test('key activity stays inside the card and leaves its controls reachable', asy
     return line.left >= card.left && line.right <= card.right
   })
   expect(fits).toBe(true)
-  await page.locator('summary').filter({ hasText: 'Create a key' }).click()
+  await page.getByRole('button', { name: 'Create a key', exact: true }).click()
   await page.getByRole('textbox', { name: 'What is it for?' }).fill(`Viewport check ${info.project.name}`)
   await page.getByLabel('Current password', { exact: true }).fill(PASSWORD)
-  await page.getByRole('button', { name: 'Create key', exact: true }).click()
+  await page.getByRole('button', { name: 'Create', exact: true }).click()
   await expect(page.locator('.settings__issued')).toBeVisible()
   expect(await accessibilityProblems(page)).toEqual([])
 })

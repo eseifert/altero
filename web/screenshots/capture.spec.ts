@@ -142,7 +142,7 @@ test('header buttons', async ({ page, scheme }) => {
 test('api keys', async ({ page, scheme }) => {
   await signIn(page)
   await page.goto('/app/settings/keys')
-  await page.locator('details.settings__new-key summary').click()
+  await page.getByRole('button', { name: 'Create a key', exact: true }).click()
   // A key is random; its last characters would change the image on every run.
   await page.locator('.settings__suffix').evaluate((suffix) => {
     suffix.textContent = '…k7Qe'

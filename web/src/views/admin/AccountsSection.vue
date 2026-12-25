@@ -151,12 +151,9 @@ const remove = (account: Account) =>
 <template>
   <div class="accounts">
     <section class="card">
-      <div class="accounts__heading">
-        <h3 class="card__title">{{ t('Accounts') }}</h3>
-        <AppButton v-if="!auth.ssoOnly" variant="text" :disabled="busy" @click="startDraft">
-          {{ t('Create account') }}
-        </AppButton>
-      </div>
+      <AppButton v-if="!auth.ssoOnly && !draft" variant="tonal" :disabled="busy" @click="startDraft">
+        {{ t('Create account') }}
+      </AppButton>
 
       <!-- Shown once and never again, like an API key. -->
       <p v-if="issued" class="card__inset" role="status">
@@ -164,6 +161,7 @@ const remove = (account: Account) =>
       </p>
 
       <form v-if="draft" class="accounts__form" @submit.prevent="create">
+        <h3 class="card__title">{{ t('Create account') }}</h3>
         <AppTextField v-model="draft.username" :label="t('Username')" autocomplete="off" />
         <AppTextField v-model="draft.displayName" :label="t('Display name')" autocomplete="off" />
         <AppTextField
@@ -199,7 +197,12 @@ const remove = (account: Account) =>
 
       <ul class="accounts__list">
         <li v-for="account in sorted" :key="account.id" class="accounts__entry">
-          <button class="accounts__row" type="button" @click="open(account)">
+          <button
+            class="accounts__row"
+            type="button"
+            :aria-expanded="chosen?.id === account.id"
+            @click="open(account)"
+          >
             <span class="accounts__name">
               <span dir="auto">{{ account.displayName || account.username }}</span>
               <span class="accounts__username" dir="auto">{{ account.username }}</span>
@@ -316,14 +319,6 @@ const remove = (account: Account) =>
 }
 
 
-.accounts__heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--md-spacing-2);
-}
-
-
 .accounts__form,
 .accounts__detail {
   display: flex;
@@ -358,6 +353,15 @@ const remove = (account: Account) =>
 
 .accounts__row:hover {
   background: var(--md-sys-state-hover-surface);
+}
+
+.accounts__row[aria-expanded='true'] {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.accounts__row[aria-expanded='true'] .accounts__username {
+  color: inherit;
 }
 
 .accounts__name {

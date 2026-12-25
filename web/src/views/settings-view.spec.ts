@@ -691,9 +691,11 @@ describe('SSO-only settings', () => {
   it('creates a key after fresh provider proof without sending a local password', async () => {
     const { wrapper } = await sso('keys', true)
     await wrapper.get('.settings__new-key input').setValue('Zotero')
-    const button = wrapper.findAll('button').find((entry) => entry.text() === 'Create key')!
+    const button = wrapper.findAll('button').find((entry) => entry.text() === 'Create')!
     expect(button.attributes('disabled')).toBeUndefined()
-    await button.trigger('click')
+    // The trip to the provider was for this form, so it is open on the way back.
+    expect(wrapper.get('.settings__new-key').attributes('style') ?? '').not.toContain('none')
+    await wrapper.get('.settings__new-key').trigger('submit')
     await settle(wrapper)
     expect(requestMock).toHaveBeenCalledWith('/web/account/keys', expect.objectContaining({
       method: 'POST', body: expect.objectContaining({ name: 'Zotero', currentPassword: '' }),
