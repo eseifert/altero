@@ -1065,6 +1065,18 @@ describe('making and removing collections', () => {
     expect(wrapper.find('.confirm').exists()).toBe(false)
   })
 
+  it('drops the question when another library is opened', async () => {
+    libraries = [PERSONAL, { ...GROUP, writable: true }]
+    withCollections([COLLECTION])
+    const wrapper = await open()
+    await askToDelete(wrapper, 'Whales')
+
+    await useLibraryStore().openLibrary(GROUP.id)
+    await settle(wrapper)
+
+    expect(wrapper.find('.confirm').exists()).toBe(false)
+  })
+
   it('reports a refusal in the dialog, which stays open with the name in it', async () => {
     withCollections([], () => Promise.reject(new Error('You cannot change this library')))
     const wrapper = await open()
@@ -1764,6 +1776,25 @@ describe('filing, trashing and copying items', () => {
     await settle(wrapper)
 
     expect(writes()).toEqual([['/web/libraries/1/trash', { method: 'DELETE' }]])
+  })
+
+  it('drops the question when another library is opened', async () => {
+    /* It was asked about this library's trash and does not say so, and the
+       answer would have emptied the other one's. */
+    libraries = [PERSONAL, { ...GROUP, writable: true }]
+    contents = [TRASHED]
+    withLibrary([])
+    const wrapper = await open()
+    await wrapper.findAll('.library__scope').find((e) => e.text().includes('Trash'))!.trigger('click')
+    await settle(wrapper)
+    await tool(wrapper, 'Empty the trash')
+    expect(wrapper.get('.confirm').text()).toContain('Delete everything in the trash?')
+
+    await wrapper.findAll('.library__library').find((e) => e.text().includes(GROUP.name))!.trigger('click')
+    await settle(wrapper)
+
+    expect(useLibraryStore().libraryId).toBe(GROUP.id)
+    expect(wrapper.find('.confirm').exists()).toBe(false)
   })
 
   it('says what went wrong rather than doing nothing visible', async () => {

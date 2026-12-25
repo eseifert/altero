@@ -1210,6 +1210,17 @@ function cancelRemoval(): void {
   emptying.value = false
 }
 
+/* A question is about the library it was asked in, and the answer goes to the
+   one that is open. "Delete everything in the trash?" names neither, so it
+   does not stay on screen over another library's rows. */
+watch(
+  () => library.libraryId,
+  () => {
+    cancel()
+    cancelRemoval()
+  },
+)
+
 async function deleteItems(items: ItemEnvelope[]): Promise<void> {
   itemBusy.value = true
   await runOnItem(() => library.deleteItems(items.map((item) => item.key)))
