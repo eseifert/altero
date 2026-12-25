@@ -213,6 +213,7 @@ export default {
   'Clear the selection': 'Tyhjennä valinta',
   'Client ID': 'Asiakastunnus',
   'Client secret': 'Asiakassalaisuus',
+  'Close': 'Sulje',
   'Close details': 'Sulje tiedot',
   'Code': 'Koodi',
   'Code from the app': 'Sovelluksen koodi',

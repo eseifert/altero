@@ -216,6 +216,7 @@ export default {
   'Clear the selection': 'Wyczyść zaznaczenie',
   'Client ID': 'Identyfikator klienta',
   'Client secret': 'Sekret klienta',
+  'Close': 'Zamknij',
   'Close details': 'Zamknij szczegóły',
   'Code': 'Kod',
   'Code from the app': 'Kod z aplikacji',

@@ -210,6 +210,7 @@ export default {
   'Clear the selection': 'მონიშვნის მოხსნა',
   'Client ID': 'კლიენტის ID',
   'Client secret': 'კლიენტის საიდუმლო',
+  'Close': 'დახურვა',
   'Close details': 'დეტალების დახურვა',
   'Code': 'კოდი',
   'Code from the app': 'კოდი აპიდან',

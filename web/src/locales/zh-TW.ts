@@ -211,6 +211,7 @@ export default {
   'Clear the selection': '清除選取',
   'Client ID': '用戶端 ID',
   'Client secret': '用戶端密鑰',
+  'Close': '關閉',
   'Close details': '關閉詳細資料',
   Code: '驗證碼',
   'Code from the app': '來自應用程式的驗證碼',

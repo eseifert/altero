@@ -181,6 +181,7 @@ export default {
   "Clear the selection": "Mú yíyàn kúrò",
   "Client ID": "Ìdánimọ̀ ètò",
   "Client secret": "Àṣírí ètò",
+  "Close": "Pa dé",
   "Close details": "Pa àlàyé dé",
   "Code": "Kóòdù",
   "Code from the app": "Kóòdù láti inú ètò",

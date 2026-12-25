@@ -215,6 +215,7 @@ export default {
   'Clear the selection': 'Изчистване на избора',
   'Client ID': 'Идентификатор на клиента',
   'Client secret': 'Таен ключ на клиента',
+  'Close': 'Затваряне',
   'Close details': 'Затваряне на подробностите',
   'Code': 'Код',
   'Code from the app': 'Код от приложението',

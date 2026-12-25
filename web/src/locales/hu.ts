@@ -185,6 +185,7 @@ export default {
   'Clear the selection': 'Kijelölés megszüntetése',
   'Client ID': 'Kliensazonosító',
   'Client secret': 'Kliens titkos kulcsa',
+  'Close': 'Bezárás',
   'Close details': 'Részletek bezárása',
   'Code': 'Kód',
   'Code from the app': 'Kód az alkalmazásból',

@@ -57,6 +57,7 @@ const { t } = useI18n()
         class="icon-button selection__close"
         type="button"
         :aria-label="t('Clear the selection')"
+        :title="t('Clear the selection')"
         @click="emit('close')"
       >
         <AppIcon name="close" :size="22" />

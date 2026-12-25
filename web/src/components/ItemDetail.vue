@@ -201,7 +201,7 @@ function childTitle(child: ItemEnvelope): string {
         <h2 ref="heading" class="detail__title" dir="auto" tabindex="-1">{{ title }}</h2>
         <p class="detail__type">{{ itemTypeLabel(item.data.itemType) }}</p>
       </div>
-      <button class="icon-button detail__close" type="button" :aria-label="t('Close details')" @click="emit('close')">
+      <button class="icon-button detail__close" type="button" :aria-label="t('Close')" :title="t('Close')" @click="emit('close')">
         <AppIcon name="close" :size="22" />
       </button>
     </header>

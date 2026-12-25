@@ -180,6 +180,7 @@ export default {
   "Clear the selection": "Share zaɓin",
   "Client ID": "ID na manhaja",
   "Client secret": "Sirrin manhaja",
+  "Close": "Rufe",
   "Close details": "Rufe cikakkun bayanai",
   "Code": "Lamba",
   "Code from the app": "Lamba daga manhajar",

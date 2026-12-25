@@ -219,6 +219,7 @@ export default {
   'Clear the selection': 'নির্বাচন বাতিল করুন',
   'Client ID': 'ক্লায়েন্ট আইডি',
   'Client secret': 'ক্লায়েন্ট সিক্রেট',
+  'Close': 'বন্ধ করুন',
   'Close details': 'বিবরণ বন্ধ করুন',
   'Code': 'কোড',
   'Code from the app': 'অ্যাপের কোড',

@@ -215,6 +215,7 @@ export default {
   'Clear the selection': 'Maak die keuse skoon',
   'Client ID': 'Kliënt-ID',
   'Client secret': 'Kliëntgeheim',
+  'Close': 'Sluit',
   'Close details': 'Sluit besonderhede',
   'Code': 'Kode',
   'Code from the app': 'Kode uit die app',

@@ -298,7 +298,7 @@ const remove = (provider: Provider) =>
       v-else
       v-model="adminPassword"
       type="password"
-      :label="t('Your password')"
+      :label="t('Current password')"
       autocomplete="current-password"
     />
 

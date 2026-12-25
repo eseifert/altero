@@ -217,6 +217,7 @@ export default {
   'Clear the selection': 'Skarzhañ an diuzadenn',
   'Client ID': "ID ar c'hliant",
   'Client secret': "Sekred ar c'hliant",
+  'Close': 'Serriñ',
   'Close details': 'Serriñ ar munudoù',
   'Code': 'Kod',
   'Code from the app': 'Kod eus an arload',

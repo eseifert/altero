@@ -219,6 +219,7 @@ export default {
   'Clear the selection': 'Bersihkan pilihan',
   'Client ID': 'ID klien',
   'Client secret': 'Rahasia klien',
+  'Close': 'Tutup',
   'Close details': 'Tutup detail',
   'Code': 'Kode',
   'Code from the app': 'Kode dari aplikasi',

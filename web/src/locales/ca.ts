@@ -217,6 +217,7 @@ export default {
   'Clear the selection': 'Esborra la selecció',
   'Client ID': 'ID de client',
   'Client secret': 'Secret de client',
+  'Close': 'Tanca',
   'Close details': 'Tanca els detalls',
   Code: 'Codi',
   'Code from the app': 'Codi de l’aplicació',

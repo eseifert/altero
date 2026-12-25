@@ -211,6 +211,7 @@ export default {
   'Clear the selection': 'चयन हटाएँ',
   'Client ID': 'क्लाइंट ID',
   'Client secret': 'क्लाइंट सीक्रेट',
+  'Close': 'बंद करें',
   'Close details': 'विवरण बंद करें',
   'Code': 'कोड',
   'Code from the app': 'ऐप से मिला कोड',

@@ -214,6 +214,7 @@ export default {
   'Clear the selection': 'ដោះជម្រើសចេញ',
   'Client ID': 'លេខសម្គាល់កម្មវិធី (Client ID)',
   'Client secret': 'សោសម្ងាត់កម្មវិធី (Client secret)',
+  'Close': 'បិទ',
   'Close details': 'បិទព័ត៌មានលម្អិត',
   Code: 'កូដ',
   'Code from the app': 'កូដពីកម្មវិធី',

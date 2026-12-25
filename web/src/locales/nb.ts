@@ -215,6 +215,7 @@ export default {
   'Clear the selection': 'Opphev utvalget',
   'Client ID': 'Klient-ID',
   'Client secret': 'Klienthemmelighet',
+  'Close': 'Lukk',
   'Close details': 'Lukk detaljer',
   'Code': 'Kode',
   'Code from the app': 'Kode fra appen',

@@ -40,7 +40,7 @@ async function review(page: Page, email: string, decision: 'Approve' | 'Reject')
   // This fixture administrator has a password and no recent proof. The field
   // appears only after the real proof request completes; count() cannot wait.
   if (decision === 'Approve') {
-    await row.getByLabel('Confirm your password', { exact: true }).fill(PASSWORD)
+    await row.getByLabel('Current password', { exact: true }).fill(PASSWORD)
   }
   await row.getByRole('button', { name: decision, exact: true }).click()
   await expect(row).toHaveCount(0)

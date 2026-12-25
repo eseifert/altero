@@ -179,6 +179,7 @@ export default {
   "Clear the selection": "ניקוי הבחירה",
   "Client ID": "מזהה לקוח",
   "Client secret": "סוד לקוח",
+  "Close": "סגירה",
   "Close details": "סגירת הפרטים",
   "Code": "קוד",
   "Code from the app": "הקוד מהיישום",

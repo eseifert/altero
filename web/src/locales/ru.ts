@@ -217,6 +217,7 @@ export default {
   'Clear the selection': 'Снять выделение',
   'Client ID': 'Идентификатор клиента',
   'Client secret': 'Секрет клиента',
+  'Close': 'Закрыть',
   'Close details': 'Закрыть подробности',
   'Code': 'Код',
   'Code from the app': 'Код из приложения',

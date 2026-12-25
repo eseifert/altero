@@ -213,6 +213,7 @@ export default {
   'Clear the selection': 'ล้างการเลือก',
   'Client ID': 'รหัสไคลเอ็นต์ (Client ID)',
   'Client secret': 'ข้อมูลลับไคลเอ็นต์ (Client secret)',
+  'Close': 'ปิด',
   'Close details': 'ปิดรายละเอียด',
   Code: 'รหัส',
   'Code from the app': 'รหัสจากแอป',

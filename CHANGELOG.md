@@ -37,6 +37,7 @@ gained a capability worth naming.
 - Set the numbers of IEEE and other numbered bibliographies in a column beside the entries, as zotero.org does.
 - Cite variables written in Extra, such as `original-date: 1890`, and print the title once in APA without an author.
 - Put groups, settings, administration, the color theme and Sign out in one account menu.
+- Use the same buttons, menus and confirmations, and the same words, for the same action on every screen.
 
 ## [1.0.0-rc.7] — 2026-12-22
 

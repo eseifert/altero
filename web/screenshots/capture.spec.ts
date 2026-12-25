@@ -176,7 +176,7 @@ test('administration accounts', async ({ page, scheme }) => {
   const detail = page.locator('.accounts__detail')
   await expect(detail).toBeVisible()
   // The actions wait for the administrator's own password; with it, they read as available.
-  await detail.getByLabel('Your password').fill(PASSWORD)
+  await detail.getByLabel('Current password').fill(PASSWORD)
   await capture(page, 'admin-accounts', scheme, page.locator('.section-panel'), 24)
 })
 

@@ -214,6 +214,7 @@ export default {
   'Clear the selection': 'തിരഞ്ഞെടുപ്പ് മായ്ക്കുക',
   'Client ID': 'ക്ലയന്റ് ID',
   'Client secret': 'ക്ലയന്റ് രഹസ്യം',
+  'Close': 'അടയ്ക്കുക',
   'Close details': 'വിശദാംശങ്ങൾ അടയ്ക്കുക',
   Code: 'കോഡ്',
   'Code from the app': 'ആപ്പിൽ നിന്നുള്ള കോഡ്',

@@ -146,7 +146,7 @@ async function submit() {
   <article class="merge-pane" :aria-busy="loading || busy">
     <header class="merge-pane__header">
       <h2>{{ t('Merge Items') }}</h2>
-      <button class="icon-button" :aria-label="t('Clear the selection')" :disabled="busy" @click="emit('close')">
+      <button class="icon-button" type="button" :aria-label="t('Close')" :title="t('Close')" :disabled="busy" @click="emit('close')">
         <AppIcon name="close" :size="22" />
       </button>
     </header>

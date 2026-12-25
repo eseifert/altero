@@ -218,6 +218,7 @@ export default {
   'Clear the selection': 'I-clear ang pagpili',
   'Client ID': 'ID ng application (Client ID)',
   'Client secret': 'Lihim ng application (Client secret)',
+  'Close': 'Isara',
   'Close details': 'Isara ang mga detalye',
   'Code': 'Code',
   'Code from the app': 'Code mula sa app',

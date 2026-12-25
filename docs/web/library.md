@@ -18,7 +18,7 @@ Use search to find references and tags to narrow the list. Selecting several
 tags requires all of them. Use **Show more** to load more items.
 Drag the dividers to resize the panes; your browser remembers their widths.
 
-Open a child note or attachment from its parent. **Close details** returns to
+Open a child note or attachment from its parent. **Close** returns to
 that parent. Attachments can be opened or downloaded. The citation section
 renders a reference in the style you choose.
 

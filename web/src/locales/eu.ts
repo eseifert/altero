@@ -214,6 +214,7 @@ export default {
   'Clear the selection': 'Garbitu hautapena',
   'Client ID': 'Bezeroaren IDa',
   'Client secret': 'Bezeroaren sekretua',
+  'Close': 'Itxi',
   'Close details': 'Itxi xehetasunak',
   'Code': 'Kodea',
   'Code from the app': 'Aplikazioko kodea',

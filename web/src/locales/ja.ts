@@ -203,6 +203,7 @@ export default {
   'Clear the selection': '選択を解除',
   'Client ID': 'クライアントID',
   'Client secret': 'クライアントシークレット',
+  'Close': '閉じる',
   'Close details': '詳細を閉じる',
   Code: 'コード',
   'Code from the app': 'アプリのコード',

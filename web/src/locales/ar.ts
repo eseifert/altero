@@ -179,6 +179,7 @@ export default {
   "Clear the selection": "مسح التحديد",
   "Client ID": "معرّف العميل",
   "Client secret": "سر العميل",
+  "Close": "إغلاق",
   "Close details": "إغلاق التفاصيل",
   "Code": "الرمز",
   "Code from the app": "الرمز من التطبيق",

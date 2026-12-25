@@ -77,7 +77,7 @@ test('a note left at once is saved to itself, and the next one is left alone', a
   await page.keyboard.type(' typed')
   const saved = page.waitForResponse((response) => response.request().method() === 'PATCH')
   // A phone shows the list and the note one at a time.
-  if (testInfo.project.name === 'phone') await page.locator('.detail').getByRole('button', { name: 'Close details', exact: true }).click()
+  if (testInfo.project.name === 'phone') await page.locator('.detail').getByRole('button', { name: 'Close', exact: true }).click()
   await openItem(page, arriving)
   await saved
 

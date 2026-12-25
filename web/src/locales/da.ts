@@ -210,6 +210,7 @@ export default {
   'Clear the selection': 'Ryd markeringen',
   'Client ID': 'Klient-id',
   'Client secret': 'Klienthemmelighed',
+  'Close': 'Luk',
   'Close details': 'Luk detaljerne',
   'Code': 'Kode',
   'Code from the app': 'Kode fra appen',

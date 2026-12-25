@@ -214,6 +214,7 @@ export default {
   'Clear the selection': 'Avmarkera allt',
   'Client ID': 'Klient-ID',
   'Client secret': 'Klienthemlighet',
+  'Close': 'Stäng',
   'Close details': 'Stäng detaljer',
   'Code': 'Kod',
   'Code from the app': 'Kod från appen',

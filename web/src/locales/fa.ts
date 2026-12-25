@@ -179,6 +179,7 @@ export default {
   "Clear the selection": "پاک کردن انتخاب",
   "Client ID": "شناسهٔ کارخواه",
   "Client secret": "رمز کارخواه",
+  "Close": "بستن",
   "Close details": "بستن جزئیات",
   "Code": "کد",
   "Code from the app": "کد برنامه",

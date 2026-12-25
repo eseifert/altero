@@ -215,6 +215,7 @@ export default {
   'Clear the selection': 'Seçimi temizle',
   'Client ID': 'İstemci kimliği',
   'Client secret': 'İstemci gizli anahtarı',
+  'Close': 'Kapat',
   'Close details': 'Ayrıntıları kapat',
   'Code': 'Kod',
   'Code from the app': 'Uygulamadaki kod',

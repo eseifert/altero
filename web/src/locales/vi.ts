@@ -215,6 +215,7 @@ export default {
   'Clear the selection': 'Bỏ chọn',
   'Client ID': 'Mã ứng dụng khách (Client ID)',
   'Client secret': 'Mã bí mật ứng dụng khách (Client secret)',
+  'Close': 'Đóng',
   'Close details': 'Đóng chi tiết',
   'Code': 'Mã',
   'Code from the app': 'Mã từ ứng dụng',

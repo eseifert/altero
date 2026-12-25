@@ -215,6 +215,7 @@ export default {
   'Clear the selection': 'Afvelja allt',
   'Client ID': 'Auðkenni biðlara',
   'Client secret': 'Leynilykill biðlara',
+  'Close': 'Loka',
   'Close details': 'Loka upplýsingum',
   'Code': 'Kóði',
   'Code from the app': 'Kóði úr forritinu',

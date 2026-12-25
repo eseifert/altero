@@ -122,7 +122,7 @@ onMounted(async () => {
             v-else
             v-model="password"
             type="password"
-            :label="t('Your password')"
+            :label="t('Current password')"
             autocomplete="current-password"
           />
           <AppButton variant="outlined" danger :disabled="busy || (auth.ssoOnly ? !confirmed : !password)" @click="purge">

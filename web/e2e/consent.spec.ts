@@ -50,7 +50,7 @@ test.describe('consent resources', () => {
       await page.getByRole('checkbox', { name: collectionName, exact: true }).check()
       // A grant reaching a library asks the browser to prove itself, as an API key does.
       await expect(page.getByRole('button', { name: 'Allow', exact: true })).toBeDisabled()
-      await page.getByLabel('Confirm your password').fill(PASSWORD)
+      await page.getByLabel('Current password').fill(PASSWORD)
       await expect(page.getByRole('button', { name: 'Allow', exact: true })).toBeEnabled()
       await page.screenshot({ path: info.outputPath('library-consent.png'), fullPage: true })
       expect(await accessibilityProblems(page)).toEqual([])

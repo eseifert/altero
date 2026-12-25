@@ -69,7 +69,7 @@ function backdrop(event: MouseEvent): void {
         </template>
       </dl>
       <div class="dialog__actions">
-        <AppButton @click="emit('close')">{{ t('Done') }}</AppButton>
+        <AppButton @click="emit('close')">{{ t('Close') }}</AppButton>
       </div>
     </div>
   </dialog>

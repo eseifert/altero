@@ -213,6 +213,7 @@ export default {
   'Clear the selection': 'Selectie wissen',
   'Client ID': 'Client-ID',
   'Client secret': 'Clientgeheim',
+  'Close': 'Sluiten',
   'Close details': 'Details sluiten',
   'Code': 'Code',
   'Code from the app': 'Code uit de app',

@@ -129,7 +129,7 @@ const saveEmail = () =>
         v-if="account"
         :to="{ name: 'profile', params: { username: account.user.username } }"
       >
-        {{ t('See your page') }}
+        {{ t('See your public page') }}
       </RouterLink>
     </p>
     <fieldset class="audience">

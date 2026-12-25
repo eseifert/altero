@@ -213,6 +213,7 @@ export default {
   'Clear the selection': 'Notīrīt atlasi',
   'Client ID': 'Klienta ID',
   'Client secret': 'Klienta noslēpums',
+  'Close': 'Aizvērt',
   'Close details': 'Aizvērt informāciju',
   Code: 'Kods',
   'Code from the app': 'Kods no lietotnes',

@@ -129,7 +129,7 @@ describe('merging selected duplicates', () => {
     await wrapper.get('[data-merge-review]').trigger('click')
     await wrapper.get('[data-confirm]').trigger('click')
     expect(wrapper.get('[data-confirm]').attributes('disabled')).toBeDefined()
-    expect(wrapper.get('[aria-label="Clear the selection"]').attributes('disabled')).toBeDefined()
+    expect(wrapper.get('[aria-label="Close"]').attributes('disabled')).toBeDefined()
     finish()
     await flushPromises()
   })

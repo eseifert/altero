@@ -217,6 +217,7 @@ export default {
   'Clear the selection': 'Șterge selecția',
   'Client ID': 'ID client',
   'Client secret': 'Secret client',
+  'Close': 'Închide',
   'Close details': 'Închide detaliile',
   Code: 'Cod',
   'Code from the app': 'Codul din aplicație',

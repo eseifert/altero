@@ -211,6 +211,7 @@ export default {
   'Clear the selection': 'Clear the selection',
   'Client ID': 'Client ID',
   'Client secret': 'Client secret',
+  'Close': 'Close',
   'Close details': 'Close details',
   'Code': 'Code',
   'Code from the app': 'Code from the app',

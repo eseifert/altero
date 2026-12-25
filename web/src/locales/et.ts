@@ -214,6 +214,7 @@ export default {
   'Clear the selection': 'Tühista valik',
   'Client ID': 'Kliendi ID',
   'Client secret': 'Kliendi saladus',
+  'Close': 'Sulge',
   'Close details': 'Sulge üksikasjad',
   'Code': 'Kood',
   'Code from the app': 'Kood rakendusest',

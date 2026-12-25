@@ -3461,7 +3461,7 @@ describe('the keyboard in the item list', () => {
 
     await key(wrapper, '?')
     expect(wrapper.find('.shortcuts').exists()).toBe(true)
-    await wrapper.findAll('.dialog button').find((button) => button.text() === 'Done')!.trigger('click')
+    await wrapper.findAll('.dialog button').find((button) => button.text() === 'Close')!.trigger('click')
     expect(wrapper.find('.shortcuts').exists()).toBe(false)
 
     const field = await search(wrapper)

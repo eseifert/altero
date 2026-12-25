@@ -65,7 +65,7 @@ onMounted(() => page(0))
 <template>
   <section class="card registrations">
     <p class="card__note">{{ t('Only verified requests appear here. Approval creates an account; the applicant then chooses a password.') }}</p>
-    <AppButton variant="text" :disabled="busy || loading" @click="page(after)">{{ t('Refresh') }}</AppButton>
+    <AppButton variant="text" :disabled="busy || loading" @click="page(after)">{{ t('Reload') }}</AppButton>
     <p v-if="loading" class="card__note" role="status">{{ t('Loading…') }}</p>
     <p v-else-if="!rows.length" class="card__note">{{ t('No requests await approval.') }}</p>
     <ul v-else class="card__rows">

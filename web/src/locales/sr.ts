@@ -213,6 +213,7 @@ export default {
   'Clear the selection': 'Поништи избор',
   'Client ID': 'ID клијента',
   'Client secret': 'Тајна клијента',
+  'Close': 'Затвори',
   'Close details': 'Затвори детаље',
   'Code': 'Код',
   'Code from the app': 'Код из апликације',

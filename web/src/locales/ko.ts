@@ -209,6 +209,7 @@ export default {
   'Clear the selection': '선택 해제',
   'Client ID': '클라이언트 ID',
   'Client secret': '클라이언트 비밀 키',
+  'Close': '닫기',
   'Close details': '상세 정보 닫기',
   'Code': '코드',
   'Code from the app': '앱의 코드',

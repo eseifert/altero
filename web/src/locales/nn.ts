@@ -214,6 +214,7 @@ export default {
   'Clear the selection': 'Fjern utvalet',
   'Client ID': 'Klient-ID',
   'Client secret': 'Klienthemmelegheit',
+  'Close': 'Lukk',
   'Close details': 'Lukk detaljane',
   'Code': 'Kode',
   'Code from the app': 'Kode frå appen',

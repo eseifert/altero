@@ -207,6 +207,7 @@ export default {
   'Clear the selection': 'Nieko nežymėti',
   'Client ID': 'Kliento ID',
   'Client secret': 'Kliento paslaptis',
+  'Close': 'Užverti',
   'Close details': 'Užverti išsamią informaciją',
   'Code': 'Kodas',
   'Code from the app': 'Kodas iš programėlės',

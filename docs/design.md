@@ -44,6 +44,32 @@ spacing, rounding and fill.
 | `.chip` | A role or short status; use `--warning` for an unavailable state |
 
 Buttons within cards fit their labels rather than stretching across the card.
+Put them in `.card__actions`, the main action first and Cancel after it. Use
+`.facts` for a list of names and values.
+
+## One component per task
+
+The same kind of action uses the same component and the same words everywhere.
+
+| Task | Use |
+| --- | --- |
+| A button with words | `AppButton`; `size="small"` in rows, `danger` for what takes something away |
+| A menu | `AppMenu` |
+| Asking before something that cannot be undone | `ConfirmBox`, in the place it is about |
+| A text field; a select or checkbox | `AppTextField`; `.control` and `.check` from `controls.css` |
+| A screen's heading, note and messages | `page.css` |
+
+| Word | For |
+| --- | --- |
+| Close | Leaving a pane or dialog that only shows something |
+| Cancel | Leaving without doing what was offered |
+| Done | Leaving what has taken effect already, such as sharing links |
+| Back | Returning to what the screen or pane was opened from |
+| Create, Save | Finishing a form for something new or changed |
+| Revoke | Ending a key, link, session or invitation |
+| Reload | Fetching the current state again |
+
+A dialog's title names the thing, so its button needs only the verb.
 
 ## Tables
 
@@ -58,7 +84,8 @@ without color alone.
 ## Icon buttons and toolbars
 
 Group related icon actions in `.toolbar`, with plain `.icon-button` controls.
-A close button for the surrounding pane stays outside its content toolbar.
+A close button for the surrounding pane stays outside its content toolbar, at
+the end of the heading; Back stands before it.
 
 Use `--on` for an active toggle and `--danger` for destructive actions.
 Every icon-only control needs `aria-label` and `title`. Decorative icons beside

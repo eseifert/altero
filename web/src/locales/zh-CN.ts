@@ -204,6 +204,7 @@ export default {
   'Clear the selection': '清除选择',
   'Client ID': '客户端 ID',
   'Client secret': '客户端密钥',
+  'Close': '关闭',
   'Close details': '关闭详情',
   'Code': '验证码',
   'Code from the app': '来自应用的验证码',

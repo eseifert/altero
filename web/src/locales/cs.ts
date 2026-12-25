@@ -218,6 +218,7 @@ export default {
   'Clear the selection': 'Zrušit výběr',
   'Client ID': 'ID klienta',
   'Client secret': 'Tajný klíč klienta',
+  'Close': 'Zavřít',
   'Close details': 'Zavřít podrobnosti',
   'Code': 'Kód',
   'Code from the app': 'Kód z aplikace',

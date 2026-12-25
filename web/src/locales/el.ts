@@ -209,6 +209,7 @@ export default {
   'Clear the selection': 'Καθαρισμός επιλογής',
   'Client ID': 'Αναγνωριστικό πελάτη',
   'Client secret': 'Μυστικό πελάτη',
+  'Close': 'Κλείσιμο',
   'Close details': 'Κλείσιμο λεπτομερειών',
   'Code': 'Κωδικός',
   'Code from the app': 'Κωδικός από την εφαρμογή',

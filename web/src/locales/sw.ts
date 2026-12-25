@@ -180,6 +180,7 @@ export default {
   "Clear the selection": "Futa uteuzi",
   "Client ID": "Kitambulisho cha programu",
   "Client secret": "Siri ya programu",
+  "Close": "Funga",
   "Close details": "Funga maelezo",
   "Code": "Msimbo",
   "Code from the app": "Msimbo kutoka kwenye programu",

@@ -25,7 +25,7 @@ test('password changes revoke other sessions while their browser stays open', as
     await page.goto('/app/admin/accounts')
     await page.locator('.accounts__row').filter({ hasText: username }).click()
     const detail = page.locator('.accounts__detail')
-    await detail.getByLabel('Your password', { exact: true }).fill(PASSWORD)
+    await detail.getByLabel('Current password', { exact: true }).fill(PASSWORD)
     const replacement = 'Replacement password for session checks'
     await detail.getByLabel('New password for this account', { exact: true }).fill(replacement)
     await detail.getByRole('button', { name: 'Set password', exact: true }).click()

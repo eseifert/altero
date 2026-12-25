@@ -214,6 +214,7 @@ export default {
   'Clear the selection': 'Poništi odabir',
   'Client ID': 'ID klijenta',
   'Client secret': 'Tajna klijenta',
+  'Close': 'Zatvori',
   'Close details': 'Zatvori pojedinosti',
   'Code': 'Kôd',
   'Code from the app': 'Kôd iz aplikacije',

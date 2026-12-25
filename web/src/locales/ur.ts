@@ -179,6 +179,7 @@ export default {
   "Clear the selection": "انتخاب صاف کریں",
   "Client ID": "کلائنٹ شناخت",
   "Client secret": "کلائنٹ کی خفیہ کلید",
+  "Close": "بند کریں",
   "Close details": "تفصیلات بند کریں",
   "Code": "کوڈ",
   "Code from the app": "ایپ کا کوڈ",

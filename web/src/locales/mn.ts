@@ -216,6 +216,7 @@ export default {
   'Clear the selection': 'Сонголтыг цэвэрлэх',
   'Client ID': 'Клиентийн ID',
   'Client secret': 'Клиентийн нууц түлхүүр',
+  'Close': 'Хаах',
   'Close details': 'Дэлгэрэнгүйг хаах',
   'Code': 'Код',
   'Code from the app': 'Апп-ын код',

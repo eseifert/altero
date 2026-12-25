@@ -217,6 +217,7 @@ export default {
   'Clear the selection': 'தேர்வை அழி',
   'Client ID': 'கிளையன்ட் ID',
   'Client secret': 'கிளையன்ட் ரகசியம்',
+  'Close': 'மூடு',
   'Close details': 'விவரங்களை மூடு',
   'Code': 'குறியீடு',
   'Code from the app': 'பயன்பாட்டிலிருந்து குறியீடு',

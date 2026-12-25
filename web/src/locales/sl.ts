@@ -214,6 +214,7 @@ export default {
   'Clear the selection': 'Počisti izbor',
   'Client ID': 'ID odjemalca',
   'Client secret': 'Skrivnost odjemalca',
+  'Close': 'Zapri',
   'Close details': 'Zapri podrobnosti',
   'Code': 'Koda',
   'Code from the app': 'Koda iz aplikacije',

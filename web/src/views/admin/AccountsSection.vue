@@ -186,7 +186,7 @@ const remove = (account: Account) =>
           v-else
           v-model="password"
           type="password"
-          :label="t('Your password')"
+          :label="t('Current password')"
           autocomplete="current-password"
         />
         <div class="card__actions">
@@ -216,7 +216,7 @@ const remove = (account: Account) =>
 
           <div v-if="chosen?.id === account.id" class="accounts__detail">
             <dl class="facts">
-              <dt>{{ t('Email') }}</dt>
+              <dt>{{ t('Email address') }}</dt>
               <dd>{{ account.email || '—' }}</dd>
               <dt>{{ t('API keys') }}</dt>
               <dd>{{ account.keys }}</dd>
@@ -237,7 +237,7 @@ const remove = (account: Account) =>
               v-else
               v-model="password"
               type="password"
-              :label="t('Your password')"
+              :label="t('Current password')"
               :hint="t('Everything below asks for it, as your own settings do.')"
               autocomplete="current-password"
             />
@@ -257,7 +257,7 @@ const remove = (account: Account) =>
                 :disabled="busy || (auth.ssoOnly ? !confirmed : !password)"
                 @click="change(account, { administrator: !account.administrator }, t('Saved.'))"
               >
-                {{ account.administrator ? t('Stop administering') : t('Make administrator') }}
+                {{ account.administrator ? t('Stop administering') : t('Make an administrator') }}
               </AppButton>
               <AppButton variant="outlined" size="small" danger :disabled="busy || (auth.ssoOnly ? !confirmed : !password)" @click="revoke(account)">
                 {{ t('Revoke keys and sessions') }}

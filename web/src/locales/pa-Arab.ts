@@ -179,6 +179,7 @@ export default {
   "Clear the selection": "چون صاف کرو",
   "Client ID": "کلائنٹ دی پچھان",
   "Client secret": "کلائنٹ دی خفیہ کنجی",
+  "Close": "بند کرو",
   "Close details": "تفصیلاں بند کرو",
   "Code": "کوڈ",
   "Code from the app": "ایپ دا کوڈ",

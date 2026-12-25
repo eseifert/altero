@@ -218,6 +218,7 @@ export default {
   'Clear the selection': 'Зняти виділення',
   'Client ID': 'Ідентифікатор клієнта',
   'Client secret': 'Секрет клієнта',
+  'Close': 'Закрити',
   'Close details': 'Закрити подробиці',
   'Code': 'Код',
   'Code from the app': 'Код із застосунку',

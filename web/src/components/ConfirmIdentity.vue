@@ -85,7 +85,7 @@ async function reauthenticate(slug: string): Promise<void> {
       <AppTextField
         v-if="proof.password"
         v-model="password"
-        :label="t('Confirm your password')"
+        :label="t('Current password')"
         type="password"
         autocomplete="current-password"
         required
