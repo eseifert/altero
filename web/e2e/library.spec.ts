@@ -225,7 +225,7 @@ test('a new item opens with its title ready to type, and is kept', async ({ page
 
   await page.reload()
   await openItem(page, title)
-  await expect(page.locator('.detail__type')).toHaveText('Book')
+  await expect(page.locator('.info__type')).toHaveValue('book')
 })
 
 /** Change an item through the v3 API, as a desktop syncing meanwhile would. */

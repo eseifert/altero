@@ -14,7 +14,6 @@ import SidebarIcon from '@/components/SidebarIcon.vue'
 import TagEditor from '@/components/TagEditor.vue'
 import { exportable } from '@/exportformats'
 import { holdsStoredFile } from '@/items/attachments'
-import { itemTypeLabel } from '@/items/labels'
 import { getItemTitle } from '@/items/titles'
 import { cleanNote } from '@/sanitize'
 import type { ItemEnvelope, SaveItem } from '@/stores/library'
@@ -199,7 +198,6 @@ function childTitle(child: ItemEnvelope): string {
       <ItemTypeIcon :item-type="item.data.itemType" :size="22" />
       <div class="detail__headings">
         <h2 ref="heading" class="detail__title" dir="auto" tabindex="-1">{{ title }}</h2>
-        <p class="detail__type">{{ itemTypeLabel(item.data.itemType) }}</p>
       </div>
       <button class="icon-button detail__close" type="button" :aria-label="t('Close')" :title="t('Close')" @click="emit('close')">
         <AppIcon name="close" :size="22" />
@@ -487,15 +485,8 @@ function childTitle(child: ItemEnvelope): string {
   line-height: 1.35;
 }
 
-/* Sentence case here too, for the reason given in base.css. The item type is
-   a caption under the title; a section heading is a heading, so it carries the
-   same hairline the sidebar's panels do. */
-.detail__type {
-  margin: 0.15rem 0 0;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-body-medium-size);
-}
-
+/* Sentence case here too, for the reason given in base.css, over the same
+   hairline the sidebar's panels carry. */
 .detail__heading {
   margin: 0;
   padding-bottom: 0.3rem;
