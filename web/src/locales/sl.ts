@@ -11,7 +11,6 @@ export default {
   "Registration approved.": "Registracija je odobrena.",
   "Registration rejected.": "Registracija je zavrnjena.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Tukaj so prikazane le prošnje s potrjenim e-poštnim naslovom. Odobritev ustvari račun; prosilec nato izbere geslo.",
-  "Refresh": "Osveži",
   "No requests await approval.": "Nobena prošnja ne čaka na odobritev.",
   "Created {date}": "Ustvarjeno {date}",
   "Review": "Preglej",
@@ -174,7 +173,6 @@ export default {
   Back: 'Nazaj',
   'Automatically added tag': 'Samodejno dodana značka',
   'Back in service.': 'Račun je znova omogočen.',
-  'Back to groups': 'Nazaj na skupine',
   'Back to sign in': 'Nazaj na prijavo',
   'Block Quote': 'Blokovni citat',
   'Blue': 'Modra',
@@ -215,7 +213,6 @@ export default {
   'Client ID': 'ID odjemalca',
   'Client secret': 'Skrivnost odjemalca',
   'Close': 'Zapri',
-  'Close details': 'Zapri podrobnosti',
   'Code': 'Koda',
   'Code from the app': 'Koda iz aplikacije',
   'Codes by email': 'Kode po e-pošti',
@@ -236,7 +233,6 @@ export default {
   'Confirm with {provider}': 'Potrdi z {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Najprej potrdite svoj e-poštni naslov, da bodo kode prispele tja, kjer jih lahko preberete.',
-  'Confirm your password': 'Potrdite geslo',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Potrdite {address}, da boste prejemali varnostna obvestila in povabila. Vaša knjižnica deluje v vsakem primeru.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -268,8 +264,6 @@ export default {
   'Create a key': 'Ustvari ključ',
   'Create a link': 'Ustvari povezavo',
   'Create account': 'Ustvari račun',
-  'Create group': 'Ustvari skupino',
-  'Create key': 'Ustvari ključ',
   'Create one': 'Ustvarite ga',
   'Create your account': 'Ustvarite svoj račun',
   'Created in': 'Ustvarjeno v',
@@ -324,7 +318,6 @@ export default {
   'Ebook': 'E-knjiga',
   'Edit': 'Uredi',
   'Edit the title': 'Uredi naslov',
-  'Email': 'E-pošta',
   'Email address': 'E-poštni naslov',
   'Email address (optional)': 'E-poštni naslov (neobvezno)',
   "Trust email_verified from this provider": "Zaupaj vrednosti email_verified tega ponudnika",
@@ -460,7 +453,6 @@ export default {
   'Made {date}': 'Ustvarjeno {date}',
   'Magenta': 'Škrlatna',
   'Make a member': 'Naredi za člana',
-  'Make administrator': 'Naredi za skrbnika',
   'Make an account for anyone who signs in this way': 'Ustvari račun vsakomur, ki se prijavi na ta način',
   'Make an account with this address to answer it.': 'Za odgovor ustvarite račun s tem naslovom.',
   'Make an administrator': 'Naredi za skrbnika',
@@ -633,7 +625,6 @@ export default {
   'Rename tag': 'Preimenuj značko',
   'Rename “{name}”': 'Preimenuj »{name}«',
   'Render': 'Oblikuj',
-  'Rendering…': 'Oblikovanje …',
   'Repeat password': 'Ponovite geslo',
   'Replace File…': 'Zamenjaj datoteko …',
   'Replace what my library here already holds': 'Zamenjaj, kar moja knjižnica tukaj že vsebuje',
@@ -663,7 +654,6 @@ export default {
   'See which groups you belong to': 'Videti, v katerih skupinah ste',
   'See your email address': 'Videti vaš e-poštni naslov',
   'See your name and username': 'Videti vaše ime in uporabniško ime',
-  'See your page': 'Oglejte si svojo stran',
   'See your public page': 'Oglejte si svojo javno stran',
   Select: 'Izberi',
   'Select everything shown': 'Izberi vse prikazano',
@@ -855,7 +845,6 @@ export default {
   'Who may do what': 'Kdo sme kaj',
   'Who may read the library': 'Kdo sme brati knjižnico',
   'Who may upload files': 'Kdo sme nalagati datoteke',
-  'Withdraw': 'Umakni',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Brez tega ostane knjižnica, ki že kaj vsebuje, nedotaknjena in vanjo ni nič spojeno.',
   'Would delete:': 'Izbrisano bi bilo:',
@@ -883,7 +872,6 @@ export default {
   'Your account there is not permitted to use this server.': 'Vaš tamkajšnji račun nima dovoljenja za uporabo tega strežnika.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Vaša stran je skrita. Vaši vnosi ostanejo v Mojih objavah, zato jo lahko znova odprete.',
-  'Your password': 'Vaše geslo',
   'Your published work can be read by anyone signed in to this server.':
     'Vaša objavljena dela lahko bere vsakdo, ki je prijavljen na ta strežnik.',
   'Your published work can be read by anyone, without an account here.':
@@ -902,7 +890,6 @@ export default {
   'new': 'novo',
   'not confirmed yet': 'še ni potrjen',
   'not stamped': 'ni zabeležena',
-  'open': 'odpri',
   'or': 'ali',
   'this one': 'ta',
   'to your altero library': 'v vašo knjižnico altero',

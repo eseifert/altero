@@ -9,7 +9,6 @@ export default {
   "Registration approved.": "নিবন্ধন অনুমোদিত হয়েছে।",
   "Registration rejected.": "নিবন্ধন প্রত্যাখ্যাত হয়েছে।",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "শুধু যাচাই করা ইমেইল ঠিকানাসহ আবেদনগুলো এখানে দেখা যায়। অনুমোদন দিলে একটি অ্যাকাউন্ট তৈরি হয়; এরপর আবেদনকারী পাসওয়ার্ড বেছে নেন।",
-  "Refresh": "রিফ্রেশ করুন",
   "No requests await approval.": "কোনো আবেদন অনুমোদনের অপেক্ষায় নেই।",
   "Created {date}": "তৈরির সময়: {date}",
   "Review": "পর্যালোচনা করুন",
@@ -178,7 +177,6 @@ export default {
   'Automatically added tag': 'স্বয়ংক্রিয়ভাবে যোগ করা ট্যাগ',
   'Back': 'পেছনে',
   'Back in service.': 'আবার চালু হয়েছে।',
-  'Back to groups': 'গ্রুপে ফিরে যান',
   'Back to sign in': 'সাইন ইনে ফিরে যান',
   'Block Quote': 'ব্লক উদ্ধৃতি',
   'Blue': 'নীল',
@@ -220,7 +218,6 @@ export default {
   'Client ID': 'ক্লায়েন্ট আইডি',
   'Client secret': 'ক্লায়েন্ট সিক্রেট',
   'Close': 'বন্ধ করুন',
-  'Close details': 'বিবরণ বন্ধ করুন',
   'Code': 'কোড',
   'Code from the app': 'অ্যাপের কোড',
   'Codes by email': 'ইমেইলে কোড',
@@ -241,7 +238,6 @@ export default {
   'Confirm with {provider}': '{provider} দিয়ে নিশ্চিত করুন',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'আগে আপনার ইমেইল ঠিকানা নিশ্চিত করুন, যাতে কোডগুলো এমন জায়গায় যায় যা আপনি পড়তে পারেন।',
-  'Confirm your password': 'আপনার পাসওয়ার্ড নিশ্চিত করুন',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'নিরাপত্তা বিজ্ঞপ্তি ও আমন্ত্রণ পেতে {address} নিশ্চিত করুন। যেকোনো অবস্থাতেই আপনার লাইব্রেরি কাজ করবে।',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -273,8 +269,6 @@ export default {
   'Create a key': 'একটি কী তৈরি করুন',
   'Create a link': 'একটি লিঙ্ক তৈরি করুন',
   'Create account': 'অ্যাকাউন্ট তৈরি করুন',
-  'Create group': 'গ্রুপ তৈরি করুন',
-  'Create key': 'কী তৈরি করুন',
   'Create one': 'একটি তৈরি করুন',
   'Create your account': 'আপনার অ্যাকাউন্ট তৈরি করুন',
   'Created in': 'যেখানে তৈরি হবে',
@@ -329,7 +323,6 @@ export default {
   'Ebook': 'ই-বুক',
   'Edit': 'সম্পাদনা করুন',
   'Edit the title': 'শিরোনাম সম্পাদনা করুন',
-  'Email': 'ইমেইল',
   'Email address': 'ইমেইল ঠিকানা',
   'Email address (optional)': 'ইমেইল ঠিকানা (ঐচ্ছিক)',
   "Trust email_verified from this provider": "এই প্রদানকারীর email_verified বিশ্বাস করুন",
@@ -466,7 +459,6 @@ export default {
   'Made {date}': 'তৈরি: {date}',
   'Magenta': 'ম্যাজেন্টা',
   'Make a member': 'সাধারণ সদস্য করুন',
-  'Make administrator': 'প্রশাসক করুন',
   'Make an account for anyone who signs in this way':
     'এভাবে যে কেউ সাইন ইন করলে তার জন্য একটি অ্যাকাউন্ট তৈরি করুন',
   'Make an account with this address to answer it.':
@@ -646,7 +638,6 @@ export default {
   'Rename tag': 'ট্যাগের নাম পরিবর্তন করুন',
   'Rename “{name}”': '“{name}”-এর নাম পরিবর্তন করুন',
   'Render': 'তৈরি করুন',
-  'Rendering…': 'তৈরি করা হচ্ছে…',
   'Repeat password': 'পাসওয়ার্ড আবার লিখুন',
   'Replace File…': 'ফাইল প্রতিস্থাপন করুন…',
   'Replace what my library here already holds': 'এখানে আমার লাইব্রেরিতে যা আছে তা প্রতিস্থাপন করুন',
@@ -677,7 +668,6 @@ export default {
   'See which groups you belong to': 'আপনি কোন কোন গ্রুপের সদস্য তা দেখা',
   'See your email address': 'আপনার ইমেইল ঠিকানা দেখা',
   'See your name and username': 'আপনার নাম ও ব্যবহারকারীর নাম দেখা',
-  'See your page': 'আপনার পৃষ্ঠা দেখুন',
   'See your public page': 'আপনার সর্বজনীন পৃষ্ঠা দেখুন',
   'Select': 'নির্বাচন করুন',
   'Select everything shown': 'দেখানো সবকিছু নির্বাচন করুন',
@@ -874,7 +864,6 @@ export default {
   'Who may do what': 'কে কী করতে পারবে',
   'Who may read the library': 'কে লাইব্রেরি পড়তে পারবে',
   'Who may upload files': 'কে ফাইল আপলোড করতে পারবে',
-  'Withdraw': 'ফিরিয়ে নিন',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'এটি ছাড়া, যে লাইব্রেরিতে ইতিমধ্যে কিছু আছে সেটিতে কিছু মেশানো হয় না, যেমন আছে তেমনই রাখা হয়।',
   'Would delete:': 'যা মুছে যাবে:',
@@ -904,7 +893,6 @@ export default {
     'সেখানকার আপনার অ্যাকাউন্টকে এই সার্ভার ব্যবহারের অনুমতি দেওয়া হয়নি।',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'আপনার পৃষ্ঠা লুকানো আছে। আপনার আইটেমগুলো আমার প্রকাশনায় থেকে যায়, তাই এটি আবার খোলা যাবে।',
-  'Your password': 'আপনার পাসওয়ার্ড',
   'Your published work can be read by anyone signed in to this server.':
     'এই সার্ভারে সাইন ইন করা যে কেউ আপনার প্রকাশিত কাজ পড়তে পারে।',
   'Your published work can be read by anyone, without an account here.':
@@ -923,7 +911,6 @@ export default {
   'new': 'নতুন',
   'not confirmed yet': 'এখনও নিশ্চিত হয়নি',
   'not stamped': 'স্ট্যাম্প করা হয়নি',
-  'open': 'খুলুন',
   'or': 'অথবা',
   'this one': 'বর্তমান',
   'to your altero library': 'আপনার altero লাইব্রেরিতে',

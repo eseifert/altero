@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Η εγγραφή εγκρίθηκε.",
   "Registration rejected.": "Η εγγραφή απορρίφθηκε.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Εδώ εμφανίζονται μόνο αιτήματα με επαληθευμένη διεύθυνση email. Η έγκριση δημιουργεί λογαριασμό· στη συνέχεια, ο αιτών επιλέγει κωδικό πρόσβασης.",
-  "Refresh": "Ανανέωση",
   "No requests await approval.": "Δεν υπάρχουν αιτήματα που αναμένουν έγκριση.",
   "Created {date}": "Δημιουργήθηκε στις {date}",
   "Review": "Εξέταση",
@@ -169,7 +168,6 @@ export default {
   'Automatically added tag': 'Ετικέτα που προστέθηκε αυτόματα',
   'Back': 'Επιστροφή',
   'Back in service.': 'Ξανά σε λειτουργία.',
-  'Back to groups': 'Επιστροφή στις ομάδες',
   'Back to sign in': 'Επιστροφή στη σύνδεση',
   'Block Quote': 'Παράθεση σε μπλοκ',
   'Blue': 'Μπλε',
@@ -210,7 +208,6 @@ export default {
   'Client ID': 'Αναγνωριστικό πελάτη',
   'Client secret': 'Μυστικό πελάτη',
   'Close': 'Κλείσιμο',
-  'Close details': 'Κλείσιμο λεπτομερειών',
   'Code': 'Κωδικός',
   'Code from the app': 'Κωδικός από την εφαρμογή',
   'Codes by email': 'Κωδικοί μέσω email',
@@ -231,7 +228,6 @@ export default {
   'Confirm with {provider}': 'Επιβεβαίωση με {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Επιβεβαιώστε πρώτα τη διεύθυνση email σας, ώστε οι κωδικοί να φτάνουν κάπου όπου μπορείτε να τους διαβάσετε.',
-  'Confirm your password': 'Επιβεβαιώστε τον κωδικό πρόσβασής σας',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Επιβεβαιώστε τη διεύθυνση {address} για να λαμβάνετε ειδοποιήσεις ασφαλείας και προσκλήσεις. Η βιβλιοθήκη σας λειτουργεί σε κάθε περίπτωση.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -263,8 +259,6 @@ export default {
   'Create a key': 'Δημιουργία κλειδιού',
   'Create a link': 'Δημιουργία συνδέσμου',
   'Create account': 'Δημιουργία λογαριασμού',
-  'Create group': 'Δημιουργία ομάδας',
-  'Create key': 'Δημιουργία κλειδιού',
   'Create one': 'Δημιουργήστε έναν',
   'Create your account': 'Δημιουργήστε τον λογαριασμό σας',
   'Created in': 'Δημιουργία σε',
@@ -318,7 +312,6 @@ export default {
   'Ebook': 'Ηλεκτρονικό βιβλίο',
   'Edit': 'Επεξεργασία',
   'Edit the title': 'Επεξεργασία τίτλου',
-  'Email': 'Email',
   'Email address': 'Διεύθυνση email',
   'Email address (optional)': 'Διεύθυνση email (προαιρετικά)',
   "Trust email_verified from this provider": "Εμπιστοσύνη στο email_verified αυτού του παρόχου",
@@ -453,7 +446,6 @@ export default {
   'Made {date}': 'Δημιουργήθηκε: {date}',
   'Magenta': 'Ματζέντα',
   'Make a member': 'Μετατροπή σε μέλος',
-  'Make administrator': 'Μετατροπή σε διαχειριστή',
   'Make an account for anyone who signs in this way': 'Δημιουργία λογαριασμού για όποιον συνδέεται με αυτόν τον τρόπο',
   'Make an account with this address to answer it.': 'Δημιουργήστε λογαριασμό με αυτή τη διεύθυνση για να απαντήσετε.',
   'Make an administrator': 'Μετατροπή σε διαχειριστή',
@@ -628,7 +620,6 @@ export default {
   'Rename tag': 'Μετονομασία ετικέτας',
   'Rename “{name}”': 'Μετονομασία του «{name}»',
   'Render': 'Δημιουργία',
-  'Rendering…': 'Δημιουργία…',
   'Repeat password': 'Επανάληψη κωδικού πρόσβασης',
   'Replace File…': 'Αντικατάσταση αρχείου…',
   'Replace what my library here already holds': 'Αντικατάσταση όσων περιέχει ήδη η βιβλιοθήκη μου εδώ',
@@ -659,7 +650,6 @@ export default {
   'See which groups you belong to': 'Προβολή των ομάδων στις οποίες ανήκετε',
   'See your email address': 'Προβολή της διεύθυνσης email σας',
   'See your name and username': 'Προβολή του ονόματος και του ονόματος χρήστη σας',
-  'See your page': 'Προβολή της σελίδας σας',
   'See your public page': 'Προβολή της δημόσιας σελίδας σας',
   'Select': 'Επιλογή',
   'Select everything shown': 'Επιλογή όλων όσων εμφανίζονται',
@@ -851,7 +841,6 @@ export default {
   'Who may do what': 'Ποιος μπορεί να κάνει τι',
   'Who may read the library': 'Ποιος μπορεί να διαβάζει τη βιβλιοθήκη',
   'Who may upload files': 'Ποιος μπορεί να μεταφορτώνει αρχεία',
-  'Withdraw': 'Απόσυρση',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Χωρίς αυτό, μια βιβλιοθήκη που ήδη περιέχει κάτι μένει ανέγγιχτη αντί να συγχωνευτεί.',
   'Would delete:': 'Θα διαγραφούν:',
@@ -881,7 +870,6 @@ export default {
     'Ο λογαριασμός σας εκεί δεν έχει άδεια να χρησιμοποιεί αυτόν τον διακομιστή.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Η σελίδα σας είναι κρυφή. Τα στοιχεία σας παραμένουν στις Δημοσιεύσεις μου, ώστε να μπορεί να ανοίξει ξανά.',
-  'Your password': 'Ο κωδικός πρόσβασής σας',
   'Your published work can be read by anyone signed in to this server.':
     'Οι δημοσιευμένες εργασίες σας μπορούν να διαβαστούν από οποιονδήποτε έχει συνδεθεί σε αυτόν τον διακομιστή.',
   'Your published work can be read by anyone, without an account here.':
@@ -900,7 +888,6 @@ export default {
   'new': 'νέο',
   'not confirmed yet': 'δεν έχει επιβεβαιωθεί ακόμη',
   'not stamped': 'χωρίς σήμανση',
-  'open': 'άνοιγμα',
   'or': 'ή',
   'this one': 'αυτό',
   'to your altero library': 'στη βιβλιοθήκη σας altero',

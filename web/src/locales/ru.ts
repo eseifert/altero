@@ -10,7 +10,6 @@ export default {
   "Registration approved.": "Регистрация одобрена.",
   "Registration rejected.": "Регистрация отклонена.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Здесь показаны только заявки с подтверждённым адресом электронной почты. При одобрении создаётся учётная запись; затем заявитель выбирает пароль.",
-  "Refresh": "Обновить",
   "No requests await approval.": "Нет заявок, ожидающих одобрения.",
   "Created {date}": "Создано {date}",
   "Review": "Рассмотреть",
@@ -177,7 +176,6 @@ export default {
   'Automatically added tag': 'Тег, добавленный автоматически',
   'Back': 'Назад',
   'Back in service.': 'Снова в строю.',
-  'Back to groups': 'Назад к группам',
   'Back to sign in': 'Назад ко входу',
   'Block Quote': 'Цитата',
   'Blue': 'Синий',
@@ -218,7 +216,6 @@ export default {
   'Client ID': 'Идентификатор клиента',
   'Client secret': 'Секрет клиента',
   'Close': 'Закрыть',
-  'Close details': 'Закрыть подробности',
   'Code': 'Код',
   'Code from the app': 'Код из приложения',
   'Codes by email': 'Коды по почте',
@@ -239,7 +236,6 @@ export default {
   'Confirm with {provider}': 'Подтвердить через {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Сначала подтвердите свой адрес почты, чтобы коды приходили туда, где вы их прочтёте.',
-  'Confirm your password': 'Подтвердите свой пароль',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Подтвердите {address}, чтобы получать уведомления о безопасности и приглашения. Ваша библиотека работает в любом случае.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -271,8 +267,6 @@ export default {
   'Create a key': 'Создать ключ',
   'Create a link': 'Создать ссылку',
   'Create account': 'Создать учётную запись',
-  'Create group': 'Создать группу',
-  'Create key': 'Создать ключ',
   'Create one': 'Создайте её',
   'Create your account': 'Создайте свою учётную запись',
   'Created in': 'Создано в',
@@ -327,7 +321,6 @@ export default {
   'Ebook': 'Электронная книга',
   'Edit': 'Редактировать',
   'Edit the title': 'Изменить заглавие',
-  'Email': 'Почта',
   'Email address': 'Адрес электронной почты',
   'Email address (optional)': 'Адрес электронной почты (необязательно)',
   "Trust email_verified from this provider": "Доверять email_verified от этого провайдера",
@@ -463,7 +456,6 @@ export default {
   'Made {date}': 'Создано {date}',
   'Magenta': 'Фуксия',
   'Make a member': 'Сделать участником',
-  'Make administrator': 'Сделать администратором',
   'Make an account for anyone who signs in this way':
     'Создавать учётную запись каждому, кто входит таким образом',
   'Make an account with this address to answer it.':
@@ -644,7 +636,6 @@ export default {
   'Rename tag': 'Переименовать тег',
   'Rename “{name}”': 'Переименовать «{name}»',
   'Render': 'Построить',
-  'Rendering…': 'Построение…',
   'Repeat password': 'Повторите пароль',
   'Replace File…': 'Заменить файл…',
   'Replace what my library here already holds':
@@ -676,7 +667,6 @@ export default {
   'See which groups you belong to': 'Видеть, в каких группах вы состоите',
   'See your email address': 'Видеть ваш адрес электронной почты',
   'See your name and username': 'Видеть ваше имя и имя пользователя',
-  'See your page': 'Посмотреть свою страницу',
   'See your public page': 'Посмотреть свою открытую страницу',
   'Select': 'Выделить',
   'Select everything shown': 'Выделить всё показанное',
@@ -871,7 +861,6 @@ export default {
   'Who may do what': 'Кому что позволено',
   'Who may read the library': 'Кто может читать библиотеку',
   'Who may upload files': 'Кто может загружать файлы',
-  'Withdraw': 'Отозвать',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Без этого библиотека, в которой уже что-то есть, остаётся нетронутой, а не сливается с архивом.',
   'Would delete:': 'Будет удалено:',
@@ -900,7 +889,6 @@ export default {
     'Вашей тамошней учётной записи не разрешено пользоваться этим сервером.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Ваша страница скрыта. Ваши записи остаются в Моих публикациях, так что её можно снова открыть.',
-  'Your password': 'Ваш пароль',
   'Your published work can be read by anyone signed in to this server.':
     'Опубликованные вами работы может прочитать любой, кто вошёл на этот сервер.',
   'Your published work can be read by anyone, without an account here.':
@@ -919,7 +907,6 @@ export default {
   'new': 'новое',
   'not confirmed yet': 'ещё не подтверждён',
   'not stamped': 'без отметки',
-  'open': 'открыта',
   'or': 'или',
   'this one': 'эта',
   'to your altero library': 'в вашу библиотеку altero',

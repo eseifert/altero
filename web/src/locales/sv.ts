@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Registreringen har godkänts.",
   "Registration rejected.": "Registreringen har avslagits.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Här visas bara ansökningar med bekräftade e-postadresser. Godkännandet skapar ett konto; den sökande väljer sedan ett lösenord.",
-  "Refresh": "Uppdatera",
   "No requests await approval.": "Inga ansökningar väntar på godkännande.",
   "Created {date}": "Skapad {date}",
   "Review": "Granska",
@@ -174,7 +173,6 @@ export default {
   'Automatically added tag': 'Etikett tillagd automatiskt',
   'Back': 'Tillbaka',
   'Back in service.': 'Kontot är aktivt igen.',
-  'Back to groups': 'Tillbaka till grupper',
   'Back to sign in': 'Tillbaka till inloggningen',
   'Block Quote': 'Citatblock',
   'Blue': 'Blå',
@@ -215,7 +213,6 @@ export default {
   'Client ID': 'Klient-ID',
   'Client secret': 'Klienthemlighet',
   'Close': 'Stäng',
-  'Close details': 'Stäng detaljer',
   'Code': 'Kod',
   'Code from the app': 'Kod från appen',
   'Codes by email': 'Koder via e-post',
@@ -236,7 +233,6 @@ export default {
   'Confirm with {provider}': 'Bekräfta med {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Bekräfta först din e-postadress, så att koderna hamnar någonstans där du kan läsa dem.',
-  'Confirm your password': 'Bekräfta ditt lösenord',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Bekräfta {address} för att få säkerhetsaviseringar och inbjudningar. Ditt bibliotek fungerar i vilket fall som helst.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -268,8 +264,6 @@ export default {
   'Create a key': 'Skapa en nyckel',
   'Create a link': 'Skapa en länk',
   'Create account': 'Skapa konto',
-  'Create group': 'Skapa grupp',
-  'Create key': 'Skapa nyckel',
   'Create one': 'Skapa ett',
   'Create your account': 'Skapa ditt konto',
   'Created in': 'Skapas i',
@@ -324,7 +318,6 @@ export default {
   'Ebook': 'E-bok',
   'Edit': 'Redigera',
   'Edit the title': 'Redigera titeln',
-  'Email': 'E-post',
   'Email address': 'E-postadress',
   'Email address (optional)': 'E-postadress (valfritt)',
   "Trust email_verified from this provider": "Lita på email_verified från denna leverantör",
@@ -462,7 +455,6 @@ export default {
   'Made {date}': 'Skapad {date}',
   'Magenta': 'Magenta',
   'Make a member': 'Gör till medlem',
-  'Make administrator': 'Gör till administratör',
   'Make an account for anyone who signs in this way':
     'Skapa ett konto åt alla som loggar in på det här sättet',
   'Make an account with this address to answer it.':
@@ -643,7 +635,6 @@ export default {
   'Rename tag': 'Byt namn på etikett',
   'Rename “{name}”': 'Byt namn på ”{name}”',
   'Render': 'Skapa',
-  'Rendering…': 'Skapar…',
   'Repeat password': 'Upprepa lösenordet',
   'Replace File…': 'Ersätt fil…',
   'Replace what my library here already holds':
@@ -675,7 +666,6 @@ export default {
   'See which groups you belong to': 'Se vilka grupper du tillhör',
   'See your email address': 'Se din e-postadress',
   'See your name and username': 'Se ditt namn och användarnamn',
-  'See your page': 'Visa din sida',
   'See your public page': 'Visa din offentliga sida',
   'Select': 'Markera',
   'Select everything shown': 'Markera allt som visas',
@@ -873,7 +863,6 @@ export default {
   'Who may do what': 'Vem som får göra vad',
   'Who may read the library': 'Vem som får läsa biblioteket',
   'Who may upload files': 'Vem som får ladda upp filer',
-  'Withdraw': 'Dra tillbaka',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Utan detta lämnas ett bibliotek som redan innehåller något orört i stället för att slås samman med.',
   'Would delete:': 'Skulle radera:',
@@ -903,7 +892,6 @@ export default {
     'Ditt konto där har inte behörighet att använda den här servern.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Din sida är dold. Dina källor finns kvar i Mina publikationer, så den kan öppnas igen.',
-  'Your password': 'Ditt lösenord',
   'Your published work can be read by anyone signed in to this server.':
     'Dina publicerade verk kan läsas av alla som är inloggade på den här servern.',
   'Your published work can be read by anyone, without an account here.':
@@ -922,7 +910,6 @@ export default {
   'new': 'ny',
   'not confirmed yet': 'inte bekräftad ännu',
   'not stamped': 'inte stämplad',
-  'open': 'öppna',
   'or': 'eller',
   'this one': 'den här',
   'to your altero library': 'till ditt altero-bibliotek',

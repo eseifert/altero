@@ -11,7 +11,6 @@ export default {
   "Registration approved.": "Registrace schválena.",
   "Registration rejected.": "Registrace zamítnuta.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Zde se zobrazují pouze žádosti s ověřenou e-mailovou adresou. Schválením se vytvoří účet; žadatel si poté zvolí heslo.",
-  "Refresh": "Obnovit",
   "No requests await approval.": "Na schválení nečekají žádné žádosti.",
   "Created {date}": "Vytvořeno {date}",
   "Review": "Posoudit",
@@ -178,7 +177,6 @@ export default {
   'Automatically added tag': 'Automaticky přidaný štítek',
   'Back': 'Zpět',
   'Back in service.': 'Účet je opět aktivní.',
-  'Back to groups': 'Zpět na skupiny',
   'Back to sign in': 'Zpět na přihlášení',
   'Block Quote': 'Blok citátu',
   'Blue': 'Modrá',
@@ -219,7 +217,6 @@ export default {
   'Client ID': 'ID klienta',
   'Client secret': 'Tajný klíč klienta',
   'Close': 'Zavřít',
-  'Close details': 'Zavřít podrobnosti',
   'Code': 'Kód',
   'Code from the app': 'Kód z aplikace',
   'Codes by email': 'Kódy e-mailem',
@@ -240,7 +237,6 @@ export default {
   'Confirm with {provider}': 'Potvrdit přes {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Nejprve potvrďte svou e-mailovou adresu, aby kódy chodily tam, kde si je můžete přečíst.',
-  'Confirm your password': 'Potvrďte své heslo',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Potvrďte adresu {address}, abyste dostávali bezpečnostní upozornění a pozvánky. Vaše knihovna funguje tak jako tak.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -272,8 +268,6 @@ export default {
   'Create a key': 'Vytvořit klíč',
   'Create a link': 'Vytvořit odkaz',
   'Create account': 'Vytvořit účet',
-  'Create group': 'Vytvořit skupinu',
-  'Create key': 'Vytvořit klíč',
   'Create one': 'Vytvořte si ho',
   'Create your account': 'Vytvořte si účet',
   'Created in': 'Umístění',
@@ -328,7 +322,6 @@ export default {
   'Ebook': 'E-kniha',
   'Edit': 'Upravit',
   'Edit the title': 'Upravit název',
-  'Email': 'E-mail',
   'Email address': 'E-mailová adresa',
   'Email address (optional)': 'E-mailová adresa (nepovinné)',
   "Trust email_verified from this provider": "Důvěřovat email_verified od tohoto poskytovatele",
@@ -468,7 +461,6 @@ export default {
   'Made {date}': 'Vytvořeno {date}',
   'Magenta': 'Magenta',
   'Make a member': 'Udělat řadovým členem',
-  'Make administrator': 'Udělit práva správce',
   'Make an account for anyone who signs in this way':
     'Vytvořit účet každému, kdo se takto přihlásí',
   'Make an account with this address to answer it.':
@@ -650,7 +642,6 @@ export default {
   'Rename tag': 'Přejmenovat štítek',
   'Rename “{name}”': 'Přejmenovat „{name}“',
   'Render': 'Vygenerovat',
-  'Rendering…': 'Generování…',
   'Repeat password': 'Zopakujte heslo',
   'Replace File…': 'Nahradit soubor…',
   'Replace what my library here already holds': 'Nahradit to, co už moje zdejší knihovna obsahuje',
@@ -681,7 +672,6 @@ export default {
   'See which groups you belong to': 'Vidět, ve kterých skupinách jste',
   'See your email address': 'Vidět vaši e-mailovou adresu',
   'See your name and username': 'Vidět vaše jméno a uživatelské jméno',
-  'See your page': 'Zobrazit svou stránku',
   'See your public page': 'Zobrazit svou veřejnou stránku',
   'Select': 'Vybrat',
   'Select everything shown': 'Vybrat vše zobrazené',
@@ -878,7 +868,6 @@ export default {
   'Who may do what': 'Kdo smí co',
   'Who may read the library': 'Kdo smí číst knihovnu',
   'Who may upload files': 'Kdo smí nahrávat soubory',
-  'Withdraw': 'Odvolat',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Bez této volby zůstane knihovna, která už něco obsahuje, nedotčena a nic se do ní nesloučí.',
   'Would delete:': 'Smazalo by se:',
@@ -909,7 +898,6 @@ export default {
     'Váš tamní účet nemá oprávnění používat tento server.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Vaše stránka je skrytá. Vaše položky zůstávají v Mých publikacích, takže ji lze znovu zpřístupnit.',
-  'Your password': 'Vaše heslo',
   'Your published work can be read by anyone signed in to this server.':
     'Vaše publikovaná díla si může přečíst kdokoli přihlášený na tomto serveru.',
   'Your published work can be read by anyone, without an account here.':
@@ -928,7 +916,6 @@ export default {
   'new': 'nové',
   'not confirmed yet': 'zatím nepotvrzeno',
   'not stamped': 'neoznačeno',
-  'open': 'otevřít',
   'or': 'nebo',
   'this one': 'tento',
   'to your altero library': 'do vaší knihovny altero',

@@ -11,7 +11,6 @@ export default {
   "Registration approved.": "Registrácia schválená.",
   "Registration rejected.": "Registrácia zamietnutá.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Tu sa zobrazujú iba žiadosti s overenou e-mailovou adresou. Schválením sa vytvorí účet; žiadateľ si potom zvolí heslo.",
-  "Refresh": "Obnoviť",
   "No requests await approval.": "Na schválenie nečakajú žiadne žiadosti.",
   "Created {date}": "Vytvorené {date}",
   "Review": "Posúdiť",
@@ -177,7 +176,6 @@ export default {
   'Automatically added tag': 'Automaticky priradená značka',
   'Back': 'Späť',
   'Back in service.': 'Účet je opäť aktívny.',
-  'Back to groups': 'Späť na skupiny',
   'Back to sign in': 'Späť na prihlásenie',
   'Block Quote': 'Bloková citácia',
   'Blue': 'Modrá',
@@ -218,7 +216,6 @@ export default {
   'Client ID': 'ID klienta',
   'Client secret': 'Tajný kľúč klienta',
   'Close': 'Zavrieť',
-  'Close details': 'Zavrieť podrobnosti',
   'Code': 'Kód',
   'Code from the app': 'Kód z aplikácie',
   'Codes by email': 'Kódy e-mailom',
@@ -239,7 +236,6 @@ export default {
   'Confirm with {provider}': 'Potvrdiť cez {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Najprv potvrďte svoju e-mailovú adresu, aby kódy chodili tam, kde si ich prečítate.',
-  'Confirm your password': 'Potvrďte svoje heslo',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Potvrďte adresu {address}, aby ste dostávali bezpečnostné upozornenia a pozvánky. Vaša knižnica funguje v každom prípade.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -271,8 +267,6 @@ export default {
   'Create a key': 'Vytvoriť kľúč',
   'Create a link': 'Vytvoriť odkaz',
   'Create account': 'Vytvoriť účet',
-  'Create group': 'Vytvoriť skupinu',
-  'Create key': 'Vytvoriť kľúč',
   'Create one': 'Vytvorte si ho',
   'Create your account': 'Vytvorte si účet',
   'Created in': 'Vytvorí sa v',
@@ -327,7 +321,6 @@ export default {
   'Ebook': 'E-kniha',
   'Edit': 'Upraviť',
   'Edit the title': 'Upraviť názov',
-  'Email': 'E-mail',
   'Email address': 'E-mailová adresa',
   'Email address (optional)': 'E-mailová adresa (nepovinné)',
   "Trust email_verified from this provider": "Dôverovať email_verified od tohto poskytovateľa",
@@ -465,7 +458,6 @@ export default {
   'Made {date}': 'Vytvorené {date}',
   'Magenta': 'Purpurová',
   'Make a member': 'Urobiť členom',
-  'Make administrator': 'Urobiť správcom',
   'Make an account for anyone who signs in this way':
     'Vytvoriť účet každému, kto sa takto prihlási',
   'Make an account with this address to answer it.':
@@ -649,7 +641,6 @@ export default {
   'Rename tag': 'Premenovať značku',
   'Rename “{name}”': 'Premenovať „{name}“',
   'Render': 'Vygenerovať',
-  'Rendering…': 'Generujem…',
   'Repeat password': 'Zopakujte heslo',
   'Replace File…': 'Nahradiť súbor…',
   'Replace what my library here already holds':
@@ -681,7 +672,6 @@ export default {
   'See which groups you belong to': 'Vidieť, do ktorých skupín patríte',
   'See your email address': 'Vidieť vašu e-mailovú adresu',
   'See your name and username': 'Vidieť vaše meno a používateľské meno',
-  'See your page': 'Zobraziť vašu stránku',
   'See your public page': 'Zobraziť vašu verejnú stránku',
   'Select': 'Vybrať',
   'Select everything shown': 'Vybrať všetko zobrazené',
@@ -880,7 +870,6 @@ export default {
   'Who may do what': 'Kto môže čo robiť',
   'Who may read the library': 'Kto môže čítať knižnicu',
   'Who may upload files': 'Kto môže nahrávať súbory',
-  'Withdraw': 'Zrušiť',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Bez tejto voľby sa knižnica, ktorá už niečo obsahuje, ponechá bez zmeny a nič sa do nej nezlúči.',
   'Would delete:': 'Vymazalo by sa:',
@@ -910,7 +899,6 @@ export default {
     'Váš tamojší účet nemá povolenie používať tento server.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Vaša stránka je skrytá. Vaše záznamy zostávajú v Mojich publikáciách, takže ju možno znova sprístupniť.',
-  'Your password': 'Vaše heslo',
   'Your published work can be read by anyone signed in to this server.':
     'Vašu zverejnenú prácu si môže prečítať ktokoľvek prihlásený na tomto serveri.',
   'Your published work can be read by anyone, without an account here.':
@@ -929,7 +917,6 @@ export default {
   'new': 'nové',
   'not confirmed yet': 'zatiaľ nepotvrdená',
   'not stamped': 'neoznačená',
-  'open': 'otvoriť',
   'or': 'alebo',
   'this one': 'tento',
   'to your altero library': 'do svojej knižnice altero',

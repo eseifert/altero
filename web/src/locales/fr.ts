@@ -4,7 +4,6 @@ export default {
   "Registration approved.": "Inscription approuvée.",
   "Registration rejected.": "Inscription refusée.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Seules les demandes dont l’adresse e-mail a été confirmée apparaissent ici. L’approbation crée un compte ; la personne choisit ensuite son mot de passe.",
-  "Refresh": "Actualiser",
   "No requests await approval.": "Aucune demande en attente d’approbation.",
   "Created {date}": "Date de création : {date}",
   "Review": "Examiner",
@@ -163,7 +162,6 @@ export default {
   Back: 'Retour',
   'Automatically added tag': 'Marqueur ajouté automatiquement',
   'Back in service.': 'De nouveau en service.',
-  'Back to groups': 'Retour aux groupes',
   'Back to sign in': 'Retour à la connexion',
   'Block Quote': 'Bloc de citation',
   'Blue': 'Bleu',
@@ -204,7 +202,6 @@ export default {
   'Client ID': 'Identifiant client',
   'Client secret': 'Secret client',
   'Close': 'Fermer',
-  'Close details': 'Fermer les détails',
   Code: 'Code',
   'Code from the app': "Code de l'application",
   Collapse: 'Réduire',
@@ -224,7 +221,6 @@ export default {
   'Confirm it is you by signing in again.': 'Confirmez votre identité en vous reconnectant.',
   'Confirm with {provider}': 'Confirmer avec {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.': 'Confirmez d’abord votre adresse e-mail, pour que les codes arrivent là où vous pouvez les lire.',
-  'Confirm your password': 'Confirmez votre mot de passe',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Confirmez {address} pour recevoir les alertes de sécurité et les invitations. Votre bibliothèque fonctionne dans les deux cas.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -256,8 +252,6 @@ export default {
   'Create a key': 'Créer une clé',
   'Create a link': 'Créer un lien',
   'Create account': 'Créer le compte',
-  'Create group': 'Créer le groupe',
-  'Create key': 'Créer la clé',
   'Create one': 'En créer un',
   'Create your account': 'Créez votre compte',
   'Created in': 'Créée dans',
@@ -312,7 +306,6 @@ export default {
   'Ebook': 'Livre numérique',
   'Edit': 'Modifier',
   'Edit the title': 'Modifier le titre',
-  'Email': 'E-mail',
   'Email address': 'Adresse e-mail',
   'Email address (optional)': 'Adresse e-mail (facultative)',
   "Trust email_verified from this provider": "Faire confiance à email_verified de ce fournisseur",
@@ -445,7 +438,6 @@ export default {
   'Made {date}': 'Créé {date}',
   'Magenta': 'Magenta',
   'Make a member': 'Passer en membre',
-  'Make administrator': 'Nommer administrateur',
   'Make an account for anyone who signs in this way': 'Créer un compte pour quiconque se connecte ainsi',
   'Make an account with this address to answer it.':
     'Créez un compte avec cette adresse pour y répondre.',
@@ -624,7 +616,6 @@ export default {
   'Replace File…': 'Remplacer le fichier…',
   Resend: 'Renvoyer',
   Restore: 'Restaurer',
-  'Rendering…': 'Génération…',
   'Repeat password': 'Répétez le mot de passe',
   'Replace what my library here already holds': 'Remplacer ce que ma bibliothèque contient déjà ici',
   'Replace what this library already holds': 'Remplacer ce que cette bibliothèque contient déjà',
@@ -652,7 +643,6 @@ export default {
   'See which groups you belong to': 'Voir les groupes dont vous êtes membre',
   'See your email address': 'Voir votre adresse e-mail',
   'See your name and username': 'Voir votre nom et votre nom d’utilisateur',
-  'See your page': 'Voir votre page',
   'See your public page': 'Voir votre page publique',
   Select: 'Sélectionner',
   'Select everything shown': 'Sélectionner tout ce qui est affiché',
@@ -838,7 +828,6 @@ export default {
   'Who may do what': 'Qui peut faire quoi',
   'Who may read the library': 'Qui peut lire la bibliothèque',
   'Who may upload files': 'Qui peut téléverser des fichiers',
-  Withdraw: 'Retirer',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Sans cela, une bibliothèque qui contient déjà quelque chose est laissée intacte plutôt que fusionnée.',
   'Would delete:': 'Supprimerait :',
@@ -867,7 +856,6 @@ export default {
   'Your account there is not permitted to use this server.': 'Votre compte là-bas n’est pas autorisé à utiliser ce serveur.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Votre page est masquée. Vos documents restent dans Mes publications : la page peut donc être rouverte.',
-  'Your password': 'Votre mot de passe',
   'Your published work can be read by anyone signed in to this server.':
     'Vos travaux publiés sont lisibles par toute personne connectée à ce serveur.',
   'Your published work can be read by anyone, without an account here.':
@@ -885,7 +873,6 @@ export default {
   'last': 'Nom',
   'new': 'nouveau',
   'not confirmed yet': 'pas encore confirmée',
-  open: 'ouvrir',
   'not stamped': 'non estampillée',
   'or': 'ou',
   'this one': 'celui-ci',

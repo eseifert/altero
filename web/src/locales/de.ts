@@ -4,7 +4,6 @@ export default {
   "Registration approved.": "Registrierung genehmigt.",
   "Registration rejected.": "Registrierung abgelehnt.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Hier erscheinen nur Anträge mit bestätigter E-Mail-Adresse. Die Genehmigung erstellt ein Konto; anschließend wählt die antragstellende Person ein Passwort.",
-  "Refresh": "Aktualisieren",
   "No requests await approval.": "Keine Anträge warten auf Genehmigung.",
   "Created {date}": "Erstellt am {date}",
   "Review": "Prüfen",
@@ -163,7 +162,6 @@ export default {
   Back: 'Zurück',
   'Automatically added tag': 'Automatisch hinzugefügtes Tag',
   'Back in service.': 'Wieder im Dienst.',
-  'Back to groups': 'Zurück zu den Gruppen',
   'Back to sign in': 'Zurück zur Anmeldung',
   'Block Quote': 'Blockzitat',
   'Blue': 'Blau',
@@ -204,7 +202,6 @@ export default {
   'Client ID': 'Client-ID',
   'Client secret': 'Client-Geheimnis',
   'Close': 'Schließen',
-  'Close details': 'Details schließen',
   Code: 'Code',
   'Code from the app': 'Code aus der App',
   Collapse: 'Zuklappen',
@@ -225,7 +222,6 @@ export default {
     'Zur Bestätigung der eigenen Identität erneut anmelden.',
   'Confirm with {provider}': 'Mit {provider} bestätigen',
   'Confirm your email address first, so the codes go somewhere you can read.': 'Zuerst die E-Mail-Adresse bestätigen, damit die Codes an eine erreichbare Adresse gesendet werden.',
-  'Confirm your password': 'Passwort bestätigen',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     '{address} bestätigen, um Sicherheitshinweise und Einladungen zu erhalten. Die Bibliothek funktioniert auch ohne Bestätigung.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -258,8 +254,6 @@ export default {
   'Create a key': 'Schlüssel erstellen',
   'Create a link': 'Link erstellen',
   'Create account': 'Konto erstellen',
-  'Create group': 'Gruppe erstellen',
-  'Create key': 'Schlüssel erstellen',
   'Create one': 'Konto anlegen',
   'Create your account': 'Konto anlegen',
   'Created in': 'Erstellt in',
@@ -314,7 +308,6 @@ export default {
   'Ebook': 'eBook',
   'Edit': 'Bearbeiten',
   'Edit the title': 'Titel bearbeiten',
-  'Email': 'E-Mail',
   'Email address': 'E-Mail-Adresse',
   'Email address (optional)': 'E-Mail-Adresse (optional)',
   "Trust email_verified from this provider": "email_verified von diesem Anbieter vertrauen",
@@ -445,7 +438,6 @@ export default {
   'Made {date}': 'Erstellt {date}',
   'Magenta': 'Magenta',
   'Make a member': 'Zum Mitglied machen',
-  'Make administrator': 'Zum Verwalter machen',
   'Make an account for anyone who signs in this way': 'Für alle, die sich so anmelden, ein Konto anlegen',
   'Make an account with this address to answer it.':
     'Zum Antworten ein Konto mit dieser Adresse erstellen.',
@@ -624,7 +616,6 @@ export default {
   'Replace File…': 'Datei ersetzen…',
   Resend: 'Erneut senden',
   Restore: 'Zurückspielen',
-  'Rendering…': 'Wird erzeugt …',
   'Repeat password': 'Passwort wiederholen',
   'Replace what my library here already holds': 'Ersetzen, was meine Bibliothek hier bereits enthält',
   'Replace what this library already holds': 'Ersetzen, was diese Bibliothek bereits enthält',
@@ -652,7 +643,6 @@ export default {
   'See which groups you belong to': 'Die eigenen Gruppen sehen',
   'See your email address': 'Die E-Mail-Adresse des Kontos sehen',
   'See your name and username': 'Namen und Benutzernamen des Kontos sehen',
-  'See your page': 'Eigene Seite ansehen',
   'See your public page': 'Eigene öffentliche Seite ansehen',
   Select: 'Auswählen',
   'Select everything shown': 'Alles Angezeigte auswählen',
@@ -836,7 +826,6 @@ export default {
   'Who may do what': 'Wer was darf',
   'Who may read the library': 'Wer die Bibliothek lesen darf',
   'Who may upload files': 'Wer Dateien hochladen darf',
-  Withdraw: 'Zurückziehen',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Ohne dies bleibt eine Bibliothek, die schon etwas enthält, unangetastet, statt zusammengeführt zu werden.',
   'Would delete:': 'Würde löschen:',
@@ -864,7 +853,6 @@ export default {
   'Your account there is not permitted to use this server.': 'Das Konto beim Anbieter darf diesen Server nicht nutzen.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Die eigene Seite ist verborgen. Die Einträge bleiben in Meine Publikationen, die Seite lässt sich also wieder öffnen.',
-  'Your password': 'Passwort',
   'Your published work can be read by anyone signed in to this server.':
     'Die veröffentlichten Arbeiten sind für jede auf diesem Server angemeldete Person lesbar.',
   'Your published work can be read by anyone, without an account here.':
@@ -882,7 +870,6 @@ export default {
   'last': 'Nachname',
   'new': 'neu',
   'not confirmed yet': 'noch nicht bestätigt',
-  open: 'öffnen',
   'not stamped': 'nicht gestempelt',
   'or': 'oder',
   'this one': 'dieser hier',

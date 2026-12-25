@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Регистрација је одобрена.",
   "Registration rejected.": "Регистрација је одбијена.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Овде се приказују само захтеви са потврђеном адресом е-поште. Одобрењем се прави налог; подносилац затим бира лозинку.",
-  "Refresh": "Освежи",
   "No requests await approval.": "Нема захтева који чекају одобрење.",
   "Created {date}": "Направљено {date}",
   "Review": "Прегледај",
@@ -173,7 +172,6 @@ export default {
   'Automatically added tag': 'Аутоматски додата ознака',
   'Back': 'Назад',
   'Back in service.': 'Поново у функцији.',
-  'Back to groups': 'Назад на групе',
   'Back to sign in': 'Назад на пријаву',
   'Block Quote': 'Блок за цитат',
   'Blue': 'Плаво',
@@ -214,7 +212,6 @@ export default {
   'Client ID': 'ID клијента',
   'Client secret': 'Тајна клијента',
   'Close': 'Затвори',
-  'Close details': 'Затвори детаље',
   'Code': 'Код',
   'Code from the app': 'Код из апликације',
   'Codes by email': 'Кодови е-поштом',
@@ -236,7 +233,6 @@ export default {
   'Confirm with {provider}': 'Потврди преко услуге {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Прво потврдите своју адресу е-поште, да би кодови стизали тамо где можете да их прочитате.',
-  'Confirm your password': 'Потврдите лозинку',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Потврдите {address} да бисте примали безбедносна обавештења и позивнице. Ваша библиотека ради у сваком случају.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -268,8 +264,6 @@ export default {
   'Create a key': 'Направи кључ',
   'Create a link': 'Направи везу',
   'Create account': 'Направи налог',
-  'Create group': 'Направи групу',
-  'Create key': 'Направи кључ',
   'Create one': 'Направите га',
   'Create your account': 'Направите свој налог',
   'Created in': 'Биће направљена у',
@@ -324,7 +318,6 @@ export default {
   'Ebook': 'Е-књига',
   'Edit': 'Уреди',
   'Edit the title': 'Уреди наслов',
-  'Email': 'Е-пошта',
   'Email address': 'Адреса е-поште',
   'Email address (optional)': 'Адреса е-поште (необавезно)',
   "Trust email_verified from this provider": "Веруј вредности email_verified овог добављача",
@@ -462,7 +455,6 @@ export default {
   'Made {date}': 'Направљена {date}',
   'Magenta': 'Магента',
   'Make a member': 'Учини чланом',
-  'Make administrator': 'Учини администратором',
   'Make an account for anyone who signs in this way':
     'Направи налог за свакога ко се пријави на овај начин',
   'Make an account with this address to answer it.':
@@ -643,7 +635,6 @@ export default {
   'Rename tag': 'Преименуј ознаку',
   'Rename “{name}”': 'Преименуј „{name}“',
   'Render': 'Прикажи',
-  'Rendering…': 'Приказујем…',
   'Repeat password': 'Поновите лозинку',
   'Replace File…': 'Замени датотеку…',
   'Replace what my library here already holds': 'Замени оно што моја овдашња библиотека већ садржи',
@@ -674,7 +665,6 @@ export default {
   'See which groups you belong to': 'Увид у групе у којима сте члан',
   'See your email address': 'Увид у вашу адресу е-поште',
   'See your name and username': 'Увид у ваше име и корисничко име',
-  'See your page': 'Погледај своју страницу',
   'See your public page': 'Погледај своју јавну страницу',
   'Select': 'Изабери',
   'Select everything shown': 'Изабери све приказано',
@@ -870,7 +860,6 @@ export default {
   'Who may do what': 'Ко шта сме',
   'Who may read the library': 'Ко сме да чита библиотеку',
   'Who may upload files': 'Ко сме да шаље датотеке',
-  'Withdraw': 'Повуци',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Без овога, библиотека која већ нешто садржи остаје нетакнута уместо да се са њом спаја.',
   'Would delete:': 'Било би обрисано:',
@@ -899,7 +888,6 @@ export default {
     'Вашем тамошњем налогу није дозвољено да користи овај сервер.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Ваша страница је сакривена. Ваше ставке остају у Мојим објавама, па се може поново отворити.',
-  'Your password': 'Ваша лозинка',
   'Your published work can be read by anyone signed in to this server.':
     'Ваше објављене радове може да чита свако ко је пријављен на овај сервер.',
   'Your published work can be read by anyone, without an account here.':
@@ -918,7 +906,6 @@ export default {
   'new': 'ново',
   'not confirmed yet': 'још није потврђена',
   'not stamped': 'без ознаке',
-  'open': 'отвори',
   'or': 'или',
   'this one': 'овај',
   'to your altero library': 'у своју altero библиотеку',

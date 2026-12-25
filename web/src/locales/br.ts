@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Enskrivadur asantet.",
   "Registration rejected.": "Enskrivadur nac’het.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Ne weler amañ nemet ar goulennoù gant ur chomlec’h postel gwiriet. Krouet e vez ur gont pa vez asantet; an den en deus graet ar goulenn a zibab ur ger-tremen da c’houde.",
-  "Refresh": "Freskaat",
   "No requests await approval.": "Goulenn ebet o c’hortoz un asant.",
   "Created {date}": "Deiziad krouiñ: {date}",
   "Review": "Adwelet",
@@ -177,7 +176,6 @@ export default {
   'Automatically added tag': 'Baliz em-ouzhpennet',
   'Back': 'Distreiñ',
   'Back in service.': 'Adweredekaet.',
-  'Back to groups': "Distreiñ d'ar strolladoù",
   'Back to sign in': "Distreiñ d'ar c'hevreañ",
   'Block Quote': 'Bloc\'had arroudenn',
   'Blue': 'Glas',
@@ -218,7 +216,6 @@ export default {
   'Client ID': "ID ar c'hliant",
   'Client secret': "Sekred ar c'hliant",
   'Close': 'Serriñ',
-  'Close details': 'Serriñ ar munudoù',
   'Code': 'Kod',
   'Code from the app': 'Kod eus an arload',
   'Codes by email': 'Kodoù dre bostel',
@@ -239,7 +236,6 @@ export default {
   'Confirm with {provider}': 'Kadarnaat gant {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     "Kadarnait ho chomlec'h postel da gentañ, evit ma'z afe ar c'hodoù d'ul lec'h ma c'hallit o lenn.",
-  'Confirm your password': 'Kadarnait ho ker-tremen',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Kadarnait {address} evit resev ar rebuzadurioù surentez hag ar pedadennoù. Mont a ra ho levraoueg en-dro e pep doare.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -272,8 +268,6 @@ export default {
   'Create a key': "Krouiñ un alc'hwez",
   'Create a link': 'Krouiñ ul liamm',
   'Create account': 'Krouiñ ur gont',
-  'Create group': 'Krouiñ ar strollad',
-  'Create key': "Krouiñ an alc'hwez",
   'Create one': 'Krouit unan',
   'Create your account': 'Krouit ho kont',
   'Created in': 'Krouet e-barzh',
@@ -328,7 +322,6 @@ export default {
   'Ebook': 'Levr elektronek',
   'Edit': 'Aozañ',
   'Edit the title': 'Aozañ an titl',
-  'Email': 'Postel',
   'Email address': "Chomlec'h postel",
   'Email address (optional)': "Chomlec'h postel (diret)",
   "Trust email_verified from this provider": "Fiziañ e email_verified digant ar pourchaser-mañ",
@@ -468,7 +461,6 @@ export default {
   'Made {date}': 'Graet {date}',
   'Magenta': 'Majanta',
   'Make a member': 'Lakaat da ezel',
-  'Make administrator': 'Lakaat da verour',
   'Make an account for anyone who signs in this way':
     'Krouiñ ur gont evit kement den a gevre en doare-se',
   'Make an account with this address to answer it.':
@@ -653,7 +645,6 @@ export default {
   'Rename tag': 'Adenvel ar baliz',
   'Rename “{name}”': 'Adenvel “{name}”',
   'Render': 'Krouiñ',
-  'Rendering…': 'O krouiñ…',
   'Repeat password': 'Adskrivit ar ger-tremen',
   'Replace File…': 'Erlec\'hiañ ar restr…',
   'Replace what my library here already holds': "Erlec'hiañ ar pezh a zo em levraoueg amañ dija",
@@ -684,7 +675,6 @@ export default {
   'See which groups you belong to': "Gwelet peseurt strolladoù hoc'h ezel anezho",
   'See your email address': "Gwelet ho chomlec'h postel",
   'See your name and username': "Gwelet hoc'h anv hag hoc'h anv-implijer",
-  'See your page': 'Gwelet ho pajenn',
   'See your public page': 'Gwelet ho pajenn foran',
   'Select': 'Diuzañ',
   'Select everything shown': 'Diuzañ kement tra diskouezet',
@@ -882,7 +872,6 @@ export default {
   'Who may do what': "Piv a c'hall ober petra",
   'Who may read the library': "Piv a c'hall lenn al levraoueg",
   'Who may upload files': "Piv a c'hall pellgas restroù",
-  'Withdraw': 'Tennañ en-dro',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     "Hep an dra-se, ul levraoueg ma'z eus forzh petra enni dija a vez lezet e peoc'h kentoc'h eget bezañ meskaet.",
   'Would delete:': 'A vefe dilamet:',
@@ -912,7 +901,6 @@ export default {
     "N'eo ket aotreet ho kont eno da implijout ar servijer-mañ.",
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     "Kuzhet eo ho pajenn. Chom a ra hoc'h elfennoù e Ma embannadennoù, setu e c'haller he digeriñ en-dro.",
-  'Your password': 'Ho ker-tremen',
   'Your published work can be read by anyone signed in to this server.':
     "Ho labourioù embannet a c'hall bezañ lennet gant kement den kevreet ouzh ar servijer-mañ.",
   'Your published work can be read by anyone, without an account here.':
@@ -931,7 +919,6 @@ export default {
   'new': 'nevez',
   'not confirmed yet': "n'eo ket kadarnaet c'hoazh",
   'not stamped': 'hep merk',
-  'open': 'digeriñ',
   'or': 'pe',
   'this one': 'an hini-mañ',
   'to your altero library': "d'ho levraoueg altero",

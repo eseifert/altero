@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Rexistro aprobado.",
   "Registration rejected.": "Rexistro rexeitado.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Aquí só aparecen as solicitudes co enderezo de correo verificado. A aprobación crea unha conta; despois, a persoa solicitante escolle un contrasinal.",
-  "Refresh": "Actualizar",
   "No requests await approval.": "Non hai solicitudes pendentes de aprobación.",
   "Created {date}": "Creada o {date}",
   "Review": "Revisar",
@@ -176,7 +175,6 @@ export default {
   Back: 'Atrás',
   'Automatically added tag': 'Etiqueta engadida automaticamente',
   'Back in service.': 'De novo en servizo.',
-  'Back to groups': 'Volver aos grupos',
   'Back to sign in': 'Volver ao inicio de sesión',
   'Block Quote': 'Cita',
   'Blue': 'Azul',
@@ -217,7 +215,6 @@ export default {
   'Client ID': 'ID de cliente',
   'Client secret': 'Segredo de cliente',
   'Close': 'Pechar',
-  'Close details': 'Pechar os detalles',
   Code: 'Código',
   'Code from the app': 'Código da aplicación',
   Collapse: 'Contraer',
@@ -238,7 +235,6 @@ export default {
   'Confirm with {provider}': 'Confirmar con {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Confirma primeiro o teu enderezo de correo electrónico, para que os códigos cheguen a un sitio onde os poidas ler.',
-  'Confirm your password': 'Confirma o teu contrasinal',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Confirma {address} para recibir avisos de seguranza e convites. A túa biblioteca funciona igual en calquera caso.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -270,8 +266,6 @@ export default {
   'Create a key': 'Crear unha chave',
   'Create a link': 'Crear unha ligazón',
   'Create account': 'Crear a conta',
-  'Create group': 'Crear o grupo',
-  'Create key': 'Crear a chave',
   'Create one': 'Crear unha',
   'Create your account': 'Crea a túa conta',
   'Created in': 'Crear en',
@@ -326,7 +320,6 @@ export default {
   'Ebook': 'Libro electrónico',
   'Edit': 'Editar',
   'Edit the title': 'Editar o título',
-  'Email': 'Correo electrónico',
   'Email address': 'Enderezo de correo electrónico',
   'Email address (optional)': 'Enderezo de correo electrónico (opcional)',
   "Trust email_verified from this provider": "Confiar en email_verified deste provedor",
@@ -464,7 +457,6 @@ export default {
   'Made {date}': 'Creada: {date}',
   'Magenta': 'Maxenta',
   'Make a member': 'Facer membro',
-  'Make administrator': 'Facer administrador',
   'Make an account for anyone who signs in this way':
     'Crear unha conta para quen inicie sesión deste xeito',
   'Make an account with this address to answer it.':
@@ -648,7 +640,6 @@ export default {
   'Replace File…': 'Substituír ficheiro…',
   Resend: 'Reenviar',
   Restore: 'Restaurar',
-  'Rendering…': 'Xerando…',
   'Repeat password': 'Repite o contrasinal',
   'Replace what my library here already holds': 'Substituír o que xa contén a miña biblioteca aquí',
   'Replace what this library already holds': 'Substituír o que xa contén esta biblioteca',
@@ -676,7 +667,6 @@ export default {
   'See which groups you belong to': 'Ver a que grupos pertences',
   'See your email address': 'Ver o teu enderezo de correo electrónico',
   'See your name and username': 'Ver o teu nome e nome de usuario',
-  'See your page': 'Ver a túa páxina',
   'See your public page': 'Ver a túa páxina pública',
   Select: 'Seleccionar',
   'Select everything shown': 'Seleccionar todo o que se amosa',
@@ -874,7 +864,6 @@ export default {
   'Who may do what': 'Quen pode facer que',
   'Who may read the library': 'Quen pode ler a biblioteca',
   'Who may upload files': 'Quen pode subir ficheiros',
-  Withdraw: 'Retirar',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Sen isto, unha biblioteca que xa conteña algo déixase como está en vez de fusionarse.',
   'Would delete:': 'Eliminaría:',
@@ -904,7 +893,6 @@ export default {
     'A túa conta alí non ten permiso para usar este servidor.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'A túa páxina está agochada. Os teus elementos permanecen en As miñas publicacións, así que pódese volver abrir.',
-  'Your password': 'O teu contrasinal',
   'Your published work can be read by anyone signed in to this server.':
     'Calquera persoa con sesión iniciada neste servidor pode ler a túa obra publicada.',
   'Your published work can be read by anyone, without an account here.':
@@ -922,7 +910,6 @@ export default {
   'last': 'apelido',
   'new': 'novo',
   'not confirmed yet': 'aínda non confirmado',
-  open: 'abrir',
   'not stamped': 'sen marcar',
   'or': 'ou',
   'this one': 'esta',

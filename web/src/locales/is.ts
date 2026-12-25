@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Skráning samþykkt.",
   "Registration rejected.": "Skráningu hafnað.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Hér birtast aðeins umsóknir með staðfest netfang. Við samþykki er aðgangur stofnaður; umsækjandinn velur síðan lykilorð.",
-  "Refresh": "Endurhlaða",
   "No requests await approval.": "Engar umsóknir bíða samþykkis.",
   "Created {date}": "Stofnað {date}",
   "Review": "Yfirfara",
@@ -175,7 +174,6 @@ export default {
   'Automatically added tag': 'Sjálfvirkt valið merki',
   'Back': 'Til baka',
   'Back in service.': 'Aðgangurinn er virkur á ný.',
-  'Back to groups': 'Aftur í hópa',
   'Back to sign in': 'Aftur í innskráningu',
   'Block Quote': 'Inndregin tilvitnun',
   'Blue': 'Blár',
@@ -216,7 +214,6 @@ export default {
   'Client ID': 'Auðkenni biðlara',
   'Client secret': 'Leynilykill biðlara',
   'Close': 'Loka',
-  'Close details': 'Loka upplýsingum',
   'Code': 'Kóði',
   'Code from the app': 'Kóði úr forritinu',
   'Codes by email': 'Kóðar í tölvupósti',
@@ -238,7 +235,6 @@ export default {
   'Confirm with {provider}': 'Staðfesta með {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Staðfestu fyrst netfangið þitt, svo kóðarnir berist þangað sem þú getur lesið þá.',
-  'Confirm your password': 'Staðfestu lykilorðið þitt',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Staðfestu {address} til að fá öryggistilkynningar og boð. Færslusafnið þitt virkar hvort sem er.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -270,8 +266,6 @@ export default {
   'Create a key': 'Búa til lykil',
   'Create a link': 'Búa til tengil',
   'Create account': 'Stofna aðgang',
-  'Create group': 'Búa til hóp',
-  'Create key': 'Búa til lykil',
   'Create one': 'Stofnaðu aðgang',
   'Create your account': 'Stofnaðu aðganginn þinn',
   'Created in': 'Búið til í',
@@ -326,7 +320,6 @@ export default {
   'Ebook': 'Rafbók',
   'Edit': 'Breyta',
   'Edit the title': 'Breyta titlinum',
-  'Email': 'Tölvupóstur',
   'Email address': 'Netfang',
   'Email address (optional)': 'Netfang (valfrjálst)',
   "Trust email_verified from this provider": "Treysta email_verified frá þessari þjónustu",
@@ -465,7 +458,6 @@ export default {
   'Made {date}': 'Búinn til {date}',
   'Magenta': 'Blárauður',
   'Make a member': 'Gera að meðlimi',
-  'Make administrator': 'Gera að stjórnanda',
   'Make an account for anyone who signs in this way':
     'Stofna aðgang fyrir alla sem skrá sig inn á þennan hátt',
   'Make an account with this address to answer it.':
@@ -647,7 +639,6 @@ export default {
   'Rename tag': 'Endurnefna merki',
   'Rename “{name}”': 'Endurnefna „{name}“',
   'Render': 'Útbúa',
-  'Rendering…': 'Útbý…',
   'Repeat password': 'Endurtaktu lykilorðið',
   'Replace File…': 'Skipta út skrá…',
   'Replace what my library here already holds':
@@ -679,7 +670,6 @@ export default {
   'See which groups you belong to': 'Sjá hvaða hópum þú tilheyrir',
   'See your email address': 'Sjá netfangið þitt',
   'See your name and username': 'Sjá nafnið þitt og notandanafn',
-  'See your page': 'Skoða síðuna þína',
   'See your public page': 'Skoða opinberu síðuna þína',
   'Select': 'Velja',
   'Select everything shown': 'Velja allt sem er sýnt',
@@ -876,7 +866,6 @@ export default {
   'Who may do what': 'Hver má gera hvað',
   'Who may read the library': 'Hver má lesa færslusafnið',
   'Who may upload files': 'Hver má hlaða upp skrám',
-  'Withdraw': 'Draga til baka',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Án þessa er færslusafn sem geymir nú þegar eitthvað látið óhreyft frekar en að sameina í það.',
   'Would delete:': 'Myndi eyða:',
@@ -906,7 +895,6 @@ export default {
     'Aðgangurinn þinn þar hefur ekki heimild til að nota þennan þjón.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Síðan þín er falin. Færslurnar þínar verða áfram í Ritverkunum mínum, svo hægt er að opna hana aftur.',
-  'Your password': 'Lykilorðið þitt',
   'Your published work can be read by anyone signed in to this server.':
     'Allir sem eru skráðir inn á þennan þjón geta lesið birt verk þín.',
   'Your published work can be read by anyone, without an account here.':
@@ -925,7 +913,6 @@ export default {
   'new': 'nýtt',
   'not confirmed yet': 'ekki staðfest enn',
   'not stamped': 'ekki stimplað',
-  'open': 'opna',
   'or': 'eða',
   'this one': 'þessi',
   'to your altero library': 'í altero-færslusafnið þitt',

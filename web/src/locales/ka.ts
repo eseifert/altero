@@ -9,7 +9,6 @@ export default {
   "Registration approved.": "რეგისტრაცია დამტკიცდა.",
   "Registration rejected.": "რეგისტრაცია უარყოფილია.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "აქ ჩანს მხოლოდ მოთხოვნები დადასტურებული ელფოსტის მისამართით. დამტკიცებისას იქმნება ანგარიში; შემდეგ განმცხადებელი ირჩევს პაროლს.",
-  "Refresh": "განახლება",
   "No requests await approval.": "დამტკიცების მომლოდინე მოთხოვნები არ არის.",
   "Created {date}": "შექმნილია {date}",
   "Review": "განხილვა",
@@ -170,7 +169,6 @@ export default {
   Back: 'უკან',
   'Automatically added tag': 'ავტომატურად დამატებული ტეგი',
   'Back in service.': 'ანგარიში კვლავ აქტიურია.',
-  'Back to groups': 'ჯგუფებში დაბრუნება',
   'Back to sign in': 'შესვლაზე დაბრუნება',
   'Block Quote': 'ციტატის ბლოკი',
   'Blue': 'ლურჯი',
@@ -211,7 +209,6 @@ export default {
   'Client ID': 'კლიენტის ID',
   'Client secret': 'კლიენტის საიდუმლო',
   'Close': 'დახურვა',
-  'Close details': 'დეტალების დახურვა',
   'Code': 'კოდი',
   'Code from the app': 'კოდი აპიდან',
   'Codes by email': 'კოდები ელფოსტით',
@@ -232,7 +229,6 @@ export default {
   'Confirm with {provider}': 'დადასტურება {provider}-ით',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'ჯერ დაადასტურეთ თქვენი ელფოსტის მისამართი, რათა კოდები იქ მოვიდეს, სადაც მათ წაიკითხავთ.',
-  'Confirm your password': 'დაადასტურეთ პაროლი',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'დაადასტურეთ {address}, რათა მიიღოთ უსაფრთხოების შეტყობინებები და მოწვევები. თქვენი ბიბლიოთეკა ორივე შემთხვევაში იმუშავებს.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -264,8 +260,6 @@ export default {
   'Create a key': 'გასაღების შექმნა',
   'Create a link': 'ბმულის შექმნა',
   'Create account': 'ანგარიშის შექმნა',
-  'Create group': 'ჯგუფის შექმნა',
-  'Create key': 'გასაღების შექმნა',
   'Create one': 'შექმენით',
   'Create your account': 'შექმენით თქვენი ანგარიში',
   'Created in': 'სად შეიქმნება',
@@ -319,7 +313,6 @@ export default {
   'Ebook': 'ელწიგნი',
   'Edit': 'რედაქტირება',
   'Edit the title': 'სათაურის რედაქტირება',
-  'Email': 'ელფოსტა',
   'Email address': 'ელფოსტის მისამართი',
   'Email address (optional)': 'ელფოსტის მისამართი (არასავალდებულო)',
   "Trust email_verified from this provider": "ამ მომწოდებლის email_verified მნიშვნელობის ნდობა",
@@ -449,7 +442,6 @@ export default {
   'Made {date}': 'შეიქმნა: {date}',
   'Magenta': 'მაჯენტა',
   'Make a member': 'წევრად გადაყვანა',
-  'Make administrator': 'ადმინისტრატორად დანიშვნა',
   'Make an account for anyone who signs in this way': 'ანგარიშის შექმნა ყველასთვის, ვინც ამ გზით შედის',
   'Make an account with this address to answer it.': 'პასუხის გასაცემად შექმენით ანგარიში ამ მისამართით.',
   'Make an administrator': 'ადმინისტრატორად დანიშვნა',
@@ -618,7 +610,6 @@ export default {
   'Rename tag': 'ტეგის გადარქმევა',
   'Rename “{name}”': '„{name}“-ის გადარქმევა',
   'Render': 'გენერირება',
-  'Rendering…': 'გენერირდება…',
   'Repeat password': 'გაიმეორეთ პაროლი',
   'Replace File…': 'ფაილის ჩანაცვლება…',
   'Replace what my library here already holds': 'ჩემს აქაურ ბიბლიოთეკაში უკვე არსებულის ჩანაცვლება',
@@ -648,7 +639,6 @@ export default {
   'See which groups you belong to': 'იმის ნახვა, რომელი ჯგუფების წევრი ხართ',
   'See your email address': 'თქვენი ელფოსტის მისამართის ნახვა',
   'See your name and username': 'თქვენი სახელისა და მომხმარებლის სახელის ნახვა',
-  'See your page': 'თქვენი გვერდის ნახვა',
   'See your public page': 'თქვენი საჯარო გვერდის ნახვა',
   Select: 'მონიშვნა',
   'Select everything shown': 'ყველა ნაჩვენების მონიშვნა',
@@ -834,7 +824,6 @@ export default {
   'Who may do what': 'ვის რა შეუძლია',
   'Who may read the library': 'ვის შეუძლია ბიბლიოთეკის წაკითხვა',
   'Who may upload files': 'ვის შეუძლია ფაილების ატვირთვა',
-  'Withdraw': 'გაუქმება',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'ამის გარეშე ბიბლიოთეკა, რომელშიც უკვე რამე არის, ხელუხლებელი დარჩება და მასთან შერწყმა არ მოხდება.',
   'Would delete:': 'წაიშლებოდა:',
@@ -861,7 +850,6 @@ export default {
   'Your account there is not permitted to use this server.': 'იქაურ თქვენს ანგარიშს ამ სერვერის გამოყენების უფლება არ აქვს.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'თქვენი გვერდი დამალულია. თქვენი ჩანაწერები ჩემს პუბლიკაციებში რჩება, ამიტომ მისი ხელახლა გახსნა შეიძლება.',
-  'Your password': 'თქვენი პაროლი',
   'Your published work can be read by anyone signed in to this server.':
     'თქვენი გამოქვეყნებული ნაშრომის წაკითხვა შეუძლია ყველას, ვინც ამ სერვერზეა შესული.',
   'Your published work can be read by anyone, without an account here.':
@@ -880,7 +868,6 @@ export default {
   'new': 'ახალი',
   'not confirmed yet': 'ჯერ არ არის დადასტურებული',
   'not stamped': 'არ არის აღნიშნული',
-  'open': 'გახსნა',
   'or': 'ან',
   'this one': 'ეს',
   'to your altero library': 'თქვენს altero ბიბლიოთეკაში',

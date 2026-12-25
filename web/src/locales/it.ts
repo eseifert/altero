@@ -4,7 +4,6 @@ export default {
   "Registration approved.": "Registrazione approvata.",
   "Registration rejected.": "Registrazione rifiutata.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Qui compaiono solo le richieste con indirizzo email verificato. L’approvazione crea un account; chi ha presentato la richiesta sceglie poi una password.",
-  "Refresh": "Aggiorna",
   "No requests await approval.": "Nessuna richiesta in attesa di approvazione.",
   "Created {date}": "Creata il {date}",
   "Review": "Esamina",
@@ -172,7 +171,6 @@ export default {
   'Automatically added tag': 'Tag aggiunto automaticamente',
   'Back': 'Indietro',
   'Back in service.': 'Di nuovo in servizio.',
-  'Back to groups': 'Torna ai gruppi',
   'Back to sign in': 'Torna all’accesso',
   'Block Quote': 'Citazione testuale lunga',
   'Blue': 'Blu',
@@ -213,7 +211,6 @@ export default {
   'Client ID': 'ID client',
   'Client secret': 'Segreto del client',
   'Close': 'Chiudi',
-  'Close details': 'Chiudi i dettagli',
   'Code': 'Codice',
   'Code from the app': 'Codice dall’app',
   'Codes by email': 'Codici via email',
@@ -234,7 +231,6 @@ export default {
   'Confirm with {provider}': 'Conferma con {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Conferma prima il tuo indirizzo email, così i codici arrivano dove puoi leggerli.',
-  'Confirm your password': 'Conferma la tua password',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Conferma {address} per ricevere le notifiche di sicurezza e gli inviti. La tua biblioteca funziona in entrambi i casi.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -266,8 +262,6 @@ export default {
   'Create a key': 'Crea una chiave',
   'Create a link': 'Crea un collegamento',
   'Create account': 'Crea account',
-  'Create group': 'Crea gruppo',
-  'Create key': 'Crea chiave',
   'Create one': 'Creane uno',
   'Create your account': 'Crea il tuo account',
   'Created in': 'Creato in',
@@ -322,7 +316,6 @@ export default {
   'Ebook': 'Ebook',
   'Edit': 'Modifica',
   'Edit the title': 'Modifica il titolo',
-  'Email': 'Email',
   'Email address': 'Indirizzo email',
   'Email address (optional)': 'Indirizzo email (facoltativo)',
   "Trust email_verified from this provider": "Considera attendibile email_verified di questo provider",
@@ -460,7 +453,6 @@ export default {
   'Made {date}': 'Creato {date}',
   'Magenta': 'Magenta',
   'Make a member': 'Rendi membro',
-  'Make administrator': 'Rendi amministratore',
   'Make an account for anyone who signs in this way':
     'Crea un account per chiunque acceda in questo modo',
   'Make an account with this address to answer it.':
@@ -644,7 +636,6 @@ export default {
   'Rename tag': 'Rinomina il tag',
   'Rename “{name}”': 'Rinomina “{name}”',
   'Render': 'Genera',
-  'Rendering…': 'Generazione…',
   'Repeat password': 'Ripeti la password',
   'Replace File…': 'Sostituisci file…',
   'Replace what my library here already holds':
@@ -676,7 +667,6 @@ export default {
   'See which groups you belong to': 'Vedere di quali gruppi fai parte',
   'See your email address': 'Vedere il tuo indirizzo email',
   'See your name and username': 'Vedere il tuo nome e nome utente',
-  'See your page': 'Vedi la tua pagina',
   'See your public page': 'Vedi la tua pagina pubblica',
   'Select': 'Seleziona',
   'Select everything shown': 'Seleziona tutto ciò che è mostrato',
@@ -873,7 +863,6 @@ export default {
   'Who may do what': 'Chi può fare che cosa',
   'Who may read the library': 'Chi può leggere la biblioteca',
   'Who may upload files': 'Chi può caricare file',
-  'Withdraw': 'Ritira',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Senza questa opzione, una biblioteca che contiene già qualcosa viene lasciata stare invece che fusa con l’archivio.',
   'Would delete:': 'Eliminerebbe:',
@@ -902,7 +891,6 @@ export default {
     'Il tuo account là non è autorizzato a usare questo server.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'La tua pagina è nascosta. I tuoi elementi restano in Le mie pubblicazioni, così la si può riaprire.',
-  'Your password': 'La tua password',
   'Your published work can be read by anyone signed in to this server.':
     'Le opere che pubblichi possono essere lette da chiunque abbia effettuato l’accesso a questo server.',
   'Your published work can be read by anyone, without an account here.':
@@ -921,7 +909,6 @@ export default {
   'new': 'nuovo',
   'not confirmed yet': 'non ancora confermato',
   'not stamped': 'non marcato',
-  'open': 'aperta',
   'or': 'oppure',
   'this one': 'questa',
   'to your altero library': 'nella tua biblioteca altero',

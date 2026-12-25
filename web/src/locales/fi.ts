@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Rekisteröinti hyväksytty.",
   "Registration rejected.": "Rekisteröinti hylätty.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Tässä näkyvät vain pyynnöt, joiden sähköpostiosoite on vahvistettu. Hyväksyntä luo tilin; hakija valitsee sen jälkeen salasanan.",
-  "Refresh": "Päivitä",
   "No requests await approval.": "Yksikään pyyntö ei odota hyväksyntää.",
   "Created {date}": "Luotu {date}",
   "Review": "Tarkista",
@@ -173,7 +172,6 @@ export default {
   'Automatically added tag': 'Automaattisesti lisätty merkki',
   'Back': 'Takaisin',
   'Back in service.': 'Taas käytössä.',
-  'Back to groups': 'Takaisin ryhmiin',
   'Back to sign in': 'Takaisin kirjautumiseen',
   'Block Quote': 'Lainaus',
   'Blue': 'Sininen',
@@ -214,7 +212,6 @@ export default {
   'Client ID': 'Asiakastunnus',
   'Client secret': 'Asiakassalaisuus',
   'Close': 'Sulje',
-  'Close details': 'Sulje tiedot',
   'Code': 'Koodi',
   'Code from the app': 'Sovelluksen koodi',
   'Codes by email': 'Koodit sähköpostilla',
@@ -235,7 +232,6 @@ export default {
   'Confirm with {provider}': 'Vahvista palvelussa {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Vahvista ensin sähköpostiosoitteesi, jotta koodit menevät osoitteeseen, jota luet.',
-  'Confirm your password': 'Vahvista salasanasi',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Vahvista osoite {address}, niin saat tietoturvailmoitukset ja kutsut. Kirjastosi toimii joka tapauksessa.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -267,8 +263,6 @@ export default {
   'Create a key': 'Luo avain',
   'Create a link': 'Luo linkki',
   'Create account': 'Luo tili',
-  'Create group': 'Luo ryhmä',
-  'Create key': 'Luo avain',
   'Create one': 'Luo tili',
   'Create your account': 'Luo tilisi',
   'Created in': 'Luodaan kohteeseen',
@@ -323,7 +317,6 @@ export default {
   'Ebook': 'E-kirja',
   'Edit': 'Muokkaa',
   'Edit the title': 'Muokkaa otsikkoa',
-  'Email': 'Sähköposti',
   'Email address': 'Sähköpostiosoite',
   'Email address (optional)': 'Sähköpostiosoite (valinnainen)',
   "Trust email_verified from this provider": "Luota tämän tarjoajan email_verified-tietoon",
@@ -460,7 +453,6 @@ export default {
   'Made {date}': 'Luotu {date}',
   'Magenta': 'Magenta',
   'Make a member': 'Tee jäseneksi',
-  'Make administrator': 'Tee ylläpitäjäksi',
   'Make an account for anyone who signs in this way':
     'Luo tili jokaiselle, joka kirjautuu tällä tavalla',
   'Make an account with this address to answer it.':
@@ -642,7 +634,6 @@ export default {
   'Rename tag': 'Nimeä merkki uudelleen',
   'Rename “{name}”': 'Nimeä “{name}” uudelleen',
   'Render': 'Muotoile',
-  'Rendering…': 'Muotoillaan…',
   'Repeat password': 'Toista salasana',
   'Replace File…': 'Korvaa tiedosto…',
   'Replace what my library here already holds': 'Korvaa tämän palvelimen kirjastoni nykyinen sisältö',
@@ -673,7 +664,6 @@ export default {
   'See which groups you belong to': 'Nähdä, mihin ryhmiin kuulut',
   'See your email address': 'Nähdä sähköpostiosoitteesi',
   'See your name and username': 'Nähdä nimesi ja käyttäjänimesi',
-  'See your page': 'Katso sivuasi',
   'See your public page': 'Katso julkista sivuasi',
   'Select': 'Valitse',
   'Select everything shown': 'Valitse kaikki näkyvät',
@@ -868,7 +858,6 @@ export default {
   'Who may do what': 'Kuka saa tehdä mitä',
   'Who may read the library': 'Kuka saa lukea kirjastoa',
   'Who may upload files': 'Kuka saa ladata tiedostoja palvelimelle',
-  'Withdraw': 'Peru',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Ilman tätä kirjastoon, jossa on jo jotain, ei kosketa, eikä sisältöä yhdistetä siihen.',
   'Would delete:': 'Poistettaisiin:',
@@ -899,7 +888,6 @@ export default {
     'Siellä olevalla tililläsi ei ole lupaa käyttää tätä palvelinta.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Sivusi on piilotettu. Nimikkeesi pysyvät Omissa julkaisuissani, joten sivun voi avata uudelleen.',
-  'Your password': 'Salasanasi',
   'Your published work can be read by anyone signed in to this server.':
     'Kuka tahansa tälle palvelimelle kirjautunut voi lukea julkaisujasi.',
   'Your published work can be read by anyone, without an account here.':
@@ -918,7 +906,6 @@ export default {
   'new': 'uusi',
   'not confirmed yet': 'ei vielä vahvistettu',
   'not stamped': 'ei merkitty',
-  'open': 'avaa',
   'or': 'tai',
   'this one': 'tämä',
   'to your altero library': 'altero-kirjastoosi',

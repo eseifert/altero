@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Registreerimine on heaks kiidetud.",
   "Registration rejected.": "Registreerimine on tagasi lükatud.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Siin kuvatakse ainult kinnitatud e-posti aadressiga taotlused. Heakskiit loob konto; seejärel valib taotleja salasõna.",
-  "Refresh": "Värskenda",
   "No requests await approval.": "Ükski taotlus ei oota heakskiitu.",
   "Created {date}": "Loodud {date}",
   "Review": "Vaata üle",
@@ -174,7 +173,6 @@ export default {
   Back: 'Tagasi',
   'Automatically added tag': 'Automaatselt lisatud lipik',
   'Back in service.': 'Taas kasutusel.',
-  'Back to groups': 'Tagasi gruppide juurde',
   'Back to sign in': 'Tagasi sisselogimise juurde',
   'Block Quote': 'Plokktsitaat',
   'Blue': 'Sinine',
@@ -215,7 +213,6 @@ export default {
   'Client ID': 'Kliendi ID',
   'Client secret': 'Kliendi saladus',
   'Close': 'Sulge',
-  'Close details': 'Sulge üksikasjad',
   'Code': 'Kood',
   'Code from the app': 'Kood rakendusest',
   'Codes by email': 'Koodid e-postiga',
@@ -236,7 +233,6 @@ export default {
   'Confirm with {provider}': 'Kinnita teenusega {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Kinnitage kõigepealt oma e-posti aadress, et koodid jõuaksid kohta, kus saate neid lugeda.',
-  'Confirm your password': 'Kinnitage salasõna',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Kinnitage aadress {address}, et saada turvateavitusi ja kutseid. Teie raamatukogu töötab mõlemal juhul.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -268,8 +264,6 @@ export default {
   'Create a key': 'Loo võti',
   'Create a link': 'Loo link',
   'Create account': 'Loo konto',
-  'Create group': 'Loo grupp',
-  'Create key': 'Loo võti',
   'Create one': 'Looge see',
   'Create your account': 'Looge oma konto',
   'Created in': 'Asukoht',
@@ -324,7 +318,6 @@ export default {
   'Ebook': 'E-raamat',
   'Edit': 'Muuda',
   'Edit the title': 'Muuda pealkirja',
-  'Email': 'E-post',
   'Email address': 'E-posti aadress',
   'Email address (optional)': 'E-posti aadress (valikuline)',
   "Trust email_verified from this provider": "Usalda selle teenusepakkuja email_verified väärtust",
@@ -462,7 +455,6 @@ export default {
   'Made {date}': 'Loodud {date}',
   'Magenta': 'Magenta',
   'Make a member': 'Tee liikmeks',
-  'Make administrator': 'Tee administraatoriks',
   'Make an account for anyone who signs in this way':
     'Loo konto igaühele, kes sel viisil sisse logib',
   'Make an account with this address to answer it.': 'Vastamiseks looge selle aadressiga konto.',
@@ -644,7 +636,6 @@ export default {
   'Rename tag': 'Lipiku ümbernimetamine',
   'Rename “{name}”': 'Nimeta „{name}“ ümber',
   'Render': 'Koosta',
-  'Rendering…': 'Koostamine…',
   'Repeat password': 'Korrake salasõna',
   'Replace File…': 'Asenda fail…',
   'Replace what my library here already holds': 'Asenda see, mis minu siinses raamatukogus juba on',
@@ -675,7 +666,6 @@ export default {
   'See which groups you belong to': 'Näha, millistesse gruppidesse kuulute',
   'See your email address': 'Näha teie e-posti aadressi',
   'See your name and username': 'Näha teie nime ja kasutajanime',
-  'See your page': 'Vaata oma lehte',
   'See your public page': 'Vaata oma avalikku lehte',
   Select: 'Vali',
   'Select everything shown': 'Vali kõik kuvatud',
@@ -874,7 +864,6 @@ export default {
   'Who may do what': 'Kes mida teha võib',
   'Who may read the library': 'Kes võib raamatukogu lugeda',
   'Who may upload files': 'Kes võib faile üles laadida',
-  'Withdraw': 'Võta tagasi',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Ilma selleta jäetakse raamatukogu, milles juba midagi on, puutumata, mitte ei liideta sellega.',
   'Would delete:': 'Kustutataks:',
@@ -904,7 +893,6 @@ export default {
     'Teie sealne konto ei tohi seda serverit kasutada.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Teie leht on peidetud. Teie kirjed jäävad minu väljaannetesse, nii et lehe saab uuesti avada.',
-  'Your password': 'Teie salasõna',
   'Your published work can be read by anyone signed in to this server.':
     'Teie avaldatud töid saab lugeda igaüks, kes on sellesse serverisse sisse loginud.',
   'Your published work can be read by anyone, without an account here.':
@@ -923,7 +911,6 @@ export default {
   'new': 'uus',
   'not confirmed yet': 'pole veel kinnitatud',
   'not stamped': 'märkimata',
-  'open': 'ava',
   'or': 'või',
   'this one': 'see seade',
   'to your altero library': 'oma altero raamatukokku',

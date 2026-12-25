@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "อนุมัติการลงทะเบียนแล้ว",
   "Registration rejected.": "ปฏิเสธการลงทะเบียนแล้ว",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "แสดงเฉพาะคำขอที่ยืนยันที่อยู่อีเมลแล้วเท่านั้น การอนุมัติจะสร้างบัญชี จากนั้นผู้ยื่นคำขอจะเลือกตั้งรหัสผ่าน",
-  "Refresh": "รีเฟรช",
   "No requests await approval.": "ไม่มีคำขอที่รอการอนุมัติ",
   "Created {date}": "สร้างเมื่อ {date}",
   "Review": "ตรวจสอบ",
@@ -173,7 +172,6 @@ export default {
   Back: 'ย้อนกลับ',
   'Automatically added tag': 'แท็กที่เพิ่มโดยอัตโนมัติ',
   'Back in service.': 'กลับมาใช้งานได้แล้ว',
-  'Back to groups': 'กลับไปที่กลุ่ม',
   'Back to sign in': 'กลับไปที่การลงชื่อเข้าใช้',
   'Block Quote': 'ข้อความอ้างอิง',
   'Blue': 'น้ำเงิน',
@@ -214,7 +212,6 @@ export default {
   'Client ID': 'รหัสไคลเอ็นต์ (Client ID)',
   'Client secret': 'ข้อมูลลับไคลเอ็นต์ (Client secret)',
   'Close': 'ปิด',
-  'Close details': 'ปิดรายละเอียด',
   Code: 'รหัส',
   'Code from the app': 'รหัสจากแอป',
   'Codes by email': 'รหัสทางอีเมล',
@@ -235,7 +232,6 @@ export default {
   'Confirm with {provider}': 'ยืนยันด้วย {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'ยืนยันที่อยู่อีเมลของคุณก่อน เพื่อให้รหัสส่งไปยังที่ที่คุณอ่านได้',
-  'Confirm your password': 'ยืนยันรหัสผ่านของคุณ',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'ยืนยัน {address} เพื่อรับการแจ้งเตือนด้านความปลอดภัยและคำเชิญ ไลบรารีของคุณใช้งานได้ไม่ว่าจะยืนยันหรือไม่',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -267,8 +263,6 @@ export default {
   'Create a key': 'สร้างคีย์',
   'Create a link': 'สร้างลิงก์',
   'Create account': 'สร้างบัญชี',
-  'Create group': 'สร้างกลุ่ม',
-  'Create key': 'สร้างคีย์',
   'Create one': 'สร้างบัญชี',
   'Create your account': 'สร้างบัญชีของคุณ',
   'Created in': 'สร้างใน',
@@ -320,7 +314,6 @@ export default {
     'ลากเพื่อย้ายเส้นแบ่งนี้ ดับเบิลคลิกเพื่อคืนตำแหน่งเดิม',
   'Duplicate Items': 'รายการซ้ำ',
   'Ebook': 'อีบุ๊ก',
-  Email: 'อีเมล',
   'Edit': 'แก้ไข',
   'Edit the title': 'แก้ไขชื่อเรื่อง',
   'Email address': 'ที่อยู่อีเมล',
@@ -457,7 +450,6 @@ export default {
   'Made {date}': 'สร้างเมื่อ {date}',
   'Magenta': 'ม่วงแดง',
   'Make a member': 'เปลี่ยนเป็นสมาชิก',
-  'Make administrator': 'ตั้งเป็นผู้ดูแลระบบ',
   'Make an account for anyone who signs in this way':
     'สร้างบัญชีให้ทุกคนที่ลงชื่อเข้าใช้ด้วยวิธีนี้',
   'Make an account with this address to answer it.': 'สร้างบัญชีด้วยที่อยู่นี้เพื่อตอบรับคำเชิญ',
@@ -635,7 +627,6 @@ export default {
   'Rename tag': 'เปลี่ยนชื่อแท็ก',
   'Rename “{name}”': 'เปลี่ยนชื่อ “{name}”',
   Render: 'แสดงผล',
-  'Rendering…': 'กำลังแสดงผล…',
   'Repeat password': 'ป้อนรหัสผ่านอีกครั้ง',
   'Replace File…': 'แทนที่ไฟล์…',
   'Replace what my library here already holds': 'แทนที่สิ่งที่มีอยู่แล้วในไลบรารีของฉันที่นี่',
@@ -665,7 +656,6 @@ export default {
   'See which groups you belong to': 'ดูว่าคุณเป็นสมาชิกกลุ่มใดบ้าง',
   'See your email address': 'ดูที่อยู่อีเมลของคุณ',
   'See your name and username': 'ดูชื่อและชื่อผู้ใช้ของคุณ',
-  'See your page': 'ดูหน้าของคุณ',
   'See your public page': 'ดูหน้าสาธารณะของคุณ',
   Select: 'เลือก',
   'Select everything shown': 'เลือกทุกอย่างที่แสดง',
@@ -860,7 +850,6 @@ export default {
   'Who may do what': 'ใครทำอะไรได้บ้าง',
   'Who may read the library': 'ผู้ที่อ่านไลบรารีได้',
   'Who may upload files': 'ผู้ที่อัปโหลดไฟล์ได้',
-  Withdraw: 'ถอนคำเชิญ',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'หากไม่เลือก ไลบรารีที่มีข้อมูลอยู่แล้วจะไม่ถูกแตะต้อง แทนที่จะถูกผสานข้อมูลเข้าไป',
   'Would delete:': 'จะลบ:',
@@ -890,7 +879,6 @@ export default {
     'บัญชีของคุณที่นั่นไม่ได้รับอนุญาตให้ใช้เซิร์ฟเวอร์นี้',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'หน้าของคุณถูกซ่อนอยู่ รายการของคุณยังอยู่ในผลงานตีพิมพ์ของฉัน จึงเปิดหน้าได้อีกครั้ง',
-  'Your password': 'รหัสผ่านของคุณ',
   'Your published work can be read by anyone signed in to this server.':
     'ผู้ที่ลงชื่อเข้าใช้เซิร์ฟเวอร์นี้ทุกคนสามารถอ่านผลงานที่คุณเผยแพร่ได้',
   'Your published work can be read by anyone, without an account here.':
@@ -909,7 +897,6 @@ export default {
   'last': 'นามสกุล',
   'not confirmed yet': 'ยังไม่ได้ยืนยัน',
   'not stamped': 'ไม่ได้ประทับรุ่น',
-  open: 'เปิด',
   or: 'หรือ',
   'this one': 'เครื่องนี้',
   'to your altero library': 'ไปยังไลบรารี altero ของคุณ',

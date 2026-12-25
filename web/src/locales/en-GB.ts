@@ -13,7 +13,6 @@ export default {
   "Registration approved.": "Registration approved.",
   "Registration rejected.": "Registration rejected.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.",
-  "Refresh": "Refresh",
   "No requests await approval.": "No requests await approval.",
   "Created {date}": "Created {date}",
   "Review": "Review",
@@ -183,7 +182,6 @@ export default {
   Back: 'Back',
   'Automatically added tag': 'Automatically added tag',
   'Back in service.': 'Back in service.',
-  'Back to groups': 'Back to groups',
   'Back to sign in': 'Back to sign in',
   'Block Quote': 'Block Quote',
   'Blue': 'Blue',
@@ -224,7 +222,6 @@ export default {
   'Client ID': 'Client ID',
   'Client secret': 'Client secret',
   'Close': 'Close',
-  'Close details': 'Close details',
   Code: 'Code',
   'Code from the app': 'Code from the app',
   'Codes by email': 'Codes by email',
@@ -245,7 +242,6 @@ export default {
   'Confirm with {provider}': 'Confirm with {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Confirm your email address first, so the codes go somewhere you can read.',
-  'Confirm your password': 'Confirm your password',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Confirm {address} to receive security notifications and invitations. Your library works either way.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -277,8 +273,6 @@ export default {
   'Create a key': 'Create a key',
   'Create a link': 'Create a link',
   'Create account': 'Create account',
-  'Create group': 'Create group',
-  'Create key': 'Create key',
   'Create one': 'Create one',
   'Create your account': 'Create your account',
   'Created in': 'Created in',
@@ -331,7 +325,6 @@ export default {
     'Drag to move this divide. Double-click to put it back.',
   'Duplicate Items': 'Duplicate Items',
   'Ebook': 'Ebook',
-  Email: 'Email',
   'Edit': 'Edit',
   'Edit the title': 'Edit the title',
   'Email address': 'Email address',
@@ -470,7 +463,6 @@ export default {
   'Made {date}': 'Made {date}',
   'Magenta': 'Magenta',
   'Make a member': 'Make a member',
-  'Make administrator': 'Make administrator',
   'Make an account for anyone who signs in this way':
     'Make an account for anyone who signs in this way',
   'Make an account with this address to answer it.':
@@ -650,7 +642,6 @@ export default {
   'Rename tag': 'Rename tag',
   'Rename “{name}”': 'Rename “{name}”',
   Render: 'Render',
-  'Rendering…': 'Rendering…',
   'Repeat password': 'Repeat password',
   'Replace File…': 'Replace File…',
   'Replace what my library here already holds': 'Replace what my library here already holds',
@@ -681,7 +672,6 @@ export default {
   'See which groups you belong to': 'See which groups you belong to',
   'See your email address': 'See your email address',
   'See your name and username': 'See your name and username',
-  'See your page': 'See your page',
   'See your public page': 'See your public page',
   Select: 'Select',
   'Select everything shown': 'Select everything shown',
@@ -878,7 +868,6 @@ export default {
   'Who may do what': 'Who may do what',
   'Who may read the library': 'Who may read the library',
   'Who may upload files': 'Who may upload files',
-  Withdraw: 'Withdraw',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Without this, a library that already holds anything is left alone rather than merged into.',
   'Would delete:': 'Would delete:',
@@ -908,7 +897,6 @@ export default {
     'Your account there is not permitted to use this server.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Your page is hidden. Your items stay in My Publications, so it can be opened again.',
-  'Your password': 'Your password',
   'Your published work can be read by anyone signed in to this server.':
     'Your published work can be read by anyone signed in to this server.',
   'Your published work can be read by anyone, without an account here.':
@@ -927,7 +915,6 @@ export default {
   'last': 'last',
   'not confirmed yet': 'not confirmed yet',
   'not stamped': 'not stamped',
-  open: 'open',
   or: 'or',
   'this one': 'this one',
   'to your altero library': 'to your altero library',

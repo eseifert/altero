@@ -10,7 +10,6 @@ export default {
   "Registration approved.": "Đã phê duyệt đăng ký.",
   "Registration rejected.": "Đã từ chối đăng ký.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Chỉ các yêu cầu có địa chỉ email đã được xác minh mới xuất hiện ở đây. Việc phê duyệt tạo tài khoản; sau đó người nộp yêu cầu chọn mật khẩu.",
-  "Refresh": "Làm mới",
   "No requests await approval.": "Không có yêu cầu nào đang chờ phê duyệt.",
   "Created {date}": "Được tạo vào {date}",
   "Review": "Xem xét",
@@ -175,7 +174,6 @@ export default {
   'Automatically added tag': 'Thẻ được thêm tự động',
   'Back': 'Quay lại',
   'Back in service.': 'Đã hoạt động trở lại.',
-  'Back to groups': 'Quay lại các nhóm',
   'Back to sign in': 'Quay lại đăng nhập',
   'Block Quote': 'Khối trích dẫn',
   'Blue': 'Xanh dương',
@@ -216,7 +214,6 @@ export default {
   'Client ID': 'Mã ứng dụng khách (Client ID)',
   'Client secret': 'Mã bí mật ứng dụng khách (Client secret)',
   'Close': 'Đóng',
-  'Close details': 'Đóng chi tiết',
   'Code': 'Mã',
   'Code from the app': 'Mã từ ứng dụng',
   'Codes by email': 'Mã qua email',
@@ -237,7 +234,6 @@ export default {
   'Confirm with {provider}': 'Xác nhận bằng {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Hãy xác nhận địa chỉ email trước, để mã được gửi đến nơi bạn đọc được.',
-  'Confirm your password': 'Xác nhận mật khẩu',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Hãy xác nhận {address} để nhận thông báo bảo mật và lời mời. Thư viện của bạn vẫn hoạt động dù bạn có xác nhận hay không.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -269,8 +265,6 @@ export default {
   'Create a key': 'Tạo khóa',
   'Create a link': 'Tạo liên kết',
   'Create account': 'Tạo tài khoản',
-  'Create group': 'Tạo nhóm',
-  'Create key': 'Tạo khóa',
   'Create one': 'Tạo tài khoản',
   'Create your account': 'Tạo tài khoản của bạn',
   'Created in': 'Tạo trong',
@@ -324,7 +318,6 @@ export default {
   'Ebook': 'Sách điện tử',
   'Edit': 'Chỉnh sửa',
   'Edit the title': 'Sửa nhan đề',
-  'Email': 'Email',
   'Email address': 'Địa chỉ email',
   'Email address (optional)': 'Địa chỉ email (không bắt buộc)',
   "Trust email_verified from this provider": "Tin cậy email_verified từ nhà cung cấp này",
@@ -459,7 +452,6 @@ export default {
   'Made {date}': 'Tạo vào {date}',
   'Magenta': 'Đỏ tươi',
   'Make a member': 'Đặt làm thành viên',
-  'Make administrator': 'Đặt làm quản trị viên',
   'Make an account for anyone who signs in this way': 'Tạo tài khoản cho bất kỳ ai đăng nhập theo cách này',
   'Make an account with this address to answer it.': 'Hãy tạo tài khoản với địa chỉ này để trả lời lời mời.',
   'Make an administrator': 'Đặt làm quản trị viên',
@@ -632,7 +624,6 @@ export default {
   'Rename tag': 'Đổi tên thẻ',
   'Rename “{name}”': 'Đổi tên “{name}”',
   'Render': 'Kết xuất',
-  'Rendering…': 'Đang kết xuất…',
   'Repeat password': 'Nhập lại mật khẩu',
   'Replace File…': 'Thay thế tệp…',
   'Replace what my library here already holds': 'Thay thế nội dung hiện có trong thư viện của tôi ở đây',
@@ -662,7 +653,6 @@ export default {
   'See which groups you belong to': 'Xem bạn thuộc những nhóm nào',
   'See your email address': 'Xem địa chỉ email của bạn',
   'See your name and username': 'Xem tên và tên người dùng của bạn',
-  'See your page': 'Xem trang của bạn',
   'See your public page': 'Xem trang công khai của bạn',
   'Select': 'Chọn',
   'Select everything shown': 'Chọn mọi thứ đang hiển thị',
@@ -852,7 +842,6 @@ export default {
   'Who may do what': 'Ai được làm gì',
   'Who may read the library': 'Ai được đọc thư viện',
   'Who may upload files': 'Ai được tải tệp lên',
-  'Withdraw': 'Rút lại',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Nếu không chọn tùy chọn này, một thư viện đã có nội dung sẽ được giữ nguyên chứ không bị gộp vào.',
   'Would delete:': 'Sẽ xóa:',
@@ -881,7 +870,6 @@ export default {
     'Tài khoản của bạn ở đó không được phép sử dụng máy chủ này.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Trang của bạn đang ẩn. Các mục của bạn vẫn ở trong Các xuất bản của tôi, nên có thể mở lại trang.',
-  'Your password': 'Mật khẩu của bạn',
   'Your published work can be read by anyone signed in to this server.':
     'Bất kỳ ai đã đăng nhập vào máy chủ này đều có thể đọc tác phẩm bạn đã xuất bản.',
   'Your published work can be read by anyone, without an account here.':
@@ -900,7 +888,6 @@ export default {
   'new': 'mới',
   'not confirmed yet': 'chưa xác nhận',
   'not stamped': 'chưa được đánh dấu phiên bản',
-  'open': 'mở',
   'or': 'hoặc',
   'this one': 'trình duyệt này',
   'to your altero library': 'vào thư viện altero của bạn',

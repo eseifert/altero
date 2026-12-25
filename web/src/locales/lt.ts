@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Registracija patvirtinta.",
   "Registration rejected.": "Registracija atmesta.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Čia rodomos tik užklausos su patvirtintu el. pašto adresu. Patvirtinus sukuriama paskyra; tuomet pareiškėjas pasirenka slaptažodį.",
-  "Refresh": "Atnaujinti",
   "No requests await approval.": "Nėra patvirtinimo laukiančių užklausų.",
   "Created {date}": "Sukurta {date}",
   "Review": "Peržiūrėti",
@@ -167,7 +166,6 @@ export default {
   Back: 'Atgal',
   'Automatically added tag': 'Automatiškai pridėta gairė',
   'Back in service.': 'Paskyra vėl aktyvi.',
-  'Back to groups': 'Atgal į grupes',
   'Back to sign in': 'Atgal į prisijungimą',
   'Block Quote': 'Citavimas',
   'Blue': 'Mėlyna',
@@ -208,7 +206,6 @@ export default {
   'Client ID': 'Kliento ID',
   'Client secret': 'Kliento paslaptis',
   'Close': 'Užverti',
-  'Close details': 'Užverti išsamią informaciją',
   'Code': 'Kodas',
   'Code from the app': 'Kodas iš programėlės',
   'Codes by email': 'Kodai el. paštu',
@@ -229,7 +226,6 @@ export default {
   'Confirm with {provider}': 'Patvirtinti per {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Pirmiausia patvirtinkite savo el. pašto adresą, kad kodai būtų siunčiami ten, kur galite juos perskaityti.',
-  'Confirm your password': 'Patvirtinkite slaptažodį',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Patvirtinkite {address}, kad gautumėte saugumo pranešimus ir kvietimus. Jūsų biblioteka veikia bet kuriuo atveju.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -261,8 +257,6 @@ export default {
   'Create a key': 'Sukurti raktą',
   'Create a link': 'Sukurti nuorodą',
   'Create account': 'Sukurti paskyrą',
-  'Create group': 'Sukurti grupę',
-  'Create key': 'Sukurti raktą',
   'Create one': 'Sukurkite ją',
   'Create your account': 'Susikurkite paskyrą',
   'Created in': 'Kur sukurti',
@@ -316,7 +310,6 @@ export default {
   'Ebook': 'El. knyga',
   'Edit': 'Redaguoti',
   'Edit the title': 'Redaguoti pavadinimą',
-  'Email': 'El. paštas',
   'Email address': 'El. pašto adresas',
   'Email address (optional)': 'El. pašto adresas (nebūtina)',
   "Trust email_verified from this provider": "Pasitikėti šio teikėjo email_verified reikšme",
@@ -449,7 +442,6 @@ export default {
   'Made {date}': 'Sukurta {date}',
   'Magenta': 'Rausvai violetinė',
   'Make a member': 'Padaryti nariu',
-  'Make administrator': 'Padaryti administratoriumi',
   'Make an account for anyone who signs in this way': 'Sukurti paskyrą kiekvienam, kas prisijungia šiuo būdu',
   'Make an account with this address to answer it.': 'Norėdami atsakyti, susikurkite paskyrą šiuo adresu.',
   'Make an administrator': 'Padaryti administratoriumi',
@@ -620,7 +612,6 @@ export default {
   'Rename tag': 'Pervadinti gairę',
   'Rename “{name}”': 'Pervadinti „{name}“',
   'Render': 'Sugeneruoti',
-  'Rendering…': 'Generuojama…',
   'Repeat password': 'Pakartokite slaptažodį',
   'Replace File…': 'Pakeisti rinkmeną…',
   'Replace what my library here already holds': 'Pakeisti tai, kas jau yra mano bibliotekoje šiame serveryje',
@@ -650,7 +641,6 @@ export default {
   'See which groups you belong to': 'Matyti, kurioms grupėms priklausote',
   'See your email address': 'Matyti jūsų el. pašto adresą',
   'See your name and username': 'Matyti jūsų vardą ir naudotojo vardą',
-  'See your page': 'Peržiūrėti savo puslapį',
   'See your public page': 'Peržiūrėti savo viešą puslapį',
   Select: 'Žymėti',
   'Select everything shown': 'Žymėti visus rodomus',
@@ -838,7 +828,6 @@ export default {
   'Who may do what': 'Kas ką gali daryti',
   'Who may read the library': 'Kas gali skaityti biblioteką',
   'Who may upload files': 'Kas gali įkelti rinkmenas',
-  'Withdraw': 'Atšaukti',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Be šios parinkties biblioteka, kurioje jau kas nors yra, paliekama nepaliesta, o ne sujungiama.',
   'Would delete:': 'Būtų pašalinta:',
@@ -866,7 +855,6 @@ export default {
   'Your account there is not permitted to use this server.': 'Jūsų paskyrai ten neleidžiama naudotis šiuo serveriu.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Jūsų puslapis paslėptas. Jūsų įrašai lieka „Nuosavose publikacijose“, todėl jį galima vėl atverti.',
-  'Your password': 'Jūsų slaptažodis',
   'Your published work can be read by anyone signed in to this server.':
     'Jūsų paskelbtus darbus gali skaityti kiekvienas prie šio serverio prisijungęs žmogus.',
   'Your published work can be read by anyone, without an account here.':
@@ -885,7 +873,6 @@ export default {
   'new': 'naujas',
   'not confirmed yet': 'dar nepatvirtintas',
   'not stamped': 'nepažymėta',
-  'open': 'atverti',
   'or': 'arba',
   'this one': 'ši',
   'to your altero library': 'prie savo altero bibliotekos',

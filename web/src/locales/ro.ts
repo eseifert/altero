@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Înregistrare aprobată.",
   "Registration rejected.": "Înregistrare respinsă.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Aici apar doar cererile cu adresa de e-mail verificată. Aprobarea creează un cont; solicitantul alege apoi o parolă.",
-  "Refresh": "Reîmprospătează",
   "No requests await approval.": "Nicio cerere nu așteaptă aprobarea.",
   "Created {date}": "Creată la {date}",
   "Review": "Examinează",
@@ -176,7 +175,6 @@ export default {
   Back: 'Înapoi',
   'Automatically added tag': 'Etichetă adăugată automat',
   'Back in service.': 'Contul este din nou activ.',
-  'Back to groups': 'Înapoi la grupuri',
   'Back to sign in': 'Înapoi la autentificare',
   'Block Quote': 'Citat bloc',
   'Blue': 'Albastru',
@@ -218,7 +216,6 @@ export default {
   'Client ID': 'ID client',
   'Client secret': 'Secret client',
   'Close': 'Închide',
-  'Close details': 'Închide detaliile',
   Code: 'Cod',
   'Code from the app': 'Codul din aplicație',
   'Codes by email': 'Coduri prin e-mail',
@@ -239,7 +236,6 @@ export default {
   'Confirm with {provider}': 'Confirmă cu {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Confirmă mai întâi adresa de e-mail, ca să primești codurile într-un loc unde le poți citi.',
-  'Confirm your password': 'Confirmă parola',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Confirmă {address} pentru a primi notificări de securitate și invitații. Biblioteca ta funcționează oricum.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -271,8 +267,6 @@ export default {
   'Create a key': 'Creează o cheie',
   'Create a link': 'Creează un link',
   'Create account': 'Creează cont',
-  'Create group': 'Creează grup',
-  'Create key': 'Creează cheia',
   'Create one': 'Creează unul',
   'Create your account': 'Creează-ți contul',
   'Created in': 'Creată în',
@@ -325,7 +319,6 @@ export default {
     'Trage pentru a muta acest separator. Dublu clic pentru a-l readuce la loc.',
   'Duplicate Items': 'Înregistrări duplicate',
   'Ebook': 'Carte electronică',
-  Email: 'E-mail',
   'Edit': 'Editează',
   'Edit the title': 'Editează titlul',
   'Email address': 'Adresă de e-mail',
@@ -467,7 +460,6 @@ export default {
   'Made {date}': 'Creat pe {date}',
   'Magenta': 'Magenta',
   'Make a member': 'Fă-l membru',
-  'Make administrator': 'Fă administrator',
   'Make an account for anyone who signs in this way':
     'Creează un cont pentru oricine se autentifică astfel',
   'Make an account with this address to answer it.':
@@ -651,7 +643,6 @@ export default {
   'Rename tag': 'Redenumește eticheta',
   'Rename “{name}”': 'Redenumește „{name}”',
   Render: 'Generează',
-  'Rendering…': 'Se generează…',
   'Repeat password': 'Repetă parola',
   'Replace File…': 'Înlocuiește fișierul…',
   'Replace what my library here already holds':
@@ -683,7 +674,6 @@ export default {
   'See which groups you belong to': 'Să vadă din ce grupuri faci parte',
   'See your email address': 'Să vadă adresa ta de e-mail',
   'See your name and username': 'Să vadă numele și numele tău de utilizator',
-  'See your page': 'Vezi pagina ta',
   'See your public page': 'Vezi pagina ta publică',
   Select: 'Selectează',
   'Select everything shown': 'Selectează tot ce este afișat',
@@ -884,7 +874,6 @@ export default {
   'Who may do what': 'Cine ce poate face',
   'Who may read the library': 'Cine poate citi biblioteca',
   'Who may upload files': 'Cine poate încărca fișiere',
-  Withdraw: 'Retrage',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Fără această opțiune, o bibliotecă ce conține deja ceva este lăsată neatinsă, în loc să fie combinată.',
   'Would delete:': 'S-ar șterge:',
@@ -914,7 +903,6 @@ export default {
     'Contul tău de acolo nu are permisiunea de a folosi acest server.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Pagina ta este ascunsă. Înregistrările tale rămân în Publicațiile mele, așa că poate fi redeschisă.',
-  'Your password': 'Parola ta',
   'Your published work can be read by anyone signed in to this server.':
     'Lucrările tale publicate pot fi citite de oricine este autentificat pe acest server.',
   'Your published work can be read by anyone, without an account here.':
@@ -933,7 +921,6 @@ export default {
   'last': 'nume',
   'not confirmed yet': 'neconfirmată încă',
   'not stamped': 'fără revizie',
-  open: 'deschide',
   or: 'sau',
   'this one': 'acesta',
   'to your altero library': 'în biblioteca ta altero',

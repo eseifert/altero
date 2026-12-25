@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "രജിസ്ട്രേഷൻ അംഗീകരിച്ചു.",
   "Registration rejected.": "രജിസ്ട്രേഷൻ നിരസിച്ചു.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "ഇമെയിൽ വിലാസം സ്ഥിരീകരിച്ച അപേക്ഷകൾ മാത്രമാണ് ഇവിടെ കാണിക്കുന്നത്. അംഗീകരിക്കുമ്പോൾ അക്കൗണ്ട് സൃഷ്ടിക്കപ്പെടും; തുടർന്ന് അപേക്ഷകൻ പാസ്‌വേഡ് തിരഞ്ഞെടുക്കും.",
-  "Refresh": "പുതുക്കുക",
   "No requests await approval.": "അംഗീകാരത്തിനായി കാത്തിരിക്കുന്ന അപേക്ഷകളൊന്നുമില്ല.",
   "Created {date}": "സൃഷ്ടിച്ച തീയതി: {date}",
   "Review": "പരിശോധിക്കുക",
@@ -174,7 +173,6 @@ export default {
   Back: 'തിരികെ',
   'Automatically added tag': 'സ്വയം ചേർത്ത ടാഗ്',
   'Back in service.': 'വീണ്ടും സജീവമാക്കി.',
-  'Back to groups': 'ഗ്രൂപ്പുകളിലേക്ക് മടങ്ങുക',
   'Back to sign in': 'സൈൻ ഇന്നിലേക്ക് മടങ്ങുക',
   'Block Quote': 'ഉദ്ധരണി ബ്ലോക്ക്',
   'Blue': 'നീല',
@@ -215,7 +213,6 @@ export default {
   'Client ID': 'ക്ലയന്റ് ID',
   'Client secret': 'ക്ലയന്റ് രഹസ്യം',
   'Close': 'അടയ്ക്കുക',
-  'Close details': 'വിശദാംശങ്ങൾ അടയ്ക്കുക',
   Code: 'കോഡ്',
   'Code from the app': 'ആപ്പിൽ നിന്നുള്ള കോഡ്',
   'Codes by email': 'ഇമെയിൽ വഴിയുള്ള കോഡുകൾ',
@@ -237,7 +234,6 @@ export default {
   'Confirm with {provider}': '{provider} ഉപയോഗിച്ച് സ്ഥിരീകരിക്കുക',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'കോഡുകൾ നിങ്ങൾക്ക് വായിക്കാനാവുന്നിടത്ത് എത്താൻ, ആദ്യം നിങ്ങളുടെ ഇമെയിൽ വിലാസം സ്ഥിരീകരിക്കുക.',
-  'Confirm your password': 'നിങ്ങളുടെ പാസ്‌വേഡ് സ്ഥിരീകരിക്കുക',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'സുരക്ഷാ അറിയിപ്പുകളും ക്ഷണങ്ങളും ലഭിക്കാൻ {address} സ്ഥിരീകരിക്കുക. ഏതായാലും നിങ്ങളുടെ ലൈബ്രറി പ്രവർത്തിക്കും.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -270,8 +266,6 @@ export default {
   'Create a key': 'ഒരു കീ സൃഷ്ടിക്കുക',
   'Create a link': 'ഒരു ലിങ്ക് സൃഷ്ടിക്കുക',
   'Create account': 'അക്കൗണ്ട് സൃഷ്ടിക്കുക',
-  'Create group': 'ഗ്രൂപ്പ് സൃഷ്ടിക്കുക',
-  'Create key': 'കീ സൃഷ്ടിക്കുക',
   'Create one': 'ഒരെണ്ണം സൃഷ്ടിക്കുക',
   'Create your account': 'നിങ്ങളുടെ അക്കൗണ്ട് സൃഷ്ടിക്കുക',
   'Created in': 'സൃഷ്ടിക്കുന്ന ഇടം',
@@ -324,7 +318,6 @@ export default {
     'ഈ വിഭജനരേഖ നീക്കാൻ വലിച്ചിടുക. പഴയ സ്ഥാനത്താക്കാൻ ഡബിൾ-ക്ലിക്ക് ചെയ്യുക.',
   'Duplicate Items': 'തനിപ്പകർപ്പ് ഇനങ്ങൾ',
   'Ebook': 'ഇ-ബുക്ക്',
-  Email: 'ഇമെയിൽ',
   'Edit': 'തിരുത്തുക',
   'Edit the title': 'ശീർഷകം തിരുത്തുക',
   'Email address': 'ഇമെയിൽ വിലാസം',
@@ -464,7 +457,6 @@ export default {
   'Made {date}': 'സൃഷ്ടിച്ചത്: {date}',
   'Magenta': 'മജന്ത',
   'Make a member': 'അംഗമാക്കുക',
-  'Make administrator': 'അഡ്‌മിനിസ്ട്രേറ്ററാക്കുക',
   'Make an account for anyone who signs in this way':
     'ഈ രീതിയിൽ സൈൻ ഇൻ ചെയ്യുന്ന ഏവർക്കും ഒരു അക്കൗണ്ട് ഉണ്ടാക്കുക',
   'Make an account with this address to answer it.':
@@ -650,7 +642,6 @@ export default {
   'Rename tag': 'ടാഗിന്റെ പേരുമാറ്റുക',
   'Rename “{name}”': '“{name}” പേരുമാറ്റുക',
   Render: 'തയ്യാറാക്കുക',
-  'Rendering…': 'തയ്യാറാക്കുന്നു…',
   'Repeat password': 'പാസ്‌വേഡ് വീണ്ടും നൽകുക',
   'Replace File…': 'ഫയൽ മാറ്റിസ്ഥാപിക്കുക…',
   'Replace what my library here already holds':
@@ -682,7 +673,6 @@ export default {
   'See which groups you belong to': 'നിങ്ങൾ ഏതൊക്കെ ഗ്രൂപ്പുകളിൽ അംഗമാണെന്ന് കാണുക',
   'See your email address': 'നിങ്ങളുടെ ഇമെയിൽ വിലാസം കാണുക',
   'See your name and username': 'നിങ്ങളുടെ പേരും ഉപയോക്തൃനാമവും കാണുക',
-  'See your page': 'നിങ്ങളുടെ പേജ് കാണുക',
   'See your public page': 'നിങ്ങളുടെ പൊതു പേജ് കാണുക',
   Select: 'തിരഞ്ഞെടുക്കുക',
   'Select everything shown': 'കാണിക്കുന്നതെല്ലാം തിരഞ്ഞെടുക്കുക',
@@ -881,7 +871,6 @@ export default {
   'Who may do what': 'ആർക്ക് എന്ത് ചെയ്യാം',
   'Who may read the library': 'ആർക്കൊക്കെ ലൈബ്രറി വായിക്കാം',
   'Who may upload files': 'ആർക്കൊക്കെ ഫയലുകൾ അപ്‌ലോഡ് ചെയ്യാം',
-  Withdraw: 'പിൻവലിക്കുക',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'ഇതില്ലെങ്കിൽ, ഇതിനകം എന്തെങ്കിലും ഉള്ള ലൈബ്രറിയിലേക്ക് ലയിപ്പിക്കാതെ അതിനെ തൊടാതെ വിടും.',
   'Would delete:': 'ഇല്ലാതാക്കപ്പെടുന്നവ:',
@@ -911,7 +900,6 @@ export default {
     'അവിടെയുള്ള നിങ്ങളുടെ അക്കൗണ്ടിന് ഈ സെർവർ ഉപയോഗിക്കാൻ അനുമതിയില്ല.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'നിങ്ങളുടെ പേജ് മറച്ചിരിക്കുന്നു. നിങ്ങളുടെ ഇനങ്ങൾ എന്റെ പ്രസിദ്ധീകരണങ്ങളിൽ തുടരും, അതിനാൽ ഇത് വീണ്ടും തുറക്കാം.',
-  'Your password': 'നിങ്ങളുടെ പാസ്‌വേഡ്',
   'Your published work can be read by anyone signed in to this server.':
     'ഈ സെർവറിൽ സൈൻ ഇൻ ചെയ്ത ആർക്കും നിങ്ങളുടെ പ്രസിദ്ധീകരിച്ച കൃതികൾ വായിക്കാം.',
   'Your published work can be read by anyone, without an account here.':
@@ -930,7 +918,6 @@ export default {
   'last': 'കുടുംബപ്പേര്',
   'not confirmed yet': 'ഇതുവരെ സ്ഥിരീകരിച്ചിട്ടില്ല',
   'not stamped': 'രേഖപ്പെടുത്തിയിട്ടില്ല',
-  open: 'തുറക്കുക',
   or: 'അല്ലെങ്കിൽ',
   'this one': 'ഇത്',
   'to your altero library': 'നിങ്ങളുടെ altero ലൈബ്രറിയിലേക്ക്',

@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Registrasie goedgekeur.",
   "Registration rejected.": "Registrasie afgekeur.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Slegs versoeke met bevestigde e-posadresse verskyn hier. Goedkeuring skep ’n rekening; daarna kies die aansoeker ’n wagwoord.",
-  "Refresh": "Verfris",
   "No requests await approval.": "Geen versoeke wag op goedkeuring nie.",
   "Created {date}": "Geskep op {date}",
   "Review": "Hersien",
@@ -175,7 +174,6 @@ export default {
   'Automatically added tag': 'Outomaties bygevoegde etiket',
   'Back': 'Terug',
   'Back in service.': 'Weer in diens.',
-  'Back to groups': 'Terug na groepe',
   'Back to sign in': 'Terug na aanmelding',
   'Block Quote': 'Blokaanhaling',
   'Blue': 'Blou',
@@ -216,7 +214,6 @@ export default {
   'Client ID': 'Kliënt-ID',
   'Client secret': 'Kliëntgeheim',
   'Close': 'Sluit',
-  'Close details': 'Sluit besonderhede',
   'Code': 'Kode',
   'Code from the app': 'Kode uit die app',
   'Codes by email': 'Kodes per e-pos',
@@ -237,7 +234,6 @@ export default {
   'Confirm with {provider}': 'Bevestig met {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Bevestig eers u e-posadres, sodat die kodes êrens heen gaan waar u dit kan lees.',
-  'Confirm your password': 'Bevestig u wagwoord',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Bevestig {address} om sekuriteitskennisgewings en uitnodigings te ontvang. U biblioteek werk in elk geval.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -269,8 +265,6 @@ export default {
   'Create a key': 'Skep ’n sleutel',
   'Create a link': 'Skep ’n skakel',
   'Create account': 'Skep rekening',
-  'Create group': 'Skep groep',
-  'Create key': 'Skep sleutel',
   'Create one': 'Skep een',
   'Create your account': 'Skep u rekening',
   'Created in': 'Geskep in',
@@ -325,7 +319,6 @@ export default {
   'Ebook': 'E-boek',
   'Edit': 'Wysig',
   'Edit the title': 'Wysig die titel',
-  'Email': 'E-pos',
   'Email address': 'E-posadres',
   'Email address (optional)': 'E-posadres (opsioneel)',
   'Trust email_verified from this provider': 'Vertrou email_verified van hierdie verskaffer',
@@ -462,7 +455,6 @@ export default {
   'Made {date}': 'Gemaak op {date}',
   'Magenta': 'Magenta',
   'Make a member': 'Maak lid',
-  'Make administrator': 'Maak administrateur',
   'Make an account for anyone who signs in this way':
     'Skep ’n rekening vir enigiemand wat op hierdie manier aanmeld',
   'Make an account with this address to answer it.':
@@ -642,7 +634,6 @@ export default {
   'Rename tag': 'Hernoem etiket',
   'Rename “{name}”': 'Hernoem “{name}”',
   'Render': 'Formateer',
-  'Rendering…': 'Formateer tans…',
   'Repeat password': 'Herhaal wagwoord',
   'Replace File…': 'Vervang lêer…',
   'Replace what my library here already holds': 'Vervang wat my biblioteek hier reeds bevat',
@@ -673,7 +664,6 @@ export default {
   'See which groups you belong to': 'Sien aan watter groepe u behoort',
   'See your email address': 'U e-posadres sien',
   'See your name and username': 'U naam en gebruikersnaam sien',
-  'See your page': 'Bekyk u bladsy',
   'See your public page': 'Bekyk u publieke bladsy',
   'Select': 'Kies',
   'Select everything shown': 'Kies alles wat gewys word',
@@ -872,7 +862,6 @@ export default {
   'Who may do what': 'Wie wat mag doen',
   'Who may read the library': 'Wie die biblioteek mag lees',
   'Who may upload files': 'Wie lêers mag oplaai',
-  'Withdraw': 'Trek terug',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Sonder dit word ’n biblioteek wat reeds iets bevat, met rus gelaat eerder as om daarin saamgevoeg te word.',
   'Would delete:': 'Sou skrap:',
@@ -901,7 +890,6 @@ export default {
     'U rekening daar word nie toegelaat om hierdie bediener te gebruik nie.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'U bladsy is versteek. U items bly in My publikasies, dus kan dit weer oopgemaak word.',
-  'Your password': 'U wagwoord',
   'Your published work can be read by anyone signed in to this server.':
     'U gepubliseerde werk kan gelees word deur enigiemand wat by hierdie bediener aangemeld is.',
   'Your published work can be read by anyone, without an account here.':
@@ -920,7 +908,6 @@ export default {
   'new': 'nuut',
   'not confirmed yet': 'nog nie bevestig nie',
   'not stamped': 'nie gestempel nie',
-  'open': 'maak oop',
   'or': 'of',
   'this one': 'hierdie een',
   'to your altero library': 'na u altero-biblioteek',

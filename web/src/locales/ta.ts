@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "பதிவு அங்கீகரிக்கப்பட்டது.",
   "Registration rejected.": "பதிவு நிராகரிக்கப்பட்டது.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "மின்னஞ்சல் முகவரி சரிபார்க்கப்பட்ட கோரிக்கைகள் மட்டுமே இங்கு காட்டப்படும். அங்கீகாரம் கணக்கை உருவாக்கும்; அதன் பிறகு விண்ணப்பதாரர் கடவுச்சொல்லைத் தேர்ந்தெடுப்பார்.",
-  "Refresh": "புதுப்பிக்கவும்",
   "No requests await approval.": "அங்கீகாரத்திற்காகக் காத்திருக்கும் கோரிக்கைகள் இல்லை.",
   "Created {date}": "உருவாக்கிய தேதி: {date}",
   "Review": "மதிப்பாய்வு செய்யவும்",
@@ -175,7 +174,6 @@ export default {
   'Automatically added tag': 'தானாக சேர்க்கப்பட்ட குறிச்சொல்',
   'Back': 'பின்',
   'Back in service.': 'மீண்டும் செயல்பாட்டில் உள்ளது.',
-  'Back to groups': 'குழுக்களுக்குத் திரும்பு',
   'Back to sign in': 'உள்நுழைவுக்குத் திரும்பு',
   'Block Quote': 'தொகுதி மேற்கோள்',
   'Blue': 'நீலம்',
@@ -218,7 +216,6 @@ export default {
   'Client ID': 'கிளையன்ட் ID',
   'Client secret': 'கிளையன்ட் ரகசியம்',
   'Close': 'மூடு',
-  'Close details': 'விவரங்களை மூடு',
   'Code': 'குறியீடு',
   'Code from the app': 'பயன்பாட்டிலிருந்து குறியீடு',
   'Codes by email': 'மின்னஞ்சல் மூலம் குறியீடுகள்',
@@ -240,7 +237,6 @@ export default {
   'Confirm with {provider}': '{provider} மூலம் உறுதிப்படுத்து',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'குறியீடுகள் நீங்கள் படிக்கக்கூடிய இடத்திற்குச் செல்ல, முதலில் உங்கள் மின்னஞ்சல் முகவரியை உறுதிப்படுத்தவும்.',
-  'Confirm your password': 'உங்கள் கடவுச்சொல்லை உறுதிப்படுத்தவும்',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'பாதுகாப்பு அறிவிப்புகளையும் அழைப்புகளையும் பெற, {address} என்ற முகவரியை உறுதிப்படுத்தவும். எப்படியிருந்தாலும் உங்கள் நூலகம் வேலை செய்யும்.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -273,8 +269,6 @@ export default {
   'Create a key': 'விசையை உருவாக்கு',
   'Create a link': 'தொடுப்பை உருவாக்கு',
   'Create account': 'கணக்கை உருவாக்கு',
-  'Create group': 'குழுவை உருவாக்கு',
-  'Create key': 'விசையை உருவாக்கு',
   'Create one': 'ஒன்றை உருவாக்கவும்',
   'Create your account': 'உங்கள் கணக்கை உருவாக்கவும்',
   'Created in': 'உருவாக்கப்படும் இடம்',
@@ -329,7 +323,6 @@ export default {
   'Ebook': 'மின்புத்தகம்',
   'Edit': 'திருத்து',
   'Edit the title': 'தலைப்பைத் திருத்து',
-  'Email': 'மின்னஞ்சல்',
   'Email address': 'மின்னஞ்சல் முகவரி',
   'Email address (optional)': 'மின்னஞ்சல் முகவரி (விருப்பத்தேர்வு)',
   "Trust email_verified from this provider": "இந்த வழங்குநரின் email_verified மதிப்பை நம்பு",
@@ -468,7 +461,6 @@ export default {
   'Made {date}': 'உருவாக்கப்பட்டது: {date}',
   'Magenta': 'மெஜந்தா',
   'Make a member': 'உறுப்பினராக்கு',
-  'Make administrator': 'நிர்வாகியாக்கு',
   'Make an account for anyone who signs in this way':
     'இவ்வழியில் உள்நுழையும் எவருக்கும் கணக்கை உருவாக்கு',
   'Make an account with this address to answer it.':
@@ -655,7 +647,6 @@ export default {
   'Rename tag': 'குறிச்சொல்லை மறுபெயரிடு',
   'Rename “{name}”': '“{name}” ஐ மறுபெயரிடு',
   'Render': 'உருவாக்கு',
-  'Rendering…': 'உருவாக்குகிறது…',
   'Repeat password': 'கடவுச்சொல்லை மீண்டும் உள்ளிடவும்',
   'Replace File…': 'கோப்பை மாற்று…',
   'Replace what my library here already holds': 'இங்குள்ள எனது நூலகத்தில் ஏற்கனவே உள்ளதை மாற்று',
@@ -686,7 +677,6 @@ export default {
   'See which groups you belong to': 'நீங்கள் எந்தக் குழுக்களில் உறுப்பினர் என்பதைப் பார்க்க',
   'See your email address': 'உங்கள் மின்னஞ்சல் முகவரியைப் பார்க்க',
   'See your name and username': 'உங்கள் பெயரையும் பயனர்பெயரையும் பார்க்க',
-  'See your page': 'உங்கள் பக்கத்தைப் பார்',
   'See your public page': 'உங்கள் பொதுப் பக்கத்தைப் பார்',
   'Select': 'தேர்ந்தெடு',
   'Select everything shown': 'காட்டப்படும் அனைத்தையும் தேர்ந்தெடு',
@@ -888,7 +878,6 @@ export default {
   'Who may do what': 'யார் என்ன செய்யலாம்',
   'Who may read the library': 'நூலகத்தை யார் படிக்கலாம்',
   'Who may upload files': 'கோப்புகளை யார் பதிவேற்றலாம்',
-  'Withdraw': 'திரும்பப் பெறு',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'இது இல்லாமல், ஏற்கனவே ஏதாவது உள்ள நூலகம் இணைக்கப்படாமல் அப்படியே விடப்படும்.',
   'Would delete:': 'நீக்கப்படக்கூடியவை:',
@@ -918,7 +907,6 @@ export default {
     'அங்குள்ள உங்கள் கணக்குக்கு இந்தச் சேவையகத்தைப் பயன்படுத்த அனுமதி இல்லை.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'உங்கள் பக்கம் மறைக்கப்பட்டுள்ளது. உங்கள் உருப்படிகள் எனது வெளியீடுகளிலேயே இருக்கும், எனவே அதை மீண்டும் திறக்கலாம்.',
-  'Your password': 'உங்கள் கடவுச்சொல்',
   'Your published work can be read by anyone signed in to this server.':
     'நீங்கள் வெளியிட்ட படைப்புகளை இந்தச் சேவையகத்தில் உள்நுழைந்த எவரும் படிக்கலாம்.',
   'Your published work can be read by anyone, without an account here.':
@@ -937,7 +925,6 @@ export default {
   'new': 'புதியது',
   'not confirmed yet': 'இன்னும் உறுதிப்படுத்தப்படவில்லை',
   'not stamped': 'குறிக்கப்படவில்லை',
-  'open': 'திற',
   'or': 'அல்லது',
   'this one': 'இது',
   'to your altero library': 'உங்கள் altero நூலகத்திற்கு',

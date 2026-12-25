@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Naaprubahan ang pagpaparehistro.",
   "Registration rejected.": "Tinanggihan ang pagpaparehistro.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Ang mga kahilingang may nakumpirmang address ng email lang ang makikita rito. Gumagawa ng account ang pag-apruba; pagkatapos ay pipili ng password ang aplikante.",
-  "Refresh": "I-refresh",
   "No requests await approval.": "Walang kahilingang naghihintay ng pag-apruba.",
   "Created {date}": "Ginawa noong {date}",
   "Review": "Suriin",
@@ -177,7 +176,6 @@ export default {
   'Automatically added tag': 'Awtomatikong idinagdag na tag',
   'Back': 'Bumalik',
   'Back in service.': 'Aktibo nang muli.',
-  'Back to groups': 'Bumalik sa mga grupo',
   'Back to sign in': 'Bumalik sa pag-sign in',
   'Block Quote': 'Block na Sipi',
   'Blue': 'Asul',
@@ -219,7 +217,6 @@ export default {
   'Client ID': 'ID ng application (Client ID)',
   'Client secret': 'Lihim ng application (Client secret)',
   'Close': 'Isara',
-  'Close details': 'Isara ang mga detalye',
   'Code': 'Code',
   'Code from the app': 'Code mula sa app',
   'Codes by email': 'Mga code sa email',
@@ -241,7 +238,6 @@ export default {
   'Confirm with {provider}': 'Kumpirmahin gamit ang {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Kumpirmahin muna ang iyong address ng email, para mapunta ang mga code sa lugar na mababasa mo.',
-  'Confirm your password': 'Kumpirmahin ang iyong password',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Kumpirmahin ang {address} para makatanggap ng mga notification sa seguridad at mga imbitasyon. Gumagana pa rin ang iyong library kahit hindi mo ito kumpirmahin.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -274,8 +270,6 @@ export default {
   'Create a key': 'Gumawa ng key',
   'Create a link': 'Gumawa ng link',
   'Create account': 'Gumawa ng account',
-  'Create group': 'Gumawa ng grupo',
-  'Create key': 'Gawin ang key',
   'Create one': 'Gumawa ng isa',
   'Create your account': 'Gawin ang iyong account',
   'Created in': 'Ginawa sa',
@@ -330,7 +324,6 @@ export default {
   'Ebook': 'Ebook',
   'Edit': 'I-edit',
   'Edit the title': 'I-edit ang pamagat',
-  'Email': 'Email',
   'Email address': 'Address ng email',
   'Email address (optional)': 'Address ng email (opsyonal)',
   "Trust email_verified from this provider": "Pagkatiwalaan ang email_verified mula sa provider na ito",
@@ -469,7 +462,6 @@ export default {
   'Made {date}': 'Ginawa {date}',
   'Magenta': 'Magenta',
   'Make a member': 'Gawing miyembro',
-  'Make administrator': 'Gawing administrator',
   'Make an account for anyone who signs in this way':
     'Gumawa ng account para sa sinumang mag-sign in sa ganitong paraan',
   'Make an account with this address to answer it.':
@@ -651,7 +643,6 @@ export default {
   'Rename tag': 'Palitan ang pangalan ng tag',
   'Rename “{name}”': 'Palitan ang pangalan ng “{name}”',
   'Render': 'I-render',
-  'Rendering…': 'Nire-render…',
   'Repeat password': 'Ulitin ang password',
   'Replace File…': 'Palitan ang File…',
   'Replace what my library here already holds':
@@ -683,7 +674,6 @@ export default {
   'See which groups you belong to': 'Tingnan kung aling mga grupo ang kinabibilangan mo',
   'See your email address': 'Tingnan ang iyong address ng email',
   'See your name and username': 'Tingnan ang iyong pangalan at username',
-  'See your page': 'Tingnan ang iyong page',
   'See your public page': 'Tingnan ang iyong pampublikong page',
   'Select': 'Pumili',
   'Select everything shown': 'Piliin ang lahat ng ipinapakita',
@@ -884,7 +874,6 @@ export default {
   'Who may do what': 'Sino ang maaaring gumawa ng ano',
   'Who may read the library': 'Sino ang maaaring magbasa ng library',
   'Who may upload files': 'Sino ang maaaring mag-upload ng mga file',
-  'Withdraw': 'Bawiin',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Kapag wala ito, hindi gagalawin ang library na may laman na, sa halip na pagsamahin ang mga ito.',
   'Would delete:': 'Ide-delete:',
@@ -914,7 +903,6 @@ export default {
     'Hindi pinapayagang gamitin ng iyong account doon ang server na ito.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Nakatago ang iyong page. Mananatili ang iyong mga item sa Aking Mga Publikasyon, kaya maaari itong buksang muli.',
-  'Your password': 'Ang iyong password',
   'Your published work can be read by anyone signed in to this server.':
     'Mababasa ng sinumang naka-sign in sa server na ito ang iyong nailathalang akda.',
   'Your published work can be read by anyone, without an account here.':
@@ -933,7 +921,6 @@ export default {
   'new': 'bago',
   'not confirmed yet': 'hindi pa nakukumpirma',
   'not stamped': 'hindi naka-stamp',
-  'open': 'bukas',
   'or': 'o',
   'this one': 'ito',
   'to your altero library': 'sa iyong altero library',

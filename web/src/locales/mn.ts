@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Бүртгүүлэх хүсэлтийг зөвшөөрлөө.",
   "Registration rejected.": "Бүртгүүлэх хүсэлтээс татгалзлаа.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Энд зөвхөн имэйл хаягаа баталгаажуулсан хүсэлтүүд харагдана. Зөвшөөрснөөр бүртгэл үүсэж, хүсэлт гаргасан хүн дараа нь нууц үгээ сонгоно.",
-  "Refresh": "Шинэчлэх",
   "No requests await approval.": "Зөвшөөрөл хүлээж буй хүсэлт алга.",
   "Created {date}": "Үүсгэсэн: {date}",
   "Review": "Хянах",
@@ -176,7 +175,6 @@ export default {
   'Automatically added tag': 'Автоматаар нэмэгдсэн таг',
   'Back': 'Буцах',
   'Back in service.': 'Бүртгэл дахин идэвхжлээ.',
-  'Back to groups': 'Бүлгүүд рүү буцах',
   'Back to sign in': 'Нэвтрэх хэсэг рүү буцах',
   'Block Quote': 'Ишлэл',
   'Blue': 'Цэнхэр',
@@ -217,7 +215,6 @@ export default {
   'Client ID': 'Клиентийн ID',
   'Client secret': 'Клиентийн нууц түлхүүр',
   'Close': 'Хаах',
-  'Close details': 'Дэлгэрэнгүйг хаах',
   'Code': 'Код',
   'Code from the app': 'Апп-ын код',
   'Codes by email': 'Имэйлээр код авах',
@@ -238,7 +235,6 @@ export default {
   'Confirm with {provider}': '{provider}-ээр баталгаажуулах',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Кодууд таны уншиж чадах газар очихын тулд эхлээд имэйл хаягаа баталгаажуулна уу.',
-  'Confirm your password': 'Нууц үгээ баталгаажуулна уу',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Аюулгүй байдлын мэдэгдэл болон урилга хүлээн авахын тулд {address} хаягийг баталгаажуулна уу. Таны номын сан аль ч тохиолдолд ажиллана.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -270,8 +266,6 @@ export default {
   'Create a key': 'Түлхүүр үүсгэх',
   'Create a link': 'Холбоос үүсгэх',
   'Create account': 'Бүртгэл үүсгэх',
-  'Create group': 'Бүлэг үүсгэх',
-  'Create key': 'Түлхүүр үүсгэх',
   'Create one': 'Бүртгүүлэх',
   'Create your account': 'Бүртгэлээ үүсгэнэ үү',
   'Created in': 'Үүсгэх байршил',
@@ -326,7 +320,6 @@ export default {
   'Ebook': 'Цахим ном',
   'Edit': 'Засах',
   'Edit the title': 'Гарчгийг засах',
-  'Email': 'Имэйл',
   'Email address': 'Имэйл хаяг',
   'Email address (optional)': 'Имэйл хаяг (заавал биш)',
   "Trust email_verified from this provider": "Энэ үйлчилгээ үзүүлэгчийн email_verified утгад итгэх",
@@ -464,7 +457,6 @@ export default {
   'Made {date}': 'Үүсгэсэн: {date}',
   'Magenta': 'Час ягаан',
   'Make a member': 'Гишүүн болгох',
-  'Make administrator': 'Администратор болгох',
   'Make an account for anyone who signs in this way':
     'Ийм аргаар нэвтэрсэн хэн бүхэнд бүртгэл үүсгэх',
   'Make an account with this address to answer it.':
@@ -645,7 +637,6 @@ export default {
   'Rename tag': 'Таагийн нэрийг өөрчлөх',
   'Rename “{name}”': '“{name}” таагийн нэрийг өөрчлөх',
   'Render': 'Үүсгэх',
-  'Rendering…': 'Үүсгэж байна…',
   'Repeat password': 'Нууц үгээ давтана уу',
   'Replace File…': 'Файл солих…',
   'Replace what my library here already holds':
@@ -677,7 +668,6 @@ export default {
   'See which groups you belong to': 'Таны аль бүлгүүдийн гишүүн болохыг харах',
   'See your email address': 'Таны имэйл хаягийг харах',
   'See your name and username': 'Таны нэр болон хэрэглэгчийн нэрийг харах',
-  'See your page': 'Хуудсаа харах',
   'See your public page': 'Нийтийн хуудсаа харах',
   'Select': 'Сонгох',
   'Select everything shown': 'Харагдаж буй бүгдийг сонгох',
@@ -877,7 +867,6 @@ export default {
   'Who may do what': 'Хэн юу хийж болох',
   'Who may read the library': 'Хэн номын санг уншиж болох',
   'Who may upload files': 'Хэн файл байршуулж болох',
-  'Withdraw': 'Буцаан татах',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Үүнийг сонгоогүй бол аль хэдийн агуулгатай номын санд нэгтгэхгүй, хөндөхгүй үлдээнэ.',
   'Would delete:': 'Устгах зүйлс:',
@@ -907,7 +896,6 @@ export default {
     'Тэнд байгаа таны бүртгэлд энэ серверийг ашиглах зөвшөөрөл алга.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Таны хуудас нуугдсан байна. Таны зүйлс Миний нийтлэлүүдэд үлдэх тул хуудсыг дахин нээж болно.',
-  'Your password': 'Таны нууц үг',
   'Your published work can be read by anyone signed in to this server.':
     'Таны нийтэлсэн бүтээлийг энэ серверт нэвтэрсэн хэн ч уншиж болно.',
   'Your published work can be read by anyone, without an account here.':
@@ -926,7 +914,6 @@ export default {
   'new': 'шинэ',
   'not confirmed yet': 'хараахан баталгаажаагүй',
   'not stamped': 'тэмдэглээгүй',
-  'open': 'нээх',
   'or': 'эсвэл',
   'this one': 'энэ хөтөч',
   'to your altero library': 'altero номын сандаа',

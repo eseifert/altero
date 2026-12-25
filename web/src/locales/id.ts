@@ -10,7 +10,6 @@ export default {
   "Registration approved.": "Pendaftaran disetujui.",
   "Registration rejected.": "Pendaftaran ditolak.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Hanya permohonan dengan alamat email terverifikasi yang ditampilkan di sini. Persetujuan membuat akun; pemohon kemudian memilih kata sandi.",
-  "Refresh": "Segarkan",
   "No requests await approval.": "Tidak ada permohonan yang menunggu persetujuan.",
   "Created {date}": "Dibuat {date}",
   "Review": "Tinjau",
@@ -178,7 +177,6 @@ export default {
   'Automatically added tag': 'Tag yang ditambahkan secara otomatis',
   'Back': 'Kembali',
   'Back in service.': 'Aktif kembali.',
-  'Back to groups': 'Kembali ke grup',
   'Back to sign in': 'Kembali ke halaman masuk',
   'Block Quote': 'Kutipan Blok',
   'Blue': 'Biru',
@@ -220,7 +218,6 @@ export default {
   'Client ID': 'ID klien',
   'Client secret': 'Rahasia klien',
   'Close': 'Tutup',
-  'Close details': 'Tutup detail',
   'Code': 'Kode',
   'Code from the app': 'Kode dari aplikasi',
   'Codes by email': 'Kode lewat email',
@@ -241,7 +238,6 @@ export default {
   'Confirm with {provider}': 'Konfirmasi dengan {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Konfirmasi alamat email Anda terlebih dahulu, agar kode dikirim ke tempat yang dapat Anda baca.',
-  'Confirm your password': 'Konfirmasi kata sandi Anda',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Konfirmasi {address} untuk menerima notifikasi keamanan dan undangan. Perpustakaan Anda tetap berfungsi dengan atau tanpa konfirmasi.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -273,8 +269,6 @@ export default {
   'Create a key': 'Buat kunci',
   'Create a link': 'Buat tautan',
   'Create account': 'Buat akun',
-  'Create group': 'Buat grup',
-  'Create key': 'Buat kunci',
   'Create one': 'Buat akun',
   'Create your account': 'Buat akun Anda',
   'Created in': 'Dibuat di',
@@ -329,7 +323,6 @@ export default {
   'Ebook': 'Buku Elektronik',
   'Edit': 'Sunting',
   'Edit the title': 'Sunting judul',
-  'Email': 'Email',
   'Email address': 'Alamat email',
   'Email address (optional)': 'Alamat email (opsional)',
   "Trust email_verified from this provider": "Percayai email_verified dari penyedia ini",
@@ -468,7 +461,6 @@ export default {
   'Made {date}': 'Dibuat {date}',
   'Magenta': 'Magenta',
   'Make a member': 'Jadikan anggota',
-  'Make administrator': 'Jadikan administrator',
   'Make an account for anyone who signs in this way':
     'Buat akun untuk siapa pun yang masuk dengan cara ini',
   'Make an account with this address to answer it.':
@@ -651,7 +643,6 @@ export default {
   'Rename tag': 'Ganti nama tag',
   'Rename “{name}”': 'Ganti nama “{name}”',
   'Render': 'Tampilkan',
-  'Rendering…': 'Menampilkan…',
   'Repeat password': 'Ulangi kata sandi',
   'Replace File…': 'Ganti Berkas…',
   'Replace what my library here already holds': 'Ganti isi perpustakaan saya di sini',
@@ -682,7 +673,6 @@ export default {
   'See which groups you belong to': 'Melihat grup tempat Anda menjadi anggota',
   'See your email address': 'Melihat alamat email Anda',
   'See your name and username': 'Melihat nama dan nama pengguna Anda',
-  'See your page': 'Lihat halaman Anda',
   'See your public page': 'Lihat halaman publik Anda',
   'Select': 'Pilih',
   'Select everything shown': 'Pilih semua yang ditampilkan',
@@ -878,7 +868,6 @@ export default {
   'Who may do what': 'Siapa boleh melakukan apa',
   'Who may read the library': 'Siapa yang boleh membaca perpustakaan',
   'Who may upload files': 'Siapa yang boleh mengunggah berkas',
-  'Withdraw': 'Tarik kembali',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Tanpa ini, perpustakaan yang sudah berisi apa pun dibiarkan, bukan digabungkan.',
   'Would delete:': 'Akan dihapus:',
@@ -908,7 +897,6 @@ export default {
     'Akun Anda di sana tidak diizinkan menggunakan server ini.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Halaman Anda disembunyikan. Item Anda tetap berada di Publikasi Saya, sehingga halaman ini dapat dibuka lagi.',
-  'Your password': 'Kata sandi Anda',
   'Your published work can be read by anyone signed in to this server.':
     'Karya terbitan Anda dapat dibaca oleh siapa saja yang masuk ke server ini.',
   'Your published work can be read by anyone, without an account here.':
@@ -927,7 +915,6 @@ export default {
   'new': 'baru',
   'not confirmed yet': 'belum dikonfirmasi',
   'not stamped': 'belum ditandai',
-  'open': 'buka',
   'or': 'atau',
   'this one': 'yang ini',
   'to your altero library': 'ke perpustakaan altero Anda',

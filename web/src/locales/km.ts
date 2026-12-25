@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "ការចុះឈ្មោះត្រូវបានអនុម័ត។",
   "Registration rejected.": "ការចុះឈ្មោះត្រូវបានបដិសេធ។",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "មានតែសំណើដែលបានផ្ទៀងផ្ទាត់អាសយដ្ឋានអ៊ីមែលប៉ុណ្ណោះដែលបង្ហាញនៅទីនេះ។ ការអនុម័តបង្កើតគណនី ហើយបន្ទាប់មកអ្នកស្នើសុំជ្រើសរើសពាក្យសម្ងាត់។",
-  "Refresh": "ផ្ទុកឡើងវិញ",
   "No requests await approval.": "គ្មានសំណើដែលកំពុងរង់ចាំការអនុម័តទេ។",
   "Created {date}": "បានបង្កើតនៅ {date}",
   "Review": "ពិនិត្យ",
@@ -174,7 +173,6 @@ export default {
   Back: 'ថយក្រោយ',
   'Automatically added tag': 'ស្លាកភ្ជាប់ស្វ័យប្រវត្តិ',
   'Back in service.': 'អាចប្រើបានវិញហើយ។',
-  'Back to groups': 'ត្រឡប់ទៅក្រុមវិញ',
   'Back to sign in': 'ត្រឡប់ទៅទំព័រចូលវិញ',
   'Block Quote': 'ប្លុកសម្រង់',
   'Blue': 'ខៀវ',
@@ -215,7 +213,6 @@ export default {
   'Client ID': 'លេខសម្គាល់កម្មវិធី (Client ID)',
   'Client secret': 'សោសម្ងាត់កម្មវិធី (Client secret)',
   'Close': 'បិទ',
-  'Close details': 'បិទព័ត៌មានលម្អិត',
   Code: 'កូដ',
   'Code from the app': 'កូដពីកម្មវិធី',
   'Codes by email': 'កូដតាមអ៊ីមែល',
@@ -236,7 +233,6 @@ export default {
   'Confirm with {provider}': 'បញ្ជាក់ជាមួយ {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'សូមបញ្ជាក់អាសយដ្ឋានអ៊ីមែលរបស់អ្នកជាមុនសិន ដើម្បីឱ្យកូដផ្ញើទៅកន្លែងដែលអ្នកអាចអានបាន។',
-  'Confirm your password': 'បញ្ជាក់ពាក្យសម្ងាត់របស់អ្នក',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'សូមបញ្ជាក់ {address} ដើម្បីទទួលការជូនដំណឹងសុវត្ថិភាព និងការអញ្ជើញ។ បណ្ណាល័យរបស់អ្នកនៅតែដំណើរការធម្មតា ទោះបញ្ជាក់ ឬមិនបញ្ជាក់ក៏ដោយ។',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -268,8 +264,6 @@ export default {
   'Create a key': 'បង្កើតកូនសោ',
   'Create a link': 'បង្កើតតំណ',
   'Create account': 'បង្កើតគណនី',
-  'Create group': 'បង្កើតក្រុម',
-  'Create key': 'បង្កើតកូនសោ',
   'Create one': 'បង្កើតមួយ',
   'Create your account': 'បង្កើតគណនីរបស់អ្នក',
   'Created in': 'បង្កើតនៅក្នុង',
@@ -322,7 +316,6 @@ export default {
     'អូសដើម្បីផ្លាស់ទីបន្ទាត់ខណ្ឌនេះ។ ចុចពីរដងដើម្បីដាក់វាត្រឡប់ទីតាំងដើមវិញ។',
   'Duplicate Items': 'ឯកសារត្រួត',
   'Ebook': 'សៀវភៅអេឡិចត្រូនិក',
-  Email: 'អ៊ីមែល',
   'Edit': 'កែសម្រួល',
   'Edit the title': 'កែសម្រួលចំណងជើង',
   'Email address': 'អាសយដ្ឋានអ៊ីមែល',
@@ -462,7 +455,6 @@ export default {
   'Made {date}': 'បានបង្កើត {date}',
   'Magenta': 'ក្រហមស្វាយ',
   'Make a member': 'ប្តូរជាសមាជិក',
-  'Make administrator': 'ប្តូរជាអ្នកគ្រប់គ្រង',
   'Make an account for anyone who signs in this way': 'បង្កើតគណនីសម្រាប់អ្នកណាដែលចូលតាមរបៀបនេះ',
   'Make an account with this address to answer it.':
     'សូមបង្កើតគណនីដោយប្រើអាសយដ្ឋាននេះ ដើម្បីឆ្លើយតបការអញ្ជើញ។',
@@ -641,7 +633,6 @@ export default {
   'Rename tag': 'ផ្លាស់ឈ្មោះស្លាក',
   'Rename “{name}”': 'ប្តូរឈ្មោះ “{name}”',
   Render: 'បង្កើត',
-  'Rendering…': 'កំពុងបង្កើត…',
   'Repeat password': 'វាយពាក្យសម្ងាត់ម្តងទៀត',
   'Replace File…': 'ជំនួសឯកសារ…',
   'Replace what my library here already holds':
@@ -673,7 +664,6 @@ export default {
   'See which groups you belong to': 'មើលក្រុមដែលអ្នកជាសមាជិក',
   'See your email address': 'មើលអាសយដ្ឋានអ៊ីមែលរបស់អ្នក',
   'See your name and username': 'មើលឈ្មោះ និងឈ្មោះអ្នកប្រើរបស់អ្នក',
-  'See your page': 'មើលទំព័ររបស់អ្នក',
   'See your public page': 'មើលទំព័រសាធារណៈរបស់អ្នក',
   Select: 'ជ្រើសរើស',
   'Select everything shown': 'ជ្រើសរើសអ្វីៗទាំងអស់ដែលបានបង្ហាញ',
@@ -869,7 +859,6 @@ export default {
   'Who may do what': 'អ្នកណាអាចធ្វើអ្វីបាន',
   'Who may read the library': 'អ្នកដែលអាចអានបណ្ណាល័យ',
   'Who may upload files': 'អ្នកដែលអាចផ្ទុកឯកសារឡើង',
-  Withdraw: 'ដកវិញ',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'បើគ្មានជម្រើសនេះទេ បណ្ណាល័យដែលមានអ្វីមួយរួចហើយ នឹងមិនត្រូវប៉ះពាល់ទេ ជាជាងត្រូវបញ្ចូលគ្នា។',
   'Would delete:': 'នឹងលុប៖',
@@ -899,7 +888,6 @@ export default {
     'គណនីរបស់អ្នកនៅទីនោះ មិនត្រូវបានអនុញ្ញាតឱ្យប្រើម៉ាស៊ីនបម្រើនេះទេ។',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'ទំព័ររបស់អ្នកត្រូវបានលាក់។ ឯកសាររបស់អ្នកនៅតែមាននៅក្នុងការបោះពុម្ពផ្សាយរបស់ខ្ញុំ ដូច្នេះទំព័រនេះអាចបើកម្តងទៀតបាន។',
-  'Your password': 'ពាក្យសម្ងាត់របស់អ្នក',
   'Your published work can be read by anyone signed in to this server.':
     'ស្នាដៃដែលអ្នកបានបោះពុម្ពផ្សាយ អាចអានបានដោយអ្នកណាក៏ដោយដែលបានចូលម៉ាស៊ីនបម្រើនេះ។',
   'Your published work can be read by anyone, without an account here.':
@@ -918,7 +906,6 @@ export default {
   'last': 'ត្រកូល',
   'not confirmed yet': 'មិនទាន់បានបញ្ជាក់',
   'not stamped': 'មិនទាន់បានកត់ត្រា',
-  open: 'បើក',
   or: 'ឬ',
   'this one': 'កម្មវិធីរុករកនេះ',
   'to your altero library': 'ទៅកាន់បណ្ណាល័យ altero របស់អ្នក',

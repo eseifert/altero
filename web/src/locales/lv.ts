@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Reģistrācija apstiprināta.",
   "Registration rejected.": "Reģistrācija noraidīta.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Šeit redzami tikai pieprasījumi ar apstiprinātu e-pasta adresi. Apstiprināšana izveido kontu; pēc tam pieteicējs izvēlas paroli.",
-  "Refresh": "Atsvaidzināt",
   "No requests await approval.": "Nav pieprasījumu, kas gaida apstiprinājumu.",
   "Created {date}": "Izveidots {date}",
   "Review": "Izskatīt",
@@ -173,7 +172,6 @@ export default {
   Back: 'Atpakaļ',
   'Automatically added tag': 'Automātiski pievienota birka',
   'Back in service.': 'Atkal darbojas.',
-  'Back to groups': 'Atpakaļ uz grupām',
   'Back to sign in': 'Atpakaļ uz pierakstīšanos',
   'Block Quote': 'Citāts',
   'Blue': 'Zila',
@@ -214,7 +212,6 @@ export default {
   'Client ID': 'Klienta ID',
   'Client secret': 'Klienta noslēpums',
   'Close': 'Aizvērt',
-  'Close details': 'Aizvērt informāciju',
   Code: 'Kods',
   'Code from the app': 'Kods no lietotnes',
   'Codes by email': 'Kodi pa e-pastu',
@@ -235,7 +232,6 @@ export default {
   'Confirm with {provider}': 'Apstiprināt ar {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Vispirms apstipriniet savu e-pasta adresi, lai kodi nonāktu tur, kur varat tos izlasīt.',
-  'Confirm your password': 'Apstipriniet paroli',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Apstipriniet {address}, lai saņemtu drošības paziņojumus un ielūgumus. Jūsu bibliotēka darbojas jebkurā gadījumā.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -267,8 +263,6 @@ export default {
   'Create a key': 'Izveidot atslēgu',
   'Create a link': 'Izveidot saiti',
   'Create account': 'Izveidot kontu',
-  'Create group': 'Izveidot grupu',
-  'Create key': 'Izveidot atslēgu',
   'Create one': 'Izveidojiet to',
   'Create your account': 'Izveidojiet savu kontu',
   'Created in': 'Izveidošanas vieta',
@@ -321,7 +315,6 @@ export default {
     'Velciet, lai pārvietotu šo atdalītāju. Veiciet dubultklikšķi, lai to atjaunotu.',
   'Duplicate Items': 'Vienumu dublikāti',
   'Ebook': 'E-grāmata',
-  Email: 'E-pasts',
   'Edit': 'Rediģēt',
   'Edit the title': 'Rediģēt nosaukumu',
   'Email address': 'E-pasta adrese',
@@ -461,7 +454,6 @@ export default {
   'Made {date}': 'Izveidota {date}',
   'Magenta': 'Fuksīnsarkana',
   'Make a member': 'Padarīt par dalībnieku',
-  'Make administrator': 'Padarīt par administratoru',
   'Make an account for anyone who signs in this way':
     'Izveidot kontu ikvienam, kurš pierakstās šādā veidā',
   'Make an account with this address to answer it.':
@@ -642,7 +634,6 @@ export default {
   'Rename tag': 'Pārdēvēt birku',
   'Rename “{name}”': 'Pārdēvēt „{name}”',
   Render: 'Ģenerēt',
-  'Rendering…': 'Ģenerē…',
   'Repeat password': 'Atkārtojiet paroli',
   'Replace File…': 'Aizstāt failu…',
   'Replace what my library here already holds': 'Aizstāt to, kas manā bibliotēkā šeit jau ir',
@@ -673,7 +664,6 @@ export default {
   'See which groups you belong to': 'Redzēt, kurās grupās esat dalībnieks',
   'See your email address': 'Redzēt jūsu e-pasta adresi',
   'See your name and username': 'Redzēt jūsu vārdu un lietotājvārdu',
-  'See your page': 'Skatīt savu lapu',
   'See your public page': 'Skatīt savu publisko lapu',
   Select: 'Atlasīt',
   'Select everything shown': 'Atlasīt visu redzamo',
@@ -870,7 +860,6 @@ export default {
   'Who may do what': 'Kas ko drīkst darīt',
   'Who may read the library': 'Kas drīkst lasīt bibliotēku',
   'Who may upload files': 'Kas drīkst augšupielādēt failus',
-  Withdraw: 'Atsaukt',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Bez šī bibliotēka, kurā jau kaut kas ir, netiek aiztikta, nevis apvienota.',
   'Would delete:': 'Tiktu izdzēsts:',
@@ -900,7 +889,6 @@ export default {
     'Jūsu tur esošajam kontam nav atļauts izmantot šo serveri.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Jūsu lapa ir paslēpta. Jūsu vienumi paliek sadaļā „Manas publikācijas”, tāpēc to var atkal atvērt.',
-  'Your password': 'Jūsu parole',
   'Your published work can be read by anyone signed in to this server.':
     'Jūsu publicētos darbus var lasīt ikviens šajā serverī pierakstījies lietotājs.',
   'Your published work can be read by anyone, without an account here.':
@@ -919,7 +907,6 @@ export default {
   'last': 'uzvārds',
   'not confirmed yet': 'vēl nav apstiprināta',
   'not stamped': 'nav atzīmēta',
-  open: 'atvērt',
   or: 'vai',
   'this one': 'šī',
   'to your altero library': 'savā altero bibliotēkā',

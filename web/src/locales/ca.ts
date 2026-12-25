@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Registre aprovat.",
   "Registration rejected.": "Registre rebutjat.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Aquí només apareixen les sol·licituds amb l’adreça electrònica verificada. L’aprovació crea un compte; després, la persona sol·licitant tria una contrasenya.",
-  "Refresh": "Actualitza",
   "No requests await approval.": "No hi ha sol·licituds pendents d’aprovació.",
   "Created {date}": "Creada el {date}",
   "Review": "Revisa",
@@ -176,7 +175,6 @@ export default {
   Back: 'Enrere',
   'Automatically added tag': 'Etiqueta afegida automàticament',
   'Back in service.': 'De nou en servei.',
-  'Back to groups': 'Torna als grups',
   'Back to sign in': 'Torna a l’inici de sessió',
   'Block Quote': 'Cita en bloc',
   'Blue': 'Blau',
@@ -218,7 +216,6 @@ export default {
   'Client ID': 'ID de client',
   'Client secret': 'Secret de client',
   'Close': 'Tanca',
-  'Close details': 'Tanca els detalls',
   Code: 'Codi',
   'Code from the app': 'Codi de l’aplicació',
   Collapse: 'Redueix',
@@ -239,7 +236,6 @@ export default {
   'Confirm with {provider}': 'Confirma amb {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Confirmeu primer la vostra adreça electrònica, perquè els codis arribin a un lloc on els pugueu llegir.',
-  'Confirm your password': 'Confirmeu la contrasenya',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Confirmeu {address} per rebre avisos de seguretat i invitacions. La vostra biblioteca funciona igualment.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -271,8 +267,6 @@ export default {
   'Create a key': 'Crea una clau',
   'Create a link': 'Crea un enllaç',
   'Create account': 'Crea el compte',
-  'Create group': 'Crea el grup',
-  'Create key': 'Crea la clau',
   'Create one': 'Creeu-ne un',
   'Create your account': 'Creeu el vostre compte',
   'Created in': 'Es crearà a',
@@ -327,7 +321,6 @@ export default {
   'Ebook': 'Llibre electrònic',
   'Edit': 'Edita',
   'Edit the title': 'Edita el títol',
-  'Email': 'Correu electrònic',
   'Email address': 'Adreça electrònica',
   'Email address (optional)': 'Adreça electrònica (opcional)',
   "Trust email_verified from this provider": "Confia en email_verified d’aquest proveïdor",
@@ -464,7 +457,6 @@ export default {
   'Made {date}': 'Creat el {date}',
   'Magenta': 'Magenta',
   'Make a member': 'Converteix en membre',
-  'Make administrator': 'Fes administrador',
   'Make an account for anyone who signs in this way':
     'Crea un compte per a qualsevol persona que iniciï la sessió d’aquesta manera',
   'Make an account with this address to answer it.':
@@ -652,7 +644,6 @@ export default {
   'Replace File…': 'Substitueix el fitxer…',
   Resend: 'Torna a enviar',
   Restore: 'Restaura',
-  'Rendering…': 'S’està generant…',
   'Repeat password': 'Repetiu la contrasenya',
   'Replace what my library here already holds':
     'Substitueix el que ja conté la meva biblioteca d’aquí',
@@ -681,7 +672,6 @@ export default {
   'See which groups you belong to': 'Veure de quins grups sou membre',
   'See your email address': 'Veure la vostra adreça electrònica',
   'See your name and username': 'Veure el vostre nom i nom d’usuari',
-  'See your page': 'Vegeu la vostra pàgina',
   'See your public page': 'Vegeu la vostra pàgina pública',
   Select: 'Selecciona',
   'Select everything shown': 'Selecciona tot el que es mostra',
@@ -880,7 +870,6 @@ export default {
   'Who may do what': 'Qui pot fer què',
   'Who may read the library': 'Qui pot llegir la biblioteca',
   'Who may upload files': 'Qui pot pujar fitxers',
-  Withdraw: 'Retira',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Sense això, una biblioteca que ja conté alguna cosa es deixa intacta en lloc de combinar-hi el contingut.',
   'Would delete:': 'Se suprimiria:',
@@ -910,7 +899,6 @@ export default {
     'El vostre compte d’allà no té permís per utilitzar aquest servidor.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'La vostra pàgina està amagada. Els vostres elements es queden a Les meves publicacions, de manera que es pot tornar a obrir.',
-  'Your password': 'La vostra contrasenya',
   'Your published work can be read by anyone signed in to this server.':
     'Qualsevol persona que hagi iniciat la sessió en aquest servidor pot llegir el vostre treball publicat.',
   'Your published work can be read by anyone, without an account here.':
@@ -928,7 +916,6 @@ export default {
   'last': 'cognom',
   'new': 'nou',
   'not confirmed yet': 'encara sense confirmar',
-  open: 'obre',
   'not stamped': 'sense marcar',
   'or': 'o',
   'this one': 'aquest',

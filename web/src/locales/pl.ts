@@ -10,7 +10,6 @@ export default {
   "Registration approved.": "Rejestracja zatwierdzona.",
   "Registration rejected.": "Rejestracja odrzucona.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Tutaj pojawiają się tylko wnioski z potwierdzonym adresem e-mail. Zatwierdzenie tworzy konto; następnie osoba składająca wniosek wybiera hasło.",
-  "Refresh": "Odśwież",
   "No requests await approval.": "Żadne wnioski nie oczekują na zatwierdzenie.",
   "Created {date}": "Utworzono {date}",
   "Review": "Rozpatrz",
@@ -176,7 +175,6 @@ export default {
   'Automatically added tag': 'Etykieta dodana automatycznie',
   'Back': 'Wstecz',
   'Back in service.': 'Znów w użyciu.',
-  'Back to groups': 'Powrót do grup',
   'Back to sign in': 'Powrót do logowania',
   'Block Quote': 'Blok cytatu',
   'Blue': 'Niebieski',
@@ -217,7 +215,6 @@ export default {
   'Client ID': 'Identyfikator klienta',
   'Client secret': 'Sekret klienta',
   'Close': 'Zamknij',
-  'Close details': 'Zamknij szczegóły',
   'Code': 'Kod',
   'Code from the app': 'Kod z aplikacji',
   'Codes by email': 'Kody pocztą',
@@ -238,7 +235,6 @@ export default {
   'Confirm with {provider}': 'Potwierdź przez {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Najpierw potwierdź swój adres poczty, żeby kody trafiały tam, gdzie możesz je przeczytać.',
-  'Confirm your password': 'Potwierdź swoje hasło',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Potwierdź {address}, aby otrzymywać powiadomienia o bezpieczeństwie i zaproszenia. Twoja biblioteka działa tak czy inaczej.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -270,8 +266,6 @@ export default {
   'Create a key': 'Utwórz klucz',
   'Create a link': 'Utwórz odnośnik',
   'Create account': 'Utwórz konto',
-  'Create group': 'Utwórz grupę',
-  'Create key': 'Utwórz klucz',
   'Create one': 'Utwórz je',
   'Create your account': 'Utwórz swoje konto',
   'Created in': 'Utworzono w',
@@ -326,7 +320,6 @@ export default {
   'Ebook': 'E-book',
   'Edit': 'Edytuj',
   'Edit the title': 'Edytuj tytuł',
-  'Email': 'Poczta',
   'Email address': 'Adres poczty elektronicznej',
   'Email address (optional)': 'Adres poczty elektronicznej (opcjonalnie)',
   "Trust email_verified from this provider": "Ufaj email_verified od tego dostawcy",
@@ -463,7 +456,6 @@ export default {
   'Made {date}': 'Utworzono {date}',
   'Magenta': 'Fuksjowy',
   'Make a member': 'Uczyń członkiem',
-  'Make administrator': 'Uczyń administratorem',
   'Make an account for anyone who signs in this way':
     'Twórz konto każdemu, kto zaloguje się w ten sposób',
   'Make an account with this address to answer it.':
@@ -646,7 +638,6 @@ export default {
   'Rename tag': 'Zmień nazwę etykiety',
   'Rename “{name}”': 'Zmień nazwę „{name}”',
   'Render': 'Wygeneruj',
-  'Rendering…': 'Generowanie…',
   'Repeat password': 'Powtórz hasło',
   'Replace File…': 'Zastąp plik…',
   'Replace what my library here already holds':
@@ -678,7 +669,6 @@ export default {
   'See which groups you belong to': 'Zobaczyć, do których grup należysz',
   'See your email address': 'Zobaczyć twój adres e-mail',
   'See your name and username': 'Zobaczyć twoje imię i nazwę użytkownika',
-  'See your page': 'Zobacz swoją stronę',
   'See your public page': 'Zobacz swoją stronę publiczną',
   'Select': 'Zaznacz',
   'Select everything shown': 'Zaznacz wszystko, co widać',
@@ -872,7 +862,6 @@ export default {
   'Who may do what': 'Kto co może',
   'Who may read the library': 'Kto może czytać bibliotekę',
   'Who may upload files': 'Kto może wysyłać pliki',
-  'Withdraw': 'Wycofaj',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Bez tego biblioteka, która już coś zawiera, zostaje nietknięta, zamiast zostać scalona z archiwum.',
   'Would delete:': 'Usunięto by:',
@@ -901,7 +890,6 @@ export default {
     'Twoje tamtejsze konto nie ma prawa korzystać z tego serwera.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Twoja strona jest ukryta. Twoje elementy zostają w Moich publikacjach, więc można ją znów otworzyć.',
-  'Your password': 'Twoje hasło',
   'Your published work can be read by anyone signed in to this server.':
     'Opublikowane przez ciebie prace może czytać każdy zalogowany na tym serwerze.',
   'Your published work can be read by anyone, without an account here.':
@@ -920,7 +908,6 @@ export default {
   'new': 'nowe',
   'not confirmed yet': 'jeszcze niepotwierdzony',
   'not stamped': 'nieoznaczona',
-  'open': 'otwarta',
   'or': 'albo',
   'this one': 'ta',
   'to your altero library': 'do twojej biblioteki altero',

@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Erregistroa onartu da.",
   "Registration rejected.": "Erregistroa baztertu da.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Helbide elektronikoa egiaztatuta duten eskaerak soilik agertzen dira hemen. Onartzean kontu bat sortzen da; eskatzaileak pasahitza aukeratzen du ondoren.",
-  "Refresh": "Freskatu",
   "No requests await approval.": "Ez dago onartzeko zain dagoen eskaerarik.",
   "Created {date}": "Sortze-data: {date}",
   "Review": "Berrikusi",
@@ -174,7 +173,6 @@ export default {
   Back: 'Atzera',
   'Automatically added tag': 'Automatikoki gehitutako etiketa',
   'Back in service.': 'Berriro zerbitzuan.',
-  'Back to groups': 'Itzuli taldeetara',
   'Back to sign in': 'Itzuli saio-hasierara',
   'Block Quote': 'Aipu blokea',
   'Blue': 'Urdina',
@@ -215,7 +213,6 @@ export default {
   'Client ID': 'Bezeroaren IDa',
   'Client secret': 'Bezeroaren sekretua',
   'Close': 'Itxi',
-  'Close details': 'Itxi xehetasunak',
   'Code': 'Kodea',
   'Code from the app': 'Aplikazioko kodea',
   'Codes by email': 'Kodeak posta elektronikoz',
@@ -236,7 +233,6 @@ export default {
   'Confirm with {provider}': 'Berretsi {provider} erabiliz',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Berretsi lehenik zure helbide elektronikoa, kodeak irakur ditzakezun lekura joan daitezen.',
-  'Confirm your password': 'Berretsi pasahitza',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Berretsi {address} segurtasun-jakinarazpenak eta gonbidapenak jasotzeko. Zure liburutegiak edonola ere funtzionatzen du.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -268,8 +264,6 @@ export default {
   'Create a key': 'Sortu gako bat',
   'Create a link': 'Sortu esteka bat',
   'Create account': 'Sortu kontua',
-  'Create group': 'Sortu taldea',
-  'Create key': 'Sortu gakoa',
   'Create one': 'Sortu bat',
   'Create your account': 'Sortu zure kontua',
   'Created in': 'Non sortu',
@@ -324,7 +318,6 @@ export default {
   'Ebook': 'Liburu elektronikoa',
   'Edit': 'Editatu',
   'Edit the title': 'Editatu izenburua',
-  'Email': 'Posta elektronikoa',
   'Email address': 'Helbide elektronikoa',
   'Email address (optional)': 'Helbide elektronikoa (aukerakoa)',
   "Trust email_verified from this provider": "Fidatu hornitzaile honen email_verified balioaz",
@@ -462,7 +455,6 @@ export default {
   'Made {date}': 'Sortua: {date}',
   'Magenta': 'Magenta',
   'Make a member': 'Egin kide',
-  'Make administrator': 'Egin administratzaile',
   'Make an account for anyone who signs in this way':
     'Sortu kontu bat modu honetan saioa hasten duen edonorentzat',
   'Make an account with this address to answer it.': 'Sortu kontu bat helbide honekin erantzuteko.',
@@ -643,7 +635,6 @@ export default {
   'Rename tag': 'Aldatu etiketaren izena',
   'Rename “{name}”': 'Aldatu “{name}” izena',
   'Render': 'Sortu',
-  'Rendering…': 'Sortzen…',
   'Repeat password': 'Errepikatu pasahitza',
   'Replace File…': 'Ordeztu fitxategia…',
   'Replace what my library here already holds': 'Ordeztu hemengo nire liburutegiak dagoeneko duena',
@@ -674,7 +665,6 @@ export default {
   'See which groups you belong to': 'Ikusi zein taldetako kide zaren',
   'See your email address': 'Ikusi zure helbide elektronikoa',
   'See your name and username': 'Ikusi zure izena eta erabiltzaile-izena',
-  'See your page': 'Ikusi zure orria',
   'See your public page': 'Ikusi zure orri publikoa',
   Select: 'Hautatu',
   'Select everything shown': 'Hautatu erakutsitako guztia',
@@ -874,7 +864,6 @@ export default {
   'Who may do what': 'Nork zer egin dezakeen',
   'Who may read the library': 'Nork irakur dezakeen liburutegia',
   'Who may upload files': 'Nork igo ditzakeen fitxategiak',
-  'Withdraw': 'Erretiratu',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Hau gabe, zerbait duen liburutegi bat bere horretan uzten da, bateratu beharrean.',
   'Would delete:': 'Ezabatuko litzatekeena:',
@@ -904,7 +893,6 @@ export default {
     'Zure hango kontuak ez du zerbitzari hau erabiltzeko baimenik.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Zure orria ezkutatuta dago. Zure elementuak Nire argitalpenak atalean geratzen dira, beraz berriro ireki daiteke.',
-  'Your password': 'Zure pasahitza',
   'Your published work can be read by anyone signed in to this server.':
     'Zerbitzari honetan saioa hasita duen edonork irakur dezake zure argitaratutako lana.',
   'Your published work can be read by anyone, without an account here.':
@@ -923,7 +911,6 @@ export default {
   'new': 'berria',
   'not confirmed yet': 'oraindik berretsi gabe',
   'not stamped': 'markatu gabe',
-  'open': 'ireki',
   'or': 'edo',
   'this one': 'hau',
   'to your altero library': 'zure altero liburutegira',

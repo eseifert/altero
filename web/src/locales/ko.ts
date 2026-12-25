@@ -10,7 +10,6 @@ export default {
   "Registration approved.": "등록이 승인되었습니다.",
   "Registration rejected.": "등록이 거부되었습니다.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "이메일 주소가 확인된 요청만 여기에 표시됩니다. 승인하면 계정이 만들어지고, 신청자가 그다음에 비밀번호를 설정합니다.",
-  "Refresh": "새로고침",
   "No requests await approval.": "승인을 기다리는 요청이 없습니다.",
   "Created {date}": "생성일: {date}",
   "Review": "검토",
@@ -169,7 +168,6 @@ export default {
   'Automatically added tag': '자동 추가 태그',
   'Back': '뒤로',
   'Back in service.': '계정을 다시 활성화했습니다.',
-  'Back to groups': '그룹으로 돌아가기',
   'Back to sign in': '로그인으로 돌아가기',
   'Block Quote': '블록 인용문',
   'Blue': '파랑',
@@ -210,7 +208,6 @@ export default {
   'Client ID': '클라이언트 ID',
   'Client secret': '클라이언트 비밀 키',
   'Close': '닫기',
-  'Close details': '상세 정보 닫기',
   'Code': '코드',
   'Code from the app': '앱의 코드',
   'Codes by email': '이메일 인증 코드',
@@ -231,7 +228,6 @@ export default {
   'Confirm with {provider}': '{provider} 계정으로 확인',
   'Confirm your email address first, so the codes go somewhere you can read.':
     '코드를 받을 수 있도록 먼저 이메일 주소를 확인하세요.',
-  'Confirm your password': '비밀번호 확인',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     '보안 알림과 초대를 받으려면 {address} 주소를 확인하세요. 확인 여부와 관계없이 라이브러리를 사용할 수 있습니다.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -263,8 +259,6 @@ export default {
   'Create a key': '키 만들기',
   'Create a link': '링크 만들기',
   'Create account': '계정 만들기',
-  'Create group': '그룹 만들기',
-  'Create key': '키 만들기',
   'Create one': '새로 만들기',
   'Create your account': '계정 만들기',
   'Created in': '생성 위치',
@@ -318,7 +312,6 @@ export default {
   'Ebook': '전자책',
   'Edit': '편집',
   'Edit the title': '제목 편집',
-  'Email': '이메일',
   'Email address': '이메일 주소',
   'Email address (optional)': '이메일 주소 (선택 사항)',
   "Trust email_verified from this provider": "이 제공자의 email_verified 신뢰",
@@ -447,7 +440,6 @@ export default {
   'Made {date}': '생성 날짜: {date}',
   'Magenta': '마젠타',
   'Make a member': '멤버로 변경',
-  'Make administrator': '관리자로 변경',
   'Make an account for anyone who signs in this way': '이 방식으로 로그인하는 모든 사용자에게 계정 생성',
   'Make an account with this address to answer it.': '초대에 응답하려면 이 주소로 계정을 만드세요.',
   'Make an administrator': '관리자로 지정',
@@ -618,7 +610,6 @@ export default {
   'Rename tag': '태그 이름 변경',
   'Rename “{name}”': '“{name}” 이름 변경',
   'Render': '렌더링',
-  'Rendering…': '렌더링 중…',
   'Repeat password': '비밀번호 다시 입력',
   'Replace File…': '파일 교체…',
   'Replace what my library here already holds': '이 서버의 내 라이브러리 내용 교체',
@@ -648,7 +639,6 @@ export default {
   'See which groups you belong to': '소속 그룹 확인',
   'See your email address': '이메일 주소 확인',
   'See your name and username': '이름 및 사용자 이름 확인',
-  'See your page': '내 페이지 보기',
   'See your public page': '내 공개 페이지 보기',
   'Select': '선택',
   'Select everything shown': '표시된 모든 항목 선택',
@@ -833,7 +823,6 @@ export default {
   'Who may do what': '사용자별 권한',
   'Who may read the library': '라이브러리 읽기 권한',
   'Who may upload files': '파일 업로드 권한',
-  'Withdraw': '철회',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     '선택하지 않으면 내용이 있는 라이브러리는 변경되지 않으며 병합되지 않습니다.',
   'Would delete:': '삭제 예정:',
@@ -859,7 +848,6 @@ export default {
   'Your account there is not permitted to use this server.': '해당 서비스의 계정에는 이 서버를 사용할 권한이 없습니다.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     '페이지를 숨겼습니다. 항목은 내 출판물에 유지되므로 다시 공개할 수 있습니다.',
-  'Your password': '비밀번호',
   'Your published work can be read by anyone signed in to this server.':
     '공개한 저작물은 이 서버에 로그인한 사람이라면 누구나 읽을 수 있습니다.',
   'Your published work can be read by anyone, without an account here.':
@@ -878,7 +866,6 @@ export default {
   'new': '신규',
   'not confirmed yet': '아직 확인되지 않음',
   'not stamped': '기록되지 않음',
-  'open': '열기',
   'or': '또는',
   'this one': '이 브라우저',
   'to your altero library': 'altero 라이브러리에 로그인하세요',

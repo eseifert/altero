@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Kayıt onaylandı.",
   "Registration rejected.": "Kayıt reddedildi.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Burada yalnızca e-posta adresi doğrulanmış başvurular görünür. Onay bir hesap oluşturur; başvuru sahibi daha sonra bir şifre seçer.",
-  "Refresh": "Yenile",
   "No requests await approval.": "Onay bekleyen başvuru yok.",
   "Created {date}": "Oluşturulma: {date}",
   "Review": "İncele",
@@ -175,7 +174,6 @@ export default {
   'Automatically added tag': 'Otomatik olarak eklenen etiket',
   'Back': 'Geri',
   'Back in service.': 'Hesap yeniden etkin.',
-  'Back to groups': 'Gruplara dön',
   'Back to sign in': 'Oturum açmaya dön',
   'Block Quote': 'Alıntı Bloğu',
   'Blue': 'Mavi',
@@ -216,7 +214,6 @@ export default {
   'Client ID': 'İstemci kimliği',
   'Client secret': 'İstemci gizli anahtarı',
   'Close': 'Kapat',
-  'Close details': 'Ayrıntıları kapat',
   'Code': 'Kod',
   'Code from the app': 'Uygulamadaki kod',
   'Codes by email': 'E-posta kodları',
@@ -237,7 +234,6 @@ export default {
   'Confirm with {provider}': '{provider} ile doğrula',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Kodların okuyabileceğiniz bir yere gitmesi için önce e-posta adresinizi doğrulayınız.',
-  'Confirm your password': 'Şifrenizi doğrulayınız',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Güvenlik bildirimlerini ve davetleri almak için {address} adresini doğrulayınız. Kitaplığınız her iki durumda da çalışır.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -270,8 +266,6 @@ export default {
   'Create a key': 'Anahtar oluştur',
   'Create a link': 'Bağlantı oluştur',
   'Create account': 'Hesap oluştur',
-  'Create group': 'Grup oluştur',
-  'Create key': 'Anahtarı oluştur',
   'Create one': 'Hesap oluştur',
   'Create your account': 'Hesabınızı oluşturunuz',
   'Created in': 'Oluşturulacağı yer',
@@ -326,7 +320,6 @@ export default {
   'Ebook': 'E-kitap',
   'Edit': 'Düzenle',
   'Edit the title': 'Başlığı düzenle',
-  'Email': 'E-posta',
   'Email address': 'E-posta adresi',
   'Email address (optional)': 'E-posta adresi (isteğe bağlı)',
   "Trust email_verified from this provider": "Bu sağlayıcının email_verified değerine güven",
@@ -465,7 +458,6 @@ export default {
   'Made {date}': 'Oluşturulma: {date}',
   'Magenta': 'Eflatun',
   'Make a member': 'Üye yap',
-  'Make administrator': 'Yönetici yap',
   'Make an account for anyone who signs in this way':
     'Bu yolla oturum açan herkes için bir hesap oluştur',
   'Make an account with this address to answer it.':
@@ -647,7 +639,6 @@ export default {
   'Rename tag': 'Etiketi yeniden adlandır',
   'Rename “{name}”': '“{name}” etiketini yeniden adlandır',
   'Render': 'Oluştur',
-  'Rendering…': 'Oluşturuluyor…',
   'Repeat password': 'Şifreyi tekrarlayınız',
   'Replace File…': 'Dosyayı Değiştir…',
   'Replace what my library here already holds':
@@ -679,7 +670,6 @@ export default {
   'See which groups you belong to': 'Hangi gruplara üye olduğunuzu görmek',
   'See your email address': 'E-posta adresinizi görmek',
   'See your name and username': 'Adınızı ve kullanıcı adınızı görmek',
-  'See your page': 'Sayfanızı görüntüle',
   'See your public page': 'Herkese açık sayfanızı görüntüle',
   'Select': 'Seç',
   'Select everything shown': 'Gösterilenlerin tümünü seç',
@@ -878,7 +868,6 @@ export default {
   'Who may do what': 'Kim ne yapabilir',
   'Who may read the library': 'Kimler kitaplığı okuyabilir',
   'Who may upload files': 'Kimler dosya yükleyebilir',
-  'Withdraw': 'Geri çek',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Bu seçilmezse, içinde zaten bir şey bulunan bir kitaplıkla birleştirme yapılmaz, kitaplığa dokunulmaz.',
   'Would delete:': 'Silinecekler:',
@@ -908,7 +897,6 @@ export default {
     'Oradaki hesabınızın bu sunucuyu kullanma izni yok.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Sayfanız gizli. Eserleriniz Yayınlarım’da kalır, böylece sayfa yeniden açılabilir.',
-  'Your password': 'Şifreniz',
   'Your published work can be read by anyone signed in to this server.':
     'Yayınlanmış eserlerinizi bu sunucuda oturum açmış herkes okuyabilir.',
   'Your published work can be read by anyone, without an account here.':
@@ -927,7 +915,6 @@ export default {
   'new': 'yeni',
   'not confirmed yet': 'henüz doğrulanmadı',
   'not stamped': 'damgalanmamış',
-  'open': 'aç',
   'or': 'ya da',
   'this one': 'bu tarayıcı',
   'to your altero library': 'altero kitaplığınıza',

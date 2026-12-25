@@ -4,7 +4,6 @@ export default {
   "Registration approved.": "注册已获批准。",
   "Registration rejected.": "注册已被拒绝。",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "此处只显示电子邮件地址已验证的申请。批准后会创建账户，然后由申请人设置密码。",
-  "Refresh": "刷新",
   "No requests await approval.": "没有等待批准的申请。",
   "Created {date}": "创建时间：{date}",
   "Review": "审核",
@@ -164,7 +163,6 @@ export default {
   'Automatically added tag': '自动添加的标签',
   'Back': '返回',
   'Back in service.': '已恢复使用。',
-  'Back to groups': '返回群组',
   'Back to sign in': '返回登录',
   'Block Quote': '引用',
   'Blue': '蓝色',
@@ -205,7 +203,6 @@ export default {
   'Client ID': '客户端 ID',
   'Client secret': '客户端密钥',
   'Close': '关闭',
-  'Close details': '关闭详情',
   'Code': '验证码',
   'Code from the app': '来自应用的验证码',
   'Codes by email': '电子邮件验证码',
@@ -226,7 +223,6 @@ export default {
   'Confirm with {provider}': '使用 {provider} 确认',
   'Confirm your email address first, so the codes go somewhere you can read.':
     '请先确认你的电子邮件地址，这样验证码才会发到你能读到的地方。',
-  'Confirm your password': '确认你的密码',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     '确认 {address} 以接收安全通知和邀请。无论确认与否，你的文库都能正常使用。',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -258,8 +254,6 @@ export default {
   'Create a key': '创建密钥',
   'Create a link': '创建链接',
   'Create account': '创建账户',
-  'Create group': '创建群组',
-  'Create key': '创建密钥',
   'Create one': '创建一个',
   'Create your account': '创建你的账户',
   'Created in': '创建于',
@@ -312,7 +306,6 @@ export default {
   'Ebook': '电子书',
   'Edit': '编辑',
   'Edit the title': '编辑标题',
-  'Email': '电子邮件',
   'Email address': '电子邮件地址',
   'Email address (optional)': '电子邮件地址（可选）',
   "Trust email_verified from this provider": "信任此提供方的 email_verified",
@@ -445,7 +438,6 @@ export default {
   'Made {date}': '创建于 {date}',
   'Magenta': '洋红色',
   'Make a member': '设为成员',
-  'Make administrator': '设为管理员',
   'Make an account for anyone who signs in this way': '为以此方式登录的任何人创建账户',
   'Make an account with this address to answer it.': '用这个地址创建账户即可回应它。',
   'Make an administrator': '设为管理员',
@@ -616,7 +608,6 @@ export default {
   'Rename tag': '重命名标签',
   'Rename “{name}”': '重命名“{name}”',
   'Render': '生成',
-  'Rendering…': '正在生成…',
   'Repeat password': '重复输入密码',
   'Replace File…': '替换文件…',
   'Replace what my library here already holds': '替换我在这里的文库中已有的内容',
@@ -647,7 +638,6 @@ export default {
   'See which groups you belong to': "查看你所属的群组",
   'See your email address': "查看你的电子邮件地址",
   'See your name and username': "查看你的姓名和用户名",
-  'See your page': '查看你的页面',
   'See your public page': '查看你的公开页面',
   'Select': '选择',
   'Select everything shown': '选择显示的全部内容',
@@ -833,7 +823,6 @@ export default {
   'Who may do what': '谁可以做什么',
   'Who may read the library': '谁可以阅读文库',
   'Who may upload files': '谁可以上传文件',
-  'Withdraw': '撤回',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     '不勾选此项时，已有内容的文库会被跳过，而不是被合并写入。',
   'Would delete:': '将会删除：',
@@ -859,7 +848,6 @@ export default {
     '你在那边的账户没有获准使用这台服务器。',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     '你的页面已隐藏。你的条目仍留在我的出版物中，因此可以再次开放。',
-  'Your password': '你的密码',
   'Your published work can be read by anyone signed in to this server.':
     '你发布的作品可以被任何登录到这台服务器的人阅读。',
   'Your published work can be read by anyone, without an account here.':
@@ -878,7 +866,6 @@ export default {
   'new': '新增',
   'not confirmed yet': '尚未确认',
   'not stamped': '未标记',
-  'open': '开放',
   'or': '或',
   'this one': '这一个',
   'to your altero library': '到你的 altero 文库',

@@ -7,7 +7,6 @@ export default {
   "Registration approved.": "Registrering godkjent.",
   "Registration rejected.": "Registrering avslått.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Bare forespørsler med bekreftet e-postadresse vises her. Godkjenning oppretter en konto; søkeren velger deretter et passord.",
-  "Refresh": "Oppdater",
   "No requests await approval.": "Ingen forespørsler venter på godkjenning.",
   "Created {date}": "Opprettet {date}",
   "Review": "Vurder",
@@ -175,7 +174,6 @@ export default {
   'Automatically added tag': 'Automatisk lagt til emneord',
   'Back': 'Tilbake',
   'Back in service.': 'Kontoen er aktiv igjen.',
-  'Back to groups': 'Tilbake til grupper',
   'Back to sign in': 'Tilbake til innlogging',
   'Block Quote': 'Sitat',
   'Blue': 'Blå',
@@ -216,7 +214,6 @@ export default {
   'Client ID': 'Klient-ID',
   'Client secret': 'Klienthemmelighet',
   'Close': 'Lukk',
-  'Close details': 'Lukk detaljer',
   'Code': 'Kode',
   'Code from the app': 'Kode fra appen',
   'Codes by email': 'Koder på e-post',
@@ -237,7 +234,6 @@ export default {
   'Confirm with {provider}': 'Bekreft med {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Bekreft e-postadressen din først, slik at kodene havner et sted du kan lese dem.',
-  'Confirm your password': 'Bekreft passordet ditt',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Bekreft {address} for å motta sikkerhetsvarsler og invitasjoner. Biblioteket ditt virker uansett.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -269,8 +265,6 @@ export default {
   'Create a key': 'Opprett en nøkkel',
   'Create a link': 'Opprett en lenke',
   'Create account': 'Opprett konto',
-  'Create group': 'Opprett gruppe',
-  'Create key': 'Opprett nøkkel',
   'Create one': 'Opprett en',
   'Create your account': 'Opprett kontoen din',
   'Created in': 'Opprettes i',
@@ -325,7 +319,6 @@ export default {
   'Ebook': 'E-bok',
   'Edit': 'Rediger',
   'Edit the title': 'Rediger tittelen',
-  'Email': 'E-post',
   'Email address': 'E-postadresse',
   'Email address (optional)': 'E-postadresse (valgfritt)',
   "Trust email_verified from this provider": "Stol på email_verified fra denne leverandøren",
@@ -463,7 +456,6 @@ export default {
   'Made {date}': 'Laget {date}',
   'Magenta': 'Magenta',
   'Make a member': 'Gjør til medlem',
-  'Make administrator': 'Gjør til administrator',
   'Make an account for anyone who signs in this way':
     'Opprett en konto for alle som logger inn på denne måten',
   'Make an account with this address to answer it.':
@@ -646,7 +638,6 @@ export default {
   'Rename tag': 'Endre navn på emneord',
   'Rename “{name}”': 'Endre navn på «{name}»',
   'Render': 'Formater',
-  'Rendering…': 'Formaterer…',
   'Repeat password': 'Gjenta passordet',
   'Replace File…': 'Erstatt fil…',
   'Replace what my library here already holds':
@@ -678,7 +669,6 @@ export default {
   'See which groups you belong to': 'Se hvilke grupper du er med i',
   'See your email address': 'Se e-postadressen din',
   'See your name and username': 'Se navnet og brukernavnet ditt',
-  'See your page': 'Se siden din',
   'See your public page': 'Se den offentlige siden din',
   'Select': 'Velg',
   'Select everything shown': 'Velg alt som vises',
@@ -873,7 +863,6 @@ export default {
   'Who may do what': 'Hvem kan gjøre hva',
   'Who may read the library': 'Hvem kan lese biblioteket',
   'Who may upload files': 'Hvem kan laste opp filer',
-  'Withdraw': 'Trekk tilbake',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Uten dette blir et bibliotek som allerede inneholder noe, ikke rørt, og ingenting slås sammen med det.',
   'Would delete:': 'Ville bli slettet:',
@@ -903,7 +892,6 @@ export default {
     'Kontoen din der har ikke tillatelse til å bruke denne serveren.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Siden din er skjult. Elementene dine blir liggende i Mine publikasjoner, så den kan åpnes igjen.',
-  'Your password': 'Passordet ditt',
   'Your published work can be read by anyone signed in to this server.':
     'Det publiserte arbeidet ditt kan leses av alle som er logget inn på denne serveren.',
   'Your published work can be read by anyone, without an account here.':
@@ -922,7 +910,6 @@ export default {
   'new': 'ny',
   'not confirmed yet': 'ikke bekreftet ennå',
   'not stamped': 'ikke stemplet',
-  'open': 'åpne',
   'or': 'eller',
   'this one': 'denne',
   'to your altero library': 'til altero-biblioteket ditt',

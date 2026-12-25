@@ -10,7 +10,6 @@ export default {
   "Registration approved.": "Реєстрацію схвалено.",
   "Registration rejected.": "Реєстрацію відхилено.",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "Тут показано лише заявки з підтвердженою адресою електронної пошти. Схвалення створює обліковий запис; після цього заявник вибирає пароль.",
-  "Refresh": "Оновити",
   "No requests await approval.": "Немає заявок, що очікують на схвалення.",
   "Created {date}": "Створено {date}",
   "Review": "Розглянути",
@@ -178,7 +177,6 @@ export default {
   'Automatically added tag': 'Тег, що доданий автоматично',
   'Back': 'Назад',
   'Back in service.': 'Знову в роботі.',
-  'Back to groups': 'Назад до груп',
   'Back to sign in': 'Назад до входу',
   'Block Quote': 'Блок цитати',
   'Blue': 'Синій',
@@ -219,7 +217,6 @@ export default {
   'Client ID': 'Ідентифікатор клієнта',
   'Client secret': 'Секрет клієнта',
   'Close': 'Закрити',
-  'Close details': 'Закрити подробиці',
   'Code': 'Код',
   'Code from the app': 'Код із застосунку',
   'Codes by email': 'Коди поштою',
@@ -240,7 +237,6 @@ export default {
   'Confirm with {provider}': 'Підтвердити через {provider}',
   'Confirm your email address first, so the codes go somewhere you can read.':
     'Спершу підтвердьте свою адресу пошти, щоб коди надходили туди, де ви їх прочитаєте.',
-  'Confirm your password': 'Підтвердьте свій пароль',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'Підтвердьте {address}, щоб отримувати сповіщення безпеки та запрошення. Ваша бібліотека працює в будь-якому разі.',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -272,8 +268,6 @@ export default {
   'Create a key': 'Створити ключ',
   'Create a link': 'Створити посилання',
   'Create account': 'Створити обліковий запис',
-  'Create group': 'Створити групу',
-  'Create key': 'Створити ключ',
   'Create one': 'Створіть його',
   'Create your account': 'Створіть свій обліковий запис',
   'Created in': 'Створено в',
@@ -328,7 +322,6 @@ export default {
   'Ebook': 'Електронна книга',
   'Edit': 'Редагувати',
   'Edit the title': 'Редагувати назву',
-  'Email': 'Пошта',
   'Email address': 'Адреса електронної пошти',
   'Email address (optional)': 'Адреса електронної пошти (необов’язково)',
   "Trust email_verified from this provider": "Довіряти email_verified від цього постачальника",
@@ -464,7 +457,6 @@ export default {
   'Made {date}': 'Створено {date}',
   'Magenta': 'Пурпуровий',
   'Make a member': 'Зробити учасником',
-  'Make administrator': 'Зробити адміністратором',
   'Make an account for anyone who signs in this way':
     'Створювати обліковий запис кожному, хто входить у такий спосіб',
   'Make an account with this address to answer it.':
@@ -645,7 +637,6 @@ export default {
   'Rename tag': 'Перейменувати тег',
   'Rename “{name}”': 'Перейменувати «{name}»',
   'Render': 'Побудувати',
-  'Rendering…': 'Побудова…',
   'Repeat password': 'Повторіть пароль',
   'Replace File…': 'Замінити файл…',
   'Replace what my library here already holds':
@@ -677,7 +668,6 @@ export default {
   'See which groups you belong to': 'Бачити, до яких груп ви належите',
   'See your email address': 'Бачити вашу адресу електронної пошти',
   'See your name and username': 'Бачити ваше ім’я та ім’я користувача',
-  'See your page': 'Переглянути свою сторінку',
   'See your public page': 'Переглянути свою відкриту сторінку',
   'Select': 'Виділити',
   'Select everything shown': 'Виділити все показане',
@@ -872,7 +862,6 @@ export default {
   'Who may do what': 'Кому що дозволено',
   'Who may read the library': 'Хто може читати бібліотеку',
   'Who may upload files': 'Хто може вивантажувати файли',
-  'Withdraw': 'Відкликати',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'Без цього бібліотека, у якій уже щось є, лишається недоторканою, а не зливається з архівом.',
   'Would delete:': 'Буде видалено:',
@@ -901,7 +890,6 @@ export default {
     'Вашому тамтешньому обліковому запису не дозволено користуватися цим сервером.',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'Вашу сторінку приховано. Ваші документи лишаються в Моїх публікаціях, тож її можна знову відкрити.',
-  'Your password': 'Ваш пароль',
   'Your published work can be read by anyone signed in to this server.':
     'Опубліковані вами роботи може прочитати будь-хто, хто увійшов на цей сервер.',
   'Your published work can be read by anyone, without an account here.':
@@ -920,7 +908,6 @@ export default {
   'new': 'нове',
   'not confirmed yet': 'ще не підтверджено',
   'not stamped': 'без позначки',
-  'open': 'відкрита',
   'or': 'або',
   'this one': 'ця',
   'to your altero library': 'до вашої бібліотеки altero',

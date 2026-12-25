@@ -9,7 +9,6 @@ export default {
   "Registration approved.": "登録が承認されました。",
   "Registration rejected.": "登録が却下されました。",
   "Only verified requests appear here. Approval creates an account; the applicant then chooses a password.": "メールアドレスの確認が済んだ申請のみ表示されます。承認するとアカウントが作成され、申請者はその後でパスワードを設定します。",
-  "Refresh": "更新",
   "No requests await approval.": "承認待ちの申請はありません。",
   "Created {date}": "作成日：{date}",
   "Review": "内容を確認",
@@ -163,7 +162,6 @@ export default {
   Back: '戻る',
   'Automatically added tag': '自動的に追加されたタグ',
   'Back in service.': '利用を再開しました。',
-  'Back to groups': 'グループ一覧へ戻る',
   'Back to sign in': 'サインインに戻る',
   'Block Quote': 'ブロック引用',
   'Blue': '青',
@@ -204,7 +202,6 @@ export default {
   'Client ID': 'クライアントID',
   'Client secret': 'クライアントシークレット',
   'Close': '閉じる',
-  'Close details': '詳細を閉じる',
   Code: 'コード',
   'Code from the app': 'アプリのコード',
   Collapse: '折りたたむ',
@@ -224,7 +221,6 @@ export default {
   'Confirm it is you by signing in again.': 'もう一度サインインして本人確認をしてください。',
   'Confirm with {provider}': '{provider} で確認',
   'Confirm your email address first, so the codes go somewhere you can read.': 'まずメールアドレスを確認してください。読み取れる場所にコードが届くようにするためです。',
-  'Confirm your password': 'パスワードを確認',
   'Confirm {address} to receive security notifications and invitations. Your library works either way.':
     'セキュリティ通知と招待を受け取るには {address} を確認してください。ライブラリはどちらの場合も使えます。',
   'Confirmation sent to {address}. The address changes when you follow the link.':
@@ -255,8 +251,6 @@ export default {
   'Create a key': 'キーを作成',
   'Create a link': 'リンクを作成',
   'Create account': 'アカウントを作成',
-  'Create group': 'グループを作成',
-  'Create key': 'キーを作成',
   'Create one': '作成する',
   'Create your account': 'アカウントを作成',
   'Created in': '作成先',
@@ -309,7 +303,6 @@ export default {
   'Ebook': '電子書籍',
   'Edit': '編集',
   'Edit the title': 'タイトルを編集',
-  'Email': 'メールアドレス',
   'Email address': 'メールアドレス',
   'Email address (optional)': 'メールアドレス（任意）',
   "Trust email_verified from this provider": "このプロバイダーの email_verified を信頼する",
@@ -435,7 +428,6 @@ export default {
   'Made {date}': '作成 {date}',
   'Magenta': 'マゼンタ',
   'Make a member': 'メンバーにする',
-  'Make administrator': '管理者にする',
   'Make an account for anyone who signs in this way': 'この方法でサインインした全員にアカウントを作成する',
   'Make an account with this address to answer it.':
     'このアドレスでアカウントを作成すると返答できます。',
@@ -605,7 +597,6 @@ export default {
   'Replace File…': 'ファイルを置き換え…',
   Resend: '再送信',
   Restore: '復元',
-  'Rendering…': '生成しています…',
   'Repeat password': 'パスワードを再入力',
   'Replace what my library here already holds': 'ここのライブラリの内容を置き換える',
   'Replace what this library already holds': 'このライブラリの現在の内容を置き換える',
@@ -633,7 +624,6 @@ export default {
   'See which groups you belong to': '参加しているグループを見る',
   'See your email address': 'メールアドレスを見る',
   'See your name and username': '名前とユーザ名を見る',
-  'See your page': '自分のページを見る',
   'See your public page': '公開ページを見る',
   Select: '選択',
   'Select everything shown': '表示されている項目をすべて選択',
@@ -813,7 +803,6 @@ export default {
   'Who may do what': '権限',
   'Who may read the library': 'ライブラリを閲覧できる人',
   'Who may upload files': 'ファイルをアップロードできる人',
-  Withdraw: '取り消す',
   'Without this, a library that already holds anything is left alone rather than merged into.':
     'これを選ばない場合、すでに何か入っているライブラリは統合されずそのまま残ります。',
   'Would delete:': '削除される予定:',
@@ -837,7 +826,6 @@ export default {
   'Your account there is not permitted to use this server.': 'そちらのアカウントはこのサーバーの利用を許可されていません。',
   'Your page is hidden. Your items stay in My Publications, so it can be opened again.':
     'ページは非表示です。項目は「私の出版物」に残るため、いつでも再び公開できます。',
-  'Your password': '自分のパスワード',
   'Your published work can be read by anyone signed in to this server.':
     '公開した著作物は、このサーバーにサインインしている人なら誰でも読めます。',
   'Your published work can be read by anyone, without an account here.':
@@ -855,7 +843,6 @@ export default {
   'last': '姓',
   'new': '新規',
   'not confirmed yet': '未確認',
-  open: '開く',
   'not stamped': 'スタンプなし',
   'or': 'または',
   'this one': 'このブラウザー',
