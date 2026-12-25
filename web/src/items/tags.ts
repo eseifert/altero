@@ -26,18 +26,26 @@ export function containsEmoji(text: string): boolean {
   return EMOJI.test(text)
 }
 
+/** A colour as Zotero writes one. */
+const COLOR = /^#[0-9a-f]{6}$/i
+
 /**
  * Each coloured tag's colour and place, by name.
  *
  * The setting is synced as whoever wrote it left it, and any member of a group
- * can, so an entry that is no tag and colour is passed over.
+ * can, so an entry that is no tag and colour is passed over. The colour goes
+ * into a style, where a `url()` would have every reader's browser fetch it.
  */
 export function colorIndex(
   colors: (Partial<TagColor> | null)[],
 ): Map<string, { color: string; position: number }> {
   const index = new Map<string, { color: string; position: number }>()
   colors.forEach((entry, position) => {
-    if (typeof entry?.name === 'string' && typeof entry.color === 'string') {
+    if (
+      typeof entry?.name === 'string' &&
+      typeof entry.color === 'string' &&
+      COLOR.test(entry.color)
+    ) {
       index.set(entry.name, { color: entry.color, position })
     }
   })

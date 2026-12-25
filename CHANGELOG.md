@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Give a tag no color but a plain one: a group member could have others' browsers fetch an address.
 - List the collection picked last on a shared page, whichever answer comes first.
 - Say so when an item was changed elsewhere while its rights were edited, instead of writing over it.
 - Keep what is typed in a note after the notice that it was changed elsewhere.

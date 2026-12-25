@@ -78,6 +78,21 @@ describe('tag order', () => {
     expect([...colors.keys()]).toEqual(['late'])
   })
 
+  it('takes a colour as Zotero writes one, and nothing else a style could hold', () => {
+    const colors = colorIndex([
+      { name: 'fetched', color: 'url(/web/libraries/1/items)' },
+      { name: 'named', color: 'red' },
+      { name: 'followed', color: '#FF6666, url(x)' },
+      { name: 'late', color: '#5FB236' },
+      { name: 'lower', color: '#ff8c19' },
+    ])
+
+    expect([...colors]).toEqual([
+      ['late', { color: '#5FB236', position: 3 }],
+      ['lower', { color: '#ff8c19', position: 4 }],
+    ])
+  })
+
   it('counts a pictograph as an emoji and a copyright sign as not', () => {
     expect(containsEmoji('read 📚')).toBe(true)
     expect(containsEmoji('© 2020')).toBe(false)
