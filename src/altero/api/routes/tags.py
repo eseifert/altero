@@ -16,6 +16,7 @@ from altero.api.deps import (
     SessionDep,
     TagNameDep,
     WritableLibraryDep,
+    lock_writable,
     query_params,
 )
 from altero.api.jsonbody import read_json
@@ -175,7 +176,6 @@ async def rename_tag(
     request: Request,
     session: SessionDep,
     library: WritableLibraryDep,
-    access: AccessDep,
 ) -> Response:
     """Rename one tag, taking ``{"tag": "<new name>"}``.
 
@@ -201,7 +201,7 @@ async def rename_tag(
         raise InvalidInputError("'tag' property not provided")
     new_name = object_writes.clean_tag_name(str(payload["tag"]))
 
-    library = await writes.lock_library(session, library)
+    library, access = await lock_writable(request, session, library)
     expected = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
     writes.check_library_version(library, expected, required=True)
 

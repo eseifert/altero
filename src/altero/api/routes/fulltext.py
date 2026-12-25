@@ -12,16 +12,22 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from altero.api.batch import batch_write
-from altero.api.deps import AccessDep, ReadableLibraryDep, SessionDep, WritableLibraryDep
+from altero.api.deps import (
+    AccessDep,
+    ReadableLibraryDep,
+    SessionDep,
+    WritableLibraryDep,
+    lock_writable,
+)
 from altero.api.jsonbody import read_json
 from altero.api.jsonresponse import JSONResponse
 from altero.api.responses import library_headers
 from altero.errors import InvalidInputError
 from altero.models import Library
 from altero.query import parse_since
+from altero.services import auth, writes
 from altero.services import fulltext as fulltext_service
 from altero.services import items as items_service
-from altero.services import writes
 
 router = APIRouter(tags=["fulltext"])
 
@@ -60,7 +66,7 @@ async def list_fulltext_versions(
 @router.post("/users/{user_id}/fulltext")
 @router.post("/groups/{group_id}/fulltext")
 async def upload_fulltext(
-    request: Request, session: SessionDep, library: WritableLibraryDep, access: AccessDep
+    request: Request, session: SessionDep, library: WritableLibraryDep
 ) -> Response:
     """Store full text for a batch of items.
 
@@ -71,7 +77,11 @@ async def upload_fulltext(
     """
 
     async def save(
-        session: AsyncSession, library: Library, payload: dict[str, Any], version: int
+        session: AsyncSession,
+        library: Library,
+        access: auth.Access,
+        payload: dict[str, Any],
+        version: int,
     ) -> dict[str, Any]:
         return await fulltext_service.save_batch_entry(
             session, library, payload, version, permit=access
@@ -102,13 +112,12 @@ async def put_fulltext(
     request: Request,
     session: SessionDep,
     library: WritableLibraryDep,
-    access: AccessDep,
 ) -> Response:
     """Store the text of one attachment."""
     _require_json(request)
     payload = await read_json(request)
 
-    library = await writes.lock_library(session, library)
+    library, access = await lock_writable(request, session, library)
     item = await items_service.get_item(session, library, item_key, permit=access, related=False)
     await fulltext_service.require_indexable(session, item)
 

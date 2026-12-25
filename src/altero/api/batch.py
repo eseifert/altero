@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 from starlette.responses import Response
 
+from altero.api.deps import lock_writable
 from altero.api.errors import status_for
 from altero.api.jsonbody import read_json
 from altero.api.jsonresponse import JSONResponse
@@ -14,10 +15,13 @@ from altero.api.responses import library_headers
 from altero.errors import AlteroError
 from altero.models import ActivityKind, Library
 from altero.services import groupactivity, writes
+from altero.services.auth import Access
 
-#: Saves one object and returns its serialized form, or ``None`` if the object
-#: was already exactly what was sent.
-Saver = Callable[[AsyncSession, Library, dict[str, Any], int], Awaitable[dict[str, Any] | None]]
+#: Saves one object, with what the request may do, and returns its serialized
+#: form, or ``None`` if the object was already exactly what was sent.
+Saver = Callable[
+    [AsyncSession, Library, Access, dict[str, Any], int], Awaitable[dict[str, Any] | None]
+]
 
 
 def _partition(results: writes.WriteResults) -> tuple[list[str], list[str]]:
@@ -70,7 +74,7 @@ async def batch_write(
 
     # Lock first, so the version this request checks is the one it goes on to
     # change.
-    library = await writes.lock_library(session, library)
+    library, access = await lock_writable(request, session, library)
     expected = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
     writes.check_library_version(library, expected, required=require_version)
 
@@ -92,7 +96,7 @@ async def batch_write(
         key = str(payload.get("key") or "")
         savepoint = await session.begin_nested()
         try:
-            rendered = await save(session, library, payload, version)
+            rendered = await save(session, library, access, payload, version)
         except AlteroError as error:
             await savepoint.rollback()
             results.add_failure(

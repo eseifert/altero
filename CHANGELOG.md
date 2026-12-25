@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Refuse a write if its sender lost the right to make it while the request was still arriving.
 - Keep answering while uploads to a group arrive slowly: 16 at once made every other request fail after 30 seconds.
 - Export a library without holding it in memory: 200 MB of indexed text took 750 MB, and stopped the server for seconds.
 - Answer other requests while items are exported in the browser: long dates in 200 items held them up for 18 seconds.

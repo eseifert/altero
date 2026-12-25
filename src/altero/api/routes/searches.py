@@ -16,6 +16,7 @@ from altero.api.deps import (
     ReadableLibraryDep,
     SessionDep,
     WritableLibraryDep,
+    lock_writable,
     query_params,
 )
 from altero.api.jsonbody import read_json
@@ -150,7 +151,6 @@ async def create_searches(
     request: Request,
     session: SessionDep,
     library: WritableLibraryDep,
-    access: AccessDep,
     base_url: BaseUrlDep,
 ) -> Response:
     """Create or update a batch of saved searches.
@@ -164,7 +164,11 @@ async def create_searches(
     unversioned = request.headers.get("If-Unmodified-Since-Version") is None
 
     async def save(
-        session: AsyncSession, library: Library, payload: dict[str, Any], version: int
+        session: AsyncSession,
+        library: Library,
+        access: auth.Access,
+        payload: dict[str, Any],
+        version: int,
     ) -> dict[str, Any] | None:
         search = await object_writes.save_search(
             session,
@@ -190,10 +194,9 @@ async def replace_search(
     request: Request,
     session: SessionDep,
     library: WritableLibraryDep,
-    access: AccessDep,
 ) -> Response:
     """Replace one saved search. Properties left out are cleared."""
-    return await _write_single(search_key, request, session, library, access, replace=True)
+    return await _write_single(search_key, request, session, library, replace=True)
 
 
 @router.patch("/users/{user_id}/searches/{search_key}")
@@ -203,10 +206,9 @@ async def update_search(
     request: Request,
     session: SessionDep,
     library: WritableLibraryDep,
-    access: AccessDep,
 ) -> Response:
     """Update one saved search in place. Properties left out are untouched."""
-    return await _write_single(search_key, request, session, library, access, replace=False)
+    return await _write_single(search_key, request, session, library, replace=False)
 
 
 async def _write_single(
@@ -214,7 +216,6 @@ async def _write_single(
     request: Request,
     session: AsyncSession,
     library: Library,
-    access: auth.Access,
     *,
     replace: bool,
 ) -> Response:
@@ -231,7 +232,7 @@ async def _write_single(
     payload = writes.with_stated_version(writes.editable(payload), header_version)
     writes.check_stated_key(payload, search_key, "search")
 
-    library = await writes.lock_library(session, library)
+    library, access = await lock_writable(request, session, library)
     await writes.check_missing_object(
         session,
         library,

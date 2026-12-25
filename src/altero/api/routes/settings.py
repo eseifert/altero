@@ -11,7 +11,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.requests import Request
 from starlette.responses import Response
 
-from altero.api.deps import AccessDep, ReadableLibraryDep, SessionDep, WritableLibraryDep
+from altero.api.deps import (
+    AccessDep,
+    ReadableLibraryDep,
+    SessionDep,
+    WritableLibraryDep,
+    lock_writable,
+)
 from altero.api.jsonbody import read_json
 from altero.api.jsonresponse import JSONResponse
 from altero.api.responses import finish_write, library_headers, not_modified
@@ -61,14 +67,14 @@ async def get_setting(
 @router.post("/users/{user_id}/settings")
 @router.post("/groups/{group_id}/settings")
 async def replace_settings(
-    request: Request, session: SessionDep, library: WritableLibraryDep, access: AccessDep
+    request: Request, session: SessionDep, library: WritableLibraryDep
 ) -> Response:
     """Store a batch of settings, given as an object keyed by name."""
     payload = await read_json(request)
     if not isinstance(payload, dict):
         raise InvalidInputError("Uploaded data must be a JSON object")
 
-    library = await writes.lock_library(session, library)
+    library, access = await lock_writable(request, session, library)
     expected = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
     writes.check_library_version(library, expected, required=False)
 
@@ -117,12 +123,12 @@ async def _refuse_admin_only(
 @router.put("/users/{user_id}/settings/{name}")
 @router.put("/groups/{group_id}/settings/{name}")
 async def replace_setting(
-    name: str, request: Request, session: SessionDep, library: WritableLibraryDep, access: AccessDep
+    name: str, request: Request, session: SessionDep, library: WritableLibraryDep
 ) -> Response:
     """Store one setting."""
     payload: Any = await read_json(request)
 
-    library = await writes.lock_library(session, library)
+    library, access = await lock_writable(request, session, library)
     await _refuse_admin_only(session, library, access, [name])
     header_version = writes.parse_version_header(request.headers.get("If-Unmodified-Since-Version"))
     if isinstance(payload, dict):

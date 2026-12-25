@@ -25,6 +25,7 @@ from altero.api.deps import (
     ReadableLibraryDep,
     SessionDep,
     WritableLibraryDep,
+    lock_writable,
     query_params,
 )
 from altero.api.jsonbody import read_json
@@ -538,7 +539,6 @@ async def create_items(
     request: Request,
     session: SessionDep,
     library: WritableLibraryDep,
-    access: AccessDep,
     base_url: BaseUrlDep,
     api_key: ApiKeyDep,
 ) -> Response:
@@ -562,7 +562,11 @@ async def create_items(
     unversioned = request.headers.get("If-Unmodified-Since-Version") is None
 
     async def save(
-        session: AsyncSession, library: Library, payload: dict[str, Any], version: int
+        session: AsyncSession,
+        library: Library,
+        access: auth.Access,
+        payload: dict[str, Any],
+        version: int,
     ) -> dict[str, Any] | None:
         item = await item_writes.save_item(
             session,
@@ -599,11 +603,10 @@ async def replace_item(
     request: Request,
     session: SessionDep,
     library: WritableLibraryDep,
-    access: AccessDep,
     api_key: ApiKeyDep,
 ) -> Response:
     """Replace an item outright. Properties left out are cleared."""
-    return await _write_single(item_key, request, session, library, api_key, access, replace=True)
+    return await _write_single(item_key, request, session, library, api_key, replace=True)
 
 
 @router.patch("/users/{user_id}/items/{item_key}")
@@ -613,11 +616,10 @@ async def update_item(
     request: Request,
     session: SessionDep,
     library: WritableLibraryDep,
-    access: AccessDep,
     api_key: ApiKeyDep,
 ) -> Response:
     """Update an item in place. Properties left out are untouched."""
-    return await _write_single(item_key, request, session, library, api_key, access, replace=False)
+    return await _write_single(item_key, request, session, library, api_key, replace=False)
 
 
 def _restates_dates(request: Request) -> bool:
@@ -638,7 +640,6 @@ async def _write_single(
     session: AsyncSession,
     library: Library,
     api_key: auth.Credential | None,
-    access: auth.Access,
     *,
     replace: bool,
 ) -> Response:
@@ -655,7 +656,7 @@ async def _write_single(
     payload = writes.with_stated_version(writes.editable(payload), header_version)
     writes.check_stated_key(payload, item_key, "item")
 
-    library = await writes.lock_library(session, library)
+    library, access = await lock_writable(request, session, library)
     await writes.check_missing_object(
         session,
         library,

@@ -17,12 +17,12 @@ from starlette.responses import FileResponse, PlainTextResponse, Response
 from altero.api.bodylimit import UPLOAD_OVERHEAD
 from altero.api.deps import (
     AccessDep,
-    ApiKeyDep,
     BaseUrlDep,
     FileReadableLibraryDep,
     FileWritableLibraryDep,
     SessionDep,
     UploadLimitDep,
+    lock_and_authenticate,
     refuse_key_in_url,
 )
 from altero.api.fileserving import attachment_response
@@ -60,7 +60,6 @@ async def upload_file(
     session: SessionDep,
     library: FileWritableLibraryDep,
     access: AccessDep,
-    api_key: ApiKeyDep,
     base_url: BaseUrlDep,
     limit: UploadLimitDep,
 ) -> Response:
@@ -80,12 +79,9 @@ async def upload_file(
         # nothing it concludes can be undone in between.
         upload = await storage.get_upload(session, upload_key)
         await storage.confirm_upload(upload, item, _storage_root(request))
-        # Nothing read so far is believed under the lock: the session would
-        # hand back the item as it was, with the digest a competing
-        # registration may since have moved on from.
-        session.expunge_all()
-
-        library = await writes.lock_library(session, library)
+        # Nothing read so far is believed under the lock: the item may since
+        # have been given another digest by a competing registration.
+        library, access, _ = await _lock_file_writable(request, session, library)
         # Asked again under the lock: a registration that finished meanwhile
         # consumed the token, and a retry of it is told so.
         upload = await storage.get_upload(session, upload_key, fresh=True)
@@ -101,7 +97,7 @@ async def upload_file(
         await session.commit()
         return Response(status_code=204, headers=library_headers(version))
 
-    library = await writes.lock_library(session, library)
+    library, access, credential = await _lock_file_writable(request, session, library)
     item = await _attachment(session, library, item_key, access)
 
     if refused := _unmet_precondition(request, item):
@@ -119,7 +115,7 @@ async def upload_file(
         base_url,
         as_form=form.get("params") == "1",
         permit=access,
-        credential=api_key,
+        credential=credential,
     )
 
     if "exists" in result:
@@ -151,6 +147,16 @@ def _unmet_precondition(request: Request, item: Item) -> Response | None:
         headers = library_headers(item.version) if storage.current_md5(item) else {}
         return PlainTextResponse(error.message, status_code=412, headers=headers)
     return None
+
+
+async def _lock_file_writable(
+    request: Request, session: AsyncSession, library: Library
+) -> tuple[Library, auth.Access, auth.Credential | None]:
+    """Lock the library, and ask again whether files may be put in it."""
+    library, credential = await lock_and_authenticate(request, session, library)
+    access = await auth.get_access(session, library, credential)
+    await auth.require_file_write(session, library, credential, access)
+    return library, access, credential
 
 
 async def _attachment(

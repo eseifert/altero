@@ -17,7 +17,7 @@ from starlette.requests import Request
 
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
 from altero.models import Library, LibraryType
-from altero.services import auth, keyusage
+from altero.services import auth, keyusage, writes
 
 #: Header carrying the API key, as documented for the v3 API.
 API_KEY_HEADER = "Zotero-API-Key"
@@ -228,6 +228,38 @@ async def get_writable_library(
 
 
 WritableLibraryDep = Annotated[Library, Depends(get_writable_library)]
+
+
+async def lock_and_authenticate(
+    request: Request, session: AsyncSession, library: Library
+) -> tuple[Library, auth.Credential | None]:
+    """Lock the library, and look again at who is asking.
+
+    For a route that has waited for its body. How long that takes is the
+    sender's choice, so the credential may have been revoked meanwhile, its
+    account suspended, or its owner removed from the group. What was found
+    before the body is forgotten first: the session would return it unchanged.
+    The answer under the lock is the one that counts, because whoever changes
+    a membership takes the same lock.
+    """
+    session.expunge_all()
+    library = await writes.lock_library(session, library)
+    return library, await auth.authenticate(session, get_credential(request))
+
+
+async def lock_writable(
+    request: Request, session: AsyncSession, library: Library
+) -> tuple[Library, auth.Access]:
+    """Lock the library for a write whose body has arrived, if it is still allowed.
+
+    Raises:
+        ForbiddenError: The request may not write to the library any more.
+    """
+    library, credential = await lock_and_authenticate(request, session, library)
+    access = await auth.get_access(session, library, credential)
+    if not access.write:
+        raise ForbiddenError("Forbidden")
+    return library, access
 
 
 async def get_file_writable_library(

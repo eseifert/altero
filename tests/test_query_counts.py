@@ -341,10 +341,11 @@ class TestAuthentication:
         assert len(reading_users) == 1, "\n\n".join(statements)
         assert not [s for s in statements if "api_key_group_access" in s]
 
-    async def test_an_upload_to_a_group_resolves_access_once(
+    async def test_an_upload_to_a_group_resolves_access_twice(
         self, app: FastAPI, client: httpx2.AsyncClient, session: AsyncSession
     ) -> None:
-        """The upload dependency reuses the access the request already has."""
+        """Before the form is read and again under the lock, and no more than that:
+        the upload dependency reuses the access the request already has."""
         from tests.factories import make_group
 
         await make_user(session, user_id=1)
@@ -363,7 +364,7 @@ class TestAuthentication:
         assert response.status_code == 200, response.text
         overrides = [s for s in statements if "FROM api_key_group_access" in s]
         policies = [s for s in statements if "FROM groups" in s]
-        assert (len(overrides), len(policies)) == (1, 2), "\n\n".join(statements)
+        assert (len(overrides), len(policies)) == (2, 4), "\n\n".join(statements)
 
 
 class TestDeleting:
