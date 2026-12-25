@@ -20,9 +20,14 @@
   border-radius: var(--md-sys-shape-corner-large, 1rem);
   background: var(--md-sys-color-surface-container-high);
   color: var(--md-sys-color-on-surface);
+  /* Reaching the end of a long dialog does not scroll the page behind it. */
+  overscroll-behavior: contain;
 }
 
+/* A box that could scroll and never does, so a finger on it moves nothing. */
 .dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
   background: rgb(0 0 0 / 45%);
 }
 
