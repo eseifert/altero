@@ -1583,7 +1583,7 @@ function sortLabel(column: { field: string; label: string }): string {
     :class="{ 'library--detail': showDetail }"
     :style="{ '--sidebar-width': `${sidebarWidth}px`, '--detail-width': `${detailWidth}px` }"
   >
-    <aside class="library__sidebar">
+    <aside class="library__sidebar" data-drag-scroll>
       <!--
         Personal and group libraries share one level. "My Library" is the
         personal one, whatever the account is called: the row is the library,
@@ -2477,11 +2477,15 @@ function sortLabel(column: { field: string; label: string }): string {
   --splitter-offset: 50%;
 }
 
-/* Stacked, so there is no vertical divide left to move. */
-@media (max-width: 60rem) {
-  .library__grip {
-    display: none;
-  }
+/* Both side panes stay on screen while the list scrolls past them, and scroll
+   on their own when they are taller than the window. */
+.library__sidebar,
+.library__detail {
+  position: sticky;
+  top: calc(var(--shell-bar) + var(--md-spacing-4));
+  max-height: calc(100vh - var(--shell-bar) - 2 * var(--md-spacing-4));
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .library__sidebar {
@@ -2489,8 +2493,9 @@ function sortLabel(column: { field: string; label: string }): string {
   flex-direction: column;
   min-width: 0;
   gap: var(--md-spacing-4);
-  position: sticky;
-  top: var(--md-spacing-4);
+  /* Room for the outline of a focused row, which the scrolling would clip. */
+  margin: -3px;
+  padding: 3px;
 }
 
 .library__libraries,
@@ -3119,10 +3124,6 @@ function sortLabel(column: { field: string; label: string }): string {
 }
 
 .library__detail {
-  position: sticky;
-  top: var(--md-spacing-4);
-  max-height: calc(100vh - 8rem);
-  overflow-y: auto;
   animation: detail-arrive var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
 }
 
@@ -3141,9 +3142,15 @@ function sortLabel(column: { field: string; label: string }): string {
     grid-template-columns: 1fr;
   }
 
+  /* Stacked, so the page scrolls them and no vertical divide is left to move. */
   .library__sidebar,
   .library__detail {
     position: static;
+    max-height: none;
+  }
+
+  .library__grip {
+    display: none;
   }
 
   .library__row {

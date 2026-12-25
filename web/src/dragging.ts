@@ -146,7 +146,7 @@ export function useCarry<T>(): Carry<T> {
     const block = (blocked: Event) => blocked.preventDefault()
 
     /*
-     * Scroll the window when the carry nears its edge.
+     * Scroll the pane or the window when the carry nears its edge.
      *
      * Without this a tree taller than the window can only be dropped into as
      * far as it is visible, which on a phone is about four rows.
@@ -155,7 +155,12 @@ export function useCarry<T>(): Carry<T> {
       const { y } = position.value
       const above = y < EDGE
       const below = y > window.innerHeight - EDGE
-      if (active && (above || below)) window.scrollBy(0, above ? -SPEED : SPEED)
+      if (active && (above || below)) {
+        // A pane with a scrollbar of its own, such as the tree, moves itself.
+        const pane = document.elementFromPoint?.(position.value.x, y)?.closest('[data-drag-scroll]')
+        const scroller = pane && pane.scrollHeight > pane.clientHeight ? pane : window
+        scroller.scrollBy(0, above ? -SPEED : SPEED)
+      }
       scrolling = requestAnimationFrame(nudge)
     }
 

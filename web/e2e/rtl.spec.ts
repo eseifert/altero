@@ -20,7 +20,9 @@ for (const [direction, locale] of [['ltr', 'en-US'], ['rtl', 'ar-EG']] as const)
           return box.x + box.width / 2
         }
         const initial = await center()
-        const sidebar = (await page.locator('.library__sidebar').boundingBox())!
+        // What is in the pane: the pane itself is wider by the room its
+        // rows need for a focus outline.
+        const sidebar = (await page.locator('.library__libraries').boundingBox())!
         const detail = (await page.locator('.library__detail').boundingBox())!
         const list = (await page.locator('.library__list').boundingBox())!
         const expected = pane === 'sidebar'
