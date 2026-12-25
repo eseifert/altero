@@ -1265,3 +1265,56 @@ describe('an answer that comes after the reader has moved on', () => {
     expect(store.collectionKey).toBeNull()
   })
 })
+
+/* The next account signs in on the same page, with the same store. */
+describe('signing out while an answer is on its way', () => {
+  function hold(held: RegExp) {
+    const usual = requestMock.getMockImplementation()!
+    const answer = { release: (_: unknown) => {}, refuse: (_: unknown) => {} }
+    requestMock.mockImplementation((path: string, ...rest: unknown[]) =>
+      held.test(path)
+        ? new Promise((resolve, reject) => Object.assign(answer, { release: resolve, refuse: reject }))
+        : usual(path, ...rest),
+    )
+    return answer
+  }
+
+  it('shows none of the rows it brings', async () => {
+    const store = useLibraryStore()
+    await store.loadLibraries()
+    const answer = hold(/\/items\?/)
+    const reading = store.setSearch('whales')
+
+    store.reset()
+    answer.release({ total: 1, items: [item('SECRET12', 'Private')] })
+    await reading
+
+    expect(store.items).toEqual([])
+    expect(store.total).toBe(0)
+    expect(store.loading).toBe(false)
+  })
+
+  it('opens none of the libraries it names', async () => {
+    const store = useLibraryStore()
+    const answer = hold(/\/web\/libraries$/)
+    const loading = store.loadLibraries()
+
+    store.reset()
+    answer.release(LIBRARIES)
+    await loading
+
+    expect(store.libraries).toEqual([])
+    expect(store.libraryId).toBeNull()
+  })
+
+  it('does not report to the next account that this one is signed out', async () => {
+    const store = useLibraryStore()
+    const answer = hold(/\/web\/libraries$/)
+    const loading = store.loadLibraries()
+
+    store.reset()
+    answer.refuse(new ApiError('Not signed in', 401))
+
+    await expect(loading).resolves.toBeUndefined()
+  })
+})

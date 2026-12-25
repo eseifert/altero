@@ -328,6 +328,8 @@ export const useLibraryStore = defineStore('library', () => {
   const loading = ref(false)
   const failure = ref<string | null>(null)
 
+  /** How often an account has signed out, by which an answer knows its own. */
+  let signOuts = 0
   let itemsRequest: AbortController | null = null
   /** The highest library version anything this page holds was read at. */
   const knownVersion = ref(0)
@@ -480,15 +482,23 @@ export const useLibraryStore = defineStore('library', () => {
   }
 
   async function loadLibraries(): Promise<void> {
-    await refreshLibraries()
-    if (libraries.value.length > 0 && libraryId.value === null) {
-      await openLibrary(libraries.value[0].id)
+    const asked = signOuts
+    try {
+      await refreshLibraries()
+      if (asked === signOuts && libraries.value.length > 0 && libraryId.value === null) {
+        await openLibrary(libraries.value[0].id)
+      }
+    } catch (thrown) {
+      // Refused because its account has signed out, which is no news to anybody.
+      if (asked === signOuts) throw thrown
     }
   }
 
   /** Read counts and permissions without navigating to the first library. */
   async function refreshLibraries(): Promise<void> {
-    libraries.value = await request<LibrarySummary[]>('/web/libraries')
+    const asked = signOuts
+    const answer = await request<LibrarySummary[]>('/web/libraries')
+    if (asked === signOuts) libraries.value = answer
   }
 
   /** Switch libraries, discarding everything that described the previous one. */
@@ -1551,6 +1561,10 @@ export const useLibraryStore = defineStore('library', () => {
   }
 
   function reset(): void {
+    // What is still on its way was asked for by the account that has gone.
+    signOuts += 1
+    itemsRequest?.abort()
+    childrenRequest?.abort()
     unfollow()
     knownVersion.value = 0
     libraries.value = []
