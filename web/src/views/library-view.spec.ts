@@ -1026,7 +1026,7 @@ describe('making and removing collections', () => {
 
     await askToDelete(wrapper, 'Whales')
 
-    expect(wrapper.get('.collections__confirm').text()).toContain('Whales')
+    expect(wrapper.get('.confirm').text()).toContain('Whales')
     expect(writes()).toEqual([])
   })
 
@@ -1037,7 +1037,7 @@ describe('making and removing collections', () => {
     await askToDelete(wrapper, 'Whales')
 
     expect(wrapper.find('dialog').exists()).toBe(false)
-    expect(wrapper.get('.collections__confirm').text()).toContain('stay in the library')
+    expect(wrapper.get('.confirm').text()).toContain('stay in the library')
   })
 
   it('removes it once that is confirmed', async () => {
@@ -1045,7 +1045,7 @@ describe('making and removing collections', () => {
     const wrapper = await open()
     await askToDelete(wrapper, 'Whales')
 
-    await wrapper.findAll('.collections__confirm button')[1].trigger('click')
+    await wrapper.findAll('.confirm button')[1].trigger('click')
     await settle(wrapper)
 
     expect(writes()).toEqual([
@@ -1058,11 +1058,11 @@ describe('making and removing collections', () => {
     const wrapper = await open()
     await askToDelete(wrapper, 'Whales')
 
-    await wrapper.findAll('.collections__confirm button')[0].trigger('click')
+    await wrapper.findAll('.confirm button')[0].trigger('click')
     await settle(wrapper)
 
     expect(writes()).toEqual([])
-    expect(wrapper.find('.collections__confirm').exists()).toBe(false)
+    expect(wrapper.find('.confirm').exists()).toBe(false)
   })
 
   it('reports a refusal in the dialog, which stays open with the name in it', async () => {
@@ -1689,7 +1689,7 @@ describe('filing, trashing and copying items', () => {
     await row(wrapper, 'Thrown away').trigger('keydown', { key: 'Delete' })
     await wrapper.vm.$nextTick()
 
-    expect(wrapper.get('.collections__confirm').text()).toContain('cannot be undone')
+    expect(wrapper.get('.confirm').text()).toContain('cannot be undone')
     expect(writes()).toEqual([])
   })
 
@@ -1703,7 +1703,7 @@ describe('filing, trashing and copying items', () => {
     await row(wrapper, 'Thrown away').trigger('keydown', { key: 'Delete' })
     await wrapper.vm.$nextTick()
 
-    await wrapper.findAll('.collections__confirm button')[1].trigger('click')
+    await wrapper.findAll('.confirm button')[1].trigger('click')
     await settle(wrapper)
 
     expect(writes()).toEqual([
@@ -1760,7 +1760,7 @@ describe('filing, trashing and copying items', () => {
     requestMock.mockClear()
 
     await tool(wrapper, 'Empty the trash')
-    await wrapper.findAll('.collections__confirm button')[1].trigger('click')
+    await wrapper.findAll('.confirm button')[1].trigger('click')
     await settle(wrapper)
 
     expect(writes()).toEqual([['/web/libraries/1/trash', { method: 'DELETE' }]])
@@ -2189,9 +2189,9 @@ describe('picking out several items', () => {
 
     await rows(wrapper)[0].trigger('keydown', { key: 'Delete' })
     await wrapper.vm.$nextTick()
-    expect(wrapper.get('.collections__confirm').text()).toContain('Delete 2 items for good?')
+    expect(wrapper.get('.confirm').text()).toContain('Delete 2 items for good?')
 
-    await wrapper.findAll('.collections__confirm button')[1].trigger('click')
+    await wrapper.findAll('.confirm button')[1].trigger('click')
     await settle(wrapper)
 
     expect(writes()).toEqual([
@@ -2448,7 +2448,7 @@ describe('carrying a collection', () => {
 
     await carry(wrapper, name(wrapper, 'Whales'), trashRow(wrapper))
 
-    expect(wrapper.get('.collections__confirm').text()).toContain('Whales')
+    expect(wrapper.get('.confirm').text()).toContain('Whales')
     expect(writes()).toEqual([])
   })
 
@@ -3009,10 +3009,10 @@ describe('publishing an item', () => {
     await row(wrapper, 'Already out there').trigger('keydown', { key: 'Delete' })
     await settle(wrapper)
 
-    expect(wrapper.get('.collections__confirm').text()).toContain(
+    expect(wrapper.get('.confirm').text()).toContain(
       'Remove “Already out there” from My Publications?',
     )
-    expect(wrapper.get('.collections__confirm').text()).toContain('stays in your library')
+    expect(wrapper.get('.confirm').text()).toContain('stays in your library')
     expect(writes()).toEqual([])
 
     await press(wrapper, 'Remove')

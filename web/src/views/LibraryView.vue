@@ -9,6 +9,7 @@ import CollectionDialog from '@/components/CollectionDialog.vue'
 import CollectionSettingsDialog from '@/components/CollectionSettingsDialog.vue'
 import ShareDialog from '@/components/ShareDialog.vue'
 import CollectionTree from '@/components/CollectionTree.vue'
+import ConfirmBox from '@/components/ConfirmBox.vue'
 import ExportDialog from '@/components/ExportDialog.vue'
 import ItemDestinationDialog from '@/components/ItemDestinationDialog.vue'
 import ItemDetail from '@/components/ItemDetail.vue'
@@ -1764,20 +1765,20 @@ function sortLabel(column: { field: string; label: string }): string {
           <template v-if="entry.id === library.libraryId">
             <!-- Below the list rather than over it, so the tree does not move
                  down while the question is being read. -->
-            <p v-if="pending?.kind === 'delete'" class="block collections__confirm" role="alert">
-              <span>
-                {{ t('Delete “{name}”?', { name: pending.target.data.name }) }}
-                {{ t('The items in it stay in the library.') }}
-              </span>
-              <span v-if="collectionError" class="collections__error">{{ collectionError }}</span>
-              <span class="collections__actions">
-                <AppButton variant="text" :disabled="busy" @click="cancel">
-                  {{ t('Cancel') }}
-                </AppButton>
-                <AppButton :loading="busy" @click="confirmDelete">{{ t('Delete') }}</AppButton>
-              </span>
-            </p>
-
+            <ConfirmBox
+              v-if="pending?.kind === 'delete'"
+              class="library__confirm"
+              role="alert"
+              danger
+              :action="t('Delete')"
+              :busy="busy"
+              :error="collectionError"
+              @confirm="confirmDelete"
+              @cancel="cancel"
+            >
+              {{ t('Delete “{name}”?', { name: pending.target.data.name }) }}
+              {{ t('The items in it stay in the library.') }}
+            </ConfirmBox>
           </template>
         </template>
       </nav>
@@ -2002,51 +2003,39 @@ function sortLabel(column: { field: string; label: string }): string {
         trash is the only thing in this interface that cannot be undone, so it
         is the only one that asks.
       -->
-      <p
+      <ConfirmBox
         v-if="removing.length || emptying || unpublishing"
-        class="block collections__confirm"
+        class="library__confirm"
         role="alert"
+        :danger="!unpublishing"
+        :action="unpublishing ? t('Remove') : t('Delete')"
+        :busy="itemBusy"
+        @confirm="
+          unpublishing ? unpublishItem(unpublishing) : emptying ? emptyTrash() : deleteItems(removing)
+        "
+        @cancel="cancelRemoval"
       >
-        <span v-if="emptying">
+        <template v-if="emptying">
           {{ t('Delete everything in the trash?') }} {{ t('This cannot be undone.') }}
-        </span>
+        </template>
         <!-- Named while there is one, counted once there are several: five
              titles in a sentence is not a sentence anybody reads. -->
-        <span v-else-if="removing.length === 1">
+        <template v-else-if="removing.length === 1">
           {{ t('Delete “{name}” for good?', { name: titleOf(removing[0]) }) }}
           {{ t('This cannot be undone.') }}
-        </span>
-        <span v-else-if="removing.length">
+        </template>
+        <template v-else-if="removing.length">
           {{ t('Delete {count} items for good?', { count: removing.length }) }}
           {{ t('This cannot be undone.') }}
-        </span>
+        </template>
         <!-- Nothing is deleted here, and the sentence says so: the work stays
              in the library, and what goes is its place in the published list
              and that of the notes and files published with it. -->
-        <span v-else-if="unpublishing">
+        <template v-else-if="unpublishing">
           {{ t('Remove “{name}” from My Publications?', { name: titleOf(unpublishing) }) }}
           {{ t('It stays in your library, with its notes and files.') }}
-        </span>
-        <span class="collections__actions">
-          <AppButton variant="text" :disabled="itemBusy" @click="cancelRemoval">
-            {{ t('Cancel') }}
-          </AppButton>
-          <AppButton
-            v-if="unpublishing"
-            :loading="itemBusy"
-            @click="unpublishing && unpublishItem(unpublishing)"
-          >
-            {{ t('Remove') }}
-          </AppButton>
-          <AppButton
-            v-else
-            :loading="itemBusy"
-            @click="emptying ? emptyTrash() : deleteItems(removing)"
-          >
-            {{ t('Delete') }}
-          </AppButton>
-        </span>
-      </p>
+        </template>
+      </ConfirmBox>
 
       <!--
         A list of buttons rather than a table of rows. The columns are how the
@@ -2809,34 +2798,6 @@ function sortLabel(column: { field: string; label: string }): string {
 .library__row {
   user-select: none;
   -webkit-touch-callout: none;
-}
-
-.collections__confirm {
-  display: flex;
-  flex-direction: column;
-  gap: var(--md-spacing-2);
-  margin: 0;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-body-medium-size);
-}
-
-.collections__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--md-spacing-2);
-}
-
-.collections__error {
-  margin: 0;
-  color: var(--md-sys-color-error);
-  font-size: var(--md-sys-typescale-body-medium-size);
-}
-
-.collections__empty {
-  margin: 0;
-  color: var(--md-sys-color-on-surface-variant);
-  font-size: var(--md-sys-typescale-body-medium-size);
 }
 
 .library__tags {

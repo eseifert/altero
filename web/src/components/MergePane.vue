@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 
 import { ApiError } from '@/api/client'
 import AppButton from '@/components/AppButton.vue'
+import ConfirmBox from '@/components/ConfirmBox.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import SidebarIcon from '@/components/SidebarIcon.vue'
 import { formatDateTime } from '@/formats'
@@ -115,7 +116,7 @@ function describe(value: MergeValue | undefined): string {
 async function confirmation(value: boolean) {
   confirming.value = value
   await nextTick()
-  actions.value?.querySelector<HTMLButtonElement>(value ? '[data-merge-confirm]' : '[data-merge-review]')?.focus()
+  actions.value?.querySelector<HTMLButtonElement>(value ? '[data-confirm]' : '[data-merge-review]')?.focus()
 }
 
 async function submit() {
@@ -210,11 +211,17 @@ async function submit() {
           </details>
         </div>
         <div v-if="!stale" ref="actions" class="merge-pane__actions">
-          <template v-if="confirming">
-            <p class="card__warning">{{ t('Other versions will be moved to the trash.') }}</p>
-            <AppButton data-merge-confirm :loading="busy" @click="submit">{{ t('Merge Items') }}</AppButton>
-            <AppButton data-merge-cancel variant="text" :disabled="busy" @click="confirmation(false)">{{ t('Cancel') }}</AppButton>
-          </template>
+          <ConfirmBox
+            v-if="confirming"
+            class="merge-pane__confirm"
+            danger
+            :action="t('Merge Items')"
+            :busy="busy"
+            @confirm="submit"
+            @cancel="confirmation(false)"
+          >
+            {{ t('Other versions will be moved to the trash.') }}
+          </ConfirmBox>
           <AppButton v-else data-merge-review :disabled="!canMerge" @click="confirmation(true)">{{ t('Merge Items') }}</AppButton>
         </div>
       </template>
@@ -325,8 +332,8 @@ async function submit() {
   margin-block-start: var(--md-spacing-2);
 }
 
-.merge-pane__actions p {
-  flex-basis: 100%;
+.merge-pane__confirm {
+  flex: 1 1 100%;
 }
 
 

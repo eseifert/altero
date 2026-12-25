@@ -4,7 +4,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { I18nT, useI18n } from 'vue-i18n'
 
 import { ApiError } from '@/api/client'
-import AppButton from '@/components/AppButton.vue'
+import ConfirmBox from '@/components/ConfirmBox.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import ConflictNotice from '@/components/ConflictNotice.vue'
 import CreatorEditor from '@/components/CreatorEditor.vue'
@@ -398,22 +398,21 @@ watch(
 
     <!-- Zotero's own words, from its item pane: the fields are named before
          anything is lost, and nothing is until the reader says so. -->
-    <div
+    <ConfirmBox
       v-if="pendingType"
-      class="card__inset info__confirm"
       role="alertdialog"
+      danger
       :aria-label="t('Change Item Type')"
+      :action="t('Change')"
+      @confirm="changeType(pendingType.itemType, pendingType.lost)"
+      @cancel="revertType"
     >
       <p>{{ t('Are you sure you want to change the item type?') }}</p>
       <p>{{ t('The following fields will be lost:') }}</p>
       <ul>
         <li v-for="name in pendingType.lost" :key="name">{{ fieldLabel(name) }}</li>
       </ul>
-      <div class="info__buttons">
-        <AppButton variant="text" @click="revertType">{{ t('Cancel') }}</AppButton>
-        <AppButton @click="changeType(pendingType.itemType, pendingType.lost)">{{ t('Change') }}</AppButton>
-      </div>
-    </div>
+    </ConfirmBox>
 
     <dl class="info">
       <CreatorEditor
@@ -501,11 +500,13 @@ watch(
             {{ dateOrder(value(name), locale.formatting) }}
           </span>
           <span v-if="saved === name" class="info__saved" role="status">{{ t('Saved.') }}</span>
-          <div
+          <ConfirmBox
             v-if="name === 'filename' && pendingName"
-            class="card__inset info__confirm"
+            class="info__confirm"
             role="alertdialog"
             :aria-label="labelOf('filename')"
+            @confirm="settleName(false)"
+            @cancel="settleName(true)"
           >
             <I18nT
               tag="p"
@@ -516,19 +517,17 @@ watch(
               <template #to><bdi dir="ltr">{{ pendingName.to }}</bdi></template>
             </I18nT>
             <p>{{ t('If you change the extension, the file may open in a different application.') }}</p>
-            <div class="info__buttons">
-              <AppButton variant="text" @click="settleName(true)">
-                <I18nT keypath="Keep {extension}" scope="global">
-                  <template #extension><bdi dir="ltr">{{ pendingName.from }}</bdi></template>
-                </I18nT>
-              </AppButton>
-              <AppButton @click="settleName(false)">
-                <I18nT keypath="Use {extension}" scope="global">
-                  <template #extension><bdi dir="ltr">{{ pendingName.to }}</bdi></template>
-                </I18nT>
-              </AppButton>
-            </div>
-          </div>
+            <template #cancel>
+              <I18nT keypath="Keep {extension}" scope="global">
+                <template #extension><bdi dir="ltr">{{ pendingName.from }}</bdi></template>
+              </I18nT>
+            </template>
+            <template #action>
+              <I18nT keypath="Use {extension}" scope="global">
+                <template #extension><bdi dir="ltr">{{ pendingName.to }}</bdi></template>
+              </I18nT>
+            </template>
+          </ConfirmBox>
           <p v-if="failure?.name === name" class="info__error" role="alert">{{ failure.message }}</p>
           <ConflictNotice
             v-if="conflict?.name === name"
@@ -616,26 +615,6 @@ watch(
   gap: 0.35rem;
 }
 
-/* Between the type and the fields: it is about the whole item. The inset
-   comes from `surfaces.css`, like the note and the citation beside it. */
-
-.info__confirm p,
-.info__confirm ul {
-  margin-block: 0 var(--md-spacing-2);
-}
-
-.info__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--md-spacing-2);
-}
-
-/*
- * A value that can be edited is drawn as the text it is, and says it can be
- * pressed only by the hover a pointer gives it and the outline a keyboard
- * does. An empty one keeps its height so there is somewhere to press.
- */
 /*
  * A value that can be edited is drawn as the text it is, and says it can be
  * pressed by the frame a pointer brings up over it and the outline a keyboard
