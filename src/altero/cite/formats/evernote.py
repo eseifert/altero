@@ -20,11 +20,11 @@ they write something that is not what it says it is.
 """
 
 from collections.abc import Sequence
-from xml.sax.saxutils import escape
 
 from altero import __version__
 from altero.cite.exportitem import ExportItem
 from altero.cite.formats import TextWriter
+from altero.xmltext import escape
 
 #: Evernote's own limits, which the translator cuts values to rather than
 #: letting the import fail on them.

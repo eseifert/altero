@@ -15,7 +15,8 @@ parser can tell the difference. Everything a parser can see is reproduced.
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
-from xml.sax.saxutils import escape, quoteattr
+
+from altero.xmltext import escape, quoteattr
 
 INDENT = "    "
 

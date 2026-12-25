@@ -475,3 +475,20 @@ def test_a_long_run_of_spaces_in_accept_is_read_once() -> None:
 
     assert params == [("format", "atom")]
     assert time.process_time() - started < 1
+
+
+@pytest.mark.parametrize("content", ["json", "html", "bib,citation"])
+async def test_a_character_xml_cannot_hold_does_not_spoil_the_feed(
+    session: AsyncSession, client: httpx2.AsyncClient, furnished: Library, content: str
+) -> None:
+    """One such title made the whole library's feed unreadable for everybody."""
+    await factories.make_item(
+        session,
+        furnished,
+        fields={"title": "Mo\uffffby\x01", "url": "https://example.org/\ufffe", "place": "\uffff"},
+    )
+
+    response = await client.get(f"/users/1/items?format=atom&content={content}", headers=HEADERS)
+
+    assert response.status_code == 200, response.text
+    assert "Moby" in [text(title) for title in parse(response).iterfind(".//atom:title", NS)]

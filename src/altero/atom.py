@@ -23,7 +23,6 @@ from dataclasses import dataclass
 from typing import Any
 from urllib.parse import urlencode
 from xml.etree import ElementTree
-from xml.sax.saxutils import escape, quoteattr
 
 import esjson as json
 
@@ -33,6 +32,7 @@ from altero.itemschema.registry import DEFAULT_LOCALE
 from altero.markup import strip_tags
 from altero.models import Library, LibraryType
 from altero.pagination import without_key
+from altero.xmltext import escape, quoteattr, writable
 
 #: Namespaces an Atom document from this API uses.
 ATOM_NAMESPACE = "http://www.w3.org/2005/Atom"
@@ -213,7 +213,7 @@ def _render(element: Element, depth: int = 0) -> str:
     attributes = "".join(f" {name}={quoteattr(value)}" for name, value in element.attributes)
 
     if element.markup is not None:
-        body = "\n".join(f"{pad}  {line}" for line in element.markup.splitlines())
+        body = "\n".join(f"{pad}  {line}" for line in writable(element.markup).splitlines())
         return f"{pad}<{element.name}{attributes}>\n{body}\n{pad}</{element.name}>"
 
     if element.children:

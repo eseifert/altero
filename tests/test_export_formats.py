@@ -9,6 +9,7 @@ says so and says why.
 import csv
 import io
 import re
+from xml.etree import ElementTree
 
 import httpx2
 import pytest
@@ -857,3 +858,22 @@ class TestTheEndpoints:
         response = await client.get("/users/1/items?format=endnote", headers=AUTH)
 
         assert response.status_code == 400
+
+
+@pytest.mark.parametrize(
+    "response_format",
+    ["mods", "tei", "endnote_xml", "evernote", "rdf_zotero", "rdf_dc", "rdf_bibliontology"],
+)
+async def test_a_character_xml_cannot_hold_does_not_spoil_the_file(
+    session: AsyncSession, library: Library, response_format: str
+) -> None:
+    item = await make_item(
+        session,
+        library,
+        fields={"title": "Mo\uffffby\x01", "url": "https://example.org/\ufffe"},
+        creators=[("author", "Her\uffffman", "Melville")],
+    )
+
+    written = render(response_format, item, library, tags=["wha\ufffeles"])
+
+    assert "Moby" in "".join(ElementTree.fromstring(written).itertext())
