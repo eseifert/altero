@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Export a library without holding it in memory: 200 MB of indexed text took 750 MB, and stopped the server for seconds.
 - Answer other requests while items are exported in the browser: long dates in 200 items held them up for 18 seconds.
 - Read a date of nothing but numbers without asking 205 languages about it, which took up to 0.1 s each.
 - Read, rename and link to tags whose names contain `/`, a space or `+`, as zotero.org addresses them.

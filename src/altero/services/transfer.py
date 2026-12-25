@@ -16,12 +16,14 @@ and it cannot leak an API key by being copied around.
 
 import asyncio
 import re
+import time
 import zipfile
 import zlib
 from collections import defaultdict
+from collections.abc import Callable, Sequence
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import IO, Any
 
 import esjson as json
 from sqlalchemy import Integer, Select, String, bindparam, delete, insert, select, update
@@ -59,8 +61,11 @@ FORMAT_VERSION = 1
 MANIFEST = "manifest.json"
 FILE_PREFIX = "files/"
 
-#: How many rows an export reads from the database at once.
+#: How many rows an export reads from the database, and writes, at once.
 READ_BATCH = 200
+
+#: The same for the indexed text of attachments, up to half a megabyte each.
+TEXT_BATCH = 10
 
 #: The JSON documents an archive holds, besides its manifest.
 DOCUMENTS = (
@@ -179,21 +184,18 @@ async def _export_snapshot(
     await _begin_snapshot(session)
     library = await _resolve(session, library_type, owner_id)
 
-    items = await _rows(
-        session, select(Item).where(Item.library_id == library.id).order_by(Item.id)
-    )
-    keys_by_id = {item.id: item.key for item in items}
-
-    collections = await _rows(
-        session,
-        select(Collection).where(Collection.library_id == library.id).order_by(Collection.id),
-    )
-
-    searches = await _rows(
-        session,
-        select(SavedSearch).where(SavedSearch.library_id == library.id).order_by(SavedSearch.id),
-    )
-    tags = await _rows(session, select(Tag).where(Tag.library_id == library.id).order_by(Tag.id))
+    item_keys = {
+        item_id: key
+        for item_id, key in await session.execute(
+            select(Item.id, Item.key).where(Item.library_id == library.id)
+        )
+    }
+    collection_keys = {
+        collection_id: key
+        for collection_id, key in await session.execute(
+            select(Collection.id, Collection.key).where(Collection.library_id == library.id)
+        )
+    }
 
     # Joined rather than named by id: a library can have more collections or
     # tags than one statement can bind. Grouped in one pass, so each collection
@@ -204,87 +206,149 @@ async def _export_snapshot(
         .join(Collection, Collection.id == CollectionItem.collection_id)
         .where(Collection.library_id == library.id)
     ):
-        membership[collection_id].append(keys_by_id[item_id])
+        membership[collection_id].append(item_keys[item_id])
     item_tags: defaultdict[int, list[str]] = defaultdict(list)
     for tag_id, item_id in await session.execute(
         select(ItemTag.tag_id, ItemTag.item_id)
         .join(Tag, Tag.id == ItemTag.tag_id)
         .where(Tag.library_id == library.id)
     ):
-        item_tags[tag_id].append(keys_by_id[item_id])
-
-    settings = await _rows(session, select(Setting).where(Setting.library_id == library.id))
-    fulltext = await _rows(session, select(FullText).where(FullText.library_id == library.id))
-    deletions = await _rows(
-        session, select(DeletedObject).where(DeletedObject.library_id == library.id)
-    )
-
-    # Built in a thread, as they are written: seconds for a large library. The
-    # rows are all loaded, so nothing there asks the session for more.
-    documents = await asyncio.to_thread(
-        _documents,
-        items=items,
-        collections=collections,
-        searches=searches,
-        tags=tags,
-        settings=settings,
-        fulltext=fulltext,
-        deletions=deletions,
-        membership=membership,
-        item_tags=item_tags,
-    )
+        item_tags[tag_id].append(item_keys[item_id])
 
     # Attachments are stored once per digest, so the archive carries them the
     # same way: two items sharing a file do not carry it twice.
     # The bytes registered for each attachment, not the digest it claims: an
     # export would otherwise carry any file a claim could name.
-    digests = sorted({item.registered_md5 for item in items if item.registered_md5})
-    present = await asyncio.to_thread(_present, storage_root, digests)
+    digests = [
+        digest
+        for digest in await session.scalars(
+            select(Item.registered_md5)
+            .where(Item.library_id == library.id, Item.registered_md5.is_not(None))
+            .distinct()
+        )
+        if digest
+    ]
+    present = await asyncio.to_thread(_present, storage_root, sorted(digests))
 
-    manifest = {
-        "format": FORMAT_VERSION,
-        "altero": __version__,
-        "library": {
-            "type": library.type.value,
-            "id": library.owner_id,
-            "version": library.version,
-        },
-        "name": library.name,
-        "counts": {
-            "items": len(items),
-            "collections": len(collections),
-            "searches": len(searches),
-            "tags": len(tags),
-            "settings": len(settings),
-            "fulltext": len(fulltext),
-            "deleted": len(deletions),
-            "files": len(present),
-        },
-    }
+    def mine[Row: (Item, Collection, SavedSearch, Tag, Setting, FullText, DeletedObject)](
+        model: type[Row],
+    ) -> Select[Row]:
+        return select(model).where(model.library_id == library.id)
 
-    # The snapshot is complete, so it is let go before the archive is written:
-    # copying every attached file takes as long as the files are large, and on
-    # SQLite a reader held open keeps the write-ahead log from being folded
-    # back. The files need no snapshot, being stored by their content and
-    # never changed. A commit, though nothing was written: a rollback marks
-    # every row read as stale, half a second on the event loop for 10,000 items.
-    await session.commit()
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as bundle:
+        counts = {
+            "items": await _write_document(
+                session,
+                bundle,
+                "items.json",
+                mine(Item).order_by(Item.id),
+                lambda item: _item_record(item, item_keys),
+            ),
+            "collections": await _write_document(
+                session,
+                bundle,
+                "collections.json",
+                mine(Collection).order_by(Collection.id),
+                lambda collection: _collection_record(
+                    collection, collection_keys, membership.get(collection.id, [])
+                ),
+            ),
+            "searches": await _write_document(
+                session,
+                bundle,
+                "searches.json",
+                mine(SavedSearch).order_by(SavedSearch.id),
+                _search_record,
+            ),
+            "tags": await _write_document(
+                session,
+                bundle,
+                "tags.json",
+                mine(Tag).order_by(Tag.id),
+                lambda tag: _tag_record(tag, item_tags.get(tag.id, [])),
+            ),
+            "settings": await _write_document(
+                session, bundle, "settings.json", mine(Setting), _setting_record
+            ),
+            "fulltext": await _write_document(
+                session,
+                bundle,
+                "fulltext.json",
+                mine(FullText),
+                lambda text: _fulltext_record(text, item_keys),
+                batch=TEXT_BATCH,
+            ),
+            "deleted": await _write_document(
+                session, bundle, "deleted.json", mine(DeletedObject), _deletion_record
+            ),
+        }
 
-    # Written in a thread: an archive is megabytes of JSON and every attached
-    # file, and on the event loop it would stall every other request for as
-    # long as that takes.
-    await asyncio.to_thread(_write_archive, destination, manifest, documents, present)
+        manifest = {
+            "format": FORMAT_VERSION,
+            "altero": __version__,
+            "library": {
+                "type": library.type.value,
+                "id": library.owner_id,
+                "version": library.version,
+            },
+            "name": library.name,
+            "counts": counts | {"files": len(present)},
+        }
+
+        # The snapshot is complete, so it is let go before the files are
+        # copied: that takes as long as they are large, and on SQLite a reader
+        # held open keeps the write-ahead log from being folded back. The files
+        # need no snapshot, being stored by their content and never changed.
+        await session.commit()
+        await asyncio.to_thread(_write_files, bundle, manifest, present)
     return destination
 
 
-async def _rows[Row](session: AsyncSession, statement: Select[Row]) -> list[Row]:
-    """Return every row, read a batch at a time.
+async def _write_document[Row](
+    session: AsyncSession,
+    bundle: zipfile.ZipFile,
+    name: str,
+    statement: Select[Row],
+    record: Callable[[Row], dict[str, Any]],
+    *,
+    batch: int = READ_BATCH,
+) -> int:
+    """Write a record for every row as one JSON document; return how many.
 
-    Making objects of a large library's rows takes seconds on the event loop;
-    between two batches the server answers whoever else is asking.
+    A batch is read, written and let go before the next, so an export takes the
+    memory of a batch rather than of the library. Writing happens in a thread
+    and reading gives way between two batches, so the server answers whoever
+    else is asking.
     """
-    result = await session.stream_scalars(statement.execution_options(yield_per=READ_BATCH))
-    return [row async for row in result]
+    written = 0
+    result = await session.stream_scalars(statement.execution_options(yield_per=batch))
+    entry = zipfile.ZipInfo(name, date_time=time.localtime()[:6])
+    entry.compress_type = zipfile.ZIP_DEFLATED
+    # Its size is not known beforehand, and may pass what a plain entry holds.
+    with bundle.open(entry, "w", force_zip64=True) as document:
+        async for rows in result.partitions():
+            await asyncio.to_thread(_write_records, document, rows, record, written == 0)
+            written += len(rows)
+        document.write(b"\n]" if written else b"[]")
+    return written
+
+
+def _write_records[Row](
+    document: IO[bytes],
+    rows: Sequence[Row],
+    record: Callable[[Row], dict[str, Any]],
+    first: bool,
+) -> None:
+    """Continue a JSON list with a batch of records.
+
+    Every row is loaded with all it holds, so nothing here asks the session,
+    which is another thread's, for more.
+    """
+    # As UTF-8: escaped, a text in Chinese or Greek took twice its size, and a
+    # library's own archive could pass the limit for restoring it.
+    text = json.dumps([record(row) for row in rows], indent=2, ensure_ascii=False)
+    document.write((("[" if first else ",") + text[1:-2]).encode())
 
 
 def _item_record(item: Item, keys: dict[int, str]) -> dict[str, Any]:
@@ -394,35 +458,6 @@ def _deletion_record(record: DeletedObject) -> dict[str, Any]:
     }
 
 
-def _documents(
-    *,
-    items: list[Item],
-    collections: list[Collection],
-    searches: list[SavedSearch],
-    tags: list[Tag],
-    settings: list[Setting],
-    fulltext: list[FullText],
-    deletions: list[DeletedObject],
-    membership: dict[int, list[str]],
-    item_tags: dict[int, list[str]],
-) -> dict[str, Any]:
-    """Return the archive's JSON documents by name, from a library's loaded rows."""
-    keys_by_id = {item.id: item.key for item in items}
-    collection_keys = {collection.id: collection.key for collection in collections}
-    return {
-        "items.json": [_item_record(item, keys_by_id) for item in items],
-        "collections.json": [
-            _collection_record(collection, collection_keys, membership.get(collection.id, []))
-            for collection in collections
-        ],
-        "searches.json": [_search_record(search) for search in searches],
-        "tags.json": [_tag_record(tag, item_tags.get(tag.id, [])) for tag in tags],
-        "settings.json": [_setting_record(setting) for setting in settings],
-        "fulltext.json": [_fulltext_record(text, keys_by_id) for text in fulltext],
-        "deleted.json": [_deletion_record(record) for record in deletions],
-    }
-
-
 async def _begin_snapshot(session: AsyncSession) -> None:
     """Begin a transaction in which every read sees the database as of the first.
 
@@ -450,30 +485,21 @@ def _present(storage_root: Path, digests: list[str]) -> list[tuple[str, Path]]:
     return [(digest, path) for digest, path in found if path.is_file()]
 
 
-def _write_archive(
-    destination: Path,
-    manifest: dict[str, Any],
-    documents: dict[str, Any],
-    present: list[tuple[str, Path]],
+def _write_files(
+    bundle: zipfile.ZipFile, manifest: dict[str, Any], present: list[tuple[str, Path]]
 ) -> None:
-    """Write the archive. The documents are deflated; the files are stored as
-    they are, because a PDF or a snapshot ZIP barely compresses and deflating
-    them was most of an export's time."""
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(destination, "w", zipfile.ZIP_DEFLATED) as bundle:
-        bundle.writestr(MANIFEST, json.dumps(manifest, indent=2))
-        for name, document in documents.items():
-            # As UTF-8: escaped, a text in Chinese or Greek took twice its size,
-            # and a library's own archive could pass the limit for restoring it.
-            bundle.writestr(name, json.dumps(document, indent=2, ensure_ascii=False))
-        for digest, path in present:
-            try:
-                bundle.write(path, f"{FILE_PREFIX}{digest}", compress_type=zipfile.ZIP_STORED)
-            except FileNotFoundError:
-                # Removed with its attachment since the snapshot was taken, now
-                # that the lock no longer holds writers back. The restore then
-                # gives that attachment no file, as for any it does not carry.
-                continue
+    """Write the manifest and the attached files. The documents are deflated;
+    the files are stored as they are, because a PDF or a snapshot ZIP barely
+    compresses and deflating them was most of an export's time."""
+    bundle.writestr(MANIFEST, json.dumps(manifest, indent=2))
+    for digest, path in present:
+        try:
+            bundle.write(path, f"{FILE_PREFIX}{digest}", compress_type=zipfile.ZIP_STORED)
+        except FileNotFoundError:
+            # Removed with its attachment since the snapshot was taken, now
+            # that the lock no longer holds writers back. The restore then
+            # gives that attachment no file, as for any it does not carry.
+            continue
 
 
 def read_manifest(archive: Path, *, directory_limit: int | None = None) -> dict[str, Any]:

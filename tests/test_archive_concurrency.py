@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from sqlalchemy import Select, select, update
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.db import Database
@@ -50,22 +50,24 @@ async def test_an_archive_does_not_mix_two_committed_states(
             )
             await writer.commit()
 
-    read = transfer._rows
+    write_document = transfer._write_document
     writer = None
 
-    async def held(session: AsyncSession, statement: Select[Any]) -> list[Any]:
+    async def held(
+        session: AsyncSession, bundle: zipfile.ZipFile, name: str, *args: Any, **kwargs: Any
+    ) -> int:
         nonlocal writer
-        rows = await read(session, statement)
-        if statement.column_descriptions[0].get("expr") is Item:
+        written = await write_document(session, bundle, name, *args, **kwargs)
+        if name == "items.json":
             writer = asyncio.create_task(change())
             # The writer commits between table reads, without waiting for the
             # archive; the export's snapshot keeps it out of the archive.
             with suppress(TimeoutError):
                 await asyncio.wait_for(asyncio.shield(writer), timeout=2)
             assert writer.done()
-        return rows
+        return written
 
-    monkeypatch.setattr(transfer, "_rows", held)
+    monkeypatch.setattr(transfer, "_write_document", held)
     async with database.session_factory() as session:
         archive = await transfer.export_library(
             session,

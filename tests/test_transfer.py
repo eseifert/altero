@@ -17,6 +17,7 @@ import json
 import sqlite3
 import struct
 import threading
+import tracemalloc
 import zipfile
 from collections.abc import AsyncIterator
 from pathlib import Path
@@ -490,13 +491,16 @@ class TestTheFilesAreCopiedWithoutTheLock:
         library = await get_library(session, LibraryType.USER, 1)
         await populate(session, library, tmp_path / "storage")
         seen: list[bool] = []
-        write = transfer._write_archive
 
-        def watched(*args: Any) -> None:
-            seen.append(_writable(tmp_path / "test.sqlite"))
-            write(*args)
+        def watching(write: Any) -> Any:
+            def watched(*args: Any) -> None:
+                seen.append(_writable(tmp_path / "test.sqlite"))
+                write(*args)
 
-        monkeypatch.setattr(transfer, "_write_archive", watched)
+            return watched
+
+        monkeypatch.setattr(transfer, "_write_records", watching(transfer._write_records))
+        monkeypatch.setattr(transfer, "_write_files", watching(transfer._write_files))
         await transfer.export_library(
             session,
             library_type=LibraryType.USER,
@@ -505,22 +509,24 @@ class TestTheFilesAreCopiedWithoutTheLock:
             destination=tmp_path / "library.zip",
         )
 
-        assert seen == [True]
+        assert len(seen) > 2
+        assert all(seen)
 
     async def test_the_documents_are_built_off_the_event_loop(
         self, session: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         """Seconds for a large library, in which nobody else was answered."""
         await make_user(session, user_id=1, username="octocat")
-        await session.commit()
+        library = await get_library(session, LibraryType.USER, 1)
+        await make_item(session, library)
         threads: list[int] = []
-        build = transfer._documents
+        build = transfer._item_record
 
-        def noting(**rows: Any) -> dict[str, Any]:
+        def noting(*args: Any) -> dict[str, Any]:
             threads.append(threading.get_ident())
-            return build(**rows)
+            return build(*args)
 
-        monkeypatch.setattr(transfer, "_documents", noting)
+        monkeypatch.setattr(transfer, "_item_record", noting)
         await transfer.export_library(
             session,
             library_type=LibraryType.USER,
@@ -531,6 +537,41 @@ class TestTheFilesAreCopiedWithoutTheLock:
 
         assert len(threads) == 1
         assert threads != [threading.get_ident()]
+
+    async def test_an_export_holds_a_few_records_at_a_time(
+        self, session: AsyncSession, tmp_path: Path
+    ) -> None:
+        """Every row, every document and the JSON of each were held at once: a
+        library with 200 MB of indexed text took 750 MB of memory to export."""
+        await make_user(session, user_id=1, username="octocat")
+        library = await get_library(session, LibraryType.USER, 1)
+        for number in range(60):
+            item = await make_item(session, library, item_type="attachment")
+            session.add(
+                FullText(
+                    item_id=item.id, library_id=library.id, content=f"{number} " + "x" * 400_000
+                )
+            )
+        await session.commit()
+        session.expunge_all()
+
+        tracemalloc.start()
+        try:
+            await transfer.export_library(
+                session,
+                library_type=LibraryType.USER,
+                owner_id=1,
+                storage_root=tmp_path / "storage",
+                destination=tmp_path / "library.zip",
+            )
+            _, peak = tracemalloc.get_traced_memory()
+        finally:
+            tracemalloc.stop()
+
+        with zipfile.ZipFile(tmp_path / "library.zip") as bundle:
+            texts = json.loads(bundle.read("fulltext.json"))
+        assert len({text["content"] for text in texts}) == 60
+        assert peak < 20_000_000
 
     async def test_an_export_reads_the_library_with_writers_free(
         self, app: FastAPI, session: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
