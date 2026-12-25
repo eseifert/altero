@@ -77,24 +77,45 @@ def _relation_map(values: set[tuple[str, str]]) -> dict[str, list[str]]:
     return dict(result)
 
 
-def _move_relations(
-    library: Library,
-    relations: dict[int, set[tuple[str, str]]],
-    source: Item,
-    target: Item,
-) -> None:
-    source_uri, target_uri = (items.item_uri(library, item.key) for item in (source, target))
-    relations[target.id].update(
-        (pred, obj) for pred, obj in relations[source.id] if obj != target_uri
-    )
-    relations[source.id] = {(pred, obj) for pred, obj in relations[source.id] if pred != REPLACED}
-    for subject_id, values in relations.items():
-        if subject_id != target.id:
-            relations[subject_id] = {
-                (pred, target_uri if obj == source_uri and pred != REPLACED else obj)
-                for pred, obj in values
-            }
-    relations[target.id].add((REPLACED, source_uri))
+class _Relations:
+    """The links of every affected item, and who links to what.
+
+    The second is what makes a merge of many items take as long as they have
+    links between them: looking for the links to each duplicate in the links
+    of all of them held the library for a minute at a few thousand.
+    """
+
+    def __init__(self, library: Library, affected: list[Item]) -> None:
+        self._library = library
+        self.of: dict[int, set[tuple[str, str]]] = {item.id: set() for item in affected}
+        #: By the object, each link to it as its subject and predicate. May
+        #: name links that are gone, never lacks one that is there.
+        self._to: dict[str, set[tuple[int, str]]] = defaultdict(set)
+        for item in affected:
+            for relation in item.relations:
+                self._add(item.id, relation.predicate, relation.object)
+
+    def _add(self, subject: int, predicate: str, obj: str) -> None:
+        self.of[subject].add((predicate, obj))
+        self._to[obj].add((subject, predicate))
+
+    def move(self, source: Item, target: Item) -> None:
+        """Carry the links of ``source`` over to ``target``, and point those to it there."""
+        source_uri, target_uri = (
+            items.item_uri(self._library, item.key) for item in (source, target)
+        )
+        for predicate, obj in list(self.of[source.id]):
+            if obj != target_uri:
+                self._add(target.id, predicate, obj)
+            if predicate == REPLACED:
+                self.of[source.id].discard((predicate, obj))
+        for subject, predicate in list(self._to[source_uri]):
+            if subject == target.id or predicate == REPLACED:
+                continue
+            if (predicate, source_uri) in self.of[subject]:
+                self.of[subject].discard((predicate, source_uri))
+                self._add(subject, predicate, target_uri)
+        self._add(target.id, REPLACED, source_uri)
 
 
 async def read_files_ahead(
@@ -228,11 +249,8 @@ async def merge_items(
     patches: dict[int, dict[str, Any]] = {item.id: {} for item in affected.values()}
     patches[master.id].update(chosen)
     patches.update(attachment_plan.patches)
-    relation_sets = {
-        item.id: {(relation.predicate, relation.object) for relation in item.relations}
-        for item in affected.values()
-    }
-    before_relations = {item_id: set(values) for item_id, values in relation_sets.items()}
+    relations = _Relations(library, list(affected.values()))
+    before_relations = {item_id: set(values) for item_id, values in relations.of.items()}
     combined_tags: dict[str, int] = {}
     combined_collections: set[str] = set()
     for item in targets:
@@ -244,21 +262,21 @@ async def merge_items(
     for child in children:
         if child.parent_id in other_ids and child.item_type == "note":
             patches[child.id]["parentItem"] = master.key
-            old_parent = next(other for other in others if other.id == child.parent_id)
+            old_parent = affected[child.parent_id]
             patches[child.id]["note"] = _replace_note_keys(
                 _replace_note_key(child.field_values().get("note", ""), old_parent.key, master.key),
                 attachment_plan.remap,
             )
 
     for source, target in attachment_plan.relation_moves:
-        _move_relations(library, relation_sets, source, target)
+        relations.move(source, target)
 
     # moveRelations: carry all outgoing links except links to the new subject;
     # transfer replaces exclusively, then update incoming links in this library.
     # Do not remove an existing master -> duplicate link: the desktop skips
     # the master's incoming relations rather than rewriting one into a self-link.
     for other in others:
-        _move_relations(library, relation_sets, other, master)
+        relations.move(other, master)
         patches[other.id]["deleted"] = True
 
     patches[master.id].update(
@@ -266,7 +284,7 @@ async def merge_items(
         tags=[{"tag": name, "type": kind} for name, kind in combined_tags.items()],
         collections=sorted(combined_collections),
     )
-    for item_id, values in relation_sets.items():
+    for item_id, values in relations.of.items():
         if values != before_relations[item_id]:
             patches[item_id]["relations"] = _relation_map(values)
 

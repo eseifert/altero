@@ -4,6 +4,7 @@ Attachment deduplication has its own rules; these tests cover the enclosing
 transaction and ``moveRelations``, including repeated merges and permissions.
 """
 
+import time
 from datetime import datetime
 
 import pytest
@@ -439,3 +440,23 @@ async def test_rollback_restores_graph_and_library_version(
     stored_library = await session.get(Library, library_id)
     assert stored_library is not None
     assert stored_library.version == before
+
+
+def test_many_items_are_merged_in_linear_time() -> None:
+    """The links of every item were gone through for each one merged, with the
+    library locked: 6,000 took most of a minute."""
+    library = Library(type=LibraryType.USER, owner_id=1)
+    master, *others = [
+        Item(id=number, key=f"KEY{number}", relations=[]) for number in range(1, 4_001)
+    ]
+    master.relations = [
+        ItemRelation(predicate=items.RELATED, object=items.item_uri(library, others[0].key))
+    ]
+    moved = merge._Relations(library, [master, *others])
+    started = time.process_time()
+
+    for other in others:
+        moved.move(other, master)
+
+    assert time.process_time() - started < 2
+    assert len(moved.of[master.id]) == len(others) + 1
