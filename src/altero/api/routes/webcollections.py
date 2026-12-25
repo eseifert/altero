@@ -158,22 +158,18 @@ async def create_collection(
 async def _would_loop(session: AsyncSession, collection: Collection, parent: Collection) -> bool:
     """Whether making ``parent`` the parent of ``collection`` closes a loop.
 
-    Walked upwards from the proposed parent, which is the shorter walk and
-    needs no recursion. ``save_collection`` refuses only the one-step case --
-    a collection named as its own parent -- and a two-step loop is just as
-    fatal: everything in that branch would still exist and nothing would reach
-    it, because a tree is drawn from parents and neither end has one.
+    ``save_collection`` refuses only the one-step case -- a collection named as
+    its own parent -- and a two-step loop is just as fatal: everything in that
+    branch would still exist and nothing would reach it, because a tree is
+    drawn from parents and neither end has one.
+
+    Walked downwards, by the walk that ends even where a loop is stored
+    already. Going up from the parent did not, and the request ran forever with
+    the library locked.
     """
-    seen = parent
-    while True:
-        if seen.id == collection.id:
-            return True
-        if seen.parent_id is None:
-            return False
-        above = await session.get(Collection, seen.parent_id)
-        if above is None:
-            return False
-        seen = above
+    return parent.id in {
+        entry.id for entry in await collections_service.subtree(session, collection)
+    }
 
 
 @router.patch("/libraries/{library_id}/collections/{collection_key}")

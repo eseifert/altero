@@ -876,9 +876,10 @@ async def _restore(
             session,
             Collection,
             [
-                (collection_ids[record["key"]], collection_ids[record["parent"]])
-                for record in collection_records
-                if record["parent"]
+                (collection_ids[key], collection_ids[parent])
+                for key, parent in _without_loops(
+                    {record["key"]: record["parent"] for record in collection_records}
+                ).items()
             ],
         )
         # Archives from before issue #64 may file child notes or attachments
@@ -1112,6 +1113,28 @@ async def _insert_returning_ids(
         )
         ids.update((key, row_id) for row_id, key in inserted)
     return ids
+
+
+def _without_loops(parents: dict[str, str | None]) -> dict[str, str]:
+    """Return which collection is in which, with every loop opened.
+
+    An archive may hold collections that are each other's parent, from a
+    library written before the API prevented it or from somebody's editor. None
+    of them could be reached or synced, so one of each loop is put at the top
+    level, as a move that would close a loop does.
+    """
+    kept = {key: parent for key, parent in parents.items() if parent}
+    settled: set[str] = set()
+    for key in parents:
+        path: set[str] = set()
+        above: str | None = key
+        while above is not None and above not in settled and above not in path:
+            path.add(above)
+            above = kept.get(above)
+        if above in path:
+            del kept[above]
+        settled |= path
+    return kept
 
 
 async def _set_parents(

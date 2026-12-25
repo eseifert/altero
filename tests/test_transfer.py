@@ -985,6 +985,35 @@ class TestRestoringFiles:
             for entry, body in entries.items():
                 bundle.writestr(entry, body)
 
+    async def test_collections_in_a_loop_are_opened(
+        self, session: AsyncSession, tmp_path: Path, target: tuple[AsyncSession, Path]
+    ) -> None:
+        """None of them could be reached or synced, and moving another
+        collection into one never ended."""
+        await make_user(session, user_id=1, username="octocat")
+        library = await get_library(session, LibraryType.USER, 1)
+        first = await make_collection(session, library, name="First")
+        second = await make_collection(session, library, name="Second", parent=first)
+        inside = await make_collection(session, library, name="Inside", parent=second)
+        first.parent_id = second.id
+        await session.commit()
+        archive = await transfer.export_library(
+            session,
+            library_type=LibraryType.USER,
+            owner_id=1,
+            storage_root=tmp_path / "storage",
+            destination=tmp_path / "library.zip",
+        )
+        target_session, target_storage = target
+        await make_user(target_session, user_id=1, username="octocat")
+
+        await transfer.import_library(target_session, archive=archive, storage_root=target_storage)
+
+        rows = {row.key: row for row in await target_session.scalars(select(Collection))}
+        loop = rows[first.key], rows[second.key]
+        assert [row.parent_id for row in loop].count(None) == 1
+        assert rows[inside.key].parent_id == rows[second.key].id
+
     async def test_a_restore_that_fails_takes_the_files_it_brought(
         self, session: AsyncSession, tmp_path: Path, target: tuple[AsyncSession, Path]
     ) -> None:

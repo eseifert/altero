@@ -6,9 +6,11 @@ cookie instead of a key, a CSRF token, who may write to which library, and the
 version counter moving exactly once per request.
 """
 
+import asyncio
+
 import httpx2
 import pytest
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.models import Collection, Library
@@ -421,6 +423,32 @@ class TestChangingOne:
             next(e for e in listed if e["key"] == papers["key"])["data"]["parentCollection"]
             is False
         )
+
+    async def test_a_loop_stored_already_does_not_hold_a_move_up(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        """An archive could bring one in. Followed upwards it never ended, with
+        the library -- on SQLite, every library -- locked all the while."""
+        library_id = await personal_library(ada)
+        first = await make(ada, library_id, "First")
+        second = await make(ada, library_id, "Second", parent=first["key"])
+        other = await make(ada, library_id, "Other")
+        ids = dict((await session.execute(select(Collection.key, Collection.id))).tuples().all())
+        await session.execute(
+            update(Collection)
+            .where(Collection.key == first["key"])
+            .values(parent_id=ids[second["key"]])
+        )
+        await session.commit()
+
+        async with asyncio.timeout(10):
+            response = await ada.patch(
+                f"/web/libraries/{library_id}/collections/{other['key']}",
+                json={"parentCollection": first["key"]},
+                headers=csrf_headers(ada),
+            )
+
+        assert response.status_code == 200
 
     async def test_an_unknown_parent_is_not_found(self, ada: httpx2.AsyncClient) -> None:
         library_id = await personal_library(ada)
