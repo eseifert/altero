@@ -244,7 +244,7 @@ function when(iso: string | null): string {
         type="password"
         autocomplete="current-password"
       />
-      <AppButton variant="outlined" :loading="busy" @click="disableTotp">
+      <AppButton variant="outlined" danger :loading="busy" @click="disableTotp">
         {{ t('Remove authenticator') }}
       </AppButton>
     </template>
@@ -285,7 +285,7 @@ function when(iso: string | null): string {
         type="password"
         autocomplete="current-password"
       />
-      <AppButton variant="outlined" :loading="busy" @click="disableEmailCodes">
+      <AppButton variant="outlined" danger :loading="busy" @click="disableEmailCodes">
         {{ t('Turn off codes by email') }}
       </AppButton>
     </template>
@@ -341,7 +341,7 @@ function when(iso: string | null): string {
             <span v-if="!entry.backedUp"> · {{ t('On this device only') }}</span>
           </p>
         </div>
-        <AppButton variant="text" :loading="busy" @click="removePasskey(entry.id)">
+        <AppButton variant="text" size="small" danger :loading="busy" @click="removePasskey(entry.id)">
           {{ t('Remove') }}
         </AppButton>
       </li>
@@ -388,7 +388,7 @@ function when(iso: string | null): string {
             <span v-if="entry.lastSeen"> · {{ formatDate(entry.lastSeen) }}</span>
           </p>
         </div>
-        <AppButton variant="text" :loading="busy" :disabled="auth.ssoOnly && !confirmed" @click="disconnect(entry.id)">
+        <AppButton variant="text" size="small" danger :loading="busy" :disabled="auth.ssoOnly && !confirmed" @click="disconnect(entry.id)">
           {{ t('Disconnect') }}
         </AppButton>
       </li>
@@ -420,7 +420,7 @@ function when(iso: string | null): string {
             {{ t('Last used {when}', { when: when(entry.lastSeen) }) }}
           </p>
         </div>
-        <AppButton v-if="!entry.current" variant="text" @click="revoke(entry.id)">
+        <AppButton v-if="!entry.current" variant="text" size="small" @click="revoke(entry.id)">
           {{ t('Sign out') }}
         </AppButton>
       </li>

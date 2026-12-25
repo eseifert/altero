@@ -77,12 +77,12 @@ onMounted(() => page(0))
           <p>{{ t('Created {date}', { date: formatDate(row.created) }) }}</p>
           <p>{{ t('Request expires: {date}', { date: formatDate(row.expires) }) }}</p>
         </div>
-        <AppButton variant="text" :disabled="busy" @click="choose(row)">{{ t('Review') }}</AppButton>
+        <AppButton variant="outlined" size="small" :disabled="busy" @click="choose(row)">{{ t('Review') }}</AppButton>
         <form v-if="selected?.id === row.id" class="registrations__decision" @submit.prevent="decide('approve')">
           <ConfirmIdentity :key="proofRevision" v-model="password" v-model:ready="confirmed" />
           <div class="registrations__actions">
             <AppButton type="submit" :disabled="!confirmed || busy" :loading="busy">{{ t('Approve') }}</AppButton>
-            <AppButton type="button" variant="text" :disabled="busy" @click="decide('reject')">{{ t('Reject') }}</AppButton>
+            <AppButton type="button" variant="text" danger :disabled="busy" @click="decide('reject')">{{ t('Reject') }}</AppButton>
           </div>
         </form>
       </li>

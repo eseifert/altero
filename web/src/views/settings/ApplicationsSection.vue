@@ -134,7 +134,7 @@ const disconnect = (entry: Authorization) =>
             {{ t('Limited to:') }} {{ describeResources(entry.resources) }}
           </p>
         </div>
-        <AppButton variant="text" @click="disconnect(entry)">{{
+        <AppButton variant="text" size="small" danger @click="disconnect(entry)">{{
           t('Disconnect')
         }}</AppButton>
       </li>

@@ -129,7 +129,7 @@ function lastSeen(entry: KeyEntry): string {
           </p>
           <p class="settings__detail settings__usage">{{ lastSeen(entry) }}</p>
         </div>
-        <AppButton variant="text" @click="revokeKey(entry.id, entry.name)">
+        <AppButton variant="text" size="small" danger @click="revokeKey(entry.id, entry.name)">
           {{ t('Revoke') }}
         </AppButton>
       </li>

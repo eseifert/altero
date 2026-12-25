@@ -244,26 +244,28 @@ const remove = (account: Account) =>
 
             <div class="accounts__actions">
               <AppButton
-                variant="text"
+                variant="outlined"
+                size="small"
                 :disabled="busy || (auth.ssoOnly ? !confirmed : !password)"
                 @click="change(account, { disabled: !account.disabled }, account.disabled ? t('Back in service.') : t('Suspended. Their libraries are untouched.'))"
               >
                 {{ account.disabled ? t('Reinstate') : t('Suspend') }}
               </AppButton>
               <AppButton
-                variant="text"
+                variant="outlined"
+                size="small"
                 :disabled="busy || (auth.ssoOnly ? !confirmed : !password)"
                 @click="change(account, { administrator: !account.administrator }, t('Saved.'))"
               >
                 {{ account.administrator ? t('Stop administering') : t('Make administrator') }}
               </AppButton>
-              <AppButton variant="text" :disabled="busy || (auth.ssoOnly ? !confirmed : !password)" @click="revoke(account)">
+              <AppButton variant="outlined" size="small" danger :disabled="busy || (auth.ssoOnly ? !confirmed : !password)" @click="revoke(account)">
                 {{ t('Revoke keys and sessions') }}
               </AppButton>
-              <AppButton v-if="!auth.ssoOnly" variant="text" :disabled="busy || !password" @click="sendLink(account)">
+              <AppButton v-if="!auth.ssoOnly" variant="outlined" size="small" :disabled="busy || !password" @click="sendLink(account)">
                 {{ t('Send a password link') }}
               </AppButton>
-              <AppButton variant="text" :disabled="busy || (auth.ssoOnly ? !confirmed : !password)" @click="remove(account)">
+              <AppButton variant="outlined" size="small" danger :disabled="busy || (auth.ssoOnly ? !confirmed : !password)" @click="remove(account)">
                 {{ t('Delete account') }}
               </AppButton>
             </div>
@@ -276,7 +278,7 @@ const remove = (account: Account) =>
                 autocomplete="new-password"
               />
               <AppButton
-                variant="text"
+                variant="outlined"
                 :disabled="busy || (auth.ssoOnly ? !confirmed : !password) || !replacement"
                 @click="setPassword(account)"
               >

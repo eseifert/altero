@@ -309,7 +309,8 @@ const remove = (provider: Provider) =>
       <AppButton variant="text" @click="cancel">{{ t('Cancel') }}</AppButton>
       <AppButton
         v-if="!isNew"
-        variant="outlined"
+        variant="text"
+        danger
         :loading="busy"
         :disabled="auth.ssoOnly && !confirmed"
         @click="remove(editing as Provider)"

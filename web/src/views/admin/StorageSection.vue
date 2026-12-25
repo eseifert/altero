@@ -125,7 +125,7 @@ onMounted(async () => {
             :label="t('Your password')"
             autocomplete="current-password"
           />
-          <AppButton variant="text" :disabled="busy || (auth.ssoOnly ? !confirmed : !password)" @click="purge">
+          <AppButton variant="outlined" danger :disabled="busy || (auth.ssoOnly ? !confirmed : !password)" @click="purge">
             {{ t('Delete unreferenced files') }}
           </AppButton>
         </div>

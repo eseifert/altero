@@ -140,7 +140,7 @@ function submit(): void {
         under the collection it is about, where the tree can still be seen.
       -->
       <div class="dialog__actions">
-        <AppButton variant="text" class="dialog__danger" :disabled="busy" @click="emit('remove')">
+        <AppButton variant="text" danger :disabled="busy" @click="emit('remove')">
           {{ t('Delete') }}
         </AppButton>
         <span class="dialog__spacer"></span>

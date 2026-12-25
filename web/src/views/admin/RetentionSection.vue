@@ -177,7 +177,7 @@ function sweep(preview: boolean) {
         <AppButton variant="text" :disabled="busy" @click="sweep(true)">
           {{ t('See what would go') }}
         </AppButton>
-        <AppButton :disabled="busy" @click="sweep(false)">{{ t('Delete it now') }}</AppButton>
+        <AppButton danger :disabled="busy" @click="sweep(false)">{{ t('Delete it now') }}</AppButton>
       </div>
       <p v-if="report" class="retention__report" role="status">
         <template v-if="outcome.length">

@@ -106,10 +106,6 @@
   flex: 1;
 }
 
-.dialog__danger {
-  color: var(--md-sys-color-error);
-}
-
 /*
  * ---- Where the browser has no modal of its own ----
  *
