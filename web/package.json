@@ -24,10 +24,10 @@
     "@tiptap/extensions": "^3.32.0",
     "@tiptap/pm": "^3.32.0",
     "@tiptap/vue-3": "^3.32.0",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.2",
     "pinia": "^4.0.2",
     "vue": "^3.5.44",
-    "vue-i18n": "^11.4.16",
+    "vue-i18n": "^11.5.3",
     "vue-router": "^5.2.0"
   },
   "devDependencies": {
@@ -44,9 +44,9 @@
     "jsdom": "^31.0.1",
     "postcss": "^8.5.25",
     "typescript": "^6.0.3",
-    "vite": "^8.3.8",
+    "vite": "^8.4.5",
     "vitest": "^5.1.0",
-    "vue-tsc": "^3.3.9"
+    "vue-tsc": "^3.4.4"
   },
   "overrides": {
     "js-beautify": {
