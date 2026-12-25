@@ -1,5 +1,6 @@
 """Writing items."""
 
+import time
 from typing import Any
 
 import httpx2
@@ -7,6 +8,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from altero.models import Library, LibraryType
+from altero.services import itemwrites
 from altero.services.auth import get_library
 from tests.factories import (
     index_fulltext,
@@ -265,6 +267,15 @@ class TestCreate:
         assert response.json()["failed"] == {}
         stored = response.json()["successful"]["0"]["data"]["tags"]
         assert sorted((t["tag"], t.get("type", 0)) for t in stored) == [("a", 0), ("a", 1)]
+
+    def test_many_tags_are_read_in_linear_time(self) -> None:
+        """Each was looked for among all before it: 20,000 took twelve seconds,
+        during which the server answered nobody."""
+        tags = [{"tag": f"tag {number}"} for number in range(20_000)]
+        started = time.process_time()
+
+        assert len(itemwrites._validate_tags(tags)) == 20_000
+        assert time.process_time() - started < 2
 
     async def test_a_deleted_tag_put_back_stops_being_deleted(
         self, client: httpx2.AsyncClient, session: AsyncSession, library: Library

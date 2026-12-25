@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Accept many tags on an item, and relate, merge or compare thousands of items, without stopping the server.
 - Move a collection even if others are each other's parent, which ran without end and blocked every write.
 - Refuse a write if its sender lost the right to make it while the request was still arriving.
 - Keep answering while uploads to a group arrive slowly: 16 at once made every other request fail after 30 seconds.

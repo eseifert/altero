@@ -521,7 +521,9 @@ def _validate_tags(tags: Any) -> list[tuple[str, int]]:
     if not isinstance(tags, list):
         raise InvalidInputError("'tags' property must be an array")
 
-    result: list[tuple[str, int]] = []
+    # A tag named twice is carried once, as upstream's `Zotero_Tag::addItem`
+    # skips an item the tag already has. A name under two types is two tags.
+    result: dict[tuple[str, int], None] = {}
     for tag in tags:
         if not isinstance(tag, dict):
             raise InvalidInputError("Tag must be an object")
@@ -549,11 +551,8 @@ def _validate_tags(tags: Any) -> list[tuple[str, int]]:
             raise InvalidInputError(f"Invalid tag type '{raw_type}'") from None
         if tag_type not in (TagType.MANUAL, TagType.AUTOMATIC):
             raise InvalidInputError(f"Invalid tag type '{tag_type}'")
-        # A tag named twice is carried once, as upstream's `Zotero_Tag::addItem`
-        # skips an item the tag already has. A name under two types is two tags.
-        if (name, tag_type) not in result:
-            result.append((name, tag_type))
-    return result
+        result[name, tag_type] = None
+    return list(result)
 
 
 def _validate_publications(
