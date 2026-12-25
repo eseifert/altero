@@ -2,7 +2,7 @@
  * The main views, as axe sees them: the problems a person using a keyboard, a
  * screen reader or a magnifier would run into, not every best practice.
  */
-import { accessibilityProblems, expect, openItem, signIn, state, test } from './state'
+import { accessibilityProblems, expect, openItem, openTree, signIn, state, test } from './state'
 
 test('signing in', async ({ page }) => {
   await page.goto('/app/sign-in')
@@ -32,6 +32,7 @@ test('a library with nested collections', async ({ page, request }) => {
   expect(childResponse.ok()).toBe(true)
 
   await signIn(page)
+  await openTree(page)
   await page.locator(`.tree__row[data-drop="collection:${parent}"] .tree__twisty`).click()
   await expect(page.getByRole('button', { name: 'Accessible child', exact: true })).toBeVisible()
 

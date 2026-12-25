@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import type { Editor } from '@tiptap/core'
 
-import { accessibilityProblems, expect, openItem, signIn, state, test } from './state'
+import { accessibilityProblems, choosePlace, closeDetail, expect, openItem, signIn, state, test } from './state'
 
 /* Both projects run against the one seeded library, so every note written
    here says which project wrote it. */
@@ -77,7 +77,7 @@ test('a note left at once is saved to itself, and the next one is left alone', a
   await page.keyboard.type(' typed')
   const saved = page.waitForResponse((response) => response.request().method() === 'PATCH')
   // A phone shows the list and the note one at a time.
-  if (testInfo.project.name === 'phone') await page.locator('.detail').getByRole('button', { name: 'Close', exact: true }).click()
+  if (testInfo.project.name === 'phone') await closeDetail(page)
   await openItem(page, arriving)
   await saved
 
@@ -225,7 +225,7 @@ test('a note opened and left is not written', async ({ page }, testInfo) => {
   expect(after.note).toBe(html)
 })
 
-test('a new standalone note opens ready to type, and is kept', async ({ page, request }, testInfo) => {
+test('a new standalone note opens ready to type, and is kept', async ({ page, request, isMobile }, testInfo) => {
   const marker = `standalone-${testInfo.project.name}-${testInfo.repeatEachIndex}`
   // A populated sidebar puts the toolbar below the fold on a phone. Opening
   // its fixed menu must not scroll the document and dismiss the menu itself.
@@ -240,7 +240,8 @@ test('a new standalone note opens ready to type, and is kept', async ({ page, re
     await signIn(page)
     await expect(page.locator('.tree__label').filter({ hasText: `Note menu ${marker}` })).toHaveCount(24)
 
-    const button = page.getByRole('button', { name: 'New Note', exact: true })
+    // On a phone the two kinds of note are under More, beside an item's name.
+    const button = page.locator('.library__tools').getByRole('button', { name: isMobile ? 'More' : 'New Note', exact: true })
     await button.evaluate(element => {
       element.scrollIntoView({ block: 'end' })
       // Focusing the trigger may itself scroll. Capture the page at the click,
@@ -250,7 +251,7 @@ test('a new standalone note opens ready to type, and is kept', async ({ page, re
       }, { capture: true, once: true })
     })
     await button.click()
-    await expect(page.getByRole('menu', { name: 'New Note', exact: true })).toBeVisible()
+    await expect(page.getByRole('menu')).toBeVisible()
     const scroll = await button.getAttribute('data-opening-scroll-y')
     await expect.poll(() => page.evaluate(() => String(window.scrollY))).toBe(scroll)
     await page.getByRole('menuitem', { name: 'New Standalone Note' }).click()
@@ -317,7 +318,7 @@ test('a note under an item goes to the trash from its pane, and back out of it',
   await expect(page.locator('.detail__child', { hasText: `Trashed ${marker}` })).toHaveCount(0)
   expect(await trashed()).toBe(true)
 
-  await page.locator('.library__sidebar').getByText('Trash', { exact: true }).click()
+  await choosePlace(page, page.locator('.library__sidebar').getByText('Trash', { exact: true }))
   await page.getByText(`Trashed ${marker}`).first().click()
   await page.getByRole('button', { name: 'Restore to Library' }).click()
   await expect.poll(trashed).toBe(false)

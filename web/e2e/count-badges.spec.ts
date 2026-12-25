@@ -1,6 +1,6 @@
 import type { Locator } from '@playwright/test'
 
-import { accessibilityProblems, expect, signIn, state, test } from './state'
+import { accessibilityProblems, choosePlace, expect, openTree, signIn, state, test } from './state'
 
 async function badge(badge: Locator, container: Locator) {
   await expect(badge).toHaveText('12')
@@ -43,9 +43,11 @@ for (const [locale, direction] of [['en-US', 'ltr'], ['ar-EG', 'rtl']] as const)
         for (const scheme of ['light', 'dark'] as const) {
           await page.emulateMedia({ colorScheme: scheme })
           await expect(page.locator('html')).toHaveAttribute('data-theme', scheme)
+          await openTree(page)
           await badge(row.locator('.tree__count'), row)
           await badge(pill.locator('.tag-pill__count'), pill)
-          await row.click()
+          await choosePlace(page, row)
+          await openTree(page)
           await expect(row).toHaveAttribute('aria-current', 'true')
           await pill.locator('.tag-pill__name').click()
           await expect(pill.locator('.tag-pill__name')).toHaveAttribute('aria-pressed', 'true')
@@ -54,7 +56,7 @@ for (const [locale, direction] of [['en-US', 'ltr'], ['ar-EG', 'rtl']] as const)
           await page.locator('.library__sidebar').screenshot({ path: info.outputPath(`counts-${scheme}.png`) })
           expect(await accessibilityProblems(page)).toEqual([])
           await pill.locator('.tag-pill__name').click()
-          await page.locator('.library__library').first().click()
+          await choosePlace(page, page.locator('.library__library').first())
         }
       } finally {
         for (const [kind, parameter, values] of [

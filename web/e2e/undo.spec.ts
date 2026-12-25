@@ -1,4 +1,4 @@
-import { accessibilityProblems, expect, signIn, state, test } from './state'
+import { accessibilityProblems, choosePlace, chooseTool, expect, signIn, state, test } from './state'
 
 async function api(path: string, method = 'GET', body?: unknown) {
   const { baseURL, key } = state()
@@ -65,7 +65,7 @@ test('filing undo preserves a membership the selection already had', async ({ pa
   const first = await makeItem(firstTitle)
   const second = await makeItem(secondTitle, [collection])
   await signIn(page)
-  await page.getByRole('button', { name: 'Select', exact: true }).click()
+  await chooseTool(page, 'Select')
   await page.locator('.library__row').filter({ hasText: firstTitle }).click()
   await page.locator('.library__row').filter({ hasText: secondTitle }).click()
   await page.locator('.selection').getByRole('button', { name: 'Move or copy…', exact: true }).click()
@@ -78,7 +78,7 @@ test('filing undo preserves a membership the selection already had', async ({ pa
   expect((await api(`items/${first}`)).data.collections).toEqual([])
   expect((await api(`items/${second}`)).data.collections).toEqual([collection])
   await page.reload()
-  await page.locator(`[data-drop="collection:${collection}"] .tree__name`).click()
+  await choosePlace(page, page.locator(`[data-drop="collection:${collection}"] .tree__name`))
   await expect(page.locator('.library__row').filter({ hasText: firstTitle })).toHaveCount(0)
   await expect(page.locator('.library__row').filter({ hasText: secondTitle })).toHaveCount(1)
 })

@@ -1,6 +1,6 @@
-import { accessibilityProblems, expect, signIn, state, test } from './state'
+import { accessibilityProblems, expect, openTree, signIn, state, test } from './state'
 
-test('copies the displayed share link and announces success', async ({ page, context, request }, info) => {
+test('copies the displayed share link and announces success', async ({ page, context, request, isMobile }, info) => {
   const headers = { 'Zotero-API-Key': state().key }
   const name = `Copy feedback ${info.project.name}`
   const made = await request.post('/users/1/collections', { headers, data: [{ name }] })
@@ -9,7 +9,9 @@ test('copies the displayed share link and announces success', async ({ page, con
   try {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await signIn(page)
-    await page.locator(`[data-drop="collection:${key}"]`).getByRole('button', { name: `Settings for “${name}”`, exact: true }).click()
+    const tree = await openTree(page)
+    await tree.locator(`[data-drop="collection:${key}"]`).getByRole('button', { name: `Settings for “${name}”`, exact: true }).click()
+    if (isMobile) await page.getByRole('menuitem', { name: 'Collection settings', exact: true }).click()
     await page.getByRole('dialog').getByRole('button', { name: 'Share a link…', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: 'Share this collection', exact: true })
     const create = dialog.getByRole('button', { name: 'Create a link', exact: true })

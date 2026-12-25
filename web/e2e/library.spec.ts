@@ -289,6 +289,8 @@ test('an edit over a change made elsewhere to the same field asks which to keep'
 })
 
 test('the item list is worked with the keyboard, and ? says how', async ({ page }) => {
+  // A keyboard belongs to a window that holds the list and the item at once.
+  await page.setViewportSize({ width: 1280, height: 900 })
   // Keep the loading placeholders on screen until the row locator has been
   // checked. A fast local response otherwise hides clicks on those spans.
   let releaseItems!: () => void

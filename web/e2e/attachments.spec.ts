@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 
 import type { Page } from '@playwright/test'
 
-import { accessibilityProblems, expect, signIn, state, test } from './state'
+import { accessibilityProblems, closeDetail, expect, signIn, state, test } from './state'
 
 /* Both projects run against the one seeded library, so every item made here
    says which project made it. */
@@ -129,7 +129,8 @@ test('a file is replaced, and a web link attached', async ({ page }, testInfo) =
   expect(replaced!.data.title).toBe('PDF')
   expect((await downloaded(replaced!.key)).toString()).toBe('%PDF final')
 
-  await page.getByText(title).first().click()
+  await closeDetail(page)
+  await expect(page.locator('.detail__title')).toHaveText(title)
   await attachMenu(page)
   await page.getByRole('menuitem', { name: 'Attach Web Link…' }).click()
   await page.getByRole('textbox', { name: 'Link', exact: true }).fill('example.org/paper')

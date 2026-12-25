@@ -1,4 +1,4 @@
-import { accessibilityProblems, expect, openItem, signIn, state, test } from './state'
+import { accessibilityProblems, closeDetail, expect, openItem, signIn, state, test } from './state'
 
 for (const [locale, direction] of [['en-US', 'ltr'], ['ar-EG', 'rtl']] as const) {
   test.describe(`child detail navigation in ${direction}`, () => {
@@ -35,7 +35,7 @@ for (const [locale, direction] of [['en-US', 'ltr'], ['ar-EG', 'rtl']] as const)
         await expect(page.locator('.detail__title')).toHaveText(noteText)
         await page.locator('.note-editor .ProseMirror').fill(`${noteText} edited`)
         await expect.poll(async () => (await read(note)).note).toContain(`${noteText} edited`)
-        await page.locator('.detail__close').click()
+        await closeDetail(page)
         await expect(page.locator('.detail__title')).toHaveText(`${title} edited`)
         await expect(page.locator('.detail__title')).toBeFocused()
 
@@ -45,12 +45,12 @@ for (const [locale, direction] of [['en-US', 'ltr'], ['ar-EG', 'rtl']] as const)
         await page.locator('.detail textarea[aria-labelledby$="-title"]').fill(`${attachmentTitle} edited`)
         await page.locator('.detail textarea[aria-labelledby$="-title"]').press('Enter')
         await expect.poll(async () => (await read(attachment)).title).toBe(`${attachmentTitle} edited`)
-        await page.locator('.detail__close').click()
+        await closeDetail(page)
         await expect(page.locator('.detail__title')).toHaveText(`${title} edited`)
         await expect(titleField).toHaveText(`${title} edited`)
         expect(await accessibilityProblems(page)).toEqual([])
         await page.locator('.library__detail').screenshot({ path: info.outputPath('returned-parent.png') })
-        await page.locator('.detail__close').click()
+        await closeDetail(page)
         await expect(page.locator('.library__detail')).toHaveCount(0)
       } finally {
         const current = await request.get('/users/1/items?limit=1', { headers })

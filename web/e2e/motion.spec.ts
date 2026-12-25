@@ -1,4 +1,4 @@
-import { accessibilityProblems, expect, openItem, signIn, state, test } from './state'
+import { accessibilityProblems, closeDetail, expect, openItem, openTree, signIn, state, test } from './state'
 
 interface DialogMotion {
   phase: string
@@ -54,7 +54,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
         await openItem(page, title)
         await expect(page.locator('.detail__title')).toHaveText(title)
         await expect(page.locator('.library__detail')).toHaveCSS('opacity', '1')
-        await page.locator('.detail__close').click()
+        await closeDetail(page)
         await expect(page.locator('.library__detail')).toHaveCount(0)
       }
       const samples = await page.evaluate(() => (window as unknown as {
@@ -107,6 +107,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
         }).observe(element, { childList: true, attributes: true, subtree: true, attributeFilter: ['class', 'style'] })
       })
 
+      await openTree(page)
       await row.getByRole('button', { name: 'Expand', exact: true }).click()
       await expect(branch).toBeVisible()
       await expect.poll(() => page.evaluate(() => (window as unknown as { branchMotion: unknown[] }).branchMotion.length)).toBeGreaterThan(0)
@@ -135,7 +136,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     })
 
     for (const native of [true, false]) {
-      test(`dialogs fade with focus restored and replacement focus preserved (${native ? 'native' : 'fallback'})`, async ({ page }, info) => {
+      test(`dialogs fade with focus restored and replacement focus preserved (${native ? 'native' : 'fallback'})`, async ({ page, isMobile }, info) => {
         if (!native) {
           await page.addInitScript(() => {
             // Exercise the interface's older-Safari path in the real browser.
@@ -168,6 +169,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
           }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] })
         })
         const opener = page.getByRole('button', { name: 'New collection', exact: true })
+        await openTree(page)
         await expect(opener).toBeVisible()
         await page.evaluate(() => document.fonts.ready)
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
@@ -197,6 +199,8 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
         // Changing directly from collection settings to sharing must not let
         // the old dialog steal focus or unlock scrolling under the new one.
         await page.locator(`[data-drop="collection:${collection}"]`).getByRole('button', { name: `Settings for “${name}”`, exact: true }).click()
+        // Without a pointer to hover with, the row's two actions are in a menu.
+        if (isMobile) await page.getByRole('menuitem', { name: 'Collection settings', exact: true }).click()
         await page.getByRole('dialog').getByRole('button', { name: 'Share a link…', exact: true }).click()
         const share = page.getByRole('dialog', { name: 'Share this collection', exact: true })
         await expect(share).toBeVisible()

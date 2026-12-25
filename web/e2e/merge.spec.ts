@@ -1,4 +1,4 @@
-import { accessibilityProblems, expect, signIn, state, test } from './state'
+import { accessibilityProblems, choosePlace, expect, returnToList, signIn, state, test } from './state'
 
 test('a browser merge request keeps the chosen title and survives a reload', async ({ page }, info) => {
   const title = `Merged by ${info.project.name}`
@@ -74,7 +74,7 @@ for (const stale of [false, true]) {
     expect(noteResponse.status).toBe(200)
     const note = (await noteResponse.json()).successful['0'].key as string
     await signIn(page)
-    await page.locator('.library__scope').filter({ hasText: 'Duplicate Items' }).click()
+    await choosePlace(page, page.locator('.library__scope').filter({ hasText: 'Duplicate Items' }))
     await page.locator('.duplicate-group__row').filter({ hasText: `${label} chosen` }).click()
     const pane = page.locator('.merge-pane')
     await pane.locator('select[name="merge-title"]').selectOption('1')
@@ -102,7 +102,7 @@ for (const stale of [false, true]) {
     expect((await get(note)).parentItem).toBe(stale ? pair.master.key : pair.other.key)
     expect((await get(pair.master.key)).title).toBe(`${label} ${stale ? 'chosen' : 'original'}`)
     await page.reload()
-    await page.locator('.library__scope').filter({ hasText: 'Duplicate Items' }).click()
+    await choosePlace(page, page.locator('.library__scope').filter({ hasText: 'Duplicate Items' }))
     const row = page.locator('.duplicate-group__row').filter({ hasText: `${label} original` })
     if (stale) await expect(row).toHaveCount(0)
     else await expect(row).toBeVisible()
@@ -113,7 +113,7 @@ test('the duplicates pane confirms field choices and refreshes the list', async 
   const label = `Merge pane ${info.project.name}`
   const pair = await seedPair(label)
   await signIn(page)
-  await page.locator('.library__scope').filter({ hasText: 'Duplicate Items' }).click()
+  await choosePlace(page, page.locator('.library__scope').filter({ hasText: 'Duplicate Items' }))
   const row = page.locator('.duplicate-group__row').filter({ hasText: `${label} chosen` })
   if (info.project.name === 'phone') await row.tap()
   else await row.click()
@@ -148,7 +148,7 @@ test('a stale merge requires reloading and reviewing the selected items', async 
   const label = `Stale merge ${info.project.name}`
   const pair = await seedPair(label)
   await signIn(page)
-  await page.locator('.library__scope').filter({ hasText: 'Duplicate Items' }).click()
+  await choosePlace(page, page.locator('.library__scope').filter({ hasText: 'Duplicate Items' }))
   const row = page.locator('.duplicate-group__row').filter({ hasText: `${label} chosen` })
   if (info.project.name === 'phone') await row.tap()
   else await row.click()
@@ -181,8 +181,9 @@ test('duplicate groups can be tapped, inspected and refined without modifier key
   await seedPair(first, phone ? '9780132350884' : '9780596007126')
   const pair = await seedPair(second, phone ? '9780201616224' : '9781491957660')
   await signIn(page)
-  await page.locator('.library__scope').filter({ hasText: 'Duplicate Items' }).click()
+  await choosePlace(page, page.locator('.library__scope').filter({ hasText: 'Duplicate Items' }))
   const tap = async (title: string) => {
+    await returnToList(page)
     const row = page.locator('.duplicate-group__row').filter({ hasText: title })
     if (phone) await row.tap()
     else await row.click()
@@ -201,10 +202,13 @@ test('duplicate groups can be tapped, inspected and refined without modifier key
   await expect(page.locator('.detail__title')).toHaveText(`${second} chosen`)
   await page.getByRole('button', { name: 'Back', exact: true }).click()
   await expect(pane).toBeVisible()
+  // Searching goes on beside the pane, or in the list a phone returns to.
+  await returnToList(page)
   await page.getByRole('button', { name: 'Search this library', exact: true }).click()
   const search = page.getByRole('searchbox', { name: 'Search this library' })
   await search.fill(`${second} chosen`)
   await expect(page.locator('.duplicate-group')).toHaveCount(1)
+  if (phone) await tap(`${second} chosen`)
   await pane.getByRole('button', { name: 'Export…', exact: true }).click()
   const dialog = page.getByRole('dialog', { name: 'Export…', exact: true })
   await dialog.getByLabel('Format:').selectOption('ris')
@@ -218,8 +222,10 @@ test('duplicate groups can be tapped, inspected and refined without modifier key
   }
   await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
   await expect(dialog).toHaveCount(0)
+  await returnToList(page)
   await search.fill('')
   await expect(firstGroup).toHaveCount(1)
+  if (phone) await tap(`${second} chosen`)
   await pane.getByRole('button', { name: 'Select', exact: true }).click()
   const included = pane.getByRole('checkbox', { name: `Select “${second} chosen”`, exact: true })
   await included.uncheck()
@@ -252,7 +258,7 @@ test('excludes a different item type before merging the selected pair', async ({
   expect(body.failed).toEqual({})
   const [master, duplicate, differentType] = ['0', '1', '2'].map(index => body.successful[index].key as string)
   await signIn(page)
-  await page.locator('.library__scope').filter({ hasText: 'Duplicate Items' }).click()
+  await choosePlace(page, page.locator('.library__scope').filter({ hasText: 'Duplicate Items' }))
   await page.locator(`.duplicate-group__row[data-row="${master}"]`).click()
   const pane = page.locator('.merge-pane')
   const warning = pane.locator('select[name="merge-master"] + p')

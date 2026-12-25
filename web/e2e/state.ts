@@ -76,12 +76,69 @@ export async function signIn(page: Page): Promise<void> {
   await page.waitForURL(/\/app\/library/)
 }
 
+/** On a phone an open item stands in the list's place; go back to the list. */
+export async function returnToList(page: Page): Promise<void> {
+  const list = page.locator('.library__list')
+  await closeTree(page)
+  const back = page.locator('.library__detail header .icon-button').first()
+  // A note opened from its item goes back there first.
+  for (let depth = 0; depth < 3 && !(await list.isVisible()); depth += 1) await back.click()
+  await expect(list).toBeVisible()
+}
+
+/** The tree, which is a drawer on a narrow screen. */
+export async function openTree(page: Page): Promise<Locator> {
+  const tree = page.locator('.library__sidebar')
+  const opener = page.locator('.library__header > .icon-button')
+  await expect(page.locator('.library__header')).toBeAttached()
+  // By its state rather than its looks: one just put away is still sliding.
+  if (await opener.count() && !(await page.locator('.library__sidebar--open').count())) {
+    await returnToList(page)
+    await opener.click()
+    // Slid all the way in, so that a press lands where the row is drawn.
+    await tree.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)))
+  }
+  await expect(tree).toBeVisible()
+  return tree
+}
+
+/** Press a row of the tree. Choosing one puts the drawer away again. */
+export async function choosePlace(page: Page, row: Locator): Promise<void> {
+  await openTree(page)
+  await row.click()
+  await expect(page.locator('.library__sidebar[role=dialog]')).toHaveCount(0)
+}
+
+/** Put the tree away again, where it is a drawer. */
+export async function closeTree(page: Page): Promise<void> {
+  const tree = page.locator('.library__sidebar[role=dialog]')
+  if (await tree.count()) await tree.locator('.library__drawer-bar button').click()
+  await expect(tree).toHaveCount(0)
+}
+
+/** Close the open item, by whichever of Close and Back it offers. */
+export async function closeDetail(page: Page): Promise<void> {
+  await page.locator('.detail__close, .detail__back').click()
+}
+
+/** A tool over the list, by name: in the bar, or in its menu on a phone. */
+export async function chooseTool(page: Page, name: string): Promise<void> {
+  const tool = page.locator('.library__tools').getByRole('button', { name, exact: true })
+  const more = page.locator('.library__tools').getByRole('button', { name: 'More', exact: true })
+  // Which of the two there is shows only once the list has arrived.
+  await expect(tool.or(more).first()).toBeVisible()
+  if (await tool.count()) return tool.click()
+  await more.click()
+  await page.getByRole('menuitem', { name, exact: true }).click()
+}
+
 /** A fixture may be older than the first page after other scenarios write. */
 export async function libraryRow(page: Page, title: string): Promise<Locator> {
   const rows = page.locator('.library__items [data-row]')
   const row = rows.filter({ hasText: title }).first()
   const more = page.locator('.library__more')
-  await expect(page.locator('.library__scopes--nested')).toBeVisible()
+  await expect(page.locator('.library__scopes--nested')).toBeAttached()
+  await returnToList(page)
   for (;;) {
     await expect.poll(async () => (await row.count()) > 0 || await more.evaluateAll((buttons) =>
       buttons.some((button) => !(button as HTMLButtonElement).disabled),

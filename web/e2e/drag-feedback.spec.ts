@@ -13,6 +13,8 @@ interface Pulse {
 
 /** Real touch holds on phones, real mouse movement on desktop. */
 async function begin(page: Page, row: Locator, isMobile: boolean) {
+  // The tree an earlier drag opened over the list has to be gone again.
+  if (isMobile) await expect(page.locator('.library__sidebar')).toBeHidden()
   await row.evaluate((element) => element.scrollIntoView({ block: 'center' }))
   const box = (await row.boundingBox())!
   const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
@@ -27,6 +29,15 @@ async function begin(page: Page, row: Locator, isMobile: boolean) {
   }
   return {
     async over(target: Locator) {
+      const tree = page.locator('.library__sidebar')
+      if (touch && !(await page.locator('.library__sidebar--open').count())) {
+        // Carried to the edge the tree is folded behind, which opens it.
+        const rtl = await page.locator('html').getAttribute('dir') === 'rtl'
+        const edge = { x: rtl ? page.viewportSize()!.width - 8 : 8, y: from.y }
+        await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [edge] })
+        await expect(tree).toBeVisible()
+        await tree.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)))
+      }
       await target.evaluate((element) => element.scrollIntoView({ block: 'center' }))
       const box = (await target.boundingBox())!
       const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
@@ -120,8 +131,13 @@ for (const [direction, locale] of [['ltr', 'en-US'], ['rtl', 'ar-EG']] as const)
           await signIn(page)
           const book = await libraryRow(page, `${name} first`)
           const second = await libraryRow(page, `${name} second`)
+          // A finger has no modifier keys, and one tap opens the item.
+          if (isMobile) {
+            await page.locator('.library__tools > .app-menu').last().locator('button').click()
+            await page.locator('[role=separator] + li > [role=menuitem]').first().click()
+          }
           await book.click()
-          await second.click({ modifiers: ['ControlOrMeta'] })
+          await second.click(isMobile ? {} : { modifiers: ['ControlOrMeta'] })
           const selected = page.locator('.library__row--selected')
           await expect(selected).toHaveCount(2)
           const keys = await selected.evaluateAll((rows) => rows.map((row) => row.getAttribute('data-row')!))

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { accessibilityProblems, expect, signIn, state, test } from './state'
+import { accessibilityProblems, closeDetail, expect, signIn, state, test } from './state'
 
 interface Sample {
   phase: string
@@ -71,7 +71,7 @@ for (const locale of ['en-US', 'ar-EG']) {
         await expect(page.locator('.detail__title')).toHaveText(`${name} child`)
         await expect(page.locator('.detail__section')).toHaveCount(0)
         expect((await samples(page)).some((sample) => sample.phase === 'leave' && sample.inactive)).toBe(true)
-        await row.click()
+        await closeDetail(page)
         await expect(page.locator('.detail__section')).toHaveCount(3)
         await expect.poll(async () => (await samples(page)).some((sample) => sample.phase === 'enter')).toBe(true)
         const recorded = await samples(page)

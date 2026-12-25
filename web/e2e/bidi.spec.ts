@@ -1,6 +1,6 @@
 import type { APIRequestContext, Locator } from '@playwright/test'
 
-import { accessibilityProblems, expect, signIn, state, test } from './state'
+import { accessibilityProblems, choosePlace, expect, signIn, state, test } from './state'
 
 async function seed(request: APIRequestContext, suffix: string) {
   const headers = { 'Zotero-API-Key': state().key }
@@ -48,7 +48,7 @@ for (const [ui, locale] of [['ltr', 'en-US'], ['rtl', 'ar-EG']] as const) {
       await signIn(page)
       const collection = page.locator(`[data-drop="collection:${data.collection}"]`)
       await direction(collection.locator('.tree__label'), 'rtl')
-      await collection.locator('.tree__name').click()
+      await choosePlace(page, collection.locator('.tree__name'))
       const row = page.locator(`[data-row="${data.book}"]`)
       await direction(row.locator('.library__cell--title'), 'rtl')
       await direction(row.locator('.library__cell').nth(2), 'rtl')

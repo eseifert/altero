@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { accessibilityProblems, expect, signIn, state, test } from './state'
+import { accessibilityProblems, choosePlace, expect, signIn, state, test } from './state'
 
 async function api(path: string, body?: unknown) {
   const { baseURL, key } = state()
@@ -78,7 +78,7 @@ for (const locale of ['en-US', 'ar-EG']) {
         const first = made.successful['0'].key as string
         const second = made.successful['1'].key as string
         await signIn(page)
-        await page.locator(`[data-drop="collection:${source}"] .tree__name`).click()
+        await choosePlace(page, page.locator(`[data-drop="collection:${source}"] .tree__name`))
         await expect(page.locator('.library__items [data-row]')).toHaveCount(2)
         await observe(page)
         const firstRow = page.locator(`[data-row="${first}"]`)
@@ -103,7 +103,7 @@ for (const locale of ['en-US', 'ar-EG']) {
         await dialog.locator('button[type="submit"]').click()
         await expect(secondRow).toHaveCount(0)
         await expect(page.locator('.library__table > .library__state')).toBeVisible()
-        await page.locator(`[data-drop="collection:${target}"] .tree__name`).click()
+        await choosePlace(page, page.locator(`[data-drop="collection:${target}"] .tree__name`))
         await expect(secondRow).toBeVisible()
         expect((await api(`items/${second}`)).data.collections).toEqual([target])
         expect((await api(`items/${first}`)).data.deleted).toBe(1)
@@ -118,7 +118,7 @@ for (const locale of ['en-US', 'ar-EG']) {
           { itemType: 'journalArticle', title: name, DOI },
         ])
         await signIn(page)
-        await page.locator('[data-drop="publications:"] + .library__scope-row > button').click()
+        await choosePlace(page, page.locator('[data-drop="publications:"] + .library__scope-row > button'))
         await page.locator('.library__search > button').click()
         const filtered = page.waitForResponse((response) => {
           const url = new URL(response.url())

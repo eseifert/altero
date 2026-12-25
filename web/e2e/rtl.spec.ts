@@ -1,4 +1,4 @@
-import { accessibilityProblems, expect, libraryRow, openItem, signIn, state, test } from './state'
+import { accessibilityProblems, closeTree, expect, libraryRow, openItem, openTree, signIn, state, test } from './state'
 
 for (const [direction, locale] of [['ltr', 'en-US'], ['rtl', 'ar-EG']] as const) {
   test.describe(`${direction} layout`, () => {
@@ -143,6 +143,7 @@ for (const [direction, locale] of [['ltr', 'en-US'], ['rtl', 'ar-EG']] as const)
       const chevron = parentRow.locator('.tree__chevron')
       await expect(chevron).toHaveCSS('transform', direction === 'rtl'
         ? 'matrix(-1, 0, 0, 1, 0, 0)' : 'matrix(1, 0, 0, 1, 0, 0)')
+      await openTree(page)
       await parentRow.locator('.tree__twisty').click()
       const childRow = page.locator(`.tree__row[data-drop="collection:${child}"]`)
       await expect(childRow).toBeVisible()
@@ -164,6 +165,7 @@ for (const [direction, locale] of [['ltr', 'en-US'], ['rtl', 'ar-EG']] as const)
         else expect(sidebar.x).toBeLessThan(list.x)
       }
 
+      await closeTree(page)
       const trigger = page.locator('.account-menu > button')
       await trigger.click()
       await expect(page.getByRole('menuitemradio')).toHaveCount(3)

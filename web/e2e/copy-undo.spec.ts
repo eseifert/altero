@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { accessibilityProblems, expect, signIn, state, test } from './state'
+import { accessibilityProblems, choosePlace, expect, signIn, state, test } from './state'
 
 async function api(path: string, body?: unknown) {
   const { baseURL, key } = state()
@@ -64,7 +64,7 @@ test('undo after navigation trashes only the copy and leaves its note and bytes 
   const copied = answer.items[0].key
   const toast = page.locator('.toast').filter({ hasText: 'Copied' })
   await expect(toast.getByRole('button', { name: 'Undo', exact: true })).toBeVisible()
-  await page.locator('.library__library').filter({ hasText: group.name }).click()
+  await choosePlace(page, page.locator('.library__library').filter({ hasText: group.name }))
   await expect(page.locator('.library__row').filter({ hasText: title })).toBeVisible()
   await toast.getByRole('button', { name: 'Undo', exact: true }).click()
   await expect(page.locator('.toasts')).toContainText('Change undone.')
@@ -73,12 +73,14 @@ test('undo after navigation trashes only the copy and leaves its note and bytes 
   expect((await destinationItem(page, target.id, copied)).data.deleted).toBe(1)
   expect(await accessibilityProblems(page)).toEqual([])
 
-  await page.getByRole('button', { name: 'Trash', exact: true }).click()
+  await choosePlace(page, page.locator('.library__sidebar').getByRole('button', { name: 'Trash', exact: true }))
   await page.locator('.library__row').filter({ hasText: title }).click()
   await page.locator('.detail').getByRole('button', { name: 'Restore to Library', exact: true }).click()
   await expect(page.locator('.toasts')).toContainText('Items restored.')
+  // On a phone the item that closed is still giving its history entry back.
+  await expect.poll(() => page.evaluate(() => Boolean(history.state?.pane))).toBe(false)
   await page.reload()
-  await page.locator('.library__library').filter({ hasText: group.name }).click()
+  await choosePlace(page, page.locator('.library__library').filter({ hasText: group.name }))
   await page.locator('.library__row').filter({ hasText: title }).click()
   await expect(page.locator('.detail__child').filter({ hasText: 'Keep this note' })).toBeVisible()
   const children = (await (await page.request.get(`/web/libraries/${target.id}/items/${copied}/children`)).json()).items
