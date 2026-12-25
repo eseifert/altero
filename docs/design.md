@@ -113,6 +113,18 @@ layer; current rows use the selection fill.
 Collection and tag counts use `count-badge`, with tabular digits and a neutral
 fill distinct from selection.
 
+## Three widths
+
+| Width | Library | Settings and administration |
+| --- | --- | --- |
+| Above 60rem | Tree, list and details side by side | Sections beside their panel |
+| 40 to 60rem | Tree in a drawer | Sections in a row above it, from 48rem down |
+| Below 40rem | One pane at a time | As above |
+
+Nothing scrolls sideways but a row of sections or a wide table within its own
+box. Leave out empty fields and repeated headings before making text smaller.
+See [narrow screens](web/implementation.md#narrow-screens).
+
 ## Spacing and shape
 
 Use `--md-spacing-1` through `-7`: 4, 8, 12, 16, 24, 32 and 48 pixels.

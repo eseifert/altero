@@ -105,6 +105,17 @@ or item-only removal. Pending additions and removals project over current tags
 without mutating synced item versions. Queued writes rebase; a refused write
 removes only its own projection. Navigation discards unsent operations.
 
+### Narrow screens
+
+`layout.ts` holds the two widths at which panes give way: below 60rem the tree
+is a drawer, and below 40rem an open item stands in the list's place. The
+stylesheets of `LibraryView.vue` repeat both widths; change them together.
+
+- A drawer takes focus, makes the page behind it `inert`, keeps Tab inside for browsers without `inert`, and returns focus when it closes. While an item is carried, it opens at the screen's edge without doing so.
+- The browser's Back closes a drawer or an open item through one extra history entry, removed when they close otherwise.
+- Rows change to two lines by the width of the list, not the window, with a media query for browsers without container queries. Do not put `container-type` on an ancestor of a menu or dialog: it would become the containing block of fixed elements.
+- Tools that fold away move to **More** with the same names. Keep creating an item and searching outside it.
+
 ## Durable sign-in budgets
 
 `services/loginlimits.py` reserves an account and address allowance in

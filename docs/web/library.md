@@ -18,8 +18,13 @@ Use search to find references and tags to narrow the list. Selecting several
 tags requires all of them. Use **Show more** to load more items.
 Drag the dividers to resize the panes; your browser remembers their widths.
 
-Open a child note or attachment from its parent. **Close** returns to
-that parent. Attachments can be opened or downloaded. The citation section
+On a tablet or phone, the button beside the heading opens libraries, collections
+and tags. On a phone, an open item takes the place of the list; **Back**, in the
+page or the browser, returns to it. Tools without room of their own are under
+**More**.
+
+Open a child note or attachment from its parent. **Back** returns to that
+parent. Attachments can be opened or downloaded. The citation section
 renders a reference in the style you choose.
 
 ## Editing an item
@@ -181,9 +186,10 @@ bytes or standalone notes and annotations. For complete backups, use a
 
 ## By touch
 
-Tap **Select** to work with several items using checkboxes. Hold a row briefly
-before dragging; moving immediately scrolls instead. Accepted destinations
-are highlighted. Use **Move or copy…** for operations that otherwise require
+Tap **Select** to work with several items using checkboxes; on a phone it is
+under **More**. Hold a row briefly before dragging; moving immediately scrolls
+instead. Where libraries and collections are folded away, drag to the edge of
+the screen to open them. Accepted destinations are highlighted. Use **Move or copy…** for operations that otherwise require
 keyboard modifiers.
 
 <img src="../assets/screenshots/phone-selection-light.png#gh-light-mode-only" width="412" alt="The library on a phone, with two items checked in Select mode">
