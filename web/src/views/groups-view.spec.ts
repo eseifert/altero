@@ -356,4 +356,55 @@ describe('the groups screen', () => {
     expect(second.findAll('.activity__object')).toHaveLength(3)
     expect(second.text()).toContain('1 more')
   })
+
+  it('keeps the open group when an answer about another one arrives late', async () => {
+    /* The panel and the question on it are about whichever group is open, so
+       a late answer turned "Delete “Difference Engine”…" into a question about
+       the other group, and Delete deleted that. */
+    const other = group({ id: 3, groupId: 2, name: 'Difference Engine' })
+    const wrapper = await screen([group(), other])
+    let answer = (_: unknown) => {}
+    requestMock.mockImplementation((path: string, options?: { method?: string }) => {
+      if (path === '/web/groups') return Promise.resolve({ groups: [group(), other] })
+      if (path.includes('/activity')) return Promise.resolve(activity)
+      if (options?.method) return Promise.resolve({})
+      if (path === '/web/groups/3') return Promise.resolve(detail(other))
+      return new Promise((resolve) => (answer = resolve))
+    })
+    await wrapper.findAll('.groups__group')[0].trigger('click')
+    answer(detail())
+    await flush()
+    await wrapper.findAll('.group__column')[1].find('select').setValue('PublicClosed')
+    await flush()
+
+    await wrapper.find('.groups__back').trigger('click')
+    await wrapper.findAll('.groups__group')[1].trigger('click')
+    await flush()
+    await wrapper.findAll('button').find((button) => button.text() === 'Delete')!.trigger('click')
+    answer(detail())
+    await flush()
+
+    expect(wrapper.find('.page__title').text()).toBe('Difference Engine')
+    expect(wrapper.find('.confirm').text()).toContain('Delete “Difference Engine” and everything in it?')
+  })
+
+  it('opens the group pressed last, whichever answer comes first', async () => {
+    const other = group({ id: 3, groupId: 2, name: 'Difference Engine' })
+    const wrapper = await screen([group(), other])
+    let answer = (_: unknown) => {}
+    requestMock.mockImplementation((path: string) => {
+      if (path.includes('/activity')) return Promise.resolve(activity)
+      if (path === '/web/groups/3') return Promise.resolve(detail(other))
+      return new Promise((resolve) => (answer = resolve))
+    })
+    const [first, second] = wrapper.findAll('.groups__group')
+
+    await first.trigger('click')
+    await second.trigger('click')
+    await flush()
+    answer(detail())
+    await flush()
+
+    expect(wrapper.find('.page__title').text()).toBe('Difference Engine')
+  })
 })

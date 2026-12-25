@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Keep a group open when a late answer about another one arrives, which could have the wrong group deleted.
 - Drop a question about deleting when another library is opened, where it would have emptied the wrong trash.
 - Answer 404 for a private group to people outside it, also when they try to change or export it.
 - Keep at most 5,000 unanswered sign-ins per application, which anybody can start.

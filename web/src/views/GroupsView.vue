@@ -67,7 +67,7 @@ async function setNotification(kind: NotificationKind, wanted: boolean): Promise
   // open panel, which is a copy fetched separately and would otherwise show
   // the old value until the group is reopened.
   const held = store.groups.find((group) => group.id === id)?.notifications
-  if (held && open.value) {
+  if (held && open.value?.id === id) {
     open.value.notifications = held
   }
 }
@@ -109,9 +109,14 @@ function describe(entry: ActivityEntry): string {
   }
 }
 
+/** The group pressed last, which is the one to open whichever answers first. */
+let pressed: number | null = null
+
 async function show(group: Group): Promise<void> {
+  pressed = group.id
   // Both at once: the activity is the same group's, asked for by the same id.
   const [read, activity] = await Promise.all([store.read(group.id), store.readActivity(group.id)])
+  if (pressed !== group.id) return
   open.value = read ?? null
   confirming.value = null
   log.value = open.value ? (activity?.activity ?? []) : []
@@ -123,8 +128,13 @@ function close(): void {
 }
 
 async function refresh(): Promise<void> {
-  if (open.value) {
-    open.value = (await store.read(open.value.id)) ?? null
+  const id = open.value?.id
+  if (id !== undefined) {
+    const read = await store.read(id)
+    // Whoever has gone on to another group meanwhile stays there. The question
+    // before deleting one is about the open group, so putting this one in its
+    // place would change what is being agreed to.
+    if (open.value?.id === id) open.value = read ?? null
   }
   await store.load()
 }
