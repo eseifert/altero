@@ -130,7 +130,7 @@ class TestExport:
 
         response = await ada.get(f"/web/libraries/{mine.id}/archive")
 
-        assert response.status_code == 403
+        assert response.status_code == 404
 
     async def test_a_missing_library_is_404(self, ada: httpx2.AsyncClient) -> None:
         assert (await ada.get("/web/libraries/9999/archive")).status_code == 404
@@ -329,7 +329,7 @@ class TestRestore:
             f"/web/libraries/{theirs.id}/archive", headers=csrf(ada), **upload(content)
         )
 
-        assert response.status_code == 403
+        assert response.status_code == 404
 
     async def test_the_password_is_required(
         self, ada: httpx2.AsyncClient, session: AsyncSession

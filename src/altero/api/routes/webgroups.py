@@ -346,6 +346,7 @@ async def update_group(
 ) -> Response:
     """Change a group's metadata. Administrators only."""
     library, _ = await _group(session, library_id)
+    await _member_of(session, library, user)
     await groups.require_admin(session, library, user.id)
 
     library = await writes.lock_library(session, library)
@@ -389,6 +390,7 @@ async def set_member_role(
     group again, and it asks because the version moved.
     """
     library, group = await _group(session, library_id)
+    await _member_of(session, library, user)
     await groups.require_admin(session, library, user.id)
 
     subject = await session.get(User, member_id)
@@ -453,6 +455,7 @@ async def transfer_group(
     is not a setting: it is the one change the person making it cannot undo.
     """
     library, _ = await _group(session, library_id)
+    await _member_of(session, library, user)
     await groups.require_owner(session, library, user.id)
 
     successor = body.get("userID")

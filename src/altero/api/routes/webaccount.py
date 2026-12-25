@@ -34,6 +34,7 @@ from altero.errors import NotFoundError
 from altero.models import ApiKey, Invitation, Library, Notification, ProfileVisibility, User
 from altero.services import (
     account,
+    auth,
     emailverify,
     federation,
     identityproviders,
@@ -573,6 +574,14 @@ async def decline_invitation(
     return JSONResponse({"invitation": await serialise_invitation(session, record)})
 
 
+async def _readable_or_404(session: AsyncSession, library_id: int, user: User) -> Library:
+    """Return the library, or the same 404 for one ``user`` may not know of."""
+    library = await session.get(Library, library_id)
+    if library is None or not (await auth.user_access(session, library, user.id)).read:
+        raise NotFoundError("No such library")
+    return library
+
+
 @router.post("/libraries/{library_id}/invitations", status_code=201)
 async def invite_to_library(
     request: Request,
@@ -589,9 +598,7 @@ async def invite_to_library(
     is held to two budgets before anything is sent: the inviter's, and the
     address's, which no number of inviters can share out between them.
     """
-    library = await session.get(Library, library_id)
-    if library is None:
-        raise NotFoundError("No such library")
+    library = await _readable_or_404(session, library_id, user)
 
     record = await send_invitation(
         request,
@@ -729,9 +736,7 @@ async def list_library_invitations(
     session: SessionDep, user: CurrentUserDep, library_id: PathId
 ) -> Response:
     """Outstanding invitations for a group. Administrators only."""
-    library = await session.get(Library, library_id)
-    if library is None:
-        raise NotFoundError("No such library")
+    library = await _readable_or_404(session, library_id, user)
     await invitations.require_admin(session, library, user)
 
     return JSONResponse(

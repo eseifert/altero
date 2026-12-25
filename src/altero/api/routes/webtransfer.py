@@ -36,7 +36,7 @@ from altero.api.local_auth import SsoOnlyDep
 from altero.api.routes.web import SESSION_COOKIE, AuthenticatedDep, CsrfDep, CurrentUserDep
 from altero.errors import ForbiddenError, InvalidInputError, NotFoundError
 from altero.models import Library, LibraryType, User
-from altero.services import account, groups, transfer, websessions
+from altero.services import account, auth, groups, transfer, websessions
 
 logger = logging.getLogger(__name__)
 
@@ -51,9 +51,10 @@ CHUNK = 1 << 20
 FIELD_BYTES = 64 * 1024
 
 
-async def _library_or_404(session: SessionDep, library_id: int) -> Library:
+async def _library_or_404(session: SessionDep, library_id: int, user: User) -> Library:
+    """Return the library, or the same 404 for one ``user`` may not know of."""
     library = await session.get(Library, library_id)
-    if library is None:
+    if library is None or not (await auth.user_access(session, library, user.id)).read:
         raise NotFoundError("No such library")
     return library
 
@@ -97,7 +98,7 @@ async def download_archive(
     copy is removed once the response has been sent, whether or not the browser
     stayed to the end of it.
     """
-    library = await _library_or_404(session, library_id)
+    library = await _library_or_404(session, library_id, user)
     await _may_export(session, library, user)
 
     workspace = Path(tempfile.mkdtemp(prefix="altero-export-"))
@@ -144,7 +145,7 @@ async def restore_archive(
     archive holds a whole library and has no limit of its own, so only a
     signed-in account that may restore into this library gets that far.
     """
-    library = await _library_or_404(session, library_id)
+    library = await _library_or_404(session, library_id, user)
     await _may_import(session, library, user)
 
     async def confirm() -> None:

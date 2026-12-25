@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Answer 404 for a private group to people outside it, also when they try to change or export it.
 - Keep at most 5,000 unanswered sign-ins per application, which anybody can start.
 - Refuse a sign-in with the old password if it is changed while it is being checked.
 - Mail at most ten sign-in codes to one account in 15 minutes.

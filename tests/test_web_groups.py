@@ -105,7 +105,7 @@ class TestInvitationsAreMailSent:
 
         refused = [await self.invite(ada, group, "victim@example.org") for _ in range(6)]
 
-        assert refused == [403] * 6
+        assert refused == [404] * 6
         assert await session.scalar(spent) == before
 
 
@@ -258,6 +258,39 @@ class TestGroups:
         library = await factories.make_group(session, group_id=50, owner_id=99)
 
         assert (await ada.get(f"/web/groups/{library.id}")).status_code == 404
+
+    @pytest.mark.parametrize(
+        ("method", "path", "body"),
+        [
+            ("PATCH", "/web/groups/{id}", {"name": "Mine"}),
+            ("DELETE", "/web/groups/{id}", None),
+            ("PUT", "/web/groups/{id}/members/99", {"role": "member"}),
+            ("DELETE", "/web/groups/{id}/members/99", None),
+            ("POST", "/web/groups/{id}/transfer", {"userID": 1}),
+            ("GET", "/web/libraries/{id}/invitations", None),
+            ("POST", "/web/libraries/{id}/invitations", {"email": "a@example.org"}),
+            ("GET", "/web/libraries/{id}/archive", None),
+            ("POST", "/web/libraries/{id}/archive", None),
+        ],
+    )
+    async def test_it_is_answered_like_one_that_does_not_exist(
+        self,
+        ada: httpx2.AsyncClient,
+        session: AsyncSession,
+        method: str,
+        path: str,
+        body: dict | None,
+    ) -> None:
+        await factories.make_user(session, user_id=99, username="somebody")
+        library = await factories.make_group(session, group_id=50, owner_id=99)
+
+        answers = [
+            await ada.request(method, path.format(id=id_), json=body, headers=csrf(ada))
+            for id_ in (library.id, 4711)
+        ]
+
+        assert [answer.status_code for answer in answers] == [404, 404]
+        assert answers[0].json() == answers[1].json()
 
     async def test_only_the_owner_may_delete_one(
         self, ada: httpx2.AsyncClient, session: AsyncSession

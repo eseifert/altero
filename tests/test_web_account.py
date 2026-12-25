@@ -503,7 +503,7 @@ class TestNotificationsAndInvitations:
             headers=csrf_headers(client),
         )
 
-        assert response.status_code == 403
+        assert response.status_code == 404
         assert grace.id
 
     async def test_answering_an_invitation_needs_the_csrf_token(
