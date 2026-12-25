@@ -93,6 +93,28 @@ describe('uploading files', () => {
     expect(sentTo()[0]!.searchParams.has('title')).toBe(false)
   })
 
+  it('leaves the list as long as it was, and the open item open', async () => {
+    /* Falling back to the first page closed an item further down, with
+       whatever was being typed into it while the file went up. */
+    const rows = Array.from({ length: 70 }, (_, index) => entry(`R${String(index).padStart(7, '0')}`))
+    const usual = requestMock.getMockImplementation()!
+    requestMock.mockImplementation((path: string) => {
+      if (!path.includes('/items?')) return usual(path)
+      const params = new URL(path, 'http://x').searchParams
+      const start = Number(params.get('start'))
+      return Promise.resolve({ total: 70, items: rows.slice(start, start + Number(params.get('limit'))) })
+    })
+    const store = await opened()
+    await store.loadMore()
+    await store.select(rows[60]!)
+
+    await store.uploadFiles([pdf()], { parentItem: rows[60]!.key })
+
+    expect(store.items).toHaveLength(70)
+    expect(store.selected).not.toBeNull()
+    expect(store.selection).toEqual([rows[60]!.key])
+  })
+
   it('files a file on its own into the collection named', async () => {
     const store = await opened()
 

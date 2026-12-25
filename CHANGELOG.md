@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Leave the list and a field being typed as they are when a file upload finishes.
 - Keep an open child note open when something else in the library changes.
 - Save a field, creator or tag still being typed when the browser's Back button closes the item.
 - Keep a late answer about one item off the next one, which could be given the other's title, creators or type.

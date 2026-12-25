@@ -1011,7 +1011,8 @@ export const useLibraryStore = defineStore('library', () => {
    *
    * The titles are the desktop's (see `attachmentTitles`), worked out against
    * the item's children as they stand. The list and the open item are read
-   * again once, after the last.
+   * again once, after the last, the way a change made elsewhere is: a file
+   * goes up while the reader does something else, which stays as it is.
    */
   async function uploadFiles(
     files: File[],
@@ -1058,10 +1059,7 @@ export const useLibraryStore = defineStore('library', () => {
         // Shown on the uploads panel, which keeps it until it is dismissed.
       }
     }
-    if (made.length && libraryId.value === id) {
-      await afterItemWrite()
-      if (parent && selected.value?.key === parent) await reloadChildren()
-    }
+    if (made.length && libraryId.value === id) await catchUp(knownVersion.value)
     return made
   }
 
