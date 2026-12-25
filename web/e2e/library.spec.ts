@@ -44,9 +44,9 @@ test('a citation is rendered by the server', async ({ page }) => {
   await signIn(page)
   await openItem(page, 'Notes on the Analytical Engine')
 
-  await page.locator('.detail__button').first().click()
+  await page.locator('.citation__render').first().click()
 
-  await expect(page.locator('.detail__bib')).toContainText('Lovelace')
+  await expect(page.locator('.citation__text')).toContainText('Lovelace')
 })
 
 test('a field edited in the pane is still there after a reload', async ({ page }, testInfo) => {

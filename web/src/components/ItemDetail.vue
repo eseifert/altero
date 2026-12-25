@@ -2,8 +2,8 @@
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import CitationBox from '@/components/CitationBox.vue'
 import AppButton from '@/components/AppButton.vue'
-import { request } from '@/api/client'
 import AppIcon from '@/components/AppIcon.vue'
 import Collapse from '@/components/Collapse.vue'
 import InfoPane from '@/components/InfoPane.vue'
@@ -16,7 +16,7 @@ import { exportable } from '@/exportformats'
 import { holdsStoredFile } from '@/items/attachments'
 import { itemTypeLabel } from '@/items/labels'
 import { getItemTitle } from '@/items/titles'
-import { cleanBibliography, cleanNote } from '@/sanitize'
+import { cleanNote } from '@/sanitize'
 import type { ItemEnvelope, SaveItem } from '@/stores/library'
 
 const { t } = useI18n()
@@ -159,51 +159,6 @@ const attachEntries = computed(() => [
 /** Whether this attachment's file can be replaced from here. */
 const replaceable = computed(
   () => editable.value && Boolean(props.filesEditable) && holdsStoredFile(props.item),
-)
-
-/* ---- Citation, rendered by the server in the chosen style. ---- */
-
-const STYLES = [
-  { id: 'chicago-note-bibliography', name: 'Chicago (note)' },
-  { id: 'chicago-author-date', name: 'Chicago (author-date)' },
-  { id: 'apa', name: 'APA' },
-  { id: 'modern-language-association', name: 'MLA' },
-  { id: 'ieee', name: 'IEEE' },
-  { id: 'nature', name: 'Nature' },
-]
-
-const style = ref(STYLES[0].id)
-const bibliography = ref<string | null>(null)
-const citing = ref(false)
-const citationError = ref<string | null>(null)
-
-async function cite(): Promise<void> {
-  const key = props.item.key
-  citing.value = true
-  citationError.value = null
-  try {
-    const payload = await request<{ bib: string }>(
-      `/web/libraries/${props.libraryId}/items/${key}/citation?style=${style.value}`,
-    )
-    // Another item may have been opened while this was rendered.
-    if (props.item.key === key) bibliography.value = payload.bib
-  } catch (thrown) {
-    if (props.item.key !== key) return
-    citationError.value = thrown instanceof Error ? thrown.message : String(thrown)
-  } finally {
-    if (props.item.key === key) citing.value = false
-  }
-}
-
-/* A citation belongs to the item it was rendered for; showing the previous
-   item's is worse than showing none. */
-watch(
-  () => props.item.key,
-  () => {
-    bibliography.value = null
-    citationError.value = null
-    citing.value = false
-  },
 )
 
 const info = ref<InstanceType<typeof InfoPane> | null>(null)
@@ -467,17 +422,7 @@ function childTitle(child: ItemEnvelope): string {
     <Collapse>
       <section v-if="!isNote" class="detail__section">
         <h3 class="detail__heading">{{ t('Citation') }}</h3>
-        <div class="detail__cite">
-          <select v-model="style" class="detail__select" :aria-label="t('Citation style')">
-            <option v-for="entry in STYLES" :key="entry.id" :value="entry.id">{{ entry.name }}</option>
-          </select>
-          <button class="detail__button" type="button" :disabled="citing" @click="cite">
-            {{ citing ? t('Rendering…') : t('Render') }}
-          </button>
-        </div>
-        <p v-if="citationError" class="detail__error" role="alert">{{ citationError }}</p>
-        <!-- Rendered by the server's own CSL processor from this item's data. -->
-        <div v-else-if="bibliography" class="card__inset detail__bib" dir="auto" v-html="cleanBibliography(bibliography)"></div>
+        <CitationBox :address="`/web/libraries/${libraryId}/items/${item.key}/citation`" />
       </section>
     </Collapse>
   </article>
@@ -654,36 +599,5 @@ function childTitle(child: ItemEnvelope): string {
 .detail__note {
   word-break: break-word;
   overflow-wrap: anywhere;
-}
-
-.detail__cite {
-  display: flex;
-  gap: var(--md-spacing-2);
-}
-
-.detail__select,
-.detail__button {
-  padding: 0.3rem 0.6rem;
-  /* Both are controls, so their borders take `outline`. */
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: var(--md-sys-shape-corner-small);
-  background: var(--md-sys-color-surface);
-  color: inherit;
-  font: inherit;
-}
-
-.detail__button {
-  cursor: pointer;
-}
-
-.detail__bib {
-  word-break: break-word;
-  overflow-wrap: anywhere;
-}
-
-.detail__error {
-  margin: 0;
-  color: var(--md-sys-color-error);
-  font-size: var(--md-sys-typescale-body-small-size, 0.8rem);
 }
 </style>

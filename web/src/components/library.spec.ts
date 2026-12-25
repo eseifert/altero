@@ -350,34 +350,34 @@ describe('ItemDetail', () => {
     requestMock.mockResolvedValue({ bib: '<div class="csl-bib-body">Doe, J. (2019).</div>' })
     const wrapper = detail()
 
-    await wrapper.get('.detail__button').trigger('click')
+    await wrapper.get('.citation__render').trigger('click')
     await new Promise((resolve) => setTimeout(resolve, 0))
 
     expect(requestMock).toHaveBeenCalledWith(
       expect.stringContaining('/web/libraries/1/items/AAAA2345/citation?style='),
     )
-    expect(wrapper.get('.detail__bib').text()).toContain('Doe, J. (2019).')
+    expect(wrapper.get('.citation__text').text()).toContain('Doe, J. (2019).')
   })
 
   it('drops a rendered citation when another item is selected', async () => {
     /* Otherwise the previous item's citation sits under the new item's title. */
     requestMock.mockResolvedValue({ bib: '<div>Doe, J. (2019).</div>' })
     const wrapper = detail()
-    await wrapper.get('.detail__button').trigger('click')
+    await wrapper.get('.citation__render').trigger('click')
     await new Promise((resolve) => setTimeout(resolve, 0))
 
     await wrapper.setProps({
       item: { ...ARTICLE, key: 'CCCC2345', data: { ...ARTICLE.data, title: 'Another' } },
     })
 
-    expect(wrapper.find('.detail__bib').exists()).toBe(false)
+    expect(wrapper.find('.citation__text').exists()).toBe(false)
   })
 
   it('drops a citation that arrives after another item was selected', async () => {
     let answer = (_payload: { bib: string }) => {}
     requestMock.mockReturnValue(new Promise((resolve) => (answer = resolve)))
     const wrapper = detail()
-    await wrapper.get('.detail__button').trigger('click')
+    await wrapper.get('.citation__render').trigger('click')
 
     await wrapper.setProps({
       item: { ...ARTICLE, key: 'CCCC2345', data: { ...ARTICLE.data, title: 'Another' } },
@@ -385,8 +385,8 @@ describe('ItemDetail', () => {
     answer({ bib: '<div>Doe, J. (2019).</div>' })
     await new Promise((resolve) => setTimeout(resolve, 0))
 
-    expect(wrapper.find('.detail__bib').exists()).toBe(false)
-    expect(wrapper.get<HTMLButtonElement>('.detail__button').element.disabled).toBe(false)
+    expect(wrapper.find('.citation__text').exists()).toBe(false)
+    expect(wrapper.get<HTMLButtonElement>('.citation__render').element.disabled).toBe(false)
   })
 
   it('shows a note as text rather than as a field list', () => {
@@ -423,10 +423,10 @@ describe('ItemDetail', () => {
     })
     const wrapper = detail()
 
-    await wrapper.get('.detail__button').trigger('click')
+    await wrapper.get('.citation__render').trigger('click')
     await new Promise((resolve) => setTimeout(resolve, 0))
 
-    expect(wrapper.get('.detail__bib').html()).not.toMatch(/onerror/i)
+    expect(wrapper.get('.citation__text').html()).not.toMatch(/onerror/i)
   })
 
   it('lists child attachments and lets one be opened', async () => {
