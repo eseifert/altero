@@ -99,21 +99,21 @@ for (const [ui, locale] of [['ltr', 'en-US'], ['rtl', 'ar-EG']] as const) {
         return (await response.json()).url as string
       }, data.collection)
 
-      for (const [path, prefix] of [[url, 'entry'], ['/app/u/ada', 'publication']] as const) {
+      for (const [path, name] of [[url, 'shared'], ['/app/u/ada', 'published']] as const) {
         await page.goto(path)
-        const entry = page.locator(`.${prefix}`).filter({ has: page.locator(`.${prefix}__title`, { hasText: data.title }) })
-        await direction(entry.locator(`.${prefix}__title`), 'rtl')
-        await direction(entry.locator(`.${prefix}__byline > span`).first(), 'rtl')
-        await entry.locator(`.${prefix}__summary`).click()
-        await direction(entry.locator(`.${prefix}__abstract`), 'rtl')
-        const publisher = entry.locator(`.${prefix}__fields dd`).filter({ hasText: 'ناشر (2026)' })
+        const entry = page.locator('.entry').filter({ has: page.locator('.entry__title', { hasText: data.title }) })
+        await direction(entry.locator('.entry__title'), 'rtl')
+        await direction(entry.locator('.entry__byline > span').first(), 'rtl')
+        await entry.locator('.entry__summary').click()
+        await direction(entry.locator('.entry__abstract'), 'rtl')
+        const publisher = entry.locator('.entry__fields dd').filter({ hasText: 'ناشر (2026)' })
         await direction(publisher, 'rtl')
-        const note = entry.locator(prefix === 'entry' ? '.entry__note-body' : '.publication__note')
+        const note = entry.locator('.entry__note')
         await direction(note.locator('p').nth(0), 'rtl')
         await direction(note.locator('p').nth(1), 'ltr')
         await expect(note.locator('p').nth(2)).toHaveCSS('direction', 'rtl')
         await expect(page.locator('html')).toHaveAttribute('dir', ui)
-        await page.screenshot({ path: info.outputPath(`${ui}-${prefix}.png`), fullPage: true })
+        await page.screenshot({ path: info.outputPath(`${ui}-${name}.png`), fullPage: true })
         expect(await accessibilityProblems(page)).toEqual([])
       }
     })

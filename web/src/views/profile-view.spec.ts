@@ -104,7 +104,7 @@ describe('a profile page', () => {
     serve()
     const wrapper = await screen()
 
-    await wrapper.find('.publication__summary').trigger('click')
+    await wrapper.find('.entry__summary').trigger('click')
     await flush()
 
     expect(requestMock).toHaveBeenCalledWith('/web/profiles/ada/items/PUBLIC01/children')
@@ -135,10 +135,10 @@ describe('a profile page', () => {
     })
     const wrapper = await screen()
 
-    await wrapper.find('.publication__summary').trigger('click')
+    await wrapper.find('.entry__summary').trigger('click')
     await flush()
 
-    const links = wrapper.findAll('.publication__files a').map((link) => link.attributes('href'))
+    const links = wrapper.findAll('.entry__files a').map((link) => link.attributes('href'))
     expect(links).toContain('/web/profiles/ada/items/FILE0001/file')
     expect(links).toContain('/web/profiles/ada/items/FILE0001/file?download=true')
   })
@@ -148,12 +148,12 @@ describe('a profile page', () => {
     serve(PROFILE, [book({ url: 'javascript:alert(document.domain)' })])
     const wrapper = await screen()
 
-    await wrapper.find('.publication__summary').trigger('click')
+    await wrapper.find('.entry__summary').trigger('click')
     await flush()
 
-    const hrefs = wrapper.findAll('.publication__fields a').map((link) => link.attributes('href'))
+    const hrefs = wrapper.findAll('.entry__fields a').map((link) => link.attributes('href'))
     expect(hrefs.every((href) => href === undefined)).toBe(true)
-    expect(wrapper.find('.publication__fields').text()).toContain('javascript:alert(document.domain)')
+    expect(wrapper.find('.entry__fields').text()).toContain('javascript:alert(document.domain)')
   })
 
   it('links a licence the publishing wizard offers to the licence itself', async () => {
@@ -162,10 +162,10 @@ describe('a profile page', () => {
     serve(PROFILE, [book({ rights: CC_BY })])
     const wrapper = await screen()
 
-    await wrapper.find('.publication__summary').trigger('click')
+    await wrapper.find('.entry__summary').trigger('click')
     await flush()
 
-    const link = wrapper.find('.publication__rights a')
+    const link = wrapper.find('.entry__rights a')
     expect(link.attributes('href')).toBe('https://creativecommons.org/licenses/by/4.0/')
   })
 
@@ -174,11 +174,11 @@ describe('a profile page', () => {
     serve(PROFILE, [book({ rights: 'Ask me first' })])
     const wrapper = await screen()
 
-    await wrapper.find('.publication__summary').trigger('click')
+    await wrapper.find('.entry__summary').trigger('click')
     await flush()
 
-    expect(wrapper.find('.publication__rights').text()).toContain('Ask me first')
-    expect(wrapper.find('.publication__rights a').exists()).toBe(false)
+    expect(wrapper.find('.entry__rights').text()).toContain('Ask me first')
+    expect(wrapper.find('.entry__rights a').exists()).toBe(false)
   })
 
   it('asks for the next page rather than the first one again', async () => {
@@ -264,31 +264,31 @@ describe('citing something from a profile', () => {
     /* One CSL implementation, on the server, whichever page asked. */
     serve()
     const wrapper = await screen()
-    await wrapper.find('.publication__summary').trigger('click')
+    await wrapper.find('.entry__summary').trigger('click')
     await flush()
     requestMock.mockResolvedValue({ bib: '<div>Lovelace, A. 1843.</div>' })
 
-    await wrapper.find('.publication__select').setValue('apa')
-    await wrapper.find('.publication__cite button').trigger('click')
+    await wrapper.find('.citation__style').setValue('apa')
+    await wrapper.find('.citation__render').trigger('click')
     await flush()
 
     expect(requestMock).toHaveBeenCalledWith(
       '/web/profiles/ada/items/PUBLIC01/citation?style=apa',
     )
-    expect(wrapper.find('.publication__bib').text()).toContain('Lovelace')
+    expect(wrapper.find('.citation__text').text()).toContain('Lovelace')
   })
 
   it('shows the citation without the markup a field smuggled into it', async () => {
     serve()
     const wrapper = await screen()
-    await wrapper.find('.publication__summary').trigger('click')
+    await wrapper.find('.entry__summary').trigger('click')
     await flush()
     requestMock.mockResolvedValue({ bib: '<div>Lovelace<img src="x" onerror="alert(1)"></div>' })
 
-    await wrapper.find('.publication__cite button').trigger('click')
+    await wrapper.find('.citation__render').trigger('click')
     await flush()
 
-    expect(wrapper.find('.publication__bib').html()).not.toMatch(/onerror/i)
+    expect(wrapper.find('.citation__text').html()).not.toMatch(/onerror/i)
   })
 })
 
@@ -318,10 +318,10 @@ describe('a note on a profile', () => {
     })
     const wrapper = await screen()
 
-    await wrapper.find('.publication__summary').trigger('click')
+    await wrapper.find('.entry__summary').trigger('click')
     await flush()
 
-    const note = wrapper.get('.publication__note')
+    const note = wrapper.get('.entry__note')
     expect(note.text()).toContain('Read this')
     expect(note.html()).not.toMatch(/onerror/i)
   })

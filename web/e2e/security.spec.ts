@@ -29,9 +29,9 @@ test('an attachment link with a key in the query is refused and runs nothing', a
 
 test('a note on a public profile is shown without its script', async ({ page }) => {
   await page.goto('/app/u/ada')
-  await page.locator('.publication__summary').first().click()
+  await page.locator('.entry__summary').first().click()
 
-  const note = page.locator('.publication__note').first()
+  const note = page.locator('.entry__note').first()
   await expect(note).toContainText('algebraic patterns')
   expect(await note.innerHTML()).not.toMatch(/onerror/i)
 })
@@ -43,8 +43,8 @@ test('a note on a public profile has the browser fetch nothing it names', async 
     if (['image', 'media'].includes(request.resourceType())) fetched.push(new URL(request.url()).pathname)
   })
   await page.goto('/app/u/ada')
-  await page.locator('.publication__summary').first().click()
+  await page.locator('.entry__summary').first().click()
 
-  await expect(page.locator('.publication__note').first()).toContainText('algebraic patterns')
+  await expect(page.locator('.entry__note').first()).toContainText('algebraic patterns')
   expect(fetched.filter((path) => path.startsWith('/web/'))).toEqual([])
 })

@@ -92,7 +92,7 @@ describe.each([
       props: { username: 'ada' }, global: { stubs: { RouterLink: true } },
     })
     await flushPromises()
-    expect(wrapper.get('.publication__title').text()).toBe(item.data[field])
+    expect(wrapper.get('.entry__title').text()).toBe(item.data[field])
   })
 
   it('appears in a shared collection', async () => {

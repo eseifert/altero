@@ -56,7 +56,7 @@ test('administration', async ({ page }) => {
 
 test('a public profile', async ({ page }) => {
   await page.goto('/app/u/ada')
-  await page.locator('.publication__summary').first().waitFor()
+  await page.locator('.entry__summary').first().waitFor()
 
   expect(await accessibilityProblems(page)).toEqual([])
 })
