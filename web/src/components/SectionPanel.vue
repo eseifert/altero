@@ -11,7 +11,7 @@
  * can point at one and the back button walks them; the owning view resolves
  * it and hands it over, along with the route name its links are built from.
  */
-import type { Component } from 'vue'
+import { nextTick, onMounted, useTemplateRef, watch, type Component } from 'vue'
 
 import SidebarIcon from '@/components/SidebarIcon.vue'
 
@@ -24,7 +24,7 @@ export interface PanelSection {
   component: Component
 }
 
-defineProps<{
+const props = defineProps<{
   title: string
   /** The named route whose `section` parameter these links set. */
   routeName: string
@@ -33,13 +33,31 @@ defineProps<{
   notice?: string | null
   failure?: string | null
 }>()
+
+/* On a phone the sections are one row that scrolls sideways, and the one that
+   is open has to be in sight in it. The row is moved rather than the link
+   scrolled to, which would move the page as well. */
+const row = useTemplateRef<HTMLElement>('row')
+
+async function reveal(): Promise<void> {
+  await nextTick()
+  const nav = row.value
+  const link = nav?.querySelector<HTMLElement>('[aria-current]')
+  if (!nav || !link || nav.scrollWidth <= nav.clientWidth) return
+  const outer = nav.getBoundingClientRect()
+  const inner = link.getBoundingClientRect()
+  nav.scrollBy({ left: inner.left + inner.width / 2 - outer.left - outer.width / 2 })
+}
+
+onMounted(reveal)
+watch(() => props.current.slug, reveal)
 </script>
 
 <template>
   <div class="section-panel">
     <aside class="section-panel__panel">
       <h1 class="page__title section-panel__title">{{ title }}</h1>
-      <nav class="section-panel__sections" :aria-label="title">
+      <nav ref="row" class="section-panel__sections" :aria-label="title">
         <RouterLink
           v-for="section in sections"
           :key="section.slug"
@@ -141,19 +159,53 @@ defineProps<{
 }
 
 /* Narrow enough that a column of its own would leave the forms unusable: the
-   panel becomes a row of tabs above them, and stops following the scroll. */
+   sections become one row above them, to the edges of the screen, so that the
+   one cut off at the end says there are more. */
 @media (max-width: 48rem) {
   .section-panel {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--md-spacing-4);
   }
 
   .section-panel__panel {
     position: static;
+    gap: var(--md-spacing-2);
+    min-width: 0;
   }
 
   .section-panel__sections {
     flex-direction: row;
-    flex-wrap: wrap;
+    gap: var(--md-spacing-1);
+    margin-inline: calc(-1 * var(--page-inline));
+    padding-inline: var(--page-inline);
+    padding-block: var(--md-spacing-1);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    border-bottom: 1px solid var(--md-sys-color-outline-variant);
+  }
+
+  .section-panel__sections::-webkit-scrollbar {
+    display: none;
+  }
+
+  .section-panel__section {
+    flex: none;
+    min-height: var(--control-height);
+    box-sizing: border-box;
+  }
+
+  /* The row above has just said it. */
+  .section-panel__heading {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .section-panel__content {
+    max-width: none;
   }
 }
 </style>
