@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Keep a group's name and description as typed when another of its settings is changed.
 - Show the next account in a tab nothing that was still loading when the last one signed out.
 - Do not open an item or collection in another library when the library is switched while it is made.
 - Keep the last words typed in a note when its page is reloaded or closed at once.

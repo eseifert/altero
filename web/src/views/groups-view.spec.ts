@@ -407,4 +407,52 @@ describe('the groups screen', () => {
 
     expect(wrapper.find('.page__title').text()).toBe('Difference Engine')
   })
+
+  describe('while its name and description are being typed', () => {
+    /** The settings form with a new description in it, and the group as the
+     *  server has it, which a test may change. */
+    async function typing() {
+      const stored = group()
+      const wrapper = await screen([stored])
+      requestMock.mockImplementation((path: string, options?: { method?: string }) => {
+        if (options?.method) return Promise.resolve({})
+        if (path === '/web/groups') return Promise.resolve({ groups: [group(stored)] })
+        if (path.includes('/activity')) return Promise.resolve(activity)
+        return Promise.resolve(detail(stored))
+      })
+      await wrapper.find('.groups__group').trigger('click')
+      await flush()
+      const [name, description] = wrapper.findAll('.group__column')[1].findAll('form input')
+      await description.setValue('Half a sen')
+      return { wrapper, stored, name, description }
+    }
+
+    it('keeps them when something else on the page is changed', async () => {
+      const { wrapper, description } = await typing()
+
+      await wrapper.findAll('.group__column')[1].find('select').setValue('PublicClosed')
+      await flush()
+
+      expect((description.element as HTMLInputElement).value).toBe('Half a sen')
+    })
+
+    it('goes on calling the group what it is called', async () => {
+      const { wrapper, name } = await typing()
+
+      await name.setValue('Difference Engine')
+
+      expect(wrapper.find('.page__title').text()).toBe('Analytical Engine')
+    })
+
+    it('takes up a name somebody else gave it, where none was typed', async () => {
+      const { wrapper, stored, name, description } = await typing()
+      stored.name = 'Renamed meanwhile'
+
+      await wrapper.findAll('.group__column')[1].find('select').setValue('PublicClosed')
+      await flush()
+
+      expect((name.element as HTMLInputElement).value).toBe('Renamed meanwhile')
+      expect((description.element as HTMLInputElement).value).toBe('Half a sen')
+    })
+  })
 })

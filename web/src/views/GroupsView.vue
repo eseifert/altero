@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppButton from '@/components/AppButton.vue'
@@ -256,18 +256,17 @@ async function destroy(): Promise<void> {
 }
 
 /* The metadata form is bound to its own refs so a half-typed name is not sent
-   on every keystroke, and so leaving the panel discards it. */
-const editedName = computed({
-  get: () => open.value?.name ?? '',
-  set: (value: string) => {
-    if (open.value) open.value.name = value
-  },
-})
-const editedDescription = computed({
-  get: () => open.value?.description ?? '',
-  set: (value: string) => {
-    if (open.value) open.value.description = value
-  },
+   on every keystroke, and so leaving the panel discards it. The group is read
+   again after every other change to it, which must not discard it: only what
+   nobody has touched follows the group. */
+const editedName = ref('')
+const editedDescription = ref('')
+watch(open, (now, before) => {
+  const another = now?.id !== before?.id
+  if (another || editedName.value === before?.name) editedName.value = now?.name ?? ''
+  if (another || editedDescription.value === before?.description) {
+    editedDescription.value = now?.description ?? ''
+  }
 })
 </script>
 
