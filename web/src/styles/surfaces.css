@@ -336,6 +336,11 @@
   box-shadow: inset 3px 0 0 var(--md-sys-color-primary);
 }
 
+/* A shadow has no logical form: its offset is always towards the right. */
+[dir='rtl'] .row--current {
+  box-shadow: inset -3px 0 0 var(--md-sys-color-primary);
+}
+
 /*
  * Rows inside a card: separated by a hairline, never bounded by one. The last
  * row has no rule under it, so the card's own edge is what ends the list.

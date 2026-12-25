@@ -335,3 +335,19 @@ test('a change made elsewhere reaches the open page without a reload', async ({ 
 
   await expect(page.locator('.detail .info__value[aria-labelledby$="-extra"]')).toHaveText(extra)
 })
+
+test('a selected row stays lit under the pointer', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'A finger does not hover.')
+  await signIn(page)
+  await openItem(page, 'Letter to Charles Babbage')
+  const row = page.locator('.library__row--selected')
+  await page.mouse.move(0, 0)
+  const resting = await row.evaluate((element) => getComputedStyle(element).backgroundColor)
+  await row.hover()
+  await expect(row).toHaveCSS('background-color', resting)
+  // Still a row that answers the pointer, where it is not the selected one.
+  const other = page.locator('.library__row:not(.library__row--selected)[data-row]').first()
+  const plain = await other.evaluate((element) => getComputedStyle(element).backgroundColor)
+  await other.hover()
+  await expect(other).not.toHaveCSS('background-color', plain)
+})

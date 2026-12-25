@@ -40,6 +40,7 @@ gained a capability worth naming.
 - Leave an item's empty fields out of its details until they are asked for.
 - Use the same buttons, menus and confirmations, and the same words, for the same action on every screen.
 - Lay a group's page out in two columns, with a member's actions in a menu.
+- Keep a selected item's row marked while the pointer is on it, and mark its leading edge in right-to-left languages.
 
 ## [1.0.0-rc.7] — 2026-12-22
 

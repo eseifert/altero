@@ -3010,12 +3010,13 @@ function sortLabel(column: { field: string; label: string }): string {
   cursor: default;
 }
 
-.library__row:hover:not(.library__row--head, .library__row--skeleton) {
+/* Chained rather than listed in one `:not()`, which older browsers drop; and
+   without the selected row, whose own fill this would otherwise paint over. */
+.library__row:hover:not(.library__row--head):not(.library__row--skeleton):not(.library__row--selected) {
   background: var(--md-sys-state-hover-surface);
 }
 
-.library__row--selected,
-.library__row--selected:hover {
+.library__row--selected {
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
 }

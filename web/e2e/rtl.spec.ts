@@ -9,6 +9,9 @@ for (const [direction, locale] of [['ltr', 'en-US'], ['rtl', 'ar-EG']] as const)
       await signIn(page)
       await openItem(page, 'Notes on the Analytical Engine')
       await expect(page.locator('.library__detail')).toBeVisible()
+      // The bar that marks the open row is on the side its text starts from.
+      const bar = await page.locator('.library__row--selected').evaluate((row) => getComputedStyle(row).boxShadow)
+      expect(bar).toContain(direction === 'rtl' ? ' -3px 0px' : ' 3px 0px')
 
       for (const pane of ['sidebar', 'detail']) {
         const grip = page.locator(`.library__grip--${pane}`)
