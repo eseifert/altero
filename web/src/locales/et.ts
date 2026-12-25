@@ -90,6 +90,7 @@ export default {
     "Määrake ALTERO_PUBLIC_URL enne ühekordse sisselogimise seadistamist või kasutamist. Tagasipöördumisaadressid kasutavad ainult seda seadistatud URL-i.",
   'API keys': 'API-võtmed',
   'Accept': 'Nõustu',
+  'Account': 'Konto',
   'Account created.': 'Konto loodud.',
   'Account deleted.': 'Konto kustutatud.',
   'Accounts': 'Kontod',

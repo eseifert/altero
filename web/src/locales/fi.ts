@@ -90,6 +90,7 @@ export default {
     "Aseta ALTERO_PUBLIC_URL ennen kertakirjautumisen määrittämistä tai käyttämistä. Paluuosoitteissa käytetään vain tätä määritettyä URL-osoitetta.",
   'API keys': 'API-avaimet',
   'Accept': 'Hyväksy',
+  'Account': 'Tili',
   'Account created.': 'Tili luotu.',
   'Account deleted.': 'Tili poistettu.',
   'Accounts': 'Tilit',

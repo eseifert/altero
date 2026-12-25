@@ -1,6 +1,6 @@
 # Groups, invitations and activity
 
-Open **Groups** in the header to see your memberships, create a group or
+Open **Groups** in the account menu to see your memberships, create a group or
 manage a group you administer. Open a group library from the library sidebar
 to work with its references.
 

@@ -74,6 +74,7 @@ export default {
   "Set ALTERO_PUBLIC_URL before configuring or using single sign-on. Callback addresses use only this configured URL.": "اضبط ALTERO_PUBLIC_URL قبل إعداد تسجيل الدخول الموحد أو استخدامه. تستخدم عناوين الاستدعاء هذا الرابط المضبوط فقط.",
   "API keys": "مفاتيح API",
   "Accept": "قبول",
+  "Account": "الحساب",
   "Account created.": "أُنشئ الحساب.",
   "Account deleted.": "حُذف الحساب.",
   "Accounts": "الحسابات",

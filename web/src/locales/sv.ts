@@ -90,6 +90,7 @@ export default {
     "Ange ALTERO_PUBLIC_URL innan du konfigurerar eller använder enkel inloggning. Återanropsadresser använder bara denna konfigurerade URL.",
   'API keys': 'API-nycklar',
   'Accept': 'Acceptera',
+  'Account': 'Konto',
   'Account created.': 'Kontot har skapats.',
   'Account deleted.': 'Kontot har raderats.',
   'Accounts': 'Konton',

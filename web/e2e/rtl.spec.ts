@@ -117,7 +117,7 @@ for (const [direction, locale] of [['ltr', 'en-US'], ['rtl', 'ar-EG']] as const)
       }
     })
 
-    test('indents nested collections and anchors the theme menu logically', async ({ page, request, isMobile }, testInfo) => {
+    test('indents nested collections and anchors the account menu logically', async ({ page, request, isMobile }, testInfo) => {
       const { key } = state()
       const create = async (name: string, parentCollection?: string): Promise<string> => {
         const response = await request.post('/users/1/collections', {
@@ -159,11 +159,11 @@ for (const [direction, locale] of [['ltr', 'en-US'], ['rtl', 'ar-EG']] as const)
         else expect(sidebar.x).toBeLessThan(list.x)
       }
 
-      const trigger = page.locator('.theme-menu__trigger')
+      const trigger = page.locator('.account-menu > button')
       await trigger.click()
-      await expect(page.locator('.theme-menu__label')).toHaveCount(3)
+      await expect(page.getByRole('menuitemradio')).toHaveCount(3)
       const control = (await trigger.boundingBox())!
-      const menu = (await page.locator('.theme-menu__list').boundingBox())!
+      const menu = (await page.locator('.app-menu__list').boundingBox())!
       const offset = direction === 'rtl'
         ? menu.x - control.x
         : menu.x + menu.width - control.x - control.width

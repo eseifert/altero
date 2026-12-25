@@ -91,6 +91,7 @@ export default {
     "Setează ALTERO_PUBLIC_URL înainte de a configura sau utiliza autentificarea unică. Adresele de callback folosesc doar acest URL configurat.",
   'API keys': 'Chei API',
   Accept: 'Acceptă',
+  'Account': 'Cont',
   'Account created.': 'Cont creat.',
   'Account deleted.': 'Cont șters.',
   Accounts: 'Conturi',

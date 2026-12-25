@@ -92,6 +92,7 @@ export default {
     "Đặt ALTERO_PUBLIC_URL trước khi cấu hình hoặc sử dụng đăng nhập một lần. Địa chỉ callback chỉ sử dụng URL đã cấu hình này.",
   'API keys': 'Khóa API',
   'Accept': 'Chấp nhận',
+  'Account': 'Tài khoản',
   'Account created.': 'Đã tạo tài khoản.',
   'Account deleted.': 'Đã xóa tài khoản.',
   'Accounts': 'Tài khoản',

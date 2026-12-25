@@ -90,6 +90,7 @@ export default {
     "Stel ALTERO_PUBLIC_URL voordat u enkelaanmelding opstel of gebruik. Terugroepadresse gebruik slegs hierdie ingestelde URL.",
   'API keys': 'API-sleutels',
   'Accept': 'Aanvaar',
+  'Account': 'Rekening',
   'Account created.': 'Rekening geskep.',
   'Account deleted.': 'Rekening geskrap.',
   'Accounts': 'Rekeninge',

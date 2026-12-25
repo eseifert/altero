@@ -89,6 +89,7 @@ export default {
     "Prieš konfigūruodami ar naudodami bendrąjį prisijungimą, nustatykite ALTERO_PUBLIC_URL. Grįžtamiesiems adresams naudojamas tik šis nustatytas URL.",
   'API keys': 'API raktai',
   'Accept': 'Priimti',
+  'Account': 'Paskyra',
   'Account created.': 'Paskyra sukurta.',
   'Account deleted.': 'Paskyra pašalinta.',
   'Accounts': 'Paskyros',

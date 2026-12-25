@@ -88,6 +88,7 @@ export default {
   'Set ALTERO_PUBLIC_URL before configuring or using single sign-on. Callback addresses use only this configured URL.': "シングルサインオンを設定または使用する前に ALTERO_PUBLIC_URL を設定してください。コールバックアドレスには、この設定済み URL だけを使用します。",
   'API keys': 'API キー',
   Accept: '承認',
+  'Account': 'アカウント',
   'Account created.': 'アカウントを作成しました。',
   'Account deleted.': 'アカウントを削除しました。',
   'Accounts': 'アカウント',

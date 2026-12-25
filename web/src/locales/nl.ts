@@ -88,6 +88,7 @@ export default {
     "Stel ALTERO_PUBLIC_URL in voordat u eenmalige aanmelding configureert of gebruikt. Callback-adressen gebruiken uitsluitend deze ingestelde URL.",
   'API keys': 'API-sleutels',
   'Accept': 'Aanvaarden',
+  'Account': 'Account',
   'Account created.': 'Account aangemaakt.',
   'Account deleted.': 'Account verwijderd.',
   'Accounts': 'Accounts',

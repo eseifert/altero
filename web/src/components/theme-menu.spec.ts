@@ -31,9 +31,9 @@ describe('ThemeMenu', () => {
     await setLocale(tag)
     const wrapper = open()
     try {
-      await wrapper.get('.theme-menu__trigger').trigger('click')
-      expect(wrapper.findAll('.theme-menu__label').map(label => label.text())).toEqual(labels)
-      expect(wrapper.get('.theme-menu__trigger').attributes('aria-label')).toContain(labels[2])
+      await wrapper.get('.theme-menu > button').trigger('click')
+      expect(wrapper.findAll('.app-menu__label').map(label => label.text())).toEqual(labels)
+      expect(wrapper.get('.theme-menu > button').attributes('aria-label')).toContain(labels[2])
     } finally { wrapper.unmount() }
   })
 
@@ -47,7 +47,7 @@ describe('ThemeMenu', () => {
   it('says which theme is set, for anyone who cannot see the glyph', () => {
     const wrapper = open()
 
-    expect(wrapper.get('.theme-menu__trigger').attributes('aria-label')).toBe(
+    expect(wrapper.get('.theme-menu > button').attributes('aria-label')).toBe(
       'Color theme: System',
     )
   })
@@ -55,18 +55,18 @@ describe('ThemeMenu', () => {
   it('opens the options on a click', async () => {
     const wrapper = open()
 
-    await wrapper.get('.theme-menu__trigger').trigger('click')
+    await wrapper.get('.theme-menu > button').trigger('click')
 
     expect(wrapper.get('[role="menu"]').isVisible()).toBe(true)
     expect(wrapper.findAll('[role="menuitemradio"]')).toHaveLength(3)
-    expect(wrapper.get('.theme-menu__trigger').attributes('aria-expanded')).toBe('true')
+    expect(wrapper.get('.theme-menu > button').attributes('aria-expanded')).toBe('true')
   })
 
   it('marks the option in force rather than only colouring it', async () => {
     const wrapper = open()
     useThemeStore().setPreference('dark')
 
-    await wrapper.get('.theme-menu__trigger').trigger('click')
+    await wrapper.get('.theme-menu > button').trigger('click')
 
     const checked = wrapper
       .findAll('[role="menuitemradio"]')
@@ -77,7 +77,7 @@ describe('ThemeMenu', () => {
 
   it('applies a choice and closes', async () => {
     const wrapper = open()
-    await wrapper.get('.theme-menu__trigger').trigger('click')
+    await wrapper.get('.theme-menu > button').trigger('click')
 
     await wrapper.findAll('[role="menuitemradio"]')[1].trigger('click')
 
@@ -87,16 +87,16 @@ describe('ThemeMenu', () => {
 
   it('shows the chosen setting on the trigger afterwards', async () => {
     const wrapper = open()
-    await wrapper.get('.theme-menu__trigger').trigger('click')
+    await wrapper.get('.theme-menu > button').trigger('click')
 
     await wrapper.findAll('[role="menuitemradio"]')[0].trigger('click')
 
-    expect(wrapper.get('.theme-menu__trigger').attributes('aria-label')).toBe('Color theme: Light')
+    expect(wrapper.get('.theme-menu > button').attributes('aria-label')).toBe('Color theme: Light')
   })
 
   it('closes on Escape without changing anything', async () => {
     const wrapper = open()
-    await wrapper.get('.theme-menu__trigger').trigger('click')
+    await wrapper.get('.theme-menu > button').trigger('click')
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await wrapper.vm.$nextTick()
@@ -107,7 +107,7 @@ describe('ThemeMenu', () => {
 
   it('closes when something else is clicked', async () => {
     const wrapper = open()
-    await wrapper.get('.theme-menu__trigger').trigger('click')
+    await wrapper.get('.theme-menu > button').trigger('click')
 
     document.body.dispatchEvent(new Event('pointerdown', { bubbles: true }))
     await wrapper.vm.$nextTick()
@@ -117,7 +117,7 @@ describe('ThemeMenu', () => {
 
   it('stays open when the click is inside it', async () => {
     const wrapper = open()
-    await wrapper.get('.theme-menu__trigger').trigger('click')
+    await wrapper.get('.theme-menu > button').trigger('click')
 
     wrapper.get('[role="menu"]').element.dispatchEvent(new Event('pointerdown', { bubbles: true }))
     await wrapper.vm.$nextTick()
@@ -129,7 +129,7 @@ describe('ThemeMenu', () => {
     const wrapper = open()
     useThemeStore().setPreference('dark')
 
-    await wrapper.get('.theme-menu__trigger').trigger('click')
+    await wrapper.get('.theme-menu > button').trigger('click')
     await wrapper.vm.$nextTick()
 
     expect(document.activeElement).toBe(wrapper.findAll('[role="menuitemradio"]')[1].element)
@@ -137,7 +137,7 @@ describe('ThemeMenu', () => {
 
   it('keeps pointer focus on the trigger until an arrow enters the menu', async () => {
     const wrapper = open()
-    const trigger = wrapper.get('.theme-menu__trigger')
+    const trigger = wrapper.get('.theme-menu > button')
     ;(trigger.element as HTMLButtonElement).focus()
     trigger.element.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }))
     await wrapper.vm.$nextTick()
@@ -150,7 +150,7 @@ describe('ThemeMenu', () => {
 
   it('moves between the options with the arrow keys, wrapping round', async () => {
     const wrapper = open()
-    await wrapper.get('.theme-menu__trigger').trigger('click')
+    await wrapper.get('.theme-menu > button').trigger('click')
     await wrapper.vm.$nextTick()
 
     const options = wrapper.findAll('[role="menuitemradio"]')
@@ -164,7 +164,7 @@ describe('ThemeMenu', () => {
   it('does not reset keyboard navigation when the queued opening toggle arrives', async () => {
     const wrapper = open()
     try {
-      await wrapper.get('.theme-menu__trigger').trigger('keydown', { key: 'ArrowDown' })
+      await wrapper.get('.theme-menu > button').trigger('keydown', { key: 'ArrowDown' })
       const options = wrapper.findAll('[role="menuitemradio"]')
       await options[0].trigger('keydown', { key: 'ArrowDown' })
       expect(document.activeElement).toBe(options[1].element)
@@ -177,7 +177,7 @@ describe('ThemeMenu', () => {
 
   it('keeps menu options out of the sequential tab order', async () => {
     const wrapper = open()
-    await wrapper.get('.theme-menu__trigger').trigger('click')
+    await wrapper.get('.theme-menu > button').trigger('click')
     expect(wrapper.findAll('[role="menuitemradio"]').map(item =>
       (item.element as HTMLButtonElement).tabIndex,
     )).toEqual([-1, -1, -1])
@@ -185,20 +185,20 @@ describe('ThemeMenu', () => {
 
   it.each([false, true])('closes on Tab (shift=%s) without preventing native navigation', async (shiftKey) => {
     const wrapper = open()
-    await wrapper.get('.theme-menu__trigger').trigger('click')
+    await wrapper.get('.theme-menu > button').trigger('click')
     const option = wrapper.findAll('[role="menuitemradio"]')[1]
     ;(option.element as HTMLButtonElement).focus()
     const event = new KeyboardEvent('keydown', { key: 'Tab', shiftKey, bubbles: true, cancelable: true })
     option.element.dispatchEvent(event)
     await wrapper.vm.$nextTick()
     expect(wrapper.find('[role="menu"]').exists()).toBe(false)
-    expect(document.activeElement).toBe(wrapper.get('.theme-menu__trigger').element)
+    expect(document.activeElement).toBe(wrapper.get('.theme-menu > button').element)
     expect(event.defaultPrevented).toBe(false)
   })
 
   it('closes when focus moves outside without reclaiming it', async () => {
     const wrapper = open()
-    await wrapper.get('.theme-menu__trigger').trigger('click')
+    await wrapper.get('.theme-menu > button').trigger('click')
     const other = document.createElement('button')
     document.body.append(other)
     other.focus()
@@ -209,7 +209,7 @@ describe('ThemeMenu', () => {
 
   it.each([['ArrowDown', 0], ['ArrowUp', 2]] as const)('opens with %s at the matching edge', async (key, index) => {
     const wrapper = open()
-    await wrapper.get('.theme-menu__trigger').trigger('keydown', { key })
+    await wrapper.get('.theme-menu > button').trigger('keydown', { key })
     await wrapper.vm.$nextTick()
     const options = wrapper.findAll('[role="menuitemradio"]')
     expect(options).toHaveLength(3)
@@ -218,17 +218,17 @@ describe('ThemeMenu', () => {
 
   it('gives focus back to the trigger when it closes', async () => {
     const wrapper = open()
-    await wrapper.get('.theme-menu__trigger').trigger('click')
+    await wrapper.get('.theme-menu > button').trigger('click')
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
     await wrapper.vm.$nextTick()
 
-    expect(document.activeElement).toBe(wrapper.get('.theme-menu__trigger').element)
+    expect(document.activeElement).toBe(wrapper.get('.theme-menu > button').element)
   })
 
   it('stops listening to the document once it is gone', async () => {
     const wrapper = open()
-    await wrapper.get('.theme-menu__trigger').trigger('click')
+    await wrapper.get('.theme-menu > button').trigger('click')
 
     wrapper.unmount()
 

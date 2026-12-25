@@ -79,6 +79,7 @@ export default {
   'Set ALTERO_PUBLIC_URL before configuring or using single sign-on. Callback addresses use only this configured URL.': "Az egyszeri bejelentkezés beállítása vagy használata előtt állítsa be az ALTERO_PUBLIC_URL értékét. A visszahívási címek kizárólag ezt a beállított URL-t használják.",
   'API keys': 'API-kulcsok',
   'Accept': 'Elfogadás',
+  'Account': 'Fiók',
   'Account created.': 'Fiók létrehozva.',
   'Account deleted.': 'Fiók törölve.',
   'Accounts': 'Fiókok',

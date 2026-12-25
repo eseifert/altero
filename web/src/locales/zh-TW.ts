@@ -94,6 +94,7 @@ export default {
     "設定或使用單一登入之前，請先設定 ALTERO_PUBLIC_URL。回呼位址只使用這個已設定的 URL。",
   'API keys': 'API 金鑰',
   Accept: '接受',
+  'Account': '帳號',
   'Account created.': '帳號已建立。',
   'Account deleted.': '帳號已刪除。',
   Accounts: '帳號',

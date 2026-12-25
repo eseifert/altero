@@ -91,6 +91,7 @@ export default {
     "Stilltu ALTERO_PUBLIC_URL áður en þú stillir eða notar staka innskráningu. Svarslóðir nota aðeins þessa stilltu slóð.",
   'API keys': 'API-lyklar',
   'Accept': 'Samþykkja',
+  'Account': 'Aðgangur',
   'Account created.': 'Aðgangur stofnaður.',
   'Account deleted.': 'Aðgangi eytt.',
   'Accounts': 'Aðgangar',

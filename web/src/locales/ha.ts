@@ -75,6 +75,7 @@ export default {
   "Set ALTERO_PUBLIC_URL before configuring or using single sign-on. Callback addresses use only this configured URL.": "Saita ALTERO_PUBLIC_URL kafin saita ko amfani da shiga ta bai ɗaya. Adireshin dawowa yana amfani da wannan URL da aka saita kawai.",
   "API keys": "Maɓallan API",
   "Accept": "Karɓa",
+  "Account": "Asusu",
   "Account created.": "An ƙirƙiri asusu.",
   "Account deleted.": "An goge asusu.",
   "Accounts": "Asusu",

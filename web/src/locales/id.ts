@@ -94,6 +94,7 @@ export default {
     "Atur ALTERO_PUBLIC_URL sebelum mengonfigurasi atau menggunakan masuk tunggal. Alamat callback hanya menggunakan URL yang dikonfigurasi ini.",
   'API keys': 'Kunci API',
   'Accept': 'Terima',
+  'Account': 'Akun',
   'Account created.': 'Akun dibuat.',
   'Account deleted.': 'Akun dihapus.',
   'Accounts': 'Akun',

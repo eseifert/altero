@@ -89,6 +89,7 @@ export default {
     "ตั้งค่า ALTERO_PUBLIC_URL ก่อนกำหนดค่าหรือใช้การลงชื่อเข้าใช้ครั้งเดียว ที่อยู่ callbackจะใช้ URL ที่กำหนดค่านี้เท่านั้น",
   'API keys': 'คีย์ API',
   Accept: 'ยอมรับ',
+  'Account': 'บัญชี',
   'Account created.': 'สร้างบัญชีแล้ว',
   'Account deleted.': 'ลบบัญชีแล้ว',
   Accounts: 'บัญชี',

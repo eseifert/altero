@@ -90,6 +90,7 @@ export default {
     "Angi ALTERO_PUBLIC_URL før du konfigurerer eller bruker engangspålogging. Tilbakekallsadresser bruker bare denne konfigurerte URL-en.",
   'API keys': 'API-nøkler',
   'Accept': 'Godta',
+  'Account': 'Konto',
   'Account created.': 'Kontoen er opprettet.',
   'Account deleted.': 'Kontoen er slettet.',
   'Accounts': 'Kontoer',

@@ -91,6 +91,7 @@ export default {
     "Establiu ALTERO_PUBLIC_URL abans de configurar o utilitzar l’inici de sessió únic. Les adreces de retorn només utilitzen aquest URL configurat.",
   'API keys': 'Claus d’API',
   Accept: 'Accepta',
+  'Account': 'Compte',
   'Account created.': 'S’ha creat el compte.',
   'Account deleted.': 'S’ha suprimit el compte.',
   'Accounts': 'Comptes',

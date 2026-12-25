@@ -89,6 +89,7 @@ export default {
     "Tek oturum açmayı yapılandırmadan veya kullanmadan önce ALTERO_PUBLIC_URL değerini ayarlayın. Geri çağırma adresleri yalnızca bu yapılandırılmış URL’yi kullanır.",
   'API keys': 'API anahtarları',
   'Accept': 'Kabul et',
+  'Account': 'Hesap',
   'Account created.': 'Hesap oluşturuldu.',
   'Account deleted.': 'Hesap silindi.',
   'Accounts': 'Hesaplar',

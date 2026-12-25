@@ -75,6 +75,7 @@ export default {
   "Set ALTERO_PUBLIC_URL before configuring or using single sign-on. Callback addresses use only this configured URL.": "Weka ALTERO_PUBLIC_URL kabla ya kusanidi au kutumia kuingia mara moja. Anwani za kurudi hutumia URL hii iliyosanidiwa pekee.",
   "API keys": "Funguo za API",
   "Accept": "Kubali",
+  "Account": "Akaunti",
   "Account created.": "Akaunti imeundwa.",
   "Account deleted.": "Akaunti imefutwa.",
   "Accounts": "Akaunti",

@@ -74,6 +74,7 @@ export default {
   "Set ALTERO_PUBLIC_URL before configuring or using single sign-on. Callback addresses use only this configured URL.": "יש להגדיר את ALTERO_PUBLIC_URL לפני הגדרת כניסה אחודה או השימוש בה. כתובות החזרה משתמשות רק בכתובת ה־URL שהוגדרה כאן.",
   "API keys": "מפתחות API",
   "Accept": "קבלה",
+  "Account": "חשבון",
   "Account created.": "החשבון נוצר.",
   "Account deleted.": "החשבון נמחק.",
   "Accounts": "חשבונות",

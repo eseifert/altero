@@ -93,6 +93,7 @@ export default {
     "Nastavite ALTERO_PUBLIC_URL pred nastavljanjem ali uporabo enotne prijave. Naslovi za povratni klic uporabljajo samo ta nastavljeni URL.",
   'API keys': 'Ključi API',
   'Accept': 'Sprejmi',
+  'Account': 'Račun',
   'Account created.': 'Račun je ustvarjen.',
   'Account deleted.': 'Račun je izbrisan.',
   'Accounts': 'Računi',

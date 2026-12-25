@@ -80,18 +80,18 @@ behavior in both directions.
 Popup command menus keep their items outside the sequential tab order. Arrow
 keys move inside; Tab and Shift+Tab close the menu and continue from its trigger.
 Escape restores the trigger, while moving focus outside dismisses the menu
-without taking focus back. The theme trigger also opens with Up/Down arrows.
+without taking focus back. The trigger also opens with Up/Down arrows.
 
-The theme menu focuses its opening target immediately after showing the popover;
+`AppMenu.vue` is the one menu: a button and a list of actions, links, radios and
+checks. It focuses its opening target immediately after showing the popover;
 the queued toggle event must not reset subsequent keyboard navigation.
-The theme menu uses an auto popover in the top layer when popovers with a
-source, CSS anchors, logical placement and flip fallbacks are all supported.
-Its source associates it with its trigger without inline styles or shared anchor
-names. Native dismissal updates the interface state; keyboard opening enters the
-menu while pointer opening keeps focus on its trigger. If a required feature is
-missing, the same menu uses its existing absolute positioning and outside-click
-handling. No polyfill or browser-target change is required. Keep virtual-caret editor menus
-on their existing positioning path.
+It is an auto popover in the top layer where `showPopover` accepts a source,
+which keeps the trigger inside the popover's light dismissal. Elsewhere the same
+list is fixed to the window and handles outside presses itself. Both are placed
+from the trigger in script, below it or above it, whichever has room. Native
+dismissal updates the interface state; keyboard opening enters the menu while
+pointer opening keeps focus on its trigger. Keep virtual-caret editor menus on
+their existing positioning path.
 
 Collapsible sections use `interpolate-size: allow-keywords` when available,
 scoped to their active transition. Older browsers retain measured CSSOM heights.

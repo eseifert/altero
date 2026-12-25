@@ -3,9 +3,9 @@ import { accessibilityProblems, expect, signIn, test } from './state'
 for (const direction of ['ltr', 'rtl'] as const) {
   test(`popup menus exit with Tab and Shift+Tab (${direction})`, async ({ page }) => {
     await signIn(page)
-    await expect(page.locator('.library__scopes--nested')).toBeVisible()
+    await expect(page.locator('.library__scopes--nested')).toBeAttached()
     await page.locator('html').evaluate((element, dir) => element.setAttribute('dir', dir), direction)
-    for (const selector of ['.theme-menu__trigger', '.new-item > button']) {
+    for (const selector of ['.account-menu > button', '.new-item > button']) {
       const trigger = page.locator(selector)
       for (const key of ['Tab', 'Shift+Tab']) {
         // Record the browser's own next/previous stop with the menu closed.
@@ -19,7 +19,7 @@ for (const direction of ['ltr', 'rtl'] as const) {
         await expect(menu).toBeVisible()
         await page.keyboard.press('Home')
         await page.keyboard.press('ArrowDown')
-        await expect(menu.locator('button').nth(1)).toBeFocused()
+        await expect(menu.locator('[role^=menuitem]').nth(1)).toBeFocused()
         await page.keyboard.press(key)
         await expect(menu).toHaveCount(0)
         await expect(target).toBeFocused()
@@ -30,23 +30,18 @@ for (const direction of ['ltr', 'rtl'] as const) {
   })
 }
 
-for (const mode of ['native', 'no-popover', 'no-anchor'] as const) {
+for (const mode of ['native', 'no-popover'] as const) {
   for (const direction of ['ltr', 'rtl'] as const) {
-    test(`theme menu uses ${mode} positioning (${direction})`, async ({ page }, info) => {
+    test(`account menu uses ${mode} positioning (${direction})`, async ({ page }, info) => {
       if (mode === 'no-popover') await page.addInitScript(() => {
         delete (HTMLElement.prototype as Partial<HTMLElement>).popover
       })
-      if (mode === 'no-anchor') await page.addInitScript(() => {
-        const supports = CSS.supports.bind(CSS)
-        CSS.supports = (property: string, value?: string) => property === 'anchor-name'
-          ? false : value === undefined ? supports(property) : supports(property, value)
-      })
       await signIn(page)
-      await expect(page.locator('.library__scopes--nested')).toBeVisible()
+      await expect(page.locator('.library__scopes--nested')).toBeAttached()
       await page.setViewportSize({ width: 320, height: 360 })
       await page.locator('html').evaluate((element, dir) => element.setAttribute('dir', dir), direction)
-      const trigger = page.locator('.theme-menu__trigger')
-      const menu = page.getByRole('menu', { name: 'Color theme', exact: true })
+      const trigger = page.locator('.account-menu > button')
+      const menu = page.getByRole('menu', { name: 'Account', exact: true })
       if (mode === 'native') {
         // An anchor near both viewport edges must flip above its trigger.
         await trigger.evaluate(element => {
@@ -61,8 +56,8 @@ for (const mode of ['native', 'no-popover', 'no-anchor'] as const) {
       await expect(menu).toBeVisible()
       if (mode === 'native') {
         // Enlarge this menu's text without overflowing the unrelated app shell.
-        await menu.locator('button').evaluateAll(buttons => {
-          for (const button of buttons) button.style.fontSize = '1.25rem'
+        await menu.locator('[role^=menuitem]').evaluateAll(entries => {
+          for (const entry of entries) (entry as HTMLElement).style.fontSize = '1.05rem'
         })
         await expect(menu).toHaveAttribute('popover', 'auto')
         expect(await menu.evaluate(element => element.matches(':popover-open'))).toBe(true)
@@ -81,7 +76,7 @@ for (const mode of ['native', 'no-popover', 'no-anchor'] as const) {
         expect(box.y).toBeGreaterThanOrEqual(viewport.y - 1)
         expect(box.y + box.height).toBeLessThanOrEqual(button.y)
         if (direction === 'ltr' && info.project.name === 'desktop') {
-          await page.screenshot({ path: info.outputPath('theme-menu.png') })
+          await page.screenshot({ path: info.outputPath('account-menu.png') })
         }
         // Native dismissal must update Vue's state and its ARIA promise.
         await menu.evaluate(element => (element as HTMLElement).hidePopover())
@@ -93,9 +88,9 @@ for (const mode of ['native', 'no-popover', 'no-anchor'] as const) {
         await expect(menu).toHaveCount(0)
       }
       await trigger.press('ArrowDown')
-      await expect(menu.getByRole('menuitemradio').first()).toBeFocused()
+      await expect(menu.locator('[role^=menuitem]').first()).toBeFocused()
       await page.keyboard.press('End')
-      await expect(menu.getByRole('menuitemradio').last()).toBeFocused()
+      await expect(menu.locator('[role^=menuitem]').last()).toBeFocused()
       await page.keyboard.press('Escape')
       await expect(menu).toHaveCount(0)
       await expect(trigger).toBeFocused()

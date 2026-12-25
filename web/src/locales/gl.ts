@@ -91,6 +91,7 @@ export default {
     "Define ALTERO_PUBLIC_URL antes de configurar ou usar o inicio de sesión único. Os enderezos de retorno só usan este URL configurado.",
   'API keys': 'Chaves da API',
   Accept: 'Aceptar',
+  'Account': 'Conta',
   'Account created.': 'Conta creada.',
   'Account deleted.': 'Conta eliminada.',
   'Accounts': 'Contas',

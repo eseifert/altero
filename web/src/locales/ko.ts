@@ -91,6 +91,7 @@ export default {
     "통합 로그인을 구성하거나 사용하기 전에 ALTERO_PUBLIC_URL을 설정하세요. 콜백 주소는 이 설정된 URL만 사용합니다.",
   'API keys': 'API 키',
   'Accept': '수락',
+  'Account': '계정',
   'Account created.': '계정을 만들었습니다.',
   'Account deleted.': '계정을 삭제했습니다.',
   'Accounts': '계정',

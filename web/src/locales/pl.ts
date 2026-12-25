@@ -92,6 +92,7 @@ export default {
     "Ustaw ALTERO_PUBLIC_URL przed skonfigurowaniem lub użyciem jednokrotnego logowania. Adresy zwrotne korzystają wyłącznie z tego skonfigurowanego adresu URL.",
   'API keys': 'Klucze API',
   'Accept': 'Przyjmij',
+  'Account': 'Konto',
   'Account created.': 'Konto zostało utworzone.',
   'Account deleted.': 'Konto zostało usunięte.',
   'Accounts': 'Konta',

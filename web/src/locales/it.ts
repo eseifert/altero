@@ -88,6 +88,7 @@ export default {
     "Imposta ALTERO_PUBLIC_URL prima di configurare o utilizzare l’accesso unico. Gli indirizzi di richiamata usano solo questo URL configurato.",
   'API keys': 'Chiavi API',
   'Accept': 'Accetta',
+  'Account': 'Account',
   'Account created.': 'Account creato.',
   'Account deleted.': 'Account eliminato.',
   'Accounts': 'Account',

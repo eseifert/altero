@@ -90,6 +90,7 @@ export default {
     "Ezarri ALTERO_PUBLIC_URL saio-hasiera bakarra konfiguratu edo erabili aurretik. Itzulerako helbideek konfiguratutako URL hau soilik erabiltzen dute.",
   'API keys': 'API gakoak',
   'Accept': 'Onartu',
+  'Account': 'Kontua',
   'Account created.': 'Kontua sortu da.',
   'Account deleted.': 'Kontua ezabatu da.',
   'Accounts': 'Kontuak',

@@ -76,6 +76,7 @@ export default {
   "Set ALTERO_PUBLIC_URL before configuring or using single sign-on. Callback addresses use only this configured URL.": "Ṣètò ALTERO_PUBLIC_URL kí o tó ṣètò tàbí lo ìwọlé ẹyọ kan. Àwọn àdírẹ́sì ìpadà ń lo URL tí a ṣètò yìí nìkan.",
   "API keys": "Àwọn bọ́tìnì API",
   "Accept": "Gbà",
+  "Account": "Àkọọ́lẹ̀",
   "Account created.": "A ti dá àkọọ́lẹ̀ sílẹ̀.",
   "Account deleted.": "A ti pa àkọọ́lẹ̀ rẹ́.",
   "Accounts": "Àwọn àkọọ́lẹ̀",

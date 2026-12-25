@@ -85,6 +85,7 @@ export default {
     "在配置或使用单点登录之前，请设置 ALTERO_PUBLIC_URL。回调地址只使用这个已配置的 URL。",
   'API keys': 'API 密钥',
   'Accept': '接受',
+  'Account': '账户',
   'Account created.': '账户已创建。',
   'Account deleted.': '账户已删除。',
   'Accounts': '账户',

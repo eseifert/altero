@@ -91,6 +91,7 @@ export default {
     "Termenit ALTERO_PUBLIC_URL a-raok kefluniañ pe implijout ar c'hevreañ unel. Chomlec'hioù distreiñ a implij ar URL kefluniet-mañ hepken.",
   'API keys': "Alc'hwezioù API",
   'Accept': 'Asantiñ',
+  'Account': 'Kont',
   'Account created.': 'Kont krouet.',
   'Account deleted.': 'Kont dilamet.',
   'Accounts': 'Kontoù',

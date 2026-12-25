@@ -89,6 +89,7 @@ export default {
     "Pirms vienotās pierakstīšanās konfigurēšanas vai izmantošanas iestatiet ALTERO_PUBLIC_URL. Atgriešanās adreses izmanto tikai šo konfigurēto URL.",
   'API keys': 'API atslēgas',
   Accept: 'Pieņemt',
+  'Account': 'Konts',
   'Account created.': 'Konts izveidots.',
   'Account deleted.': 'Konts izdzēsts.',
   Accounts: 'Konti',

@@ -74,6 +74,7 @@ export default {
   "Set ALTERO_PUBLIC_URL before configuring or using single sign-on. Callback addresses use only this configured URL.": "اکّی واری سائن ان نوں ترتیب دین یا ورتن توں پہلاں ALTERO_PUBLIC_URL رکھو۔ واپسی دے پتے صرف ایہہ ترتیب دتا URL ورتدے نیں۔",
   "API keys": "API کنجیاں",
   "Accept": "قبول کرو",
+  "Account": "کھاتہ",
   "Account created.": "کھاتہ بن گیا۔",
   "Account deleted.": "کھاتہ مٹ گیا۔",
   "Accounts": "کھاتے",

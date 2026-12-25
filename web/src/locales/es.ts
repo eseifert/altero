@@ -84,6 +84,7 @@ export default {
   'Set ALTERO_PUBLIC_URL before configuring or using single sign-on. Callback addresses use only this configured URL.': "Configure ALTERO_PUBLIC_URL antes de configurar o utilizar el inicio de sesión único. Las direcciones de retorno solo utilizan esta URL configurada.",
   'API keys': 'Claves de API',
   Accept: 'Aceptar',
+  'Account': 'Cuenta',
   'Account created.': 'Cuenta creada.',
   'Account deleted.': 'Cuenta eliminada.',
   'Accounts': 'Cuentas',

@@ -91,6 +91,7 @@ export default {
     "एकल साइन-ऑन कॉन्फ़िगर या उपयोग करने से पहले ALTERO_PUBLIC_URL सेट करें। कॉलबैक पते केवल इसी कॉन्फ़िगर किए गए URL का उपयोग करते हैं।",
   'API keys': 'API कुंजियाँ',
   'Accept': 'स्वीकार करें',
+  'Account': 'खाता',
   'Account created.': 'खाता बनाया गया।',
   'Account deleted.': 'खाता हटाया गया।',
   'Accounts': 'खाते',

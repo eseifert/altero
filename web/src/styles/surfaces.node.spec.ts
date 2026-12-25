@@ -41,7 +41,6 @@ const MAY_PAINT = [
   'styles/base.css',
   'styles/auth-form.css',
   'App.vue',
-  'components/ThemeMenu.vue',
   'components/PublicationsDialog.vue',
   'notes/editor.css',
 ]

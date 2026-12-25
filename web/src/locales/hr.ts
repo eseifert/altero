@@ -89,6 +89,7 @@ export default {
     "Postavite ALTERO_PUBLIC_URL prije postavljanja ili korištenja jedinstvene prijave. Povratne adrese koriste samo taj postavljeni URL.",
   'API keys': 'API ključevi',
   'Accept': 'Prihvati',
+  'Account': 'Račun',
   'Account created.': 'Račun je stvoren.',
   'Account deleted.': 'Račun je izbrisan.',
   'Accounts': 'Računi',

@@ -3,12 +3,11 @@ import { computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
+import AccountMenu from '@/components/AccountMenu.vue'
 import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
-import SvgIcon from '@/components/SvgIcon.vue'
 import ThemeMenu from '@/components/ThemeMenu.vue'
 import ToastHost from '@/components/ToastHost.vue'
-import { sidebarIcon } from '@/items/sidebaricons'
 import { reopenedLinks } from '@/linktoken'
 import { writeEdits } from '@/notes/unsaved'
 import { useAuthStore } from '@/stores/auth'
@@ -110,70 +109,42 @@ async function signOut(): Promise<void> {
         <img class="shell__logo shell__logo--dark" src="@/assets/logo-dark.svg" alt="" />
       </RouterLink>
 
+      <!-- What is waiting to be read, and everything about the account behind
+           one button: a bar on every screen is no place for a row of glyphs
+           that are each wanted now and then. -->
       <div class="shell__actions">
-        <!-- One container for the glyphs, so that a row of icons says it can
-             be pressed before a pointer arrives to prove it. A plain element
-             rather than a landmark: each link names itself, and the bar it
-             sits in is a banner already. -->
-        <div class="toolbar shell__toolbar">
-        <RouterLink
-          v-if="auth.isAuthenticated"
-          class="shell__icon"
-          :to="{ name: 'notifications' }"
-          :aria-label="
-            notifications.unread
-              ? t('Notifications, {count} unread', { count: notifications.unread })
-              : t('Notifications')
-          "
-        >
-          <AppIcon name="notifications" :size="24" />
-          <span v-if="notifications.hasUnread" class="shell__badge">
-            {{ notifications.unread > 9 ? '9+' : notifications.unread }}
-          </span>
-        </RouterLink>
-        <RouterLink
-          v-if="auth.isAuthenticated"
-          class="shell__icon"
-          :to="{ name: 'groups' }"
-          :aria-label="t('Groups')"
-        >
-          <AppIcon name="groups" :size="24" />
-        </RouterLink>
-        <!-- Only for the account that administers the instance, which is
-             usually nobody on a personal server. The server refuses these
-             screens to everybody else regardless; this keeps a door nobody
-             may open out of everybody's way. -->
-        <RouterLink
-          v-if="auth.user?.administrator"
-          class="shell__icon"
-          :to="{ name: 'admin' }"
-          :aria-label="t('Administration')"
-        >
-          <!-- Two racked units with a light apiece, matching the sidebar's
-               own `server` glyph. -->
-          <SvgIcon :icon="sidebarIcon('server')" :size="24" />
-        </RouterLink>
-        <RouterLink
-          v-if="auth.isAuthenticated"
-          class="shell__icon"
-          :to="{ name: 'settings' }"
-          :aria-label="t('Settings')"
-        >
-          <AppIcon name="settings" :size="24" />
-        </RouterLink>
+        <template v-if="auth.isAuthenticated">
+          <RouterLink
+            class="icon-button shell__icon"
+            :to="{ name: 'notifications' }"
+            :title="t('Notifications')"
+            :aria-label="
+              notifications.unread
+                ? t('Notifications, {count} unread', { count: notifications.unread })
+                : t('Notifications')
+            "
+          >
+            <AppIcon name="notifications" :size="24" />
+            <span v-if="notifications.hasUnread" class="shell__badge">
+              {{ notifications.unread > 9 ? '9+' : notifications.unread }}
+            </span>
+          </RouterLink>
+          <AccountMenu @sign-out="signOut" />
+        </template>
+        <template v-else>
           <ThemeMenu />
-        </div>
-        <AppButton v-if="auth.isAuthenticated" variant="text" @click="signOut">{{ t('Sign out') }}</AppButton>
-        <!-- A page with this frame that nobody is signed in for is a profile
-             somebody arrived at from outside. The bar is the only chrome they
-             have; without this it offers them no way in at all. -->
-        <RouterLink
-          v-else-if="!bare"
-          class="shell__signin"
-          :to="{ name: 'sign-in', query: { next: route.fullPath } }"
-        >
-          {{ t('Sign in') }}
-        </RouterLink>
+          <!-- A page with this frame that nobody is signed in for is a profile
+               somebody arrived at from outside. The bar is the only chrome they
+               have; without this it offers them no way in at all. -->
+          <AppButton
+            v-if="!bare"
+            class="shell__signin"
+            variant="tonal"
+            :to="{ name: 'sign-in', query: { next: route.fullPath } }"
+          >
+            {{ t('Sign in') }}
+          </AppButton>
+        </template>
       </div>
     </header>
 
@@ -311,21 +282,9 @@ async function signOut(): Promise<void> {
   display: none;
 }
 
-/* An icon button in the bar's toolbar: `icon-button`'s shape, with room for
-   the badge the notifications one carries. */
+/* An icon button like any other, but a link: the badge is all it adds. */
 .shell__icon {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  border-radius: var(--md-sys-shape-corner-full);
-  color: var(--md-sys-color-on-surface-variant);
-}
-
-.shell__icon:hover {
-  background: var(--md-sys-state-hover-surface);
+  text-decoration: none;
 }
 
 .shell__badge {
@@ -340,13 +299,6 @@ async function signOut(): Promise<void> {
   font-size: 11px;
   line-height: 16px;
   text-align: center;
-}
-
-.shell__signin {
-  padding: 0 var(--md-spacing-3);
-  color: var(--md-sys-color-primary);
-  font-size: var(--md-sys-typescale-label-large-size);
-  text-decoration: none;
 }
 
 .shell__actions {

@@ -90,6 +90,7 @@ export default {
     "កំណត់ ALTERO_PUBLIC_URL មុនពេលកំណត់រចនាសម្ព័ន្ធ ឬប្រើការចូលតែមួយ។ អាសយដ្ឋាន callbackប្រើតែ URL ដែលបានកំណត់នេះប៉ុណ្ណោះ។",
   'API keys': 'កូនសោ API',
   Accept: 'ទទួលយក',
+  'Account': 'គណនី',
   'Account created.': 'បានបង្កើតគណនី។',
   'Account deleted.': 'បានលុបគណនី។',
   Accounts: 'គណនី',

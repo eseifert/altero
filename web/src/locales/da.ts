@@ -87,6 +87,7 @@ export default {
     "Indstil ALTERO_PUBLIC_URL, før du konfigurerer eller bruger enkeltlogon. Tilbagekaldsadresser bruger kun denne konfigurerede URL.",
   'API keys': 'API-nøgler',
   'Accept': 'Acceptér',
+  'Account': 'Konto',
   'Account created.': 'Kontoen er oprettet.',
   'Account deleted.': 'Kontoen er slettet.',
   'Accounts': 'Konti',

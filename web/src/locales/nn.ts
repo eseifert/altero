@@ -90,6 +90,7 @@ export default {
     "Set ALTERO_PUBLIC_URL før du konfigurerer eller brukar eingongspålogging. Tilbakekallsadresser brukar berre denne konfigurerte URL-en.",
   'API keys': 'API-nøklar',
   'Accept': 'Godta',
+  'Account': 'Konto',
   'Account created.': 'Kontoen er oppretta.',
   'Account deleted.': 'Kontoen er sletta.',
   'Accounts': 'Kontoar',

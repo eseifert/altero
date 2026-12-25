@@ -93,6 +93,7 @@ export default {
     "Pred nastavením alebo použitím jednotného prihlásenia nastavte ALTERO_PUBLIC_URL. Adresy spätného volania používajú iba túto nastavenú URL.",
   'API keys': 'Kľúče API',
   'Accept': 'Prijať',
+  'Account': 'Účet',
   'Account created.': 'Účet bol vytvorený.',
   'Account deleted.': 'Účet bol vymazaný.',
   'Accounts': 'Účty',

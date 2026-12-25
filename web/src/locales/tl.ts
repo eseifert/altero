@@ -91,6 +91,7 @@ export default {
     "Itakda ang ALTERO_PUBLIC_URL bago i-configure o gamitin ang single sign-on. Ang mga callback address ay gumagamit lang ng URL na ito na na-configure.",
   'API keys': 'Mga API key',
   'Accept': 'Tanggapin',
+  'Account': 'Account',
   'Account created.': 'Nagawa ang account.',
   'Account deleted.': 'Na-delete ang account.',
   'Accounts': 'Mga account',
