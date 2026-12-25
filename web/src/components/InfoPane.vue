@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { fieldHref } from '@/links'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { I18nT, useI18n } from 'vue-i18n'
 
 import { ApiError } from '@/api/client'
@@ -14,6 +14,7 @@ import { holdsStoredFile } from '@/items/attachments'
 import { dateOrder } from '@/items/dates'
 import { showEmptyFields, toggleEmptyFields } from '@/items/emptyfields'
 import { fieldLabel, itemTypeLabel, regularItemTypes, typeOutline } from '@/items/labels'
+import { sayNotSaved } from '@/items/notsaved'
 import { EditConflict } from '@/stores/library'
 import type { CreatorEntry, ItemEnvelope, SaveItem } from '@/stores/library'
 import { useLocaleStore } from '@/stores/locale'
@@ -223,6 +224,8 @@ const input = ref<HTMLTextAreaElement | HTMLTextAreaElement[] | null>(null)
 /** The height of the value being edited, which its box starts at. */
 const openHeight = ref(0)
 let savedTimer: ReturnType<typeof setTimeout> | undefined
+/** Set once the pane is gone and has nowhere of its own to say a save failed. */
+let closed = false
 
 function box(): HTMLTextAreaElement | null {
   return (Array.isArray(input.value) ? input.value[0] : input.value) ?? null
@@ -326,7 +329,9 @@ async function write(name: string, text: string): Promise<void> {
     clearTimeout(savedTimer)
     savedTimer = setTimeout(() => (saved.value = null), 2000)
   } catch (thrown) {
-    if (thrown instanceof EditConflict) {
+    if (closed) {
+      sayNotSaved(thrown instanceof EditConflict)
+    } else if (thrown instanceof EditConflict) {
       conflict.value = { name, mine: text }
     } else {
       failure.value = { name, message: thrown instanceof Error ? thrown.message : String(thrown) }
@@ -377,7 +382,9 @@ async function changeType(itemType: string, discard?: string[]): Promise<void> {
     pendingType.value = null
   } catch (thrown) {
     const lost = thrown instanceof ApiError ? thrown.data?.fields : undefined
-    if (thrown instanceof ApiError && thrown.status === 409 && Array.isArray(lost)) {
+    if (closed) {
+      sayNotSaved(thrown instanceof EditConflict)
+    } else if (thrown instanceof ApiError && thrown.status === 409 && Array.isArray(lost)) {
       pendingType.value = { itemType, lost: lost.map(String) }
     } else {
       typeFailure.value =
@@ -403,20 +410,7 @@ defineExpose({
   edit: open,
 })
 
-/* What was being edited belongs to the item it was opened on. */
-watch(
-  () => props.item.key,
-  () => {
-    editing.value = null
-    failure.value = null
-    conflict.value = null
-    saved.value = null
-    pendingType.value = null
-    pendingName.value = null
-    typeFailure.value = null
-  },
-)
-
+onBeforeUnmount(() => (closed = true))
 </script>
 
 <template>

@@ -7,8 +7,10 @@ import { EMPTY_FIELDS_STORAGE_KEY, showEmptyFields } from '@/items/emptyfields'
 import { loadLabels, resetLabels } from '@/items/labels'
 import { EditConflict } from '@/stores/library'
 import type { ItemChanges, ItemEnvelope, SaveItem } from '@/stores/library'
+import { useToastStore } from '@/stores/toasts'
 
 import InfoPane from './InfoPane.vue'
+import ItemDetail from './ItemDetail.vue'
 
 const { requestMock } = vi.hoisted(() => ({ requestMock: vi.fn() }))
 
@@ -396,5 +398,78 @@ describe('InfoPane', () => {
 
     expect(save).toHaveBeenCalledTimes(1)
     expect((wrapper.get('select').element as HTMLSelectElement).value).toBe('book')
+  })
+})
+
+/* The pane stays on the page while the item in it changes, so an answer may
+   come for an item that is no longer the one shown. */
+describe('an answer that comes once another item is open', () => {
+  const OTHER: ItemEnvelope = {
+    key: 'BBBB2345',
+    version: 4,
+    data: { itemType: 'book', title: 'Another one', edition: '2nd', creators: [] },
+    meta: {},
+  }
+
+  function detail() {
+    let refuse = (_: unknown) => {}
+    const save = vi.fn<SaveItem>(() => new Promise((_, reject) => (refuse = reject)))
+    const wrapper = mount(ItemDetail, {
+      props: {
+        item: BOOK,
+        children: [],
+        libraryId: 1,
+        fileUrl: (key: string) => `/file/${key}`,
+        writable: true,
+        save,
+      },
+      attachTo: document.body,
+    })
+    return { wrapper, save, refuse: (thrown: unknown) => refuse(thrown) }
+  }
+
+  function toasts(): string[] {
+    return useToastStore().toasts.map((toast) => toast.message)
+  }
+
+  it('does not ask there whether the fields of the first may go', async () => {
+    const { wrapper, save, refuse } = detail()
+    await wrapper.get('.info__type').setValue('film')
+    await wrapper.setProps({ item: OTHER })
+    refuse(new ApiError('Changing the type loses edition', 409, { data: { fields: ['edition'] } }))
+    await flushPromises()
+
+    expect(wrapper.find('[role="alertdialog"]').exists()).toBe(false)
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(toasts()).toEqual(['Not saved.'])
+  })
+
+  it('does not offer there what was typed into a field of the first', async () => {
+    const { wrapper, save, refuse } = detail()
+    await wrapper.get('.info__value').trigger('click')
+    await wrapper.get('.info__input').setValue('Mine')
+    await wrapper.get('.info__input').trigger('blur')
+    await wrapper.setProps({ item: OTHER })
+    refuse(new EditConflict({ ...BOOK, version: 5 }, { fields: { title: 'Mine' } }))
+    await flushPromises()
+
+    expect(wrapper.find('.conflict').exists()).toBe(false)
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(save.mock.calls[0][1]).toEqual({ on: { library: 1, item: BOOK } })
+    expect(toasts()).toEqual(['Not saved. Changed elsewhere while you were editing.'])
+  })
+
+  it('does not offer there the creators of the first', async () => {
+    const { wrapper, save, refuse } = detail()
+    const [last] = wrapper.findAll('dd.creator input')
+    await last.setValue('Abelson')
+    await last.trigger('blur')
+    await wrapper.setProps({ item: OTHER })
+    refuse(new EditConflict({ ...BOOK, version: 5 }, { creators: [] }))
+    await flushPromises()
+
+    expect(wrapper.find('.conflict').exists()).toBe(false)
+    expect(save).toHaveBeenCalledTimes(1)
+    expect(toasts()).toEqual(['Not saved. Changed elsewhere while you were editing.'])
   })
 })

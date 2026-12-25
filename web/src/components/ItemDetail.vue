@@ -163,6 +163,17 @@ const replaceable = computed(
   () => editable.value && Boolean(props.filesEditable) && holdsStoredFile(props.item),
 )
 
+/**
+ * Writes an edit to the item it was made to.
+ *
+ * Both are named, because the page may show another item by the time a section
+ * saves: leaving a field and picking the next row are one press.
+ */
+const saveHere = computed<SaveItem | undefined>(() => {
+  const { save, libraryId: library, item } = props
+  return save && ((changes, options) => save(changes, { on: { library, item }, ...options }))
+})
+
 const info = ref<InstanceType<typeof InfoPane> | null>(null)
 const heading = ref<HTMLElement | null>(null)
 const notePane = ref<{ focus: () => void } | null>(null)
@@ -338,7 +349,17 @@ function childTitle(child: ItemEnvelope): string {
     <div v-else-if="isNote" class="card__inset detail__note" dir="auto" v-html="cleanNote(item.data.note)"></div>
 
 
-    <InfoPane ref="info" :item="item" :editable="editable" :save="save" @rights="emit('rights')" />
+    <!-- One for each item, as the note above has: what is being typed, asked
+         and answered in it is about the item it was opened on, and an answer
+         that comes later must not find another item in its place. -->
+    <InfoPane
+      ref="info"
+      :key="item.key"
+      :item="item"
+      :editable="editable"
+      :save="saveHere"
+      @rights="emit('rights')"
+    />
 
     <p v-if="isAttachment" class="detail__actions">
       <AppButton size="small" variant="tonal" :href="fileUrl(item.key)" target="_blank" rel="noopener">
@@ -352,7 +373,7 @@ function childTitle(child: ItemEnvelope): string {
       </AppButton>
     </p>
 
-    <TagEditor :item="item" :editable="editable" :save="save" />
+    <TagEditor :item="item" :editable="editable" :save="saveHere" />
 
     <RelatedSection :item="item" :editable="editable" @open="emit('open', $event)" />
 

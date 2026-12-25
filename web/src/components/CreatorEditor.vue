@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/components/AppIcon.vue'
@@ -7,6 +7,7 @@ import AppMenu, { type MenuEntry } from '@/components/AppMenu.vue'
 import ConflictNotice from '@/components/ConflictNotice.vue'
 import { useCarry } from '@/dragging'
 import { fieldLabel } from '@/items/labels'
+import { sayNotSaved } from '@/items/notsaved'
 import { EditConflict } from '@/stores/library'
 import type { CreatorEntry, SaveItem } from '@/stores/library'
 
@@ -70,6 +71,9 @@ const failure = ref<string | null>(null)
 /** The list written here while somebody else changed the creators. */
 const conflict = ref<CreatorEntry[] | null>(null)
 const busy = ref(false)
+/** Set once the pane is gone and has nowhere of its own to say a save failed. */
+let closed = false
+onBeforeUnmount(() => (closed = true))
 
 /** The stored list the rows were last read from, as the API writes it. */
 let base = '[]'
@@ -150,6 +154,10 @@ async function write(list: CreatorEntry[]): Promise<void> {
     await nextTick()
     base = JSON.stringify(props.creators)
   } catch (thrown) {
+    if (closed) {
+      sayNotSaved(thrown instanceof EditConflict)
+      return
+    }
     // The rows go back to what is stored, which after a conflict is the
     // other person's list; the notice holds this one.
     if (thrown instanceof EditConflict) conflict.value = list

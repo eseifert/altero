@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Keep a late answer about one item off the next one, which could be given the other's title, creators or type.
 - Keep a group open when a late answer about another one arrives, which could have the wrong group deleted.
 - Drop a question about deleting when another library is opened, where it would have emptied the wrong trash.
 - Answer 404 for a private group to people outside it, also when they try to change or export it.
