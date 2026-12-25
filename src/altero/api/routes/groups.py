@@ -28,7 +28,16 @@ from starlette.requests import Request
 from starlette.responses import Response
 
 from altero import serializers
-from altero.api.deps import MAX_ID, ApiKeyDep, BaseUrlDep, LibraryDep, PathId, SessionDep
+from altero.api.deps import (
+    MAX_ID,
+    ApiKeyDep,
+    BaseUrlDep,
+    LibraryDep,
+    PathId,
+    SessionDep,
+    get_credential,
+    lock_and_authenticate,
+)
 from altero.api.jsonbody import read_json
 from altero.api.jsonresponse import JSONResponse
 from altero.api.responses import library_headers, object_response
@@ -105,6 +114,14 @@ async def _admin(session: AsyncSession, library: Library, api_key: auth.Credenti
     key = await _writer(session, library, api_key)
     await groups.require_admin(session, library, key.user_id)
     return await auth.get_user(session, key.user_id)
+
+
+async def _lock_as_admin(
+    request: Request, session: AsyncSession, library: Library
+) -> tuple[Library, auth.Credential | None, User]:
+    """Lock the group once the body has arrived, and ask again who administers it."""
+    library, api_key = await lock_and_authenticate(request, session, library)
+    return library, api_key, await _admin(session, library, api_key)
 
 
 def _administers(member: GroupMember | None) -> bool:
@@ -338,11 +355,11 @@ async def _write_group(
     name is what the ``library`` block of every object in it reports, so a
     client that has not noticed the change is showing the old one.
     """
-    actor = await _admin(session, library, api_key)
+    await _admin(session, library, api_key)
     await session.commit()  # a slow body must not hold the connection
     payload = await _body(request)
 
-    library = await writes.lock_library(session, library)
+    library, api_key, actor = await _lock_as_admin(request, session, library)
     group = await groups.get_group(session, library)
     await groups.update_group(session, library, group, payload, actor=actor, replace=replace)
     version = await writes.bump_library_version(session, library)
@@ -418,9 +435,15 @@ async def invite_group_user(
     For an account named, it is empty, whether or not the account exists:
     returning the invitation would say that it does, and whose name an id is.
     """
-    inviter = await _admin(session, library, api_key)
+    await _admin(session, library, api_key)
     await session.commit()  # a slow body must not hold the connection
     payload = await read_json(request)
+    # Asked again, as the body took as long as its sender liked. Not under the
+    # library's lock: sending mail is no reason to hold up everybody's writes.
+    session.expunge_all()
+    library = await auth.get_library(session, library.type, library.owner_id)
+    api_key = await auth.authenticate(session, get_credential(request))
+    inviter = await _admin(session, library, api_key)
     if not isinstance(payload, dict):
         raise InvalidInputError("Uploaded data must be a JSON object")
     named = [name for name in ("email", "username", "userID") if name in payload]
@@ -496,8 +519,8 @@ async def set_group_user_role(
     if not isinstance(payload, dict) or not {"role", "permission"} & set(payload):
         raise InvalidInputError("'role' or 'permission' is required")
 
+    library, _, _ = await _lock_as_admin(request, session, library)
     user = await _member(session, library, member_id)
-    library = await writes.lock_library(session, library)
 
     # Role first, because promoting somebody clears their permission: a request
     # carrying both then ends on the permission it asked for rather than on the

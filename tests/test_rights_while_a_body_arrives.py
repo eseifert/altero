@@ -167,6 +167,15 @@ async def _version(app: FastAPI, library_id: int) -> int | None:
         return await session.scalar(select(Library.version).where(Library.id == library_id))
 
 
+#: What only an administrator may do.
+ADMINISTRATION = [
+    ("PATCH", "/groups/50", {"type": "PublicOpen", "libraryReading": "all"}),
+    ("PUT", "/groups/50", {"name": "Taken over"}),
+    ("PUT", "/groups/50/users/3", {"role": "admin"}),
+    ("POST", "/groups/50/users", {"username": "nobody"}),
+]
+
+
 @pytest.mark.parametrize(("method", "path", "body"), WRITES)
 async def test_a_write_is_refused_once_its_sender_may_only_read(
     app: FastAPI, library: Library, method: str, path: str, body: Any
@@ -193,3 +202,21 @@ async def test_nor_by_a_removed_member_a_revoked_key_or_a_suspended_account(
 
     assert await send(app, "POST", "/groups/50/items", book, meanwhile=meanwhile) == 403
     assert await _version(app, library.id) == before
+
+
+@pytest.mark.parametrize("meanwhile", [removed, demoted, revoked])
+@pytest.mark.parametrize(("method", "path", "body"), ADMINISTRATION)
+async def test_a_group_is_administered_by_who_still_administers_it(
+    app: FastAPI, library: Library, method: str, path: str, body: Any, meanwhile: Change
+) -> None:
+    before = await _version(app, library.id)
+
+    assert await send(app, method, path, body, meanwhile=meanwhile) == 403
+    assert await _version(app, library.id) == before
+
+
+@pytest.mark.parametrize(("method", "path", "body"), ADMINISTRATION)
+async def test_and_is_if_nothing_changed(
+    app: FastAPI, library: Library, method: str, path: str, body: Any
+) -> None:
+    assert await send(app, method, path, body) in (200, 202)
