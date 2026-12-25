@@ -88,8 +88,14 @@ def _citable(item: dict[str, Any]) -> dict[str, Any]:
 
 
 def _document(style: Style, locale: str) -> Document:
-    """Return an empty document, in English where there is no such locale."""
-    return Document(style, locales=citeprocx_locales.for_style(style, locale), lang=locale)
+    """Return an empty document, in English where there is no such locale.
+
+    A style written for one language is rendered in it whatever the request
+    asks for, as on zotero.org. Its own words are in that language, and the
+    terms and dates would otherwise be in another.
+    """
+    lang = style.default_locale or locale
+    return Document(style, locales=citeprocx_locales.for_style(style, lang), lang=lang)
 
 
 def _update(document: Document, items: list[dict[str, Any]]) -> None:

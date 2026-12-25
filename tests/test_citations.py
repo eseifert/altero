@@ -300,6 +300,17 @@ class TestRendering:
         assert 'class="csl-entry"' in html
         assert "Doe" in html
 
+    @pytest.mark.parametrize("locale", ["en-US", "de-DE"])
+    def test_a_style_for_one_language_is_rendered_in_it(self, locale: str) -> None:
+        """As on zotero.org, whether or not the request names a locale."""
+        html = bibliography(
+            [self._csl(issued={"date-parts": [[2010, 8]]})],
+            style="iso690-author-date-fr-no-abstract",
+            locale=locale,
+        )
+
+        assert "ao\u00fbt 2010" in html
+
     def test_a_citation_is_wrapped_in_the_span_upstream_uses(self) -> None:
         html = citation(self._csl(), style="apa")
 

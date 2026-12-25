@@ -327,6 +327,9 @@ title only where it is needed. Where the two processors
 [differ on purpose](https://github.com/eseifert/citeprocx/blob/main/docs/behaviour.md),
 it is mostly because the CSL specification asks for something else.
 
+A style written for one language is rendered in it, whatever `locale` asks for, as
+on zotero.org. Other styles follow `locale`.
+
 Variables Zotero has no field for can stand in Extra on lines of their own, such
 as `original-date: 1890`, and are cited as Zotero cites them.
 

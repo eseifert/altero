@@ -67,6 +67,7 @@ gained a capability worth naming.
 - Cite a magazine article dated “Spring 2019” in APA, which failed, and print “forthcoming” once instead of twice.
 - Cite date ranges, approximate dates, years BCE and dates in quotation marks as Zotero 11 does.
 - Render citations with citeprocx instead of citeproc-py: many times faster and much closer to Zotero's output.
+- Render a style written for one language in it, as zotero.org does: French ones had English months and terms.
 - Set the numbers of IEEE and other numbered bibliographies in a column beside the entries, as zotero.org does.
 - Cite variables written in Extra, such as `original-date: 1890`, and print the title once in APA without an author.
 - Fold the tree into a drawer on tablets and phones, and show an open item in the list's place on phones.
