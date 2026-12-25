@@ -198,7 +198,7 @@ describe('the groups screen', () => {
     await flush()
 
     expect(wrapper.text()).toContain('hopper@example.org')
-    expect(wrapper.text()).toContain('Withdraw')
+    expect(wrapper.text()).toContain('Revoke')
   })
 
   it('creates a group from the form', async () => {

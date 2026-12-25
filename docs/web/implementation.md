@@ -207,7 +207,7 @@ The comparison follows the desktop's master-and-field-choice model, reviewed in
 instead of desktop field popups. Group selection, individual inspection and
 membership changes have ordinary click/tap controls; coarse pointers retain
 44-pixel targets. On a narrow screen, activating a group reveals its pane and
-closing it returns focus to the group.
+going back returns focus to the group.
 
 The duplicates pane uses
 `POST /web/libraries/{id}/items/merge`, authenticated by the browser session

@@ -6,7 +6,7 @@ import { compileStyle, parse } from '@vue/compiler-sfc'
 
 const ICONS = new URL('../assets/icons/', import.meta.url)
 const directional = [
-  'controls/align', 'controls/chevron-right', 'controls/open', 'controls/undo', 'controls/redo', 'controls/sign-out',
+  'controls/align', 'controls/chevron-right', 'controls/open', 'controls/undo', 'controls/redo', 'controls/back', 'controls/sign-out',
   'sidebar/move', 'sidebar/restore',
 ]
 

@@ -28,7 +28,7 @@ test('cancelling group deletion preserves items and confirming removes the libra
   await page.screenshot({ path: info.outputPath('delete-group.png'), fullPage: true })
   expect(await accessibilityProblems(page)).toEqual([])
   await confirmation.getByRole('button', { name: 'Delete', exact: true }).click()
-  await expect(page.locator('.groups__notice')).toBeVisible()
+  await expect(page.locator('.message[role=status]')).toBeVisible()
   expect((await request.get(`/groups/${group.id}`, { headers })).status()).toBe(404)
   expect((await page.request.get(`/web/libraries/${library.id}/items`)).status()).toBe(404)
 })
