@@ -53,3 +53,29 @@ for (const [locale, direction] of [['en-US', 'ltr'], ['ar-EG', 'rtl']] as const)
     })
   })
 }
+
+test('hands the widths of the panes to the grips, and to nothing in the panes', async ({ page }) => {
+  /* A property that is inherited has the whole library -- every row, every tag
+     -- styled again for each frame of a drag. */
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await signIn(page)
+  await page.locator('.library__items [data-row]').first().click()
+  await expect(page.locator('.library__grip--detail')).toBeVisible()
+
+  const widths = (selector: string) => page.locator(selector).first().evaluate((element) => {
+    const style = getComputedStyle(element)
+    return ['--sidebar-width', '--detail-width'].map((name) => style.getPropertyValue(name))
+  })
+  const panes = await widths('.library')
+  for (const width of panes) expect(parseFloat(width)).toBeGreaterThan(100)
+  expect(await widths('.library__grip--sidebar')).toEqual(panes)
+  expect(await widths('.library__grip--detail')).toEqual(panes)
+  for (const inside of ['.library__sidebar', '.library__items [data-row]', '.library__detail']) {
+    expect(await widths(inside), inside).toEqual(['0px', '0px'])
+  }
+
+  // Each grip stands in the gap beside its pane.
+  const pane = (await page.locator('.library__sidebar').boundingBox())!
+  const grip = (await page.locator('.library__grip--sidebar').boundingBox())!
+  expect(Math.abs(grip.x + grip.width / 2 - (pane.x + pane.width + 8))).toBeLessThan(6)
+})

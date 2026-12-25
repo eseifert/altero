@@ -2654,6 +2654,23 @@ function sortLabel(column: { field: string; label: string }): string {
 @import '@/styles/surfaces.css';
 
 /*
+ * Not inherited, for they change with every frame of a drag: every row and tag
+ * in the library would be styled again each time. A browser that does not know
+ * the rule inherits them, and is only slower.
+ */
+@property --sidebar-width {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --detail-width {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+/*
  * The sidebar's width is whatever the reader dragged it to, kept in
  * `--sidebar-width` so that the grid and the grip sitting in the gutter read it
  * from one place. `position: relative` is what the grip positions against.
@@ -2675,7 +2692,14 @@ function sortLabel(column: { field: string; label: string }): string {
 }
 
 /* Both grips sit in the middle of the gap the grid already leaves, so the
-   panes stay exactly as far apart as they were. */
+   panes stay exactly as far apart as they were. They ask for the widths, which
+   nothing else inside the library is handed. */
+.library__grip--sidebar,
+.library__grip--detail {
+  --sidebar-width: inherit;
+  --detail-width: inherit;
+}
+
 .library__grip--sidebar {
   inset-inline-start: calc(var(--sidebar-width) + var(--md-spacing-4) / 2);
 }

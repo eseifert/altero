@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Drag the dividers between the panes smoothly in a large library.
 - Open every page up to a second sooner in Chromium on Linux, by not looking for 248 Japanese fonts there.
 - Give a tag no color but a plain one: a group member could have others' browsers fetch an address.
 - List the collection picked last on a shared page, whichever answer comes first.
