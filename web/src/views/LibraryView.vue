@@ -19,7 +19,7 @@ import MergePane from '@/components/MergePane.vue'
 import ModalTransition from '@/components/ModalTransition.vue'
 import ItemTypeIcon from '@/components/ItemTypeIcon.vue'
 import NewItemMenu from '@/components/NewItemMenu.vue'
-import AppMenu from '@/components/AppMenu.vue'
+import AppMenu, { type MenuEntry } from '@/components/AppMenu.vue'
 import PublicationsDialog from '@/components/PublicationsDialog.vue'
 import ShortcutSheet from '@/components/ShortcutSheet.vue'
 import RightsDialog from '@/components/RightsDialog.vue'
@@ -1602,6 +1602,9 @@ const sidebar = useTemplateRef<HTMLElement>('sidebar')
 const listPane = useTemplateRef<HTMLElement>('listPane')
 const drawer = useDrawer(sidebar)
 
+/** Whether the tools fold away: on a phone, and beside an open item. */
+const folded = computed(() => compact.value || (narrow.value && showDetail.value))
+
 const docked = computed(
   () => compact.value && library.scope !== 'duplicates' && (selecting.value || library.selection.length > 1),
 )
@@ -1652,6 +1655,61 @@ function closePane(): unknown {
   return merging ? closeMergeReview() : closeItemDetail()
 }
 
+/** Whether emptying the trash is on offer: a trash, with something in it. */
+const canEmpty = computed(
+  () =>
+    library.scope === 'trash' &&
+    library.writable &&
+    library.permission !== 'add' &&
+    library.items.length > 0,
+)
+
+/*
+ * The tools a phone has no room for, as words behind one button. Making an
+ * item and searching stay out: they are what the bar is opened for.
+ */
+const moreEntries = computed<MenuEntry[]>(() => [
+  ...(offersNewItem.value
+    ? newNoteEntries.value.map((entry) => ({ ...entry, id: `note:${entry.id}`, icon: 'new-note' }))
+    : []),
+  ...(offersNewItem.value
+    ? attachEntries.value.map((entry) => ({ ...entry, id: `attach:${entry.id}`, icon: 'attach' }))
+    : []),
+  ...(library.items.length && library.scope !== 'duplicates' && !selecting.value
+    ? [{ id: 'select', label: t('Select'), kind: 'action' as const, sidebarIcon: 'select', separated: offersNewItem.value }]
+    : []),
+  ...(canExportView.value
+    ? [{ id: 'export', label: t('Export…'), kind: 'action' as const, sidebarIcon: 'export' }]
+    : []),
+  ...(library.scope === 'publications' && auth.user
+    ? [{
+        id: 'page',
+        label: t('See your public page'),
+        kind: 'link' as const,
+        sidebarIcon: 'account',
+        to: { name: 'profile', params: { username: auth.user.username } },
+      }]
+    : []),
+  ...(canEmpty.value
+    ? [{
+        id: 'empty',
+        label: t('Empty the trash'),
+        kind: 'action' as const,
+        sidebarIcon: 'deleteforever',
+        danger: true,
+        separated: true,
+      }]
+    : []),
+])
+
+function chooseMore(id: string): void {
+  if (id === 'select') toggleSelecting()
+  else if (id === 'export') exportSelectionOrView()
+  else if (id === 'empty') askToEmpty()
+  else if (id.startsWith('note:')) void createNote(id === 'note:child' ? noteParent.value?.key : undefined)
+  else if (id.startsWith('attach:')) chooseAttachment(id.slice('attach:'.length))
+}
+
 function sortIndicator(field: string): string {
   if (library.sort !== field) return ''
   return library.direction === 'asc' ? '↑' : '↓'
@@ -1672,7 +1730,7 @@ function sortLabel(column: { field: string; label: string }): string {
 <template>
   <div
     class="library"
-    :class="{ 'library--detail': showDetail, 'library--reading': reading, 'library--docked': docked && showDetail }"
+    :class="{ 'library--detail': showDetail, 'library--folded': folded, 'library--reading': reading, 'library--docked': docked && showDetail }"
     :style="{ '--sidebar-width': `${sidebarWidth}px`, '--detail-width': `${detailWidth}px` }"
   >
     <!-- The page behind the drawer, dimmed, and a press on it closes it. -->
@@ -1949,7 +2007,7 @@ function sortLabel(column: { field: string; label: string }): string {
       :class="{ 'library__list--over': fileDrop.target.value === 'list:' }"
       data-file-drop="list:"
     >
-      <header class="library__header">
+      <header class="library__header" :class="{ 'library__header--searching': searching }">
         <button
           v-if="narrow"
           class="icon-button"
@@ -1979,14 +2037,14 @@ function sortLabel(column: { field: string; label: string }): string {
           <!-- First, as on the desktop's toolbar. -->
           <NewItemMenu v-if="offersNewItem" @create="createItem" />
           <AppMenu
-            v-if="offersNewItem"
+            v-if="offersNewItem && !folded"
             :label="t('New Note')"
             icon="new-note"
             :entries="newNoteEntries"
             @choose="createNote($event === 'child' ? noteParent?.key : undefined)"
           />
           <AppMenu
-            v-if="offersNewItem && attachEntries.length"
+            v-if="offersNewItem && attachEntries.length && !folded"
             :label="t('Add Attachment')"
             icon="attach"
             :entries="attachEntries"
@@ -2000,7 +2058,7 @@ function sortLabel(column: { field: string; label: string }): string {
             `Ctrl`-click and `Shift`-click work whether this is on or off.
           -->
           <button
-            v-if="library.items.length && library.scope !== 'duplicates'"
+            v-if="library.items.length && library.scope !== 'duplicates' && (!folded || selecting)"
             class="icon-button library__tool"
             :class="{ 'icon-button--on': selecting }"
             type="button"
@@ -2019,7 +2077,7 @@ function sortLabel(column: { field: string; label: string }): string {
             picked out — the panes on the right export a selection.
           -->
           <button
-            v-if="canExportView"
+            v-if="canExportView && !folded"
             class="icon-button library__tool"
             type="button"
             :aria-label="t('Export…')"
@@ -2039,12 +2097,7 @@ function sortLabel(column: { field: string; label: string }): string {
                cross through it, never the plain bin, which everywhere here
                means the trash an item can still come back out of. -->
           <button
-            v-if="
-              library.scope === 'trash' &&
-              library.writable &&
-              library.permission !== 'add' &&
-              library.items.length
-            "
+            v-if="canEmpty && !folded"
             class="icon-button icon-button--danger library__tool"
             type="button"
             :aria-label="t('Empty the trash')"
@@ -2061,7 +2114,7 @@ function sortLabel(column: { field: string; label: string }): string {
             and read the page as everybody else does.
           -->
           <RouterLink
-            v-if="library.scope === 'publications' && auth.user"
+            v-if="library.scope === 'publications' && auth.user && !folded"
             class="icon-button library__tool"
             :aria-label="t('See your public page')"
             :title="t('See your public page')"
@@ -2117,6 +2170,15 @@ function sortLabel(column: { field: string; label: string }): string {
               </button>
             </template>
           </div>
+
+          <AppMenu
+            v-if="folded && moreEntries.length"
+            :label="t('More')"
+            icon="more"
+            plain
+            :entries="moreEntries"
+            @choose="chooseMore"
+          />
         </div>
       </header>
 
@@ -3000,10 +3062,16 @@ function sortLabel(column: { field: string; label: string }): string {
   gap: var(--md-spacing-2);
   /* Closed, it is exactly one tool wide, and the border and background are the
      tool's own -- which is none, so that a row of glyphs reads as a row. */
-  width: 2rem;
+  width: calc(2.25rem + 2px);
   border: 1px solid transparent;
   border-radius: var(--md-sys-shape-corner-medium);
   transition: width 180ms ease;
+}
+
+@media (pointer: coarse) {
+  .library__search {
+    width: calc(2.5rem + 2px);
+  }
 }
 
 .library__search--open {
@@ -3397,6 +3465,37 @@ function sortLabel(column: { field: string; label: string }): string {
     background: rgb(0 0 0 / 45%);
     animation: detail-arrive var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
   }
+}
+
+/* ---- Tools folded into a menu: on a phone, and beside an open item ---- */
+
+.library--folded .library__header {
+  flex-wrap: nowrap;
+  gap: var(--md-spacing-1);
+}
+
+.library--folded .library__tools {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
+/* The open field takes the heading's place; the heading is still there to be
+   read out, and to take the focus. */
+.library--folded .library__header--searching .library__heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.library--folded .library__header--searching .library__tools {
+  flex: 1 1 0;
+}
+
+.library--folded .library__search--open {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
 }
 
 /* ---- One pane at a time ---- */

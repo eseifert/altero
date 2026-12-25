@@ -38,6 +38,7 @@ gained a capability worth naming.
 - Cite variables written in Extra, such as `original-date: 1890`, and print the title once in APA without an author.
 - Fold the tree into a drawer on tablets and phones, and show an open item in the list's place on phones.
 - Close an open item or the drawer with the browser's Back button on a small screen.
+- Fold the tools that do not fit on a phone into one menu, and list each item there on two lines.
 - Put groups, settings, administration, the color theme and Sign out in one account menu.
 - Leave an item's empty fields out of its details until they are asked for.
 - Use the same buttons, menus and confirmations, and the same words, for the same action on every screen.
