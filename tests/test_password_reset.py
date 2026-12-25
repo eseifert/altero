@@ -230,6 +230,20 @@ class TestTheRateLimit:
 
         assert response.status_code == 202
 
+    async def test_an_address_without_an_account_is_not_remembered(
+        self, app: FastAPI, client: httpx2.AsyncClient, session: AsyncSession, outbox: Outbox
+    ) -> None:
+        """Anybody can name any number of them, each as long as a request may
+        be, and they were kept in memory for an hour."""
+        await confirmed_account(session)
+
+        for number in range(5):
+            await client.post("/web/auth/forgot", json={"email": f"nobody{number}@example.org"})
+        await client.post("/web/auth/forgot", json={"email": "Grace@example.org"})
+
+        assert app.state.reset_limiter.tracked() == 1
+        assert len(outbox.sent) == 1
+
     async def test_one_address_being_hammered_does_not_block_another(
         self, client: httpx2.AsyncClient, session: AsyncSession, outbox: Outbox
     ) -> None:

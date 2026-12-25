@@ -28,6 +28,7 @@ the owner is told if there is a confirmed address to tell.
 
 import hashlib
 import secrets
+from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete, func, select
@@ -86,14 +87,17 @@ async def issue(session: AsyncSession, user: User, *, issued_by: User | None = N
     return token
 
 
-async def self_service(session: AsyncSession, email: str) -> tuple[User, str] | None:
+async def self_service(
+    session: AsyncSession, email: str, *, admit: Callable[[User], bool] = lambda user: True
+) -> tuple[User, str] | None:
     """Return the account and a token for a reset it asked for itself, or ``None``.
 
     ``None`` covers every reason not to send one -- the address is not an
     address, no account holds it, the account never confirmed it, the account
-    is suspended -- because the caller answers identically in all of them and
-    in the successful case too. Telling them apart is exactly what would turn
-    this form into a way of asking which addresses have accounts here.
+    is suspended, ``admit`` turned it away for asking too often -- because the
+    caller answers identically in all of them and in the successful case too.
+    Telling them apart is exactly what would turn this form into a way of
+    asking which addresses have accounts here.
 
     A confirmed address is required and an unconfirmed one is not enough.
     Nobody has proved they hold an unconfirmed address, so honouring it would
@@ -115,6 +119,8 @@ async def self_service(session: AsyncSession, email: str) -> tuple[User, str] | 
     if user.disabled_at is not None:
         # A suspended account must not be able to let itself back in, and the
         # answer is the same silence as for an address nobody here holds.
+        return None
+    if not admit(user):
         return None
 
     return user, await issue(session, user)

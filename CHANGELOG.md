@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Remember no address without an account when a password reset is asked for; many filled the memory.
 - Do not show on My Publications and shared pages when the owner last read a file.
 - Keep feeds and exports readable when an item holds a character XML cannot, such as U+FFFF.
 - Refuse an uploaded file whose name is a path, which made every member's Zotero refuse the item.

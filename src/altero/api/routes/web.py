@@ -628,16 +628,13 @@ async def forgot_password(request: Request, body: Annotated[ForgottenPassword, B
     grants nothing and the link goes to the address on the account rather than
     anywhere the caller named.
 
-    The rate limit is keyed by address rather than by the caller's own, because
-    the thing worth bounding is how much mail one mailbox can be made to
-    receive; a limit on the sender would be evaded by the same botnet that
-    made it necessary.
+    The rate limit is the account's rather than the caller's, because the thing
+    worth bounding is how much mail one mailbox can be made to receive; a limit
+    on the sender would be evaded by the same botnet that made it necessary.
+    Nothing is counted for an address no account holds: anybody can name any
+    number of those, and remembering them filled the server's memory.
     """
     if not _reset_allowed(request):
-        return Response(status_code=202)
-
-    limiter = request.app.state.reset_limiter
-    if limiter.check(body.email.strip().lower()) is not None:
         return Response(status_code=202)
 
     # Everything after this happens once the answer has gone: looking the
@@ -653,8 +650,11 @@ async def _send_reset(request: Request, email: str) -> None:
     On a session of its own, as the request's has been closed by now. The
     mailer logs a delivery that fails.
     """
+    limiter = request.app.state.reset_limiter
     async with request.app.state.database.session_factory() as session:
-        issued = await passwordreset.self_service(session, email)
+        issued = await passwordreset.self_service(
+            session, email, admit=lambda user: limiter.check(str(user.id)) is None
+        )
     if issued is None:
         return
 
