@@ -1102,6 +1102,19 @@ describe('following changes made elsewhere', () => {
     expect(paths).toContain(`/web/libraries/1/items/${ROWS[3].key}/children`)
   })
 
+  it('keeps an open note open, which is no row of the list', async () => {
+    const { store, source } = await following()
+    const note = item('NOTE2345', 'A note under the first row')
+    await store.select(note)
+
+    source.announce(8)
+    await vi.advanceTimersByTimeAsync(1000)
+
+    // The pane is drawn while something is picked out.
+    expect(store.selection).toEqual([note.key])
+    expect(store.selected).not.toBeNull()
+  })
+
   it('closes the pane on an item that no longer exists', async () => {
     const { store, source } = await following()
     await store.select(ROWS[3])
@@ -1117,6 +1130,7 @@ describe('following changes made elsewhere', () => {
     await vi.advanceTimersByTimeAsync(1000)
 
     expect(store.selected).toBeNull()
+    expect(store.selection).toEqual([])
   })
 
   it('counts the page’s own write as read, and so reads nothing for it', async () => {

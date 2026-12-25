@@ -1514,7 +1514,10 @@ export const useLibraryStore = defineStore('library', () => {
       totalGroups.value = groupCount
       listingVersion = read
       start.value = Math.max(0, rows.length - PAGE_SIZE)
-      selection.value = selectionKeys.value
+      // A note or attachment is open without being a row, and a row may have
+      // moved past the last one shown; the pane is there while its item is
+      // picked out.
+      selection.value = selected.value ? [selected.value.key] : selectionKeys.value
       await Promise.all([loadCollections(), loadTags(), catchUpSelected()])
     } catch {
       // The next change, or the next action, reads it again.
@@ -1535,6 +1538,7 @@ export const useLibraryStore = defineStore('library', () => {
       children.value = kids.items
     } catch (thrown) {
       if (thrown instanceof ApiError && thrown.status === 404 && selected.value?.key === key) {
+        selection.value = selection.value.filter((entry) => entry !== key)
         selected.value = null
         children.value = []
       }
