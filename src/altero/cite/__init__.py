@@ -8,7 +8,7 @@ from altero.cite.csljson import csl_item, csl_items
 from altero.cite.dates import csl_date
 from altero.cite.export import bibtex, ris
 from altero.cite.render import bibliography, citation, render_bibliography, render_entries
-from altero.cite.styles import DEFAULT_LOCALE, DEFAULT_STYLE, style_path
+from altero.cite.styles import DEFAULT_LOCALE, DEFAULT_STYLE, style_name
 
 __all__ = [
     "DEFAULT_LOCALE",
@@ -22,5 +22,5 @@ __all__ = [
     "render_bibliography",
     "render_entries",
     "ris",
-    "style_path",
+    "style_name",
 ]

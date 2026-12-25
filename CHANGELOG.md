@@ -68,6 +68,7 @@ gained a capability worth naming.
 - Cite date ranges, approximate dates, years BCE and dates in quotation marks as Zotero 11 does.
 - Render citations with citeprocx instead of citeproc-py: many times faster and much closer to Zotero's output.
 - Render a style written for one language in it, as zotero.org does: French ones had English months and terms.
+- Take CSL styles from citeprocx-styles: adds newer ones such as Vancouver and saves 80 MB on disk. About 100 styles print differently.
 - Set the numbers of IEEE and other numbered bibliographies in a column beside the entries, as zotero.org does.
 - Cite variables written in Extra, such as `original-date: 1890`, and print the title once in APA without an author.
 - Fold the tree into a drawer on tablets and phones, and show an open item in the list's place on phones.

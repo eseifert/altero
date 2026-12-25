@@ -38,8 +38,8 @@ dependencies = [
     { name = "alembic" },
     { name = "argon2-cffi" },
     { name = "bibtexparser" },
-    { name = "citeproc-py-styles" },
     { name = "citeprocx", extra = ["locales"] },
+    { name = "citeprocx-styles" },
     { name = "dateparser" },
     { name = "esjson" },
     { name = "fastapi" },
@@ -86,8 +86,8 @@ requires-dist = [
     { name = "argon2-cffi", specifier = ">=25.1.0" },
     { name = "asyncpg", marker = "extra == 'postgres'", specifier = ">=0.31.0" },
     { name = "bibtexparser", specifier = ">=2.1.0" },
-    { name = "citeproc-py-styles", specifier = ">=0.1.6" },
     { name = "citeprocx", extras = ["locales"], specifier = ">=0.4.0,<0.5" },
+    { name = "citeprocx-styles", specifier = ">=2026.12.25" },
     { name = "dateparser", specifier = ">=1.4.1" },
     { name = "esjson", specifier = ">=0.3.0" },
     { name = "fastapi", specifier = ">=0.118" },
@@ -396,18 +396,6 @@ wheels = [
 ]
 
 [[package]]
-name = "citeproc-py-styles"
-version = "0.2.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "lxml" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/b2/6d/34ecfc22eb39f7a240f1262ac1bd4788e45d62c86698f1c3814350cfa551/citeproc_py_styles-0.2.0.tar.gz", hash = "sha256:36d5ecc05647b026f0ec028dd206bb187f1c4189ded6b7f369fa4c9ddfa5148e", size = 6459054, upload-time = "2026-11-12T22:29:29.46Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/26/dc/97b48d9990591284f2540d853ccd44a690a6f6bbe7b66094b4ea13f89f3e/citeproc_py_styles-0.2.0-py2.py3-none-any.whl", hash = "sha256:96c460729e149da6cb0f95623f2e1d7266a4fa8d0608cc59abeac350383592c3", size = 15704074, upload-time = "2026-11-12T22:29:26.536Z" },
-]
-
-[[package]]
 name = "citeprocx"
 version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
@@ -432,6 +420,14 @@ version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/6c/2b/05615d5fe5a976cf2d691a0f6ef3e7fbb4746e6e210d2883d5c5fd0ecd29/citeprocx_locales-0.4.0-py3-none-any.whl", hash = "sha256:d1c2054902dc2bf06555f88469ece29a66b4c38d7df52d831a329bdf00a39f1b", size = 306886, upload-time = "2026-12-25T17:37:56.659Z" },
+]
+
+[[package]]
+name = "citeprocx-styles"
+version = "2026.12.25"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/16/d7/a8dbd3558d165c74f99e883c262bd7cc062dbfe683463e8b04e452522aea/citeprocx_styles-2026.12.25-py3-none-any.whl", hash = "sha256:de43138cffa53d5dcbcf5a4a17de3d49c0019de2467cfb7103d097b9f8906e3a", size = 5961549, upload-time = "2026-12-25T21:51:58.802Z" },
 ]
 
 [[package]]

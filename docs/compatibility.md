@@ -327,6 +327,14 @@ title only where it is needed. Where the two processors
 [differ on purpose](https://github.com/eseifert/citeprocx/blob/main/docs/behaviour.md),
 it is mostly because the CSL specification asks for something else.
 
+The styles are a [monthly copy](https://pypi.org/project/citeprocx-styles/) of
+those the CSL project publishes, so some are newer than on zotero.org and print a
+reference differently. APA, MLA, IEEE, Nature and most others are the same.
+`chicago-note-bibliography`, the default, and `chicago-fullnote-bibliography` stay
+on the 17th edition, as on zotero.org, but on its latest version. This one adds
+`n.d.` to works without a date and leaves out the day of a journal issue. The names
+the CSL project uses today, such as `chicago-notes-bibliography`, mean the 18th.
+
 A style written for one language is rendered in it, whatever `locale` asks for, as
 on zotero.org. Other styles follow `locale`.
 

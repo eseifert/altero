@@ -6,6 +6,7 @@ import threading
 import time
 from typing import Any
 
+import citeprocx_styles
 import httpx2
 import pytest
 from citeprocx import Style
@@ -20,7 +21,7 @@ from altero.cite import (
     csl_item,
     dates,
     ris,
-    style_path,
+    style_name,
 )
 from altero.cite.layout import Layout
 from altero.cite.render import entries
@@ -411,10 +412,35 @@ class TestRendering:
         assert "Doe, Jane" in html
         assert "Doe, John" in html
 
-    def test_a_retired_style_name_still_resolves(self) -> None:
-        """`chicago-note-bibliography` is the API's default and was renamed by
-        the CSL project years ago. Clients still ask for it."""
-        assert bibliography([self._csl()], style="chicago-note-bibliography")
+    @pytest.mark.parametrize(
+        "style",
+        [
+            "chicago-note-bibliography",
+            "chicago-note-bibliography-with-ibid",
+            "chicago-fullnote-bibliography",
+            "chicago-fullnote-bibliography-with-ibid",
+        ],
+    )
+    def test_a_retired_name_of_chicago_keeps_its_edition(self, style: str) -> None:
+        """The first is the API's default. The CSL project now uses these names
+        for the 18th edition, which shortens a list of eight authors to three.
+        zotero.org still renders the 17th."""
+        crowd = [{"family": f"Doe{number}", "given": "Jane"} for number in range(1, 9)]
+
+        assert "Doe8" in bibliography([self._csl(author=crowd)], style=style)
+        assert "Doe8" not in bibliography([self._csl(author=crowd)], style="chicago-author-date")
+
+    @pytest.mark.parametrize(
+        ("name", "expected"),
+        [
+            ("apa", "apa"),
+            ("nlm", "nlm-citation-sequence"),
+            ("nature-genetics", "nature"),
+        ],
+    )
+    def test_a_name_leads_to_the_style_that_is_rendered(self, name: str, expected: str) -> None:
+        """Also a retired name, and a journal that uses the style of another."""
+        assert style_name(name) == expected
 
     def test_linkwrap_turns_a_bare_url_into_a_link(self) -> None:
         html = bibliography([self._csl()], style="apa", linkwrap=True)
@@ -583,7 +609,9 @@ class TestLayout:
     def test_whether_labels_are_aligned_is_read_from_the_style(
         self, style: str, expected: bool
     ) -> None:
-        assert Layout.of(Style.from_path(style_path(style))).align_labels is expected
+        compiled = Style.parse(citeprocx_styles.read(style_name(style)))
+
+        assert Layout.of(compiled).align_labels is expected
 
 
 class TestFormats:

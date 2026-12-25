@@ -20,13 +20,14 @@ from functools import lru_cache
 from typing import Any
 
 import citeprocx_locales
+import citeprocx_styles
 import esjson as json
 from citeprocx import CiteprocError, Document, Style
 
 from altero.errors import RequestTooLargeError
 
 from .layout import Layout
-from .styles import DEFAULT_LOCALE, DEFAULT_STYLE, style_path
+from .styles import DEFAULT_LOCALE, DEFAULT_STYLE, style_name
 
 #: A bare URL in rendered output, for `linkwrap`.
 _URL = re.compile(r"(?<![\"'>=])\bhttps?://[^\s<>\"']+[^\s<>\"'.,;:)\]]")
@@ -36,13 +37,13 @@ _TEXT_OUTSIDE_TAGS = re.compile(r"(<[^>]*>)|([^<]+)")
 
 
 @lru_cache(maxsize=32)
-def _style(path: str) -> tuple[Style, Layout]:
+def _style(name: str) -> tuple[Style, Layout]:
     """Return the compiled style and its layout, kept for reuse across requests.
 
     Compiling one takes a few milliseconds and the same handful are asked for
     over and over. A compiled style is at most some 200 kB.
     """
-    style = Style.from_path(path)
+    style = Style.parse(citeprocx_styles.read(name))
     return style, Layout.of(style)
 
 
@@ -143,7 +144,7 @@ def bibliography(
     """Return ``items`` as one HTML bibliography."""
     if not items:
         return ""
-    compiled, layout = _style(style_path(style))
+    compiled, layout = _style(style_name(style))
     with _document(compiled, locale) as document:
         _update(document, list(items))
         markup = _bibliography(document, compiled, layout)
@@ -164,7 +165,7 @@ def entries(
     ``None`` stands for whichever of the two was not asked for. The citation is
     in the span upstream wraps it in.
     """
-    compiled, layout = _style(style_path(style))
+    compiled, layout = _style(style_name(style))
     wrap = _linkwrap if linkwrap else str
     rendered: list[tuple[str | None, str | None]] = []
     # One document for all of them, because opening it takes longer than to
