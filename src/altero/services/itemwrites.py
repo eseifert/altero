@@ -391,6 +391,20 @@ async def _check_sort_index(session: AsyncSession, parent_id: int, sort_index: s
 _DIRECTORY_PATH = re.compile(r"/|^[a-zA-Z]:[\\/]|^\\\\")
 
 
+def check_file_name(filename: str, existing: Item | None) -> None:
+    """Refuse a stored file's name that is a path, whichever way it arrives.
+
+    Asked only of a name being changed, so an attachment a laxer server stored
+    keeps syncing.
+    """
+    if _DIRECTORY_PATH.search(filename) and (
+        existing is None or existing.field_values().get("filename") != filename
+    ):
+        raise InvalidInputError(
+            f"Stored-file filename '{filename}' cannot contain a directory path"
+        )
+
+
 def _check_attachment_properties(payload: dict[str, Any], link_mode: str) -> None:
     """Refuse file properties a link mode has no use for, as upstream does.
 
@@ -724,15 +738,7 @@ def validate_item(
         ):
             raise InvalidInputError("Linked files can only be added to user libraries")
         _check_attachment_properties(payload, link_mode)
-        # Asked only of a name being changed, so an attachment a laxer server
-        # stored keeps syncing.
-        filename = fields.get("filename", "")
-        if _DIRECTORY_PATH.search(filename) and (
-            existing is None or existing.field_values().get("filename") != filename
-        ):
-            raise InvalidInputError(
-                f"Stored-file filename '{filename}' cannot contain a directory path"
-            )
+        check_file_name(fields.get("filename", ""), existing)
 
     if existing is not None and existing.item_type == item_type:
         _check_unchangeable(fields, existing)

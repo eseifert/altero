@@ -44,6 +44,7 @@ from altero.keys import generate_api_key
 from altero.models import Item, ItemField, Library, StorageDownload, StorageUpload
 from altero.services.auth import Access, Credential, get_access
 from altero.services.items import confined_to_collections, note_content
+from altero.services.itemwrites import check_file_name
 
 logger = logging.getLogger("altero.storage")
 
@@ -593,6 +594,7 @@ async def authorize(
     the iOS and Android applications ask for and send.
     """
     await _require_attachment(session, item)
+    check_file_name(declared["filename"], item)
 
     if _already_held(root, declared) and await _readable(
         session, library, declared, permit, credential

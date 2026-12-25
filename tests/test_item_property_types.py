@@ -321,6 +321,23 @@ async def test_a_stored_file_name_cannot_hold_a_directory(
     )
 
 
+async def test_nor_can_the_name_of_an_uploaded_file(
+    client: httpx2.AsyncClient, session: AsyncSession, library: Library
+) -> None:
+    """The upload names the file too, and every member's desktop refused the
+    item it was given."""
+    await make_item(session, library, key="FILE2345", item_type="attachment", version=0)
+
+    response = await client.post(
+        "/users/1/items/FILE2345/file",
+        headers={"Zotero-API-Key": KEY, "If-None-Match": "*"},
+        data={"md5": "a" * 32, "filename": "../../evil.desktop", "filesize": "1", "mtime": "1"},
+    )
+
+    assert response.status_code == 400
+    assert "cannot contain a directory path" in response.text
+
+
 async def test_a_directory_already_stored_keeps_syncing(
     client: httpx2.AsyncClient, session: AsyncSession, library: Library
 ) -> None:

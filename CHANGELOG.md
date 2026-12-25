@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Refuse an uploaded file whose name is a path, which made every member's Zotero refuse the item.
 - Read PDFs for a merge two at a time, without holding a connection, and only if the merge can go ahead.
 - Accept many tags on an item, and relate, merge or compare thousands of items, without stopping the server.
 - Move a collection even if others are each other's parent, which ran without end and blocked every write.
