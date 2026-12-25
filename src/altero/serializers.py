@@ -342,7 +342,8 @@ def item(
         published: Whether this is My Publications, read by anybody. Upstream
             leaves out what is the owner's own business there -- tags,
             collections, relations, the trash and publication flags and the
-            two dates -- and so does this.
+            two dates -- and so does this. When the owner last read a file is
+            left out as well, which upstream shows.
         authors: The accounts this item's authorship points at, keyed by id.
             Passed in rather than looked up here, so a page of a hundred items
             costs one query instead of two hundred. Missing ids are simply not
@@ -394,6 +395,7 @@ def item(
             library.type is LibraryType.USER
             and last_read.isdigit()
             and int(last_read)
+            and not published
             and LAST_READ_VISIBLE.get()
         ):
             data["lastRead"] = int(last_read)

@@ -55,6 +55,25 @@ async def published(session: AsyncSession, library: Library) -> dict[str, Any]:
 
 
 class TestReadingWithoutAKey:
+    async def test_when_the_owner_last_read_a_file_is_not_shown(
+        self, client: httpx2.AsyncClient, session: AsyncSession, library: Library
+    ) -> None:
+        """It says nothing about the work, only about the person."""
+        await make_item(
+            session,
+            library,
+            key="FILE2345",
+            item_type="attachment",
+            fields={"linkMode": "imported_file", "lastRead": "1766600000"},
+            in_publications=True,
+        )
+
+        published = await client.get("/users/1/publications/items/FILE2345")
+        own = await client.get("/users/1/items/FILE2345", headers=AUTH)
+
+        assert "lastRead" not in published.json()["data"]
+        assert own.json()["data"]["lastRead"] == 1766600000
+
     async def test_the_listing_is_anonymous(
         self, client: httpx2.AsyncClient, published: dict[str, Any]
     ) -> None:

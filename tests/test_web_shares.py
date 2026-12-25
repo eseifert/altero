@@ -29,7 +29,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import CollectionShare, Library, MemberPermission, User
+from altero.models import CollectionShare, ItemField, Library, MemberPermission, User
 from altero.services import groups
 from tests import factories
 from tests.test_web_routes import PASSWORD, csrf_headers, register
@@ -657,6 +657,25 @@ class TestFiles:
 
         assert response.status_code == 200
         assert response.json()["data"]["title"] == "Moby"
+
+    async def test_when_the_owner_last_read_it_is_not(
+        self, ada: httpx2.AsyncClient, session: AsyncSession
+    ) -> None:
+        library_id = await personal_library(ada)
+        key = await make_collection(ada, library_id, "Papers")
+        item_key = await self.attach(ada, session, library_id, key)
+        library = await session.get(Library, library_id)
+        assert library is not None
+        item = await factories.get_item_by_key(session, library, item_key)
+        session.add(ItemField(item_id=item.id, field="lastRead", value="1766600000"))
+        await session.commit()
+
+        token = token_of(await share(ada, library_id, key))
+        one = (await ada.get(f"/web/shared/{token}/items/{item_key}")).json()
+        listed = (await ada.get(f"/web/shared/{token}/items")).json()["items"]
+
+        assert "lastRead" not in one["data"]
+        assert ["lastRead" in entry["data"] for entry in listed] == [False]
 
 
 class TestWhenALinkStopsWorking:

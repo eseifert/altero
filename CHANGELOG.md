@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Do not show on My Publications and shared pages when the owner last read a file.
 - Keep feeds and exports readable when an item holds a character XML cannot, such as U+FFFF.
 - Refuse an uploaded file whose name is a path, which made every member's Zotero refuse the item.
 - Read PDFs for a merge two at a time, without holding a connection, and only if the merge can go ahead.

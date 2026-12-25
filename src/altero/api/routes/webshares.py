@@ -32,6 +32,7 @@ way of asking which tokens are real.
 """
 
 import asyncio
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any
@@ -285,6 +286,20 @@ async def revoke_share(
 # --------------------------------------------------------------------------
 
 
+async def _render(
+    session: AsyncSession, objects: Sequence[Item], library: Library, base_url: str
+) -> list[dict[str, Any]]:
+    """Serialize items for whoever holds the link.
+
+    Without when a file was last read: that is the owner's own business, and
+    says nothing about the work.
+    """
+    rendered = await render_items(session, objects, library, base_url)
+    for entry in rendered:
+        entry["data"].pop("lastRead", None)
+    return rendered
+
+
 async def _shared(session: AsyncSession, token: str) -> tuple[CollectionShare, Library, Collection]:
     """Return what the token names, noting that the link was followed."""
     share, library, collection = await shares.resolve(session, token)
@@ -461,7 +476,7 @@ async def list_shared_items(
     return JSONResponse(
         {
             "total": page.total,
-            "items": await render_items(session, page.objects, library, base_url),
+            "items": await _render(session, page.objects, library, base_url),
         }
     )
 
@@ -474,7 +489,7 @@ async def read_shared_item(
     share, library, collection = await _shared(session, token)
     item = await _in_share(session, share, library, collection, item_key)
 
-    (rendered,) = await render_items(session, [item], library, base_url)
+    (rendered,) = await _render(session, [item], library, base_url)
     return JSONResponse(rendered)
 
 
@@ -499,7 +514,7 @@ async def list_shared_children(
     return JSONResponse(
         {
             "total": len(children),
-            "items": await render_items(session, children, library, base_url),
+            "items": await _render(session, children, library, base_url),
         }
     )
 
