@@ -1,13 +1,16 @@
 """The browser pages complete duplicate groups, independently of item pages."""
 
+import time
 from datetime import datetime
 
 import httpx2
-from sqlalchemy import select
+from sqlalchemy import insert, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from altero.models import Library
-from altero.services import admin
+from altero.keys import generate_key
+from altero.models import Item, ItemField, Library, LibraryType
+from altero.services import admin, duplicates
+from altero.services.auth import get_library
 from tests import factories
 from tests.test_web_routes import register
 
@@ -55,6 +58,65 @@ async def test_groups_follow_matching_links_and_put_the_oldest_first(
     ).json()
     assert second["groups"] == [[keys[4], keys[3]]]
     assert [row["key"] for row in second["items"]] == [keys[4], keys[3]]
+
+
+async def test_many_items_of_one_title_are_compared_in_linear_time(session: AsyncSession) -> None:
+    """Each was compared with every other: 8,000 took half a minute, during
+    which the server answered nobody."""
+    await factories.make_user(session, user_id=1)
+    library = await get_library(session, LibraryType.USER, 1)
+    count = 4_000
+    await session.execute(
+        insert(Item),
+        [
+            {"library_id": library.id, "key": generate_key(), "version": 1, "item_type": "book"}
+            for _ in range(count)
+        ],
+    )
+    ids = list(await session.scalars(select(Item.id)))
+    await session.execute(
+        insert(ItemField), [{"item_id": id_, "field": "title", "value": "Untitled"} for id_ in ids]
+    )
+    await session.commit()
+    started = time.process_time()
+
+    assert len(await duplicates.duplicate_item_ids(session, library)) == count
+    assert time.process_time() - started < 3
+
+
+async def test_an_item_without_a_creator_joins_those_that_name_different_ones(
+    session: AsyncSession,
+) -> None:
+    """By the year, where one of the two states no creator; never where both do."""
+    await factories.make_user(session, user_id=1)
+    library = await get_library(session, LibraryType.USER, 1)
+
+    async def book(date: str, *surnames: str) -> int:
+        item = await factories.make_item(
+            session,
+            library,
+            fields={"title": "Letters", "date": date},
+            creators=[("author", "", surname) for surname in surnames],
+        )
+        return item.id
+
+    ada, grace = await book("1999", "Lovelace"), await book("1999", "Hopper")
+    alone = await book("2001", "Turing")
+    assert await duplicates.duplicate_item_ids(session, library) == set()
+
+    nobody = await book("1999")
+    duplicates.reset()
+    assert await duplicates.duplicate_item_ids(session, library) == {ada, grace, nobody}
+
+    second = await book("2005", "Turing", "Church")
+    duplicates.reset()
+    assert await duplicates.duplicate_item_ids(session, library) == {
+        ada,
+        grace,
+        nobody,
+        alone,
+        second,
+    }
 
 
 async def test_search_finds_the_whole_group_and_legacy_item_paging_stays_available(

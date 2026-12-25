@@ -28,6 +28,7 @@ hide it.
 import re
 import unicodedata
 from collections import OrderedDict, defaultdict
+from collections.abc import Iterator
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -182,8 +183,7 @@ async def _find(session: AsyncSession, library: Library) -> tuple[tuple[int, ...
                 for other in group[1:]:
                     join(group[0], other)
 
-    # Then the titles, each group checked pair by pair for a creator or a year
-    # to stand behind the title.
+    # Then the titles, with a creator or a year to stand behind each.
     by_title: dict[str, list[int]] = defaultdict(list)
     for item_id in candidates:
         stored = fields[item_id]
@@ -193,12 +193,9 @@ async def _find(session: AsyncSession, library: Library) -> tuple[tuple[int, ...
             by_title[title].append(item_id)
 
     for group in by_title.values():
-        if len(group) < 2:
-            continue
-        for index, first in enumerate(group):
-            for second in group[index + 1 :]:
-                if _agrees(fields, surnames, first, second):
-                    join(first, second)
+        for agreeing in _agreeing(group, fields, surnames):
+            for other in agreeing[1:]:
+                join(agreeing[0], other)
 
     groups: dict[int, list[int]] = defaultdict(list)
     for item_id in candidates:
@@ -206,24 +203,28 @@ async def _find(session: AsyncSession, library: Library) -> tuple[tuple[int, ...
     return tuple(tuple(group) for group in groups.values() if len(group) > 1)
 
 
-def _agrees(
-    fields: dict[int, dict[str, str]],
-    surnames: dict[int, set[str]],
-    first: int,
-    second: int,
-) -> bool:
-    """Whether two same-titled items agree on a creator or a year.
+def _agreeing(
+    group: list[int], fields: dict[int, dict[str, str]], surnames: dict[int, set[str]]
+) -> Iterator[list[int]]:
+    """Yield those of some same-titled items that agree on a creator or a year.
 
-    Where neither states one, the title is all there is and it is taken as
-    enough: an item with no creator, no date and the same title as another is
-    the case somebody imported twice.
+    Two items agree if they share a creator. Where one of them states none, the
+    year decides. Where neither states a year either, the title is all there is
+    and it is taken as enough: an item with no creator, no date and the same
+    title as another is the case somebody imported twice.
+
+    Sorted by what they state rather than compared with one another, which took
+    half a minute for a few thousand items called "Untitled".
     """
-    if surnames[first] & surnames[second]:
-        return True
-    if surnames[first] and surnames[second]:
-        return False
-
-    years = [_year(fields[item].get("date", "")) for item in (first, second)]
-    if years[0] and years[1]:
-        return years[0] == years[1]
-    return not (years[0] or years[1])
+    by_surname: dict[str, list[int]] = defaultdict(list)
+    by_year: dict[str | None, list[int]] = defaultdict(list)
+    for item_id in group:
+        for surname in surnames[item_id]:
+            by_surname[surname].append(item_id)
+        by_year[_year(fields[item_id].get("date", ""))].append(item_id)
+    yield from by_surname.values()
+    for same_year in by_year.values():
+        # One without a creator agrees with every other of its year, and so
+        # brings together even those that name different ones.
+        if not all(surnames[item_id] for item_id in same_year):
+            yield same_year
