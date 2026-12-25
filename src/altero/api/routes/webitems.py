@@ -1150,19 +1150,18 @@ async def _relink(
     if any(each.deleted for each in everyone):
         raise InvalidInputError("Restore the item from the trash to relate it")
 
-    links = {(item.id, partner.id) for partner in partners}
-    links |= {(partner.id, item.id) for partner in partners}
     by_id = {each.id: each for each in everyone}
+    to_item = {(items_service.RELATED, items_service.item_uri(library, item.key))}
+    to_partners = {
+        (items_service.RELATED, items_service.item_uri(library, partner.key))
+        for partner in partners
+    }
     wanted: dict[int, list[tuple[str, str]]] = {}
     for each in everyone:
         stored = [(relation.predicate, relation.object) for relation in each.relations]
-        named = {
-            (items_service.RELATED, items_service.item_uri(library, by_id[other].key))
-            for subject, other in links
-            if subject == each.id
-        }
+        named = to_partners if each is item else to_item
         if adding:
-            pairs = stored + [pair for pair in sorted(named) if pair not in stored]
+            pairs = stored + sorted(named.difference(stored))
         else:
             pairs = [pair for pair in stored if pair not in named]
         if pairs != stored:
