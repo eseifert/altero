@@ -9,6 +9,7 @@ routes are responsible only for turning that into a cookie.
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from fastapi import FastAPI
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -178,6 +179,36 @@ class TestLogin:
         assert user.password_hash is not None
         assert passwords.needs_rehash(user.password_hash) is False
         assert passwords.verify_password(user.password_hash, PASSWORD) is True
+
+    @pytest.mark.parametrize("weaker", [False, True])
+    async def test_a_password_changed_while_it_is_checked_opens_nothing(
+        self, app: FastAPI, session: AsyncSession, monkeypatch: pytest.MonkeyPatch, weaker: bool
+    ) -> None:
+        """The change ends every session, and this one would have come after.
+        Bringing a weaker hash up to date put the old password back as well."""
+        user = await make_user(session)
+        if weaker:
+            user.password_hash = passwords.hash_password(PASSWORD, memory_cost=1024, time_cost=1)
+            await session.commit()
+        check = passwords.verify_password_async
+
+        async def checking(stored: str | None, password: str) -> bool:
+            verified = await check(stored, password)
+            async with app.state.database.session_factory() as elsewhere:
+                owner = await elsewhere.get(User, user.id)
+                assert owner is not None
+                await webauth.set_password(elsewhere, owner, "another password entirely")
+            return verified
+
+        monkeypatch.setattr(passwords, "verify_password_async", checking)
+
+        with pytest.raises(ForbiddenError):
+            await webauth.login(session, username="ada", password=PASSWORD)
+
+        assert list(await session.scalars(select(WebSession))) == []
+        await session.refresh(user)
+        assert user.password_hash is not None
+        assert passwords.verify_password(user.password_hash, "another password entirely")
 
 
 class TestSessions:

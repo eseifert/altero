@@ -359,9 +359,24 @@ async def login(
 
     # The plain password is in hand exactly here, so this is the only moment a
     # hash made at older parameters can be brought up to the current ones.
-    if user.password_hash and passwords.needs_rehash(user.password_hash):
-        user.password_hash = await passwords.hash_password_async(password)
-        await session.commit()
+    checked = kept = user.password_hash
+    assert checked is not None  # implied by the check above, as well
+    if passwords.needs_rehash(checked):
+        kept = await passwords.hash_password_async(password)
+
+    # Only if it is still the password. One changed while this one was being
+    # checked ended every session there was, and the one opened below would
+    # have come after that. Written rather than read, so that a change waits
+    # for the session to be there and then ends it with the others.
+    unchanged = await session.scalar(
+        update(User)
+        .where(User.id == user.id, User.password_hash == checked)
+        .values(password_hash=kept)
+        .returning(User.id)
+    )
+    if unchanged is None:
+        await session.rollback()
+        raise ForbiddenError(BAD_CREDENTIALS)
 
     pending = await _outstanding_factor(session, user)
     token, record = await websessions.create(
