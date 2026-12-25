@@ -13,7 +13,7 @@ import type { Command } from '@tiptap/pm/state'
 import { computed, nextTick, ref, type ShallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import type { NoteMenuEntry } from '@/components/NoteMenu.vue'
+import type { MenuEntry } from '@/components/AppMenu.vue'
 
 import { redoCommand, undoCommand } from './behaviour'
 import {
@@ -107,7 +107,7 @@ export function useNoteFormatting(editor: ShallowRef<Editor>) {
     return blockLabels.value[shown]
   })
 
-  const blockEntries = computed<NoteMenuEntry[]>(() =>
+  const blockEntries = computed<MenuEntry[]>(() =>
     (Object.keys(blockLabels.value) as BlockId[]).map(id => ({
       id,
       label: blockLabels.value[id],
@@ -160,7 +160,7 @@ export function useNoteFormatting(editor: ShallowRef<Editor>) {
     code: t('Monospaced'),
   }))
 
-  function markEntries(ids: string[], separated = false): NoteMenuEntry[] {
+  function markEntries(ids: string[], separated = false): MenuEntry[] {
     void tick.value
     const samples: Record<string, string> = { underline: 'underline', strike: 'strike', code: 'code' }
     return ids.map((id, index) => ({
@@ -174,7 +174,7 @@ export function useNoteFormatting(editor: ShallowRef<Editor>) {
   }
 
   /** Everything the desktop's Format menu holds: blocks, then formats. */
-  const formatEntries = computed<NoteMenuEntry[]>(() => [
+  const formatEntries = computed<MenuEntry[]>(() => [
     ...blockEntries.value,
     ...markEntries(['underline', 'strike', 'sub', 'sup', 'code'], true),
   ])
@@ -206,7 +206,7 @@ export function useNoteFormatting(editor: ShallowRef<Editor>) {
     return names[name] ?? name
   }
 
-  function colorEntries(markName: string, colors: readonly (readonly [string, string])[]): NoteMenuEntry[] {
+  function colorEntries(markName: string, colors: readonly (readonly [string, string])[]): MenuEntry[] {
     void tick.value
     const current = String(editor.value.getAttributes(markName).color ?? '').toLowerCase()
     return [
@@ -242,7 +242,7 @@ export function useNoteFormatting(editor: ShallowRef<Editor>) {
 
   /* ---- Alignment and indent. ---- */
 
-  const alignEntries = computed<NoteMenuEntry[]>(() => {
+  const alignEntries = computed<MenuEntry[]>(() => {
     void tick.value
     const { state } = editor.value
     return [

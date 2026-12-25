@@ -3,7 +3,7 @@ import { onMounted, onUpdated, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/components/AppIcon.vue'
-import NoteMenu, { type NoteMenuEntry } from '@/components/NoteMenu.vue'
+import AppMenu, { type MenuEntry } from '@/components/AppMenu.vue'
 import type { NoteFormatting } from '@/notes/formatting'
 
 /*
@@ -32,7 +32,7 @@ const current = ref(0)
 
 function tools(): HTMLButtonElement[] {
   return Array.from(
-    root.value?.querySelectorAll<HTMLButtonElement>(':scope > button, :scope > .note-menu > button') ?? [],
+    root.value?.querySelectorAll<HTMLButtonElement>(':scope > button, :scope > .app-menu > button') ?? [],
   ).filter(button => !button.disabled)
 }
 
@@ -88,7 +88,7 @@ function keepTextFocused(event: MouseEvent): void {
 
 /** The floating bar's More menu: alignment, indent, the rarer formats, and
  *  clearing them all. */
-function moreEntries(): NoteMenuEntry[] {
+function moreEntries(): MenuEntry[] {
   return [
     ...props.f.alignEntries.value,
     ...props.f.markEntries(['sub', 'sup'], true),
@@ -131,9 +131,9 @@ defineExpose({
         <AppIcon name="redo" :size="22" />
       </button>
       <span class="note-toolbar__divider" aria-hidden="true"></span>
-      <NoteMenu :label="t('Format Text')" icon="format-text" :entries="f.formatEntries.value" @choose="f.format" />
+      <AppMenu :label="t('Format Text')" icon="format-text" :entries="f.formatEntries.value" @choose="f.format" />
     </template>
-    <NoteMenu
+    <AppMenu
       v-else
       :label="t('Format Text')"
       icon="format-text"
@@ -167,14 +167,14 @@ defineExpose({
     >
       <AppIcon name="link" :size="22" />
     </button>
-    <NoteMenu
+    <AppMenu
       :label="t('Text Color')"
       icon="text-color"
       :bar="f.lastText.value"
       :entries="f.textColors.value"
       @choose="f.color('textColor', $event)"
     />
-    <NoteMenu
+    <AppMenu
       :label="t('Highlight Text')"
       icon="highlight"
       :bar="f.lastHighlight.value"
@@ -183,7 +183,7 @@ defineExpose({
     />
 
     <template v-if="variant === 'docked'">
-      <NoteMenu :label="t('Align')" icon="align" :entries="f.alignEntries.value" @choose="f.align" />
+      <AppMenu :label="t('Align')" icon="align" :entries="f.alignEntries.value" @choose="f.align" />
       <button
         class="icon-button"
         type="button"
@@ -194,7 +194,7 @@ defineExpose({
         <AppIcon name="clear-format" :size="22" />
       </button>
     </template>
-    <NoteMenu v-else :label="t('More')" icon="more" :entries="moreEntries()" @choose="more" />
+    <AppMenu v-else :label="t('More')" icon="more" :entries="moreEntries()" @choose="more" />
   </div>
 </template>
 
@@ -216,7 +216,7 @@ defineExpose({
 }
 
 .note-toolbar :deep(.icon-button),
-.note-toolbar :deep(.note-menu__button) {
+.note-toolbar :deep(.app-menu__button) {
   border-radius: var(--md-sys-shape-corner-extra-small);
 }
 

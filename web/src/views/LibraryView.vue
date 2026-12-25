@@ -18,7 +18,7 @@ import MergePane from '@/components/MergePane.vue'
 import ModalTransition from '@/components/ModalTransition.vue'
 import ItemTypeIcon from '@/components/ItemTypeIcon.vue'
 import NewItemMenu from '@/components/NewItemMenu.vue'
-import NoteMenu from '@/components/NoteMenu.vue'
+import AppMenu from '@/components/AppMenu.vue'
 import PublicationsDialog from '@/components/PublicationsDialog.vue'
 import ShortcutSheet from '@/components/ShortcutSheet.vue'
 import RightsDialog from '@/components/RightsDialog.vue'
@@ -1847,14 +1847,14 @@ function sortLabel(column: { field: string; label: string }): string {
         <div class="library__tools toolbar">
           <!-- First, as on the desktop's toolbar. -->
           <NewItemMenu v-if="offersNewItem" @create="createItem" />
-          <NoteMenu
+          <AppMenu
             v-if="offersNewItem"
             :label="t('New Note')"
             icon="new-note"
             :entries="newNoteEntries"
             @choose="createNote($event === 'child' ? noteParent?.key : undefined)"
           />
-          <NoteMenu
+          <AppMenu
             v-if="offersNewItem && attachEntries.length"
             :label="t('Add Attachment')"
             icon="attach"

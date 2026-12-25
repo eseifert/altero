@@ -7,7 +7,7 @@ import AppIcon from '@/components/AppIcon.vue'
 import Collapse from '@/components/Collapse.vue'
 import InfoPane from '@/components/InfoPane.vue'
 import ItemTypeIcon from '@/components/ItemTypeIcon.vue'
-import NoteMenu from '@/components/NoteMenu.vue'
+import AppMenu from '@/components/AppMenu.vue'
 import RelatedSection from '@/components/RelatedSection.vue'
 import SidebarIcon from '@/components/SidebarIcon.vue'
 import TagEditor from '@/components/TagEditor.vue'
@@ -401,7 +401,7 @@ function childTitle(child: ItemEnvelope): string {
       <section v-if="attachments.length || takesNotes" class="detail__section">
         <div class="detail__heading-row">
           <h3 class="detail__heading detail__heading--in-row">{{ t('Attachments') }}</h3>
-          <NoteMenu
+          <AppMenu
             v-if="takesNotes"
             class="detail__add-menu"
             :label="t('Add Attachment')"
@@ -566,13 +566,13 @@ function childTitle(child: ItemEnvelope): string {
 
 /* The attachment menu's button, at the height of the plain add buttons in
    the sections around it; its chevron is what says a menu opens. */
-.detail__add-menu :deep(.note-menu__button) {
+.detail__add-menu :deep(.app-menu__button) {
   height: 1.75rem;
 }
 
 @media (pointer: coarse) {
   .detail__add,
-  .detail__add-menu :deep(.note-menu__button) {
+  .detail__add-menu :deep(.app-menu__button) {
     height: 2.5rem;
   }
 

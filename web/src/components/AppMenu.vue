@@ -15,7 +15,7 @@ import AppIcon from '@/components/AppIcon.vue'
  * the next button with the menu still open.
  */
 
-export interface NoteMenuEntry {
+export interface MenuEntry {
   id: string
   label: string
   /** `radio` for one of a set, `check` for one that combines. */
@@ -32,7 +32,7 @@ export interface NoteMenuEntry {
 const props = defineProps<{
   label: string
   icon: string
-  entries: NoteMenuEntry[]
+  entries: MenuEntry[]
   disabled?: boolean
   /** The colour bar under a colour button's glyph. */
   bar?: string | null
@@ -178,10 +178,10 @@ defineExpose({ button })
 </script>
 
 <template>
-  <div ref="root" class="note-menu">
+  <div ref="root" class="app-menu">
     <button
       ref="button"
-      class="icon-button note-menu__button"
+      class="icon-button app-menu__button"
       type="button"
       aria-haspopup="menu"
       :aria-expanded="open"
@@ -190,29 +190,29 @@ defineExpose({ button })
       :disabled="props.disabled"
       @click="toggle"
     >
-      <span v-if="props.text" class="note-menu__text">{{ props.text }}</span>
-      <span v-else class="note-menu__glyph">
+      <span v-if="props.text" class="app-menu__text">{{ props.text }}</span>
+      <span v-else class="app-menu__glyph">
         <AppIcon :name="props.icon" :size="props.iconSize ?? 22" />
-        <span v-if="props.bar !== undefined" class="note-menu__bar" :style="{ background: props.bar ?? 'currentColor' }"></span>
+        <span v-if="props.bar !== undefined" class="app-menu__bar" :style="{ background: props.bar ?? 'currentColor' }"></span>
       </span>
       <AppIcon name="chevron-down" :size="12" />
     </button>
-    <ul v-if="open" ref="list" class="menu note-menu__list" :style="place" role="menu" :aria-label="props.label" @keydown="keydown">
+    <ul v-if="open" ref="list" class="menu app-menu__list" :style="place" role="menu" :aria-label="props.label" @keydown="keydown">
       <template v-for="entry in props.entries" :key="entry.id">
-        <li v-if="entry.separated" role="separator" class="note-menu__separator"></li>
+        <li v-if="entry.separated" role="separator" class="app-menu__separator"></li>
         <li role="none">
           <button
-            class="menu__item note-menu__item"
+            class="menu__item app-menu__item"
             :role="entry.kind === 'radio' ? 'menuitemradio' : entry.kind === 'check' ? 'menuitemcheckbox' : 'menuitem'"
             :aria-checked="entry.kind === 'action' ? undefined : Boolean(entry.checked)"
             type="button"
             @click="choose(entry.id)"
           >
-            <span class="note-menu__mark" aria-hidden="true">
+            <span class="app-menu__mark" aria-hidden="true">
               <AppIcon v-if="entry.checked" name="check" :size="16" />
             </span>
-            <span v-if="entry.swatch" class="note-menu__swatch" :style="{ background: entry.swatch }" aria-hidden="true"></span>
-            <span :class="entry.sample ? `note-menu__sample note-menu__sample--${entry.sample}` : undefined">{{ entry.label }}</span>
+            <span v-if="entry.swatch" class="app-menu__swatch" :style="{ background: entry.swatch }" aria-hidden="true"></span>
+            <span :class="entry.sample ? `app-menu__sample app-menu__sample--${entry.sample}` : undefined">{{ entry.label }}</span>
           </button>
         </li>
       </template>
@@ -223,14 +223,14 @@ defineExpose({ button })
 <style scoped>
 @import '@/styles/surfaces.css';
 
-.note-menu {
+.app-menu {
   position: relative;
   flex: none;
 }
 
 /* Wider than a plain icon button by its chevron, which is what says a menu
    opens rather than a format being applied. */
-.note-menu__button {
+.app-menu__button {
   display: flex;
   gap: 0.05rem;
   width: auto;
@@ -238,7 +238,7 @@ defineExpose({ button })
   border-radius: var(--md-sys-shape-corner-full);
 }
 
-.note-menu__text {
+.app-menu__text {
   max-width: 9rem;
   overflow: hidden;
   padding-inline-start: 0.25rem;
@@ -248,14 +248,14 @@ defineExpose({ button })
   white-space: nowrap;
 }
 
-.note-menu__glyph {
+.app-menu__glyph {
   display: grid;
   place-items: center;
 }
 
 /* The colour last chosen, under the glyph, as every editor draws its colour
    buttons; `currentColor` when none has been. */
-.note-menu__bar {
+.app-menu__bar {
   width: 1rem;
   height: 0.2rem;
   margin-block-start: -0.2rem;
@@ -263,33 +263,33 @@ defineExpose({ button })
 }
 
 /* The edge, corner and shadow of the formatting bar these open from. */
-.menu.note-menu__list {
+.menu.app-menu__list {
   border-color: var(--md-sys-color-outline-variant);
   border-radius: var(--md-sys-shape-corner-small);
   box-shadow: 0 6px 16px rgb(0 0 0 / 14%);
 }
 
-.note-menu__list {
+.app-menu__list {
   position: fixed;
   z-index: 30;
   overflow-y: auto;
 }
 
-.note-menu__item {
+.app-menu__item {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   white-space: nowrap;
 }
 
-.note-menu__mark {
+.app-menu__mark {
   display: grid;
   flex: none;
   place-items: center;
   width: 1rem;
 }
 
-.note-menu__swatch {
+.app-menu__swatch {
   flex: none;
   width: 0.9rem;
   height: 0.9rem;
@@ -297,23 +297,23 @@ defineExpose({ button })
   border-radius: 50%;
 }
 
-.note-menu__separator {
+.app-menu__separator {
   height: 1px;
   margin-block: 0.25rem;
   background: var(--md-sys-color-outline-variant);
 }
 
-.note-menu__sample--h1 { font-size: 1.35em; font-weight: 600; }
-.note-menu__sample--h2 { font-size: 1.2em; font-weight: 600; }
-.note-menu__sample--h3 { font-size: 1.05em; font-weight: 600; }
-.note-menu__sample--code { font-family: ui-monospace, monospace; }
-.note-menu__sample--strong { font-weight: 700; }
-.note-menu__sample--em { font-style: italic; }
-.note-menu__sample--underline { text-decoration: underline; }
-.note-menu__sample--strike { text-decoration: line-through; }
+.app-menu__sample--h1 { font-size: 1.35em; font-weight: 600; }
+.app-menu__sample--h2 { font-size: 1.2em; font-weight: 600; }
+.app-menu__sample--h3 { font-size: 1.05em; font-weight: 600; }
+.app-menu__sample--code { font-family: ui-monospace, monospace; }
+.app-menu__sample--strong { font-weight: 700; }
+.app-menu__sample--em { font-style: italic; }
+.app-menu__sample--underline { text-decoration: underline; }
+.app-menu__sample--strike { text-decoration: line-through; }
 
 @media (pointer: coarse) {
-  .note-menu__button {
+  .app-menu__button {
     height: 2.5rem;
   }
 }

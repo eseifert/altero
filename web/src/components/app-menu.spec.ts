@@ -1,11 +1,11 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, expect, it, vi } from 'vitest'
 
-import NoteMenu, { type NoteMenuEntry } from './NoteMenu.vue'
+import AppMenu, { type MenuEntry } from './AppMenu.vue'
 
 afterEach(() => vi.restoreAllMocks())
 
-const CASES: { entries: NoteMenuEntry[] }[] = [
+const CASES: { entries: MenuEntry[] }[] = [
   { entries: [{ id: 'new', label: 'New Standalone Note', kind: 'action' }] },
   { entries: [
     { id: 'first', label: 'First format', kind: 'radio', checked: false },
@@ -26,7 +26,7 @@ it.each(CASES)('positions the menu before focusing an entry: %j', async ({ entri
     }
     focus.call(this, options)
   })
-  const wrapper = mount(NoteMenu, {
+  const wrapper = mount(AppMenu, {
     props: { label: 'New Note', icon: 'new-note', entries }, attachTo: document.body,
   })
   try {
@@ -49,7 +49,7 @@ it('scrolls a long menu to the focused option without scrolling its ancestors', 
   vi.spyOn(HTMLElement.prototype, 'offsetTop', 'get').mockImplementation(function (this: HTMLElement) {
     return this.textContent?.trim() === 'Selected format' ? 160 : 0
   })
-  const wrapper = mount(NoteMenu, { props: { label: 'Format', icon: 'format-text', entries: CASES[1]!.entries }, attachTo: document.body })
+  const wrapper = mount(AppMenu, { props: { label: 'Format', icon: 'format-text', entries: CASES[1]!.entries }, attachTo: document.body })
   try {
     await wrapper.get('[aria-haspopup]').trigger('click')
     await flushPromises()
@@ -69,7 +69,7 @@ it('scrolls a long menu to the focused option without scrolling its ancestors', 
 it('ignores a queued scroll at the opening position but dismisses a moved anchor', async () => {
   const bounds = vi.spyOn(HTMLButtonElement.prototype, 'getBoundingClientRect')
     .mockReturnValue(new DOMRect(20, 500, 48, 40))
-  const wrapper = mount(NoteMenu, { props: { label: 'New Note', icon: 'new-note', entries: CASES[0]!.entries }, attachTo: document.body })
+  const wrapper = mount(AppMenu, { props: { label: 'New Note', icon: 'new-note', entries: CASES[0]!.entries }, attachTo: document.body })
   try {
     await wrapper.get('[aria-haspopup]').trigger('click')
     await flushPromises()
