@@ -19,6 +19,9 @@
     "types": ["vitest/globals"],
     "paths": { "@/*": ["./src/*"] }
   },
+  "vueCompilerOptions": {
+    "checkUnknownComponents": true
+  },
   "include": ["src/**/*.ts", "src/**/*.vue"],
   "exclude": ["src/**/*.node.spec.ts", "src/serviceworker/sw.ts", "src/serviceworker/sw.spec.ts"]
 }
