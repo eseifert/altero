@@ -58,12 +58,19 @@ const editable = computed(() => props.editable && Boolean(props.save))
 /** Text typed here earlier that could not be saved then. */
 const auth = useAuthStore()
 const account = auth.user?.id ?? null
-const kept =
+let kept =
   account !== null && editable.value ? keptDraft(account, props.libraryId, props.item.key) : null
+// Saved after all: the page went before the answer came.
+if (account !== null && kept?.html === props.item.data.note) {
+  dropDraft(account, props.libraryId, props.item.key)
+  kept = null
+}
 const recovered = ref(kept?.html ?? null)
 
 /** The note as last typed and not yet sent. */
 let pending: string | null = recovered.value
+/** The note on its way to the server. */
+let sending: string | null = null
 /** The note as last written, which the item will come back holding. */
 let written = props.item.data.note ?? ''
 /** The library and the item ``written`` was read from. A save names both: it
@@ -91,20 +98,24 @@ async function flush(): Promise<void> {
   if (pending === null || !props.save || state.value === 'conflict') return
   const html = pending
   pending = null
+  sending = html
   state.value = 'saving'
   flight = (async () => {
     try {
-      const saved = await props.save!({ note: html }, { on: { library, item: base } })
+      const saved = await props.save!({ note: html }, { on: { library, item: base } }).catch((thrown) => {
+        // Refused for what it says itself: saved before the page was reloaded.
+        if (thrown instanceof EditConflict && thrown.fresh.data.note === html) return thrown.fresh
+        throw thrown
+      })
       written = html
       base = saved ?? props.item
-      if (account !== null) dropDraft(account, library, base.key)
-      if (pending === null) state.value = 'saved'
+      if (pending === null) {
+        if (account !== null) dropDraft(account, library, base.key)
+        state.value = 'saved'
+      }
     } catch (thrown) {
       if (pending === null) pending = html
-      // Not once its account has signed out, which took its drafts with it.
-      if (account !== null && auth.user?.id === account) {
-        keepDraft(account, library, { html: pending, item: base })
-      }
+      keep(pending)
       if (closed) sayNotSaved(thrown instanceof EditConflict)
       if (thrown instanceof EditConflict) {
         state.value = 'conflict'
@@ -120,10 +131,19 @@ async function flush(): Promise<void> {
       }
     } finally {
       flight = null
+      sending = null
     }
   })()
   await flight
   if (pending !== null && state.value === 'saving') await flush()
+}
+
+/** Keeps the text in this tab until it can be saved. */
+function keep(html: string): void {
+  // Not once its account has signed out, which took its drafts with it.
+  if (account !== null && auth.user?.id === account) {
+    keepDraft(account, library, { html, item: base })
+  }
 }
 
 /** Writes the note as typed here over the other one. */
@@ -169,7 +189,18 @@ watch(
 )
 
 function hidden(): void {
-  if (document.visibilityState === 'hidden') void flush()
+  if (document.visibilityState === 'hidden') leaving()
+}
+
+/**
+ * The page is about to go, or may be: a browser can end a hidden tab without
+ * another word. It is saved now, but the answer may find no page to come to,
+ * and a reload ends the request itself. So the text is kept first.
+ */
+function leaving(): void {
+  const unsaved = pending ?? sending
+  if (unsaved !== null && state.value !== 'conflict') keep(unsaved)
+  void flush()
 }
 
 const release = holdsEdits(() => flush())
@@ -178,16 +209,12 @@ onMounted(() => {
   if (pending !== null) void flush()
   if (props.autofocus) editor.value?.focus()
   document.addEventListener('visibilitychange', hidden)
-  window.addEventListener('pagehide', flushNow)
+  window.addEventListener('pagehide', leaving)
 })
-
-function flushNow(): void {
-  void flush()
-}
 
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', hidden)
-  window.removeEventListener('pagehide', flushNow)
+  window.removeEventListener('pagehide', leaving)
   release()
   closed = true
   void flush()

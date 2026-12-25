@@ -2,6 +2,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { keepDraft, keptDraft } from '@/notes/drafts'
 import { writeEdits } from '@/notes/unsaved'
 import { useAuthStore } from '@/stores/auth'
 import { EditConflict, type ItemEnvelope, type SaveItem } from '@/stores/library'
@@ -227,5 +228,67 @@ describe('a note closed while it could not be saved', () => {
     expect(mine.findComponent(NoteEditor).props('html')).toBe('<p>a</p>')
     mine.unmount()
     expect(save).not.toHaveBeenCalled()
+  })
+})
+
+/* A reload ends the requests of the page, and nothing is told how they went. */
+describe('a note being typed when the page goes', () => {
+  beforeEach(() => {
+    useAuthStore().user = { id: 1, username: 'ada' } as never
+  })
+
+  const unanswered: SaveItem = () => new Promise(() => {})
+
+  it('is kept in the tab before its save is answered', async () => {
+    const wrapper = pane(note('<p>a</p>'), unanswered)
+    typed(wrapper, '<p>typed</p>')
+
+    window.dispatchEvent(new Event('pagehide'))
+
+    expect(keptDraft(1, 1, 'NOTE2345')?.html).toBe('<p>typed</p>')
+  })
+
+  it('is kept where the save had already gone out', async () => {
+    const wrapper = pane(note('<p>a</p>'), unanswered)
+    typed(wrapper, '<p>typed</p>')
+    await vi.advanceTimersByTimeAsync(1000)
+
+    window.dispatchEvent(new Event('pagehide'))
+
+    expect(keptDraft(1, 1, 'NOTE2345')?.html).toBe('<p>typed</p>')
+  })
+
+  it('is not kept once it is saved', async () => {
+    const wrapper = pane(note('<p>a</p>'), vi.fn().mockResolvedValue(note('<p>typed</p>', 4)))
+    typed(wrapper, '<p>typed</p>')
+
+    window.dispatchEvent(new Event('pagehide'))
+    await flushPromises()
+
+    expect(keptDraft(1, 1, 'NOTE2345')).toBeNull()
+  })
+
+  it('is not saved again where the save got through after all', async () => {
+    keepDraft(1, 1, { html: '<p>typed</p>', item: note('<p>a</p>') })
+    const save = vi.fn()
+    pane(note('<p>typed</p>', 4), save)
+    await flushPromises()
+
+    expect(save).not.toHaveBeenCalled()
+    expect(keptDraft(1, 1, 'NOTE2345')).toBeNull()
+  })
+
+  it('is no conflict with itself where the list was read before the save got through', async () => {
+    keepDraft(1, 1, { html: '<p>typed</p>', item: note('<p>a</p>') })
+    const stored = note('<p>typed</p>', 4)
+    const wrapper = pane(
+      note('<p>a</p>'),
+      vi.fn().mockRejectedValue(new EditConflict(stored, { note: '<p>typed</p>' })),
+    )
+    await flushPromises()
+
+    expect(wrapper.find('.conflict').exists()).toBe(false)
+    expect(wrapper.find('.note-pane__state').text()).toBe('Saved.')
+    expect(keptDraft(1, 1, 'NOTE2345')).toBeNull()
   })
 })
