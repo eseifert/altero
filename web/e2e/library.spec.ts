@@ -338,8 +338,7 @@ test('a change made elsewhere reaches the open page without a reload', async ({ 
   await expect(page.locator('.detail .info__value[aria-labelledby$="-extra"]')).toHaveText(extra)
 })
 
-test('a selected row stays lit under the pointer', async ({ page, isMobile }) => {
-  test.skip(isMobile, 'A finger does not hover.')
+test('a selected row stays lit under the pointer', { tag: '@pointer' }, async ({ page }) => {
   await signIn(page)
   await openItem(page, 'Letter to Charles Babbage')
   const row = page.locator('.library__row--selected')

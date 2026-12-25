@@ -26,6 +26,8 @@ export default defineConfig({
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
     // Full-page diagnostics and touch workflows need more time on phone pages.
-    { name: 'phone', timeout: 60_000, use: { ...devices['Pixel 7'] } },
+    // A finger does not hover, so what is about the pointer is left out here
+    // rather than skipped: CI takes a skipped test for one that did not run.
+    { name: 'phone', timeout: 60_000, grepInvert: /@pointer/, use: { ...devices['Pixel 7'] } },
   ],
 })
