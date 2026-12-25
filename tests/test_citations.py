@@ -1431,3 +1431,24 @@ class TestAPageOfEntries:
 
         assert len(threads) == 2
         assert threading.main_thread() not in threads
+
+    @pytest.mark.parametrize("path", ["?format=bib", "?format=csljson"])
+    async def test_reading_the_dates_of_one_item_does_too(
+        self, client: httpx2.AsyncClient, article: Item, monkeypatch: pytest.MonkeyPatch, path: str
+    ) -> None:
+        """The first date in a new language takes over a second."""
+        from altero.cite import csljson
+
+        threads: list[threading.Thread] = []
+        original = csljson.csl_date
+
+        def recorded(raw: str) -> dict[str, Any] | None:
+            threads.append(threading.current_thread())
+            return original(raw)
+
+        monkeypatch.setattr(csljson, "csl_date", recorded)
+        response = await client.get(f"/users/1/items/AAAA2345{path}", headers=AUTH)
+
+        assert response.status_code == 200
+        assert threads
+        assert threading.main_thread() not in threads

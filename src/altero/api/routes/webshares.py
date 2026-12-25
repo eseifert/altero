@@ -31,6 +31,7 @@ fact from the reader's side, and distinguishing them would turn the link into a
 way of asking which tokens are real.
 """
 
+import asyncio
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated, Any
@@ -580,7 +581,6 @@ async def cite_shared_item(
     share, library, collection = await _shared(session, token)
     item = await _in_share(session, share, library, collection, item_key)
 
-    ((bib, citation),) = await cite.render_entries(
-        [cite.csl_item(item, library)], style=style, locale=locale
-    )
+    csl = await asyncio.to_thread(cite.csl_items, [item], library)
+    ((bib, citation),) = await cite.render_entries(csl, style=style, locale=locale)
     return JSONResponse({"bib": bib, "citation": citation})

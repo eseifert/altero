@@ -22,6 +22,7 @@ some profiles are shown only to people signed in -- without the server
 disclosing anything.
 """
 
+import asyncio
 from pathlib import Path
 from typing import Annotated
 
@@ -211,7 +212,6 @@ async def cite_published_item(
     _, library = await _profile(session, viewer, username)
     item = await profiles.published_item(session, library, item_key)
 
-    ((bib, citation),) = await cite.render_entries(
-        [cite.csl_item(item, library)], style=style, locale=locale
-    )
+    csl = await asyncio.to_thread(cite.csl_items, [item], library)
+    ((bib, citation),) = await cite.render_entries(csl, style=style, locale=locale)
     return JSONResponse({"bib": bib, "citation": citation})

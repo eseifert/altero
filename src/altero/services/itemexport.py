@@ -85,11 +85,16 @@ async def _batch(
         return "", 0
 
     stored = await items_service.tags_for(session, exportable)
-    views = exportitem.export_items(exportable, library, base_url, stored)
-    # Rendering is most of an export's time, so it happens off the event loop.
-    # The writer keeps state across batches -- the citation keys a file has
-    # used -- and batches are written one after another, never at once.
-    return await asyncio.to_thread(writer.write, views), len(views)
+
+    def write() -> tuple[str, int]:
+        views = exportitem.export_items(exportable, library, base_url, stored)
+        return writer.write(views), len(views)
+
+    # Reading and rendering the items is most of an export's time, so it
+    # happens off the event loop. The writer keeps state across batches -- the
+    # citation keys a file has used -- and batches are written one after
+    # another, never at once.
+    return await asyncio.to_thread(write)
 
 
 async def write_items(

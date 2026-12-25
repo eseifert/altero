@@ -496,10 +496,10 @@ async def item_response(
         )
 
     if query.response_format is Format.CSLJSON:
-        payload: Any = cite.csl_item(item, library)
+        (payload,) = await asyncio.to_thread(cite.csl_items, [item], library)
     elif query.response_format is Format.BIB:
         payload = await cite.render_bibliography(
-            [cite.csl_item(item, library)],
+            await asyncio.to_thread(cite.csl_items, [item], library),
             style=query.style,
             locale=query.locale,
             linkwrap=query.linkwrap,

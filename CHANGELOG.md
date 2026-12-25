@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Answer other requests while items are exported in the browser: long dates in 200 items held them up for 18 seconds.
 - Read a date of nothing but numbers without asking 205 languages about it, which took up to 0.1 s each.
 - Read, rename and link to tags whose names contain `/`, a space or `+`, as zotero.org addresses them.
 - Leave a tag on notes that the key deleting it cannot see, instead of changing them unseen.

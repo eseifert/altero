@@ -10,6 +10,7 @@ Access is decided by :mod:`altero.services.auth` exactly as it is for a key.
 The credential differs; the rules do not.
 """
 
+import asyncio
 import shutil
 import tempfile
 from collections.abc import Sequence
@@ -578,9 +579,8 @@ async def render_item_citation(
     library = await _readable_library(session, user, library_id)
     item = await items.get_item(session, library, item_key)
 
-    ((bib, citation),) = await cite.render_entries(
-        [cite.csl_item(item, library)], style=style, locale=locale
-    )
+    csl = await asyncio.to_thread(cite.csl_items, [item], library)
+    ((bib, citation),) = await cite.render_entries(csl, style=style, locale=locale)
     return JSONResponse({"bib": bib, "citation": citation})
 
 

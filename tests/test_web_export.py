@@ -9,6 +9,7 @@ one citation key per item.
 """
 
 import json
+import threading
 from typing import Any
 
 import httpx2
@@ -404,3 +405,26 @@ class TestTheCostOfAnExport:
         ]
         assert not [s for s in statements if "count(" in s.lower()], "\n\n".join(statements)
         assert not [s for s in statements if "OFFSET" in s]
+
+    async def test_the_items_are_read_off_the_event_loop(
+        self, ada: httpx2.AsyncClient, session: AsyncSession, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Reading their dates took 18 seconds for 200 items somebody had given
+        long ones, and nobody else was answered meanwhile."""
+        from altero.cite import exportitem
+
+        library = await personal_library(session)
+        await factories.make_item(session, library, fields={"title": "Dated", "date": "1/2/3"})
+        threads: list[threading.Thread] = []
+        original = exportitem.export_item
+
+        def recorded(*args: Any, **kwargs: Any) -> Any:
+            threads.append(threading.current_thread())
+            return original(*args, **kwargs)
+
+        monkeypatch.setattr(exportitem, "export_item", recorded)
+        response = await export(ada, library, format="ris")
+
+        assert "Dated" in response.text
+        assert threads
+        assert threading.main_thread() not in threads
