@@ -130,6 +130,8 @@ export interface SaveOptions {
    * item, or hold a newer version whose changes the edit has never seen.
    */
   on?: EditTarget
+  /** Let the request go on once the page is gone, for an edit saved as it goes. */
+  keepalive?: boolean
 }
 
 export interface EditTarget {
@@ -868,6 +870,7 @@ export const useLibraryStore = defineStore('library', () => {
       const answer = await request<ItemEnvelope>(`/web/libraries/${library}/items/${key}`, {
         method: 'PATCH',
         body: { ...body, version },
+        ...(options.keepalive && { keepalive: true }),
       })
       // The page may have gone to another library, whose versions are its own.
       if (libraryId.value === library) put(answer)

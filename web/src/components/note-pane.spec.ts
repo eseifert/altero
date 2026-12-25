@@ -248,6 +248,17 @@ describe('a note being typed when the page goes', () => {
     expect(keptDraft(1, 1, 'NOTE2345')?.html).toBe('<p>typed</p>')
   })
 
+  it('is sent so that the request outlives the page', async () => {
+    const save = vi.fn(unanswered)
+    const wrapper = pane(note('<p>a</p>'), save)
+    typed(wrapper, '<p>typed</p>')
+
+    window.dispatchEvent(new Event('pagehide'))
+    await flushPromises()
+
+    expect(save.mock.calls[0]).toEqual([{ note: '<p>typed</p>' }, expect.objectContaining({ keepalive: true })])
+  })
+
   it('is kept where the save had already gone out', async () => {
     const wrapper = pane(note('<p>a</p>'), unanswered)
     typed(wrapper, '<p>typed</p>')

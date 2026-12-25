@@ -42,7 +42,17 @@ export interface RequestOptions {
   signal?: AbortSignal
   /** A write precondition, alongside the session cookie and CSRF token. */
   headers?: Record<string, string>
+  /** Let the request go on once the page that sent it is gone. */
+  keepalive?: boolean
 }
+
+/**
+ * How long a body may be, in bytes, for its request to outlive the page.
+ *
+ * A browser refuses to send what is over 64 KiB, counted over all such
+ * requests at once. Anything longer goes the ordinary way.
+ */
+const KEEPALIVE_LIMIT = 60_000
 
 /** Return one cookie's value, matching the whole name rather than a prefix. */
 export function readCookie(name: string): string | null {
@@ -55,7 +65,7 @@ export function readCookie(name: string): string | null {
 
 export async function request<T = unknown>(
   path: string,
-  { method = 'GET', body, signal, headers: extraHeaders }: RequestOptions = {},
+  { method = 'GET', body, signal, headers: extraHeaders, keepalive = false }: RequestOptions = {},
 ): Promise<T> {
   // A form is sent as it is: it carries a file, and the browser has to write
   // the Content-Type itself because only it knows the multipart boundary.
@@ -74,16 +84,20 @@ export async function request<T = unknown>(
     }
   }
 
+  const sent = body === undefined ? undefined : form ? (body as FormData) : JSON.stringify(body)
+
   let response: Response
   try {
     response = await fetch(path, {
       method,
       headers,
       signal,
+      keepalive:
+        keepalive && typeof sent === 'string' && new Blob([sent]).size < KEEPALIVE_LIMIT,
       // The cookie is the credential. Same-origin rather than include: the
       // interface is served by the same application it talks to.
       credentials: 'same-origin',
-      body: body === undefined ? undefined : form ? (body as FormData) : JSON.stringify(body),
+      body: sent,
     })
   } catch (cause) {
     // A dropped connection or a stopped server. Status 0 marks "never got an

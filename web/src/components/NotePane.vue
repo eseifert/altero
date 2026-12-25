@@ -90,7 +90,7 @@ function change(html: string): void {
   timer = setTimeout(() => void flush(), SAVE_DELAY)
 }
 
-async function flush(): Promise<void> {
+async function flush(keepalive = false): Promise<void> {
   clearTimeout(timer)
   if (flight) {
     await flight
@@ -102,7 +102,8 @@ async function flush(): Promise<void> {
   state.value = 'saving'
   flight = (async () => {
     try {
-      const saved = await props.save!({ note: html }, { on: { library, item: base } }).catch((thrown) => {
+      const options = { on: { library, item: base }, ...(keepalive && { keepalive }) }
+      const saved = await props.save!({ note: html }, options).catch((thrown) => {
         // Refused for what it says itself: saved before the page was reloaded.
         if (thrown instanceof EditConflict && thrown.fresh.data.note === html) return thrown.fresh
         throw thrown
@@ -194,13 +195,13 @@ function hidden(): void {
 
 /**
  * The page is about to go, or may be: a browser can end a hidden tab without
- * another word. It is saved now, but the answer may find no page to come to,
- * and a reload ends the request itself. So the text is kept first.
+ * another word. The save goes out now and outlives the page, but not every
+ * browser and not a long note allows that, so the text is kept as well.
  */
 function leaving(): void {
   const unsaved = pending ?? sending
   if (unsaved !== null && state.value !== 'conflict') keep(unsaved)
-  void flush()
+  void flush(true)
 }
 
 const release = holdsEdits(() => flush())

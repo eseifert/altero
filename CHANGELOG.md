@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Keep the last words typed in a note when its page is reloaded or closed at once.
 - Leave the list and a field being typed as they are when a file upload finishes.
 - Keep an open child note open when something else in the library changes.
 - Save a field, creator or tag still being typed when the browser's Back button closes the item.

@@ -853,6 +853,22 @@ describe('making an item', () => {
   })
 })
 
+describe('saving as the page goes', () => {
+  it('asks for a request that outlives it', async () => {
+    respond()
+    const store = useLibraryStore()
+    await store.loadLibraries()
+    requestMock.mockResolvedValue(item('NOTE2345', 'A note'))
+
+    await store.saveItem('NOTE2345', { note: '<p>typed</p>' }, { keepalive: true })
+
+    expect(requestMock).toHaveBeenLastCalledWith(
+      '/web/libraries/1/items/NOTE2345',
+      expect.objectContaining({ method: 'PATCH', keepalive: true }),
+    )
+  })
+})
+
 describe('saving over a change made elsewhere', () => {
   const OPEN = { key: 'AAAA2345', version: 3, data: { itemType: 'book', title: 'Whales', place: 'London' }, meta: {} }
 

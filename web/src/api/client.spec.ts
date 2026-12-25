@@ -93,6 +93,18 @@ describe('the api client', () => {
     expect(new Headers(init.headers).get('Content-Type')).toBe('application/json')
   })
 
+  it('lets a request outlive its page, unless it is more than a browser takes', async () => {
+    const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(respond({ ok: true })))
+    vi.stubGlobal('fetch', fetchMock)
+
+    await request('/web/x', { method: 'PATCH', body: { note: 'short' }, keepalive: true })
+    // Under the limit in characters, and over it in bytes.
+    await request('/web/x', { method: 'PATCH', body: { note: '鯨'.repeat(30_000) }, keepalive: true })
+    await request('/web/x', { method: 'PATCH', body: { note: 'short' } })
+
+    expect(fetchMock.mock.calls.map(([, init]) => init.keepalive)).toEqual([true, false, false])
+  })
+
   it('returns the parsed body', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(respond({ user: { username: 'ada' } })))
 
