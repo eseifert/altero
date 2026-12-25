@@ -1220,6 +1220,31 @@ describe('an answer that comes after the reader has moved on', () => {
     expect(store.items[0].data.title).toBe('One, read again')
   })
 
+  it.each(['item', 'collection'])('opens no %s where the library is left once it is made', async (what) => {
+    respond()
+    const store = useLibraryStore()
+    await store.loadLibraries()
+    // Made at once; the collections, which are read again next, take their time.
+    const usual = requestMock.getMockImplementation()!
+    const release: (() => void)[] = []
+    requestMock.mockImplementation((path: string, options?: { method?: string }) => {
+      if (options?.method === 'POST') {
+        return Promise.resolve(what === 'item' ? item('AAAA2345', 'Made') : collection('CCCC2345', 'Made'))
+      }
+      if (path !== '/web/libraries/1/collections') return usual(path, options)
+      return new Promise((resolve) => release.push(() => resolve({ collections: [] })))
+    })
+    const making = what === 'item' ? store.createItem('book') : store.createCollection('Made')
+    await vi.waitFor(() => expect(release).toHaveLength(1))
+
+    await store.openLibrary(2)
+    release[0]()
+    await making
+
+    expect(store.selected).toBeNull()
+    expect(store.collectionKey).toBeNull()
+  })
+
   it('opens no item or collection made in the library left behind', async () => {
     respond()
     const store = useLibraryStore()

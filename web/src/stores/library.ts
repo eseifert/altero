@@ -548,6 +548,8 @@ export const useLibraryStore = defineStore('library', () => {
     )
     if (libraryId.value !== id) return
     await loadCollections()
+    // Left while the tree was being read: it is a collection of the other one.
+    if (libraryId.value !== id) return
     await selectCollection(created.key)
   }
 
@@ -999,6 +1001,8 @@ export const useLibraryStore = defineStore('library', () => {
     })
     if (libraryId.value !== id) return fresh
     await Promise.all([refresh(), loadCollections()])
+    // Left while the list was being read: opened now, it would be edited there.
+    if (libraryId.value !== id) return fresh
     await select(items.value.find((entry) => entry.key === fresh.key) ?? fresh)
     return fresh
   }

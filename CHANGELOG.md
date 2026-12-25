@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Do not open an item or collection in another library when the library is switched while it is made.
 - Keep the last words typed in a note when its page is reloaded or closed at once.
 - Leave the list and a field being typed as they are when a file upload finishes.
 - Keep an open child note open when something else in the library changes.

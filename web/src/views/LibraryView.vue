@@ -717,7 +717,8 @@ const detailPane = useTemplateRef<InstanceType<typeof ItemDetail>>('detailPane')
 /** Make an item of ``itemType`` and open its title for typing, as the desktop does. */
 function createItem(itemType: string): Promise<void> {
   return runOnItem(async () => {
-    await library.createItem(itemType)
+    const made = await library.createItem(itemType)
+    if (library.selected?.key !== made?.key) return
     await nextTick()
     detailPane.value?.editField(titleField(itemType))
   })
@@ -742,7 +743,8 @@ const newNoteEntries = computed(() => [
 /** Make a note and put the cursor in it. */
 function createNote(parentItem?: string): Promise<void> {
   return runOnItem(async () => {
-    await library.createItem('note', { parentItem })
+    const made = await library.createItem('note', { parentItem })
+    if (library.selected?.key !== made?.key) return
     await nextTick()
     detailPane.value?.focusNote()
   })
