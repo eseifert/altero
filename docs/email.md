@@ -33,7 +33,7 @@ altero sends plain-text mail for:
 
 Security notices are sent only to a **confirmed** email address.
 
-Confirmation links are valid for 24 hours. Where registration is open, at most 30 new accounts an hour from one source address, and `ALTERO_REGISTRATION_GLOBAL_LIMIT` in all, are sent one at once; an account past that works, and can ask for its link in **Settings**. An account can ask for ten confirmation messages an hour, and one address receives at most five a day from all accounts together; beyond that, **Resend** sends nothing and a change of address asks to try later. Administrator-issued or self-service password links are single-use and valid for 12 hours. Email sign-in codes are valid for ten minutes, work once and are tied to the browser session that requested them.
+Confirmation links are valid for 24 hours. Where registration is open, at most 30 new accounts an hour from one source address, and `ALTERO_REGISTRATION_GLOBAL_LIMIT` in all, are sent one at once; an account past that works, and can ask for its link in **Settings**. An account can ask for ten confirmation messages an hour, and one address receives at most five a day from all accounts together; beyond that, **Resend** sends nothing and a change of address asks to try later. Administrator-issued or self-service password links are single-use and valid for 12 hours. Email sign-in codes are valid for ten minutes, work once and are tied to the browser session that requested them. One account is sent at most ten in 15 minutes; after that the last one goes on working.
 
 Registration links have a separate purpose: they grant access only to the
 applicant's status and password setup after approval. They never sign in or

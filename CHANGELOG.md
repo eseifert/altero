@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Mail at most ten sign-in codes to one account in 15 minutes.
 - Remember no address without an account when a password reset is asked for; many filled the memory.
 - Do not show on My Publications and shared pages when the owner last read a file.
 - Keep feeds and exports readable when an item holds a character XML cannot, such as U+FFFF.

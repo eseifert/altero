@@ -62,6 +62,7 @@ from altero.errors import InvalidInputError
 from altero.services import (
     groupdigest,
     instancesettings,
+    logincodes,
     passkeys,
     passwordreset,
     retention,
@@ -181,6 +182,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.reset_limiter = RateLimiter(
         limit=passwordreset.REQUESTS_PER_WINDOW,
         window=passwordreset.REQUEST_WINDOW_SECONDS,
+    )
+    app.state.code_limiter = RateLimiter(
+        limit=logincodes.MAILS_PER_WINDOW, window=logincodes.MAIL_WINDOW_SECONDS
     )
     # Checked at start-up rather than at the first enrolment, because a passkey
     # is bound to this and a wrong one is not a failure anybody sees: every

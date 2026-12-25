@@ -205,6 +205,25 @@ class TestItIsBoundToOneSignIn:
         )
         assert fresh.status_code == 200
 
+    async def test_only_so_many_are_mailed_and_the_last_goes_on_working(
+        self, client: httpx2.AsyncClient, session: AsyncSession, outbox: Outbox
+    ) -> None:
+        """Whoever has the password could fill the mailbox it belongs to."""
+        await enrolled_account(session)
+        await sign_in(client)
+
+        answers = {
+            (await client.post("/web/auth/code/resend", headers=csrf_headers(client))).status_code
+            for _ in range(logincodes.MAILS_PER_WINDOW + 5)
+        }
+
+        assert answers == {202}
+        assert len(outbox.sent) == logincodes.MAILS_PER_WINDOW
+        accepted = await client.post(
+            "/web/auth/code", json={"code": code_from(outbox)}, headers=csrf_headers(client)
+        )
+        assert accepted.status_code == 200
+
     async def test_the_code_goes_when_the_session_does(
         self, client: httpx2.AsyncClient, session: AsyncSession, outbox: Outbox
     ) -> None:

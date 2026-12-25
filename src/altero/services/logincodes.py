@@ -42,6 +42,12 @@ LIFETIME_MINUTES = 10
 #: than anybody typing from an inbox needs.
 MAX_ATTEMPTS = 5
 
+#: How many codes are mailed to one account in :data:`MAIL_WINDOW_SECONDS`. More
+#: than anybody signing in needs, and what keeps somebody who has the password
+#: from filling the mailbox of whoever it belongs to.
+MAILS_PER_WINDOW = 10
+MAIL_WINDOW_SECONDS = 15 * 60
+
 #: What a wrong or missing code says. One sentence for both, so that the form
 #: does not report whether a code is outstanding at all.
 BAD_CODE = "That code is not valid"

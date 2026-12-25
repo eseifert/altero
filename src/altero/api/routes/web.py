@@ -460,9 +460,15 @@ async def _send_login_code(request: Request, session: SessionDep, record: WebSes
     Failure to deliver is not reported: whoever is waiting cannot do anything
     about a relay that is down, and saying so on the sign-in screen would tell
     a caller which accounts take a code by mail.
+
+    Nor is a refusal by the account's budget, which keeps somebody who has the
+    password from filling the mailbox. No code is made then, so that the last
+    one mailed goes on working.
     """
     user = await session.get(User, record.user_id)
     assert user is not None
+    if request.app.state.code_limiter.check(str(user.id)) is not None:
+        return
     # Enrolling the factor requires a confirmed address, and confirming one
     # sets it, so there is always somewhere to send by the time this runs.
     assert user.email is not None
