@@ -3518,7 +3518,7 @@ describe('a note or attachment under an item', () => {
       await settle(wrapper)
       expect(useLibraryStore().selected?.key).toBe(child.key)
 
-      await wrapper.get('.detail__close').trigger('click')
+      await wrapper.get('.detail__back').trigger('click')
       await settle(wrapper)
       expect(useLibraryStore().selected?.key).toBe(ITEM.key)
       expect(wrapper.get('.detail__title').text()).toBe('Structure and Interpretation')

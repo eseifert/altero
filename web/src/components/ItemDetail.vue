@@ -49,6 +49,9 @@ const props = defineProps<{
    *  separately from who may edit it. A web link holds no file and is offered
    *  regardless, as the desktop offers it. */
   filesEditable?: boolean
+  /** Whether closing it leads back to what it was opened from: the list whose
+   *  place it takes, the item it belongs to, or the group it was reviewed in. */
+  stacked?: boolean
 }>()
 
 /*
@@ -195,11 +198,14 @@ function childTitle(child: ItemEnvelope): string {
        view finds the target by this attribute, as it finds the collections. -->
   <article class="detail" :data-file-drop="takesNotes ? `item:${item.key}` : undefined">
     <header class="detail__header">
+      <button v-if="stacked" class="icon-button detail__back" type="button" :aria-label="t('Back')" :title="t('Back')" @click="emit('close')">
+        <AppIcon name="back" :size="24" />
+      </button>
       <ItemTypeIcon :item-type="item.data.itemType" :size="22" />
       <div class="detail__headings">
         <h2 ref="heading" class="detail__title" dir="auto" tabindex="-1">{{ title }}</h2>
       </div>
-      <button class="icon-button detail__close" type="button" :aria-label="t('Close')" :title="t('Close')" @click="emit('close')">
+      <button v-if="!stacked" class="icon-button detail__close" type="button" :aria-label="t('Close')" :title="t('Close')" @click="emit('close')">
         <AppIcon name="close" :size="22" />
       </button>
     </header>
@@ -445,6 +451,16 @@ function childTitle(child: ItemEnvelope): string {
   gap: var(--md-spacing-3);
 }
 
+/* As tall as a line of the title, which they stand beside. */
+.detail__close,
+.detail__back {
+  margin-block: -0.35rem;
+}
+
+.detail__back {
+  margin-inline: -0.5rem calc(-1 * var(--md-spacing-1));
+}
+
 .detail__headings {
   flex: 1;
   min-width: 0;
@@ -530,6 +546,13 @@ function childTitle(child: ItemEnvelope): string {
   .detail__add,
   .detail__open {
     width: 2.5rem;
+    height: 2.5rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .detail {
+    padding: 0;
   }
 }
 

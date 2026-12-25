@@ -19,6 +19,8 @@ const props = withDefaults(defineProps<{
   selected?: string[]
   writable?: boolean
   removable?: boolean
+  /** Whether the pane stands in the list's place, so that closing it is Back. */
+  stacked?: boolean
   load: (keys: string[], signal?: AbortSignal) => Promise<MergeSnapshot>
   merge: (snapshot: MergeSnapshot, master: string, fields: MergeValues) => Promise<void>
 }>(), { writable: true, removable: true })
@@ -145,8 +147,11 @@ async function submit() {
 <template>
   <article class="merge-pane" :aria-busy="loading || busy">
     <header class="merge-pane__header">
+      <button v-if="stacked" class="icon-button" type="button" :aria-label="t('Back')" :title="t('Back')" :disabled="busy" @click="emit('close')">
+        <AppIcon name="back" :size="24" />
+      </button>
       <h2>{{ t('Merge Items') }}</h2>
-      <button class="icon-button" type="button" :aria-label="t('Close')" :title="t('Close')" :disabled="busy" @click="emit('close')">
+      <button v-if="!stacked" class="icon-button" type="button" :aria-label="t('Close')" :title="t('Close')" :disabled="busy" @click="emit('close')">
         <AppIcon name="close" :size="22" />
       </button>
     </header>

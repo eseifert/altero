@@ -163,6 +163,32 @@ const { t } = useI18n()
   border-radius: var(--md-sys-shape-corner-small);
 }
 
+/* Along the bottom of a phone, under the rows being picked out: one line, with
+   the way out of it first, as such bars have it. */
+@media (max-width: 40rem) {
+  .selection {
+    flex-direction: row;
+    align-items: center;
+    gap: var(--md-spacing-2);
+    padding: var(--md-spacing-2);
+  }
+
+  .selection__header {
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+    gap: var(--md-spacing-1);
+  }
+
+  .selection__count {
+    font-size: var(--md-sys-typescale-body-medium-size);
+  }
+
+  .selection__close {
+    order: -1;
+  }
+}
+
 /* The toolbar's own row, plus the wrapping a narrow pane needs. */
 .selection__tools {
   flex-wrap: wrap;

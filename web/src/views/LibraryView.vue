@@ -32,7 +32,7 @@ import { useCarry } from '@/dragging'
 import { useFileDrop } from '@/filedrop'
 import { useRowTransitions } from '@/rowtransitions'
 import { exportable } from '@/exportformats'
-import { NARROW, useDrawer, useMedia } from '@/layout'
+import { COMPACT, NARROW, useDrawer, useMedia } from '@/layout'
 import { fieldLabel, loadLabels, titleField } from '@/items/labels'
 import { getItemTitle } from '@/items/titles'
 import { colorIndex, compareTags } from '@/items/tags'
@@ -82,13 +82,9 @@ watch(() => `${library.libraryId}:${library.scope}`, () => {
   duplicateMaster.value = null
 })
 
-async function activateDuplicate(item: ItemEnvelope, reveal = false) {
+async function activateDuplicate(item: ItemEnvelope) {
   duplicateInspection.value = false
   await library.select(item)
-  if (reveal && window.matchMedia('(max-width: 700px)').matches) {
-    await nextTick()
-    document.querySelector<HTMLElement>('.merge-pane')?.scrollIntoView({ block: 'start' })
-  }
 }
 
 async function closeMergeReview() {
@@ -1592,10 +1588,24 @@ const selectionTrashed = computed(
       library.selectedItems.every((entry) => entry.data.deleted === true)),
 )
 
-/* Narrow, the tree is a drawer behind a button; `layout.ts` says when that is. */
+/*
+ * What a smaller window does with the panes; `layout.ts` says which is which.
+ *
+ * Narrow, the tree is a drawer behind a button. Compact, there is room for one
+ * pane, so an open item takes the list's place and Back returns to it. Picking
+ * rows out is the exception: the list has to stay, so what can be done to them
+ * is a bar along the bottom instead.
+ */
 const narrow = useMedia(NARROW)
+const compact = useMedia(COMPACT)
 const sidebar = useTemplateRef<HTMLElement>('sidebar')
+const listPane = useTemplateRef<HTMLElement>('listPane')
 const drawer = useDrawer(sidebar)
+
+const docked = computed(
+  () => compact.value && library.scope !== 'duplicates' && (selecting.value || library.selection.length > 1),
+)
+const reading = computed(() => compact.value && showDetail.value && !docked.value)
 
 watch(narrow, (now) => {
   if (!now) drawer.hide()
@@ -1607,6 +1617,29 @@ function leaveDrawer(event: MouseEvent): void {
   const row = (event.target as HTMLElement).closest('.library__library, .library__scope, .tree__name')
   if (row && drawer.modal.value) drawer.hide()
 }
+
+/* The list keeps its place while an item is read over it. */
+let listScroll = 0
+watch(reading, async (now) => {
+  const lost = () => {
+    const active = document.activeElement
+    return !active || active === document.body || Boolean(listPane.value?.contains(active))
+  }
+  if (now) {
+    listScroll = window.scrollY
+    await nextTick()
+    window.scrollTo(0, 0)
+    if (lost()) detailPane.value?.focus()
+    return
+  }
+  await nextTick()
+  window.scrollTo(0, listScroll)
+  if (lost() && focusKey.value) {
+    document
+      .querySelector<HTMLElement>(`[data-row="${CSS.escape(focusKey.value)}"]`)
+      ?.focus({ preventScroll: true })
+  }
+})
 
 function sortIndicator(field: string): string {
   if (library.sort !== field) return ''
@@ -1628,7 +1661,7 @@ function sortLabel(column: { field: string; label: string }): string {
 <template>
   <div
     class="library"
-    :class="{ 'library--detail': showDetail }"
+    :class="{ 'library--detail': showDetail, 'library--reading': reading, 'library--docked': docked && showDetail }"
     :style="{ '--sidebar-width': `${sidebarWidth}px`, '--detail-width': `${detailWidth}px` }"
   >
     <!-- The page behind the drawer, dimmed, and a press on it closes it. -->
@@ -1900,6 +1933,7 @@ function sortLabel(column: { field: string; label: string }): string {
     <!-- Files let go on the list, not on a row that takes them, are added on
          their own to the collection being shown. -->
     <section
+      ref="listPane"
       class="library__list"
       :class="{ 'library__list--over': fileDrop.target.value === 'list:' }"
       data-file-drop="list:"
@@ -2194,7 +2228,7 @@ function sortLabel(column: { field: string; label: string }): string {
             :carried="[...carriedKeys]"
             :file-target="fileDrop.target.value"
             :takes-files="takesFilesUnder"
-            @select="activateDuplicate($event, true)"
+            @select="activateDuplicate($event)"
             @inspect="inspectDuplicate($event.key)"
             @focus="focusKey = $event"
             @carry="carryItem"
@@ -2312,14 +2346,10 @@ function sortLabel(column: { field: string; label: string }): string {
     />
 
     <aside v-if="showDetail && library.libraryId !== null" class="pane library__detail">
-      <div v-if="duplicateInspection" class="toolbar library__duplicate-back">
-        <button type="button" class="icon-button" :aria-label="t('Back')" :title="t('Back')" @click="closeItemDetail">
-          <AppIcon name="undo" :size="22" />
-        </button>
-      </div>
       <MergePane
         v-if="library.scope === 'duplicates' && !duplicateInspection && duplicateReviewKeys.length > 1"
         :key="`${library.libraryId}:${[...duplicateReviewKeys].sort().join(',')}`"
+        :stacked="reading"
         :keys="duplicateReviewKeys"
         :selected="library.selectionKeys"
         :writable="library.selectionChangeable"
@@ -2335,8 +2365,9 @@ function sortLabel(column: { field: string; label: string }): string {
         @close="closeMergeReview()"
       />
       <ItemDetail
-        v-else-if="library.selected"
+        v-else-if="library.selected && !docked"
         ref="detailPane"
+        :stacked="reading || duplicateInspection || detailOrigin !== null"
         :item="library.selected"
         :children="library.children"
         :library-id="library.libraryId"
@@ -2892,11 +2923,6 @@ function sortLabel(column: { field: string; label: string }): string {
 
 /* A press held on a row is a carry, so the browser's own answer to a held
    press must not land on top of it. */
-.library__duplicate-back {
-  margin: var(--md-spacing-3);
-  inline-size: fit-content;
-}
-
 .library__row {
   user-select: none;
   -webkit-touch-callout: none;
@@ -3362,15 +3388,49 @@ function sortLabel(column: { field: string; label: string }): string {
   }
 }
 
-/* Stacked, so the page scrolls it. */
+/* ---- One pane at a time ---- */
+
 @media (max-width: 40rem) {
   .library--detail {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .library__detail {
+  .library--reading .library__list {
+    display: none;
+  }
+
+  /* The page itself, not a panel on it: a margin inside a margin is room an
+     item's fields do not have. */
+  .library--reading .library__detail {
     position: static;
     max-height: none;
+    /* It is the page that scrolls, and a pane that could would cut off what
+       stands out into its margin. */
+    overflow: visible;
+    background: none;
+  }
+
+  /* The rows run to the edges of the screen, which gives their text the room
+     the page's own margin would take. */
+  .library__table {
+    margin-inline: calc(-1 * var(--page-inline));
+  }
+
+  .library--docked .library__list {
+    padding-block-end: 4rem;
+  }
+
+  .library--docked .library__detail {
+    position: fixed;
+    z-index: 15;
+    top: auto;
+    bottom: 0;
+    inset-inline: 0;
+    max-height: none;
+    padding-block-end: env(safe-area-inset-bottom);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    box-shadow: 0 0 12px rgb(0 0 0 / 20%);
   }
 }
 
