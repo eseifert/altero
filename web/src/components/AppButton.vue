@@ -1,59 +1,90 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { RouterLink, type RouteLocationRaw } from 'vue-router'
+
 /**
  * A Material 3 button.
  *
  * Sentence case, never uppercased -- Material 2 shouted its labels and Material
  * 3 does not, and a capitalised string is read out letter by letter by some
  * screen readers.
+ *
+ * It looks the same whatever carries it out: a button, a link to another page
+ * of this interface (`to`), or an address the browser has to follow itself,
+ * such as a download or another service's sign-in (`href`).
+ *
+ * `filled` is the one thing a form is for, `tonal` opens something, `outlined`
+ * and `text` are everything beside them. `danger` marks what takes something
+ * away, in any of them.
  */
-withDefaults(
+const props = withDefaults(
   defineProps<{
     variant?: 'filled' | 'tonal' | 'outlined' | 'text'
     type?: 'button' | 'submit'
+    size?: 'medium' | 'small'
+    danger?: boolean
     disabled?: boolean
     /** Shows a spinner and blocks input without changing the button's width. */
     loading?: boolean
     fullWidth?: boolean
+    href?: string
+    to?: RouteLocationRaw
   }>(),
   {
     variant: 'filled',
     type: 'button',
+    size: 'medium',
+    danger: false,
     disabled: false,
     loading: false,
     fullWidth: false,
+    href: undefined,
+    to: undefined,
   },
 )
+
+const element = computed(() => (props.to ? RouterLink : props.href !== undefined ? 'a' : 'button'))
+
+/** What only one of the three elements understands. */
+const own = computed(() => {
+  if (props.to) return { to: props.to }
+  if (props.href !== undefined) return { href: props.href }
+  return {
+    type: props.type,
+    disabled: props.disabled || props.loading,
+    'aria-busy': props.loading,
+  }
+})
 </script>
 
 <template>
-  <button
-    :type="type"
-    :class="['app-button', `app-button--${variant}`, { 'app-button--block': fullWidth }]"
-    :disabled="disabled || loading"
-    :aria-busy="loading"
+  <component
+    :is="element"
+    v-bind="own"
+    :class="[
+      'app-button',
+      `app-button--${variant}`,
+      {
+        'app-button--small': size === 'small',
+        'app-button--danger': danger,
+        'app-button--block': fullWidth,
+      },
+    ]"
   >
     <span v-if="loading" class="app-button__spinner" aria-hidden="true" />
     <span class="app-button__label"><slot /></span>
-  </button>
+  </component>
 </template>
 
 <style scoped>
-/* A fingertip needs about a centimetre; a pointer does not, and a taller
-   button everywhere would leave the settings forms looking like a kiosk. */
-@media (pointer: coarse) {
-  .app-button {
-    min-height: 2.75rem;
-  }
-}
-
 .app-button {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--md-spacing-2);
-  min-height: 40px;
-  padding: 0 var(--md-spacing-5);
+  min-height: var(--control-height);
+  padding: 0 1.25rem;
   border: none;
   border-radius: var(--md-sys-shape-corner-full);
   font-family: inherit;
@@ -61,6 +92,7 @@ withDefaults(
   line-height: var(--md-sys-typescale-label-large-line);
   font-weight: var(--md-sys-typescale-weight-medium);
   text-transform: none;
+  text-decoration: none;
   cursor: pointer;
   transition:
     background-color var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard),
@@ -97,6 +129,11 @@ withDefaults(
   width: 100%;
 }
 
+.app-button--small {
+  min-height: var(--control-height-small);
+  padding: 0 0.875rem;
+}
+
 .app-button--filled {
   background: var(--md-sys-color-primary);
   color: var(--md-sys-color-on-primary);
@@ -117,6 +154,22 @@ withDefaults(
   background: transparent;
   color: var(--md-sys-color-primary);
   padding: 0 var(--md-spacing-3);
+}
+
+/* What takes something away: red words, and red behind them only where the
+   button is the one that does it. */
+.app-button--danger {
+  color: var(--md-sys-color-error);
+}
+
+.app-button--danger.app-button--filled {
+  background: var(--md-sys-color-error);
+  color: var(--md-sys-color-on-error);
+}
+
+.app-button--danger.app-button--tonal {
+  background: var(--md-sys-color-error-container);
+  color: var(--md-sys-color-on-error-container);
 }
 
 .app-button__spinner {

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
 
+import AppButton from '@/components/AppButton.vue'
+
 /*
  * Both versions of something two people changed at once, and a choice.
  *
@@ -31,17 +33,17 @@ const emit = defineEmits<{ mine: []; theirs: [] }>()
       <span :id="`${id}-mine`" class="conflict__value" dir="auto">{{
         t('Local version: {value}', { value: mine || t('(empty)') })
       }}</span>
-      <button class="conflict__choose" type="button" :aria-describedby="`${id}-mine`" @click="emit('mine')">
+      <AppButton class="conflict__choose" variant="outlined" size="small" :aria-describedby="`${id}-mine`" @click="emit('mine')">
         {{ t('Choose this version') }}
-      </button>
+      </AppButton>
     </div>
     <div class="conflict__version">
       <span :id="`${id}-theirs`" class="conflict__value" dir="auto">{{
         t('Remote version: {value}', { value: theirs || t('(empty)') })
       }}</span>
-      <button class="conflict__choose" type="button" :aria-describedby="`${id}-theirs`" @click="emit('theirs')">
+      <AppButton class="conflict__choose" variant="outlined" size="small" :aria-describedby="`${id}-theirs`" @click="emit('theirs')">
         {{ t('Choose this version') }}
-      </button>
+      </AppButton>
     </div>
   </div>
 </template>
@@ -78,26 +80,5 @@ const emit = defineEmits<{ mine: []; theirs: [] }>()
   min-width: 0;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-}
-
-.conflict__choose {
-  flex: none;
-  padding: 0.2rem 0.55rem;
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: var(--md-sys-shape-corner-small);
-  background: none;
-  color: var(--md-sys-color-primary);
-  font: inherit;
-  cursor: pointer;
-}
-
-.conflict__choose:hover {
-  background: var(--md-sys-state-hover-surface);
-}
-
-@media (pointer: coarse) {
-  .conflict__choose {
-    min-height: 2.25rem;
-  }
 }
 </style>

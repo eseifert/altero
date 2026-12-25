@@ -165,6 +165,12 @@
   --md-sys-motion-duration-short: 150ms;
   --md-sys-motion-duration-medium: 250ms;
 
+  /* ---- Controls. One height for buttons, fields and selects, so that the
+         ones that share a line line up. A fingertip needs about a centimetre
+         and a pointer does not, so both grow where the pointer is coarse. ---- */
+  --control-height: 2.25rem;
+  --control-height-small: 1.875rem;
+
   /* ---- Spacing ---- */
   --md-spacing-1: 4px;
   --md-spacing-2: 8px;
@@ -173,6 +179,13 @@
   --md-spacing-5: 24px;
   --md-spacing-6: 32px;
   --md-spacing-7: 48px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control-height: 2.75rem;
+    --control-height-small: 2.5rem;
+  }
 }
 
 /*

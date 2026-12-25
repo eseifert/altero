@@ -395,15 +395,15 @@ function when(iso: string | null): string {
     </ul>
 
     <template v-if="confirmed">
-      <button
+      <AppButton
         v-for="provider in connectable"
         :key="provider.slug"
-        type="button"
         class="settings__connect"
+        variant="outlined"
         @click="connect(provider.slug)"
       >
         {{ t('Connect {provider}', { provider: provider.displayName }) }}
-      </button>
+      </AppButton>
     </template>
   </section>
 
@@ -439,22 +439,4 @@ function when(iso: string | null): string {
 <style scoped>
 @import '@/styles/settings.css';
 
-/* An anchor rather than a button, for the same reason the sign-in page uses
-   one: the server answers with a redirect to the directory. */
-.settings__connect {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 var(--md-spacing-5);
-  border-radius: var(--md-sys-shape-corner-full);
-  box-shadow: inset 0 0 0 1px var(--md-sys-color-outline);
-  color: var(--md-sys-color-primary);
-  font-size: var(--md-sys-typescale-label-large-size);
-  font-weight: var(--md-sys-typescale-weight-medium);
-  font-family: inherit;
-  text-decoration: none;
-  background: transparent;
-  border: 0;
-  cursor: pointer;
-}
 </style>

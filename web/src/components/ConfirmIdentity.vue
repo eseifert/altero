@@ -19,6 +19,7 @@ import { useRoute } from 'vue-router'
 
 import { request } from '@/api/client'
 import { goToDirectory } from '@/api/directory'
+import AppButton from '@/components/AppButton.vue'
 import AppTextField from '@/components/AppTextField.vue'
 import { useAuthStore } from '@/stores/auth'
 
@@ -94,15 +95,16 @@ async function reauthenticate(slug: string): Promise<void> {
         {{ t('Confirm it is you by signing in again.') }}
       </p>
 
-      <button
+      <AppButton
         v-for="provider in proof.providers"
         :key="provider.slug"
-        type="button"
         class="auth-form__provider"
+        variant="outlined"
+        full-width
         @click="reauthenticate(provider.slug)"
       >
         {{ t('Confirm with {provider}', { provider: provider.displayName }) }}
-      </button>
+      </AppButton>
       <p v-if="failure" class="auth-form__error" role="alert">{{ failure }}</p>
 
       <p v-if="nothingToOffer" class="auth-form__error" role="alert">

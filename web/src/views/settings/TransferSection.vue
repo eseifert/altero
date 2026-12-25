@@ -166,9 +166,9 @@ const restore = () =>
         </div>
         <!-- A link rather than a fetch: the browser streams it to disk and
              shows its own progress, and an archive can be gigabytes. -->
-        <a class="settings__download" :href="archiveUrl(library)" download>
+        <AppButton class="settings__download" variant="outlined" size="small" :href="archiveUrl(library)" download>
           {{ t('Download') }}
-        </a>
+        </AppButton>
       </li>
     </ul>
     <p v-else class="settings__detail">{{ t('No library here is yours to export.') }}</p>
@@ -255,23 +255,6 @@ const restore = () =>
 
 <style scoped>
 @import '@/styles/settings.css';
-
-/* A link that does what the buttons beside it do, so it is dressed as one --
-   an anchor rather than a button because it is a download, and only an anchor
-   hands one to the browser. */
-.settings__download {
-  padding: 0.35rem 0.9rem;
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: var(--md-sys-shape-corner-full);
-  color: var(--md-sys-color-primary);
-  font-size: var(--md-sys-typescale-label-large-size);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.settings__download:hover {
-  background: var(--md-sys-state-hover-surface);
-}
 
 .settings__file {
   padding: 0.5rem 0.6rem;

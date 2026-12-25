@@ -104,14 +104,16 @@ async function submit(): Promise<void> {
     </AppButton>
 
     <template v-if="auth.providers.length || canUsePasskey">
-      <a
+      <AppButton
         v-for="provider in auth.providers"
         :key="provider.slug"
         class="auth-form__provider"
+        variant="outlined"
+        full-width
         :href="ssoHref(provider.slug)"
       >
         {{ t('Continue with {provider}', { provider: provider.displayName }) }}
-      </a>
+      </AppButton>
       <p v-if="!auth.ssoOnly" class="auth-form__divider"><span>{{ t('or') }}</span></p>
     </template>
 

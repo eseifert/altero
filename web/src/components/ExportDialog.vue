@@ -100,9 +100,9 @@ function start(): void {
 
       <div class="dialog__actions">
         <AppButton variant="text" @click="emit('close')">{{ t('Cancel') }}</AppButton>
-        <a class="dialog__download" :href="link(format, scope)" download @click="start">
+        <AppButton class="dialog__download" :href="link(format, scope)" download @click="start">
           {{ t('Export') }}
-        </a>
+        </AppButton>
       </div>
     </div>
   </dialog>
@@ -118,31 +118,5 @@ function start(): void {
   margin: 0;
   padding: 0;
   border: none;
-}
-
-/* A link that acts as this dialog's finishing button, and so is drawn as one.
-   The filled button's shape rather than its component: `AppButton` renders a
-   `<button>`, and a button cannot be the thing that fetches a file. */
-.dialog__download {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 0 var(--md-spacing-5);
-  border-radius: var(--md-sys-shape-corner-full);
-  background: var(--md-sys-color-primary);
-  color: var(--md-sys-color-on-primary);
-  font-size: var(--md-sys-typescale-label-large-size);
-  text-decoration: none;
-}
-
-.dialog__download:hover {
-  filter: brightness(1.08);
-}
-
-@media (pointer: coarse) {
-  .dialog__download {
-    min-height: 2.75rem;
-  }
 }
 </style>

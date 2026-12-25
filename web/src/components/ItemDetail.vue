@@ -2,6 +2,7 @@
 import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AppButton from '@/components/AppButton.vue'
 import { request } from '@/api/client'
 import AppIcon from '@/components/AppIcon.vue'
 import Collapse from '@/components/Collapse.vue'
@@ -381,11 +382,15 @@ function childTitle(child: ItemEnvelope): string {
     <InfoPane ref="info" :item="item" :editable="editable" :save="save" @rights="emit('rights')" />
 
     <p v-if="isAttachment" class="detail__actions">
-      <a class="detail__link" :href="fileUrl(item.key)" target="_blank" rel="noopener">{{ t('Open file') }}</a>
-      <a class="detail__link" :href="fileUrl(item.key, { download: true })">{{ t('Download') }}</a>
-      <button v-if="replaceable" class="detail__text-button" type="button" @click="emit('replaceFile')">
+      <AppButton size="small" variant="tonal" :href="fileUrl(item.key)" target="_blank" rel="noopener">
+        {{ t('Open file') }}
+      </AppButton>
+      <AppButton size="small" variant="text" :href="fileUrl(item.key, { download: true })">
+        {{ t('Download') }}
+      </AppButton>
+      <AppButton v-if="replaceable" size="small" variant="text" @click="emit('replaceFile')">
         {{ t('Replace File…') }}
-      </button>
+      </AppButton>
     </p>
 
     <TagEditor :item="item" :editable="editable" :save="save" />
@@ -419,11 +424,15 @@ function childTitle(child: ItemEnvelope): string {
             </button>
             <a
               v-if="child.data.filename"
-              class="detail__link"
+              class="icon-button detail__open"
               :href="fileUrl(child.key)"
               target="_blank"
               rel="noopener"
-            >{{ t('open') }}</a>
+              :aria-label="t('Open file')"
+              :title="t('Open file')"
+            >
+              <AppIcon name="open" :size="18" />
+            </a>
           </li>
         </ul>
       </section>
@@ -519,6 +528,12 @@ function childTitle(child: ItemEnvelope): string {
    wrapping a narrow pane needs. */
 .detail__tools {
   flex-wrap: wrap;
+  align-self: flex-start;
+}
+
+.detail__open {
+  width: 1.75rem;
+  height: 1.75rem;
 }
 
 .detail__title {
@@ -576,7 +591,8 @@ function childTitle(child: ItemEnvelope): string {
     height: 2.5rem;
   }
 
-  .detail__add {
+  .detail__add,
+  .detail__open {
     width: 2.5rem;
   }
 }
@@ -630,25 +646,9 @@ function childTitle(child: ItemEnvelope): string {
 
 .detail__actions {
   display: flex;
-  gap: var(--md-spacing-3);
+  flex-wrap: wrap;
+  gap: var(--md-spacing-2);
   margin: 0;
-}
-
-.detail__link {
-  color: var(--md-sys-color-primary);
-  font-size: var(--md-sys-typescale-body-medium-size);
-}
-
-/* A link's size and colour, being an errand on the same line as two links. */
-.detail__text-button {
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--md-sys-color-primary);
-  font: inherit;
-  font-size: var(--md-sys-typescale-body-medium-size);
-  text-decoration: underline;
-  cursor: pointer;
 }
 
 .detail__note {

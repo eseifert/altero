@@ -2209,15 +2209,16 @@ function sortLabel(column: { field: string; label: string }): string {
 
       <footer class="library__footer">
         <span>{{ t('{count} item | {count} items', library.total) }}</span>
-        <button
+        <AppButton
           v-if="library.hasMore"
           class="library__more"
-          type="button"
-          :disabled="library.loading"
+          variant="outlined"
+          size="small"
+          :loading="library.loading"
           @click="library.loadMore()"
         >
-          {{ library.loading ? t('Loading…') : t('Show more') }}
-        </button>
+          {{ t('Show more') }}
+        </AppButton>
       </footer>
     </section>
 
@@ -2796,10 +2797,6 @@ function sortLabel(column: { field: string; label: string }): string {
   .library__row:not(.library__row--head) {
     padding: var(--md-spacing-4);
   }
-
-  .library__more {
-    padding: 0.55rem 1rem;
-  }
 }
 
 /* A press held on a row is a carry, so the browser's own answer to a held
@@ -3157,20 +3154,6 @@ function sortLabel(column: { field: string; label: string }): string {
   gap: var(--md-spacing-3);
   color: var(--md-sys-color-on-surface-variant);
   font-size: var(--md-sys-typescale-body-medium-size);
-}
-
-.library__more {
-  padding: 0.3rem 0.8rem;
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: 999px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  /* The pill is worn by a button and by one link -- the public page -- and a
-     link brings an underline and a colour of its own that would make the two
-     read as different kinds of control. */
-  text-decoration: none;
 }
 
 .library__detail {

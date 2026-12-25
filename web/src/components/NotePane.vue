@@ -2,6 +2,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
+import AppButton from '@/components/AppButton.vue'
 import AppIcon from '@/components/AppIcon.vue'
 import ConflictNotice from '@/components/ConflictNotice.vue'
 import NoteEditor from '@/components/NoteEditor.vue'
@@ -245,7 +246,7 @@ defineExpose({ focus: () => editor.value?.focus() })
           <span v-else-if="state === 'saved'" class="note-pane__state">{{ t('Saved.') }}</span>
           <span v-else-if="state === 'failed'" class="note-pane__state note-pane__state--failed" role="alert">
             <span :title="failure">{{ t('Not saved.') }}</span>
-            <button class="note-pane__retry" type="button" @click="retry">{{ t('Try Again') }}</button>
+            <AppButton class="note-pane__retry" variant="outlined" size="small" @click="retry">{{ t('Try Again') }}</AppButton>
           </span>
           <button
             ref="toggle"
@@ -350,13 +351,4 @@ defineExpose({ focus: () => editor.value?.focus() })
   color: var(--md-sys-color-error);
 }
 
-.note-pane__retry {
-  padding: 0.2rem 0.5rem;
-  border: 1px solid var(--md-sys-color-outline);
-  border-radius: var(--md-sys-shape-corner-small);
-  background: var(--md-sys-color-surface);
-  color: var(--md-sys-color-on-surface);
-  font: inherit;
-  cursor: pointer;
-}
 </style>
