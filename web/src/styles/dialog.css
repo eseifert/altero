@@ -101,7 +101,7 @@ dialog:not([open]) {
 
 .dialog[data-modal-fallback] {
   position: fixed;
-  z-index: 20;
+  z-index: 40;
   top: 0;
   inset-inline-end: 0;
   bottom: 0;

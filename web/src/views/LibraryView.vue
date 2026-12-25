@@ -32,6 +32,7 @@ import { useCarry } from '@/dragging'
 import { useFileDrop } from '@/filedrop'
 import { useRowTransitions } from '@/rowtransitions'
 import { exportable } from '@/exportformats'
+import { NARROW, useDrawer, useMedia } from '@/layout'
 import { fieldLabel, loadLabels, titleField } from '@/items/labels'
 import { getItemTitle } from '@/items/titles'
 import { colorIndex, compareTags } from '@/items/tags'
@@ -895,9 +896,40 @@ function startCarry(cargo: Cargo, label: string, event: PointerEvent): void {
   if (!library.writable) return
   carry.begin(event, { label, count: cargo.kind === 'items' ? cargo.items.length : 1, data: cargo }, {
     accepts,
-    onDrop: (target, { modified }) => drop(cargo, target, { modified }),
+    onDrop: async (target, { modified }) => {
+      landing.value += 1
+      try {
+        return await drop(cargo, target, { modified })
+      } finally {
+        landing.value -= 1
+      }
+    },
   })
 }
+
+/*
+ * Carrying something into a tree that is folded away: the drawer opens when
+ * the pointer reaches the edge it comes from, and stays until the drop has
+ * been seen to land.
+ */
+const DRAWER_EDGE = 40
+const landing = ref(0)
+let drawerRest: ReturnType<typeof setTimeout> | undefined
+
+watch(carry.position, ({ x }) => {
+  if (!narrow.value || !carry.carrying.value || drawer.open.value) return
+  const start = document.documentElement.dir === 'rtl' ? window.innerWidth - x : x
+  if (start < DRAWER_EDGE) void drawer.show({ modal: false })
+})
+watch(
+  () => carry.carrying.value !== null || landing.value > 0 || carry.confirmed.value !== null,
+  (busy) => {
+    clearTimeout(drawerRest)
+    if (busy || !drawer.open.value || drawer.modal.value) return
+    drawerRest = setTimeout(() => drawer.hide(), 150)
+  },
+)
+onBeforeUnmount(() => clearTimeout(drawerRest))
 
 /**
  * Begin carrying a row, and whatever else is picked out with it.
@@ -1560,6 +1592,22 @@ const selectionTrashed = computed(
       library.selectedItems.every((entry) => entry.data.deleted === true)),
 )
 
+/* Narrow, the tree is a drawer behind a button; `layout.ts` says when that is. */
+const narrow = useMedia(NARROW)
+const sidebar = useTemplateRef<HTMLElement>('sidebar')
+const drawer = useDrawer(sidebar)
+
+watch(narrow, (now) => {
+  if (!now) drawer.hide()
+})
+watch(() => showingShortcuts.value, (now) => now && drawer.hide())
+
+/** A row of the tree was chosen, so the list it asked for is what to show. */
+function leaveDrawer(event: MouseEvent): void {
+  const row = (event.target as HTMLElement).closest('.library__library, .library__scope, .tree__name')
+  if (row && drawer.modal.value) drawer.hide()
+}
+
 function sortIndicator(field: string): string {
   if (library.sort !== field) return ''
   return library.direction === 'asc' ? '↑' : '↓'
@@ -1583,7 +1631,32 @@ function sortLabel(column: { field: string; label: string }): string {
     :class="{ 'library--detail': showDetail }"
     :style="{ '--sidebar-width': `${sidebarWidth}px`, '--detail-width': `${detailWidth}px` }"
   >
-    <aside class="library__sidebar" data-drag-scroll>
+    <!-- The page behind the drawer, dimmed, and a press on it closes it. -->
+    <div v-if="drawer.modal.value" class="library__scrim" data-scrim @click="drawer.hide()"></div>
+
+    <aside
+      ref="sidebar"
+      class="library__sidebar"
+      :class="{ 'library__sidebar--open': drawer.open.value }"
+      data-drag-scroll
+      :role="drawer.modal.value ? 'dialog' : undefined"
+      :aria-modal="drawer.modal.value ? 'true' : undefined"
+      :aria-label="drawer.modal.value ? t('Libraries') : undefined"
+      @keydown="drawer.keydown"
+    >
+      <header v-if="narrow" class="library__drawer-bar">
+        <h2 class="library__drawer-title">{{ t('Libraries') }}</h2>
+        <button
+          class="icon-button"
+          type="button"
+          :aria-label="t('Close')"
+          :title="t('Close')"
+          @click="drawer.hide()"
+        >
+          <AppIcon name="close" :size="22" />
+        </button>
+      </header>
+
       <!--
         Personal and group libraries share one level. "My Library" is the
         personal one, whatever the account is called: the row is the library,
@@ -1594,7 +1667,7 @@ function sortLabel(column: { field: string; label: string }): string {
         them: "Trash" under a group is that group's trash, and one Trash over
         a list of libraries invited the reading that there is only the one.
       -->
-      <nav class="library__libraries" :aria-label="t('Libraries')">
+      <nav class="library__libraries" :aria-label="t('Libraries')" @click="leaveDrawer">
         <template v-for="entry in library.libraries" :key="entry.id">
           <!--
             A drop here means one of two things, and which one is which library
@@ -1832,6 +1905,18 @@ function sortLabel(column: { field: string; label: string }): string {
       data-file-drop="list:"
     >
       <header class="library__header">
+        <button
+          v-if="narrow"
+          class="icon-button"
+          type="button"
+          aria-haspopup="dialog"
+          :aria-expanded="drawer.modal.value"
+          :aria-label="t('Libraries')"
+          :title="t('Libraries')"
+          @click="drawer.show()"
+        >
+          <AppIcon name="menu" :size="24" />
+        </button>
         <h1 ref="itemsHeading" class="library__heading" dir="auto" tabindex="-1">{{ heading }}</h1>
 
         <!--
@@ -2460,8 +2545,7 @@ function sortLabel(column: { field: string; label: string }): string {
 /* The item takes what it was given and the list takes the rest. An abstract is
    prose, often several hundred words of it, and in a column narrow enough to be
    a sidebar it is a ribbon of text nobody reads -- so the pane starts wide, and
-   which of the two deserves the room after that is the reader's to say. Below
-   60rem the whole thing stacks anyway. */
+   which of the two deserves the room after that is the reader's to say. */
 .library--detail {
   grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--detail-width);
 }
@@ -2496,6 +2580,17 @@ function sortLabel(column: { field: string; label: string }): string {
   /* Room for the outline of a focused row, which the scrolling would clip. */
   margin: -3px;
   padding: 3px;
+}
+
+.library__drawer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.library__drawer-title {
+  margin: 0;
+  font-size: var(--md-sys-typescale-title-medium-size);
 }
 
 .library__libraries,
@@ -2550,6 +2645,7 @@ function sortLabel(column: { field: string; label: string }): string {
    children draws anything in that first column; the rest hold it open. */
 .library__nav-row,
 .library__scope-row {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.15rem;
@@ -2694,7 +2790,7 @@ function sortLabel(column: { field: string; label: string }): string {
   top: 0;
   inset-inline-start: 0;
   will-change: transform;
-  z-index: 10;
+  z-index: 25;
   max-width: 16rem;
   margin-block: 0.75rem 0;
   margin-inline: 0.75rem 0;
@@ -2828,6 +2924,11 @@ function sortLabel(column: { field: string; label: string }): string {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--md-spacing-4);
+}
+
+/* The glyph, rather than the room around it, lines up with the page's edge. */
+.library__header > .icon-button {
+  margin-inline-start: calc(-1 * var(--md-spacing-2));
 }
 
 .library__heading {
@@ -3202,20 +3303,79 @@ function sortLabel(column: { field: string; label: string }): string {
   }
 }
 
+/* ---- The tree as a drawer ---- */
+
 @media (max-width: 60rem) {
   .library {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Stacked, so the page scrolls them and no vertical divide is left to move. */
-  .library__sidebar,
-  .library__detail {
-    position: static;
-    max-height: none;
+  .library--detail {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(var(--detail-width), 50%));
   }
 
   .library__grip {
     display: none;
+  }
+
+  .library__sidebar {
+    position: fixed;
+    z-index: 22;
+    top: 0;
+    bottom: 0;
+    inset-inline-start: 0;
+    width: min(20rem, 85vw);
+    max-height: none;
+    margin: 0;
+    padding: var(--md-spacing-3);
+    padding-block-start: max(var(--md-spacing-3), env(safe-area-inset-top));
+    padding-block-end: max(var(--md-spacing-3), env(safe-area-inset-bottom));
+    background: var(--md-sys-color-surface);
+    box-shadow: 0 0 24px rgb(0 0 0 / 25%);
+    visibility: hidden;
+    transform: translateX(-100%);
+    transition:
+      transform var(--md-sys-motion-duration-medium) var(--md-sys-motion-easing-standard),
+      visibility 0s linear var(--md-sys-motion-duration-medium);
+  }
+
+  [dir='rtl'] .library__sidebar {
+    transform: translateX(100%);
+  }
+
+  .library__sidebar--open,
+  [dir='rtl'] .library__sidebar--open {
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .library__scrim {
+    position: fixed;
+    z-index: 21;
+    top: 0;
+    bottom: 0;
+    inset-inline: 0;
+    background: rgb(0 0 0 / 45%);
+    animation: detail-arrive var(--md-sys-motion-duration-short) var(--md-sys-motion-easing-standard);
+  }
+}
+
+/* Stacked, so the page scrolls it. */
+@media (max-width: 40rem) {
+  .library--detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .library__detail {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .library__sidebar {
+    transition: none;
   }
 }
 </style>
