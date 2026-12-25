@@ -104,10 +104,24 @@ export const useSharedStore = defineStore('shared', () => {
     return parameters.toString()
   }
 
+  /** Counts the lists asked for, by which an answer knows whether it is late. */
+  let asked = 0
+  /** Which of them is on the page. */
+  let shown = 0
+
   async function fetchPage(token: string, start: number): Promise<void> {
-    const payload = await request<{ total: number; items: ItemEnvelope[] }>(
-      `${base(token)}/items?${query(start)}`,
-    )
+    if (start === 0) asked += 1
+    const mine = asked
+    let payload: { total: number; items: ItemEnvelope[] }
+    try {
+      payload = await request(`${base(token)}/items?${query(start)}`)
+    } catch (thrown) {
+      if (mine !== asked) return
+      throw thrown
+    }
+    // Another collection was picked meanwhile, and these are not its items.
+    if (mine !== asked) return
+    shown = mine
     total.value = payload.total
     items.value = start === 0 ? payload.items : [...items.value, ...payload.items]
   }
@@ -127,7 +141,7 @@ export const useSharedStore = defineStore('shared', () => {
   }
 
   async function more(token: string): Promise<void> {
-    if (loadingMore.value || !hasMore.value) return
+    if (loadingMore.value || !hasMore.value || shown !== asked) return
     loadingMore.value = true
     try {
       await fetchPage(token, items.value.length)

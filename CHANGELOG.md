@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- List the collection picked last on a shared page, whichever answer comes first.
 - Say so when an item was changed elsewhere while its rights were edited, instead of writing over it.
 - Keep what is typed in a note after the notice that it was changed elsewhere.
 - Keep a group's name and description as typed when another of its settings is changed.
