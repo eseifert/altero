@@ -65,6 +65,11 @@ if TYPE_CHECKING:
 #: link left open in a tab is not still live tomorrow.
 REQUEST_LIFETIME = timedelta(minutes=15)
 
+#: How many of them one application may have, the oldest going first. Anybody
+#: who knows its public id can start one, each up to 17 KB, and nothing but
+#: their lifetime bounded how much of the disk they took.
+MAX_PENDING = 5000
+
 #: The longest ``state`` or ``nonce`` kept for an application. Some put a signed
 #: token of their own in one; anybody may start a request, so there is a limit.
 MAX_ECHOED_LENGTH = 4096
@@ -299,8 +304,28 @@ async def begin(
         expires=_now() + REQUEST_LIFETIME,
     )
     session.add(pending)
+    await session.flush()
+    await _drop_oldest_requests(session, client)
     await session.commit()
     return pending
+
+
+async def _drop_oldest_requests(session: AsyncSession, client: OAuthClient) -> None:
+    """Hold what waits for an answer from one application to :data:`MAX_PENDING`."""
+    newest_dropped = await session.scalar(
+        select(OAuthAuthorizationRequest.expires)
+        .where(OAuthAuthorizationRequest.client_id == client.id)
+        .order_by(OAuthAuthorizationRequest.expires.desc())
+        .offset(MAX_PENDING)
+        .limit(1)
+    )
+    if newest_dropped is not None:
+        await session.execute(
+            delete(OAuthAuthorizationRequest).where(
+                OAuthAuthorizationRequest.client_id == client.id,
+                OAuthAuthorizationRequest.expires <= newest_dropped,
+            )
+        )
 
 
 @dataclass(frozen=True, slots=True)

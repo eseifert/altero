@@ -7,6 +7,7 @@ gained a capability worth naming.
 
 ## [Unreleased]
 
+- Keep at most 5,000 unanswered sign-ins per application, which anybody can start.
 - Refuse a sign-in with the old password if it is changed while it is being checked.
 - Mail at most ten sign-in codes to one account in 15 minutes.
 - Remember no address without an account when a password reset is asked for; many filled the memory.

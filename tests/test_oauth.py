@@ -26,7 +26,13 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from altero.app import create_app
 from altero.errors import InvalidInputError
 from altero.models import LibraryType, TotpCredential, User, WebSession
-from altero.models.oauth import OAuthClient, OAuthCode, OAuthDeviceCode, OAuthToken
+from altero.models.oauth import (
+    OAuthAuthorizationRequest,
+    OAuthClient,
+    OAuthCode,
+    OAuthDeviceCode,
+    OAuthToken,
+)
 from altero.services import admin, jws, oauthclients, oauthserver, passwords, webauth
 from altero.services.auth import get_library
 from altero.settings import Settings
@@ -438,6 +444,31 @@ class TestSigningInGoesThroughTheOneDoor:
         assert response.status_code == 303
         assert response.headers["location"].startswith("/app/authorize?request=")
         assert "password" not in response.text.lower()
+
+    async def test_only_so_many_wait_for_an_answer_and_the_oldest_go(
+        self,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Anybody who knows an application's public id can start one, and each
+        took up to 17 KB of the disk for a quarter of an hour."""
+        monkeypatch.setattr(oauthserver, "MAX_PENDING", 3)
+        other, _ = await make_client(session, client_id="other")
+        await make_client(session)
+        _, challenge = pkce()
+        await authorize(client, challenge=challenge, client_id="other")
+
+        for number in range(6):
+            await authorize(client, challenge=challenge, state=f"state {number}")
+
+        waiting = list(await session.scalars(select(OAuthAuthorizationRequest)))
+        assert [entry.state for entry in waiting if entry.client_id != other.id] == [
+            "state 3",
+            "state 4",
+            "state 5",
+        ]
+        assert len(waiting) == 4
 
     async def test_a_pending_authorization_cannot_be_read_without_a_cookie(
         self, client: httpx2.AsyncClient, session: AsyncSession
