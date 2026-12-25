@@ -160,4 +160,32 @@ describe('the notification store', () => {
     expect(store.invitations).toEqual([])
     expect(store.unread).toBe(0)
   })
+
+  it('shows the next account nothing asked for by the one that signed out', async () => {
+    let release = (_: unknown) => {}
+    requestMock.mockReturnValue(new Promise((resolve) => (release = resolve)))
+    const store = useNotificationStore()
+    const loading = store.load()
+
+    store.reset()
+    release(payload())
+    await loading
+
+    expect(store.notifications).toEqual([])
+    expect(store.invitations).toEqual([])
+    expect(store.unread).toBe(0)
+  })
+
+  it('does not tell the next account that the one before is signed out', async () => {
+    let refuse = (_: unknown) => {}
+    requestMock.mockReturnValue(new Promise((_, reject) => (refuse = reject)))
+    const store = useNotificationStore()
+    const loading = store.load()
+
+    store.reset()
+    refuse(new ApiError('Not signed in', 401))
+    await loading
+
+    expect(store.error).toBeNull()
+  })
 })

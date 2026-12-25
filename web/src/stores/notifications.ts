@@ -48,10 +48,15 @@ export const useNotificationStore = defineStore('notifications', () => {
 
   const hasUnread = computed(() => unread.value > 0)
 
+  /** How often an account has signed out, by which an answer knows its own. */
+  let signOuts = 0
+
   async function load(): Promise<void> {
+    const asked = signOuts
     busy.value = true
     try {
       const payload = await request<Payload>('/web/notifications')
+      if (asked !== signOuts) return
       notifications.value = payload.notifications
       invitations.value = payload.invitations
       unread.value = payload.unread
@@ -59,7 +64,7 @@ export const useNotificationStore = defineStore('notifications', () => {
     } catch (thrown) {
       // The panel is secondary to whatever the person came here to do, so a
       // failure to load it must not take the page with it.
-      error.value = thrown instanceof Error ? thrown.message : String(thrown)
+      if (asked === signOuts) error.value = thrown instanceof Error ? thrown.message : String(thrown)
     } finally {
       busy.value = false
     }
@@ -95,6 +100,7 @@ export const useNotificationStore = defineStore('notifications', () => {
   }
 
   function reset(): void {
+    signOuts += 1
     notifications.value = []
     invitations.value = []
     unread.value = 0

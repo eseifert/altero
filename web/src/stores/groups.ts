@@ -144,6 +144,9 @@ export const useGroupStore = defineStore('groups', () => {
 
   const hasGroups = computed(() => groups.value.length > 0)
 
+  /** How often an account has signed out, by which an answer knows its own. */
+  let signOuts = 0
+
   function message(thrown: unknown): string {
     return thrown instanceof ApiError ? thrown.message : String(thrown)
   }
@@ -185,10 +188,12 @@ export const useGroupStore = defineStore('groups', () => {
    * created." never appeared, and neither did the reason one was not.
    */
   async function refresh(): Promise<void> {
+    const asked = signOuts
     try {
-      groups.value = (await request<{ groups: Group[] }>('/web/groups')).groups
+      const payload = await request<{ groups: Group[] }>('/web/groups')
+      if (asked === signOuts) groups.value = payload.groups
     } catch (thrown) {
-      error.value = message(thrown)
+      if (asked === signOuts) error.value = message(thrown)
     }
   }
 
@@ -351,6 +356,7 @@ export const useGroupStore = defineStore('groups', () => {
   }
 
   function reset(): void {
+    signOuts += 1
     groups.value = []
     error.value = null
     notice.value = null

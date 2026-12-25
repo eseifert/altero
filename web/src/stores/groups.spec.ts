@@ -238,4 +238,30 @@ describe('the group store', () => {
     expect(store.groups).toEqual([])
     expect(store.hasGroups).toBe(false)
   })
+
+  it('shows the next account no groups asked for by the one that signed out', async () => {
+    let release = (_: unknown) => {}
+    requestMock.mockReturnValue(new Promise((resolve) => (release = resolve)))
+    const store = useGroupStore()
+    const loading = store.load()
+
+    store.reset()
+    release({ groups: [{ id: 2, name: 'Private' }] })
+    await loading
+
+    expect(store.groups).toEqual([])
+  })
+
+  it('does not tell the next account that the one before is signed out', async () => {
+    let refuse = (_: unknown) => {}
+    requestMock.mockReturnValue(new Promise((_, reject) => (refuse = reject)))
+    const store = useGroupStore()
+    const loading = store.load()
+
+    store.reset()
+    refuse(new ApiError('Not signed in', 401))
+    await loading
+
+    expect(store.error).toBeNull()
+  })
 })
