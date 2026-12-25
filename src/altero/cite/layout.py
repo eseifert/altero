@@ -1,7 +1,7 @@
 """The markup around a bibliography's entries.
 
 A citation processor renders the entries and leaves how they are set apart to
-the application. Upstream writes that into the HTML as inline styles, read from
+the application. Upstream writes that into the HTML as inline styles, taken from
 the CSL style's own options, as the desktop client's
 ``makeFormattedBibliography`` does. This module writes the same.
 """
@@ -11,7 +11,8 @@ import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Self
-from xml.etree import ElementTree
+
+from citeprocx import Style
 
 #: Smallest line height the reference implementation will emit, whatever the
 #: style asks for.
@@ -54,23 +55,13 @@ class Layout:
     align_labels: bool = False
 
     @classmethod
-    def read(cls, path: str) -> Self:
-        """Read the options of the CSL style at ``path``."""
-        element = ElementTree.parse(path).find("{*}bibliography")
-        if element is None:
-            return cls()
-
-        def number(name: str) -> float:
-            try:
-                return float(element.get(name, 1))
-            except ValueError:
-                return 1
-
+    def of(cls, style: Style) -> Self:
+        """Return the layout that a compiled style asks for."""
         return cls(
-            line_spacing=max(number("line-spacing"), _MIN_LINE_SPACING),
-            entry_spacing=int(number("entry-spacing")),
-            hanging_indent=element.get("hanging-indent") == "true",
-            align_labels=bool(element.get("second-field-align")),
+            line_spacing=max(style.line_spacing, _MIN_LINE_SPACING),
+            entry_spacing=style.entry_spacing,
+            hanging_indent=style.hanging_indent,
+            align_labels=style.second_field_align is not None,
         )
 
     def wrap(self, entries: Sequence[str]) -> str:

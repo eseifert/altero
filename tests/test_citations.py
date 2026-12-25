@@ -8,6 +8,7 @@ from typing import Any
 
 import httpx2
 import pytest
+from citeprocx import Style
 from dateparser.languages import Locale
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -571,7 +572,7 @@ class TestLayout:
     def test_whether_labels_are_aligned_is_read_from_the_style(
         self, style: str, expected: bool
     ) -> None:
-        assert Layout.read(style_path(style)).align_labels is expected
+        assert Layout.of(Style.from_path(style_path(style))).align_labels is expected
 
 
 class TestFormats:

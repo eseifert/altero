@@ -32,7 +32,7 @@ dependencies = [
     "python-multipart>=0.0.32",
     "argon2-cffi>=25.1.0",
     # Before 1.0, a new minor version may change its interface or its output.
-    "citeprocx[locales]>=0.3.0,<0.4",
+    "citeprocx[locales]>=0.4.0,<0.5",
     # The published CSL styles as files. Only the name comes from citeproc-py.
     "citeproc-py-styles>=0.1.6",
     "dateparser>=1.4.1",

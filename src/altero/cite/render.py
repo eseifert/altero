@@ -39,10 +39,11 @@ _TEXT_OUTSIDE_TAGS = re.compile(r"(<[^>]*>)|([^<]+)")
 def _style(path: str) -> tuple[Style, Layout]:
     """Return the compiled style and its layout, kept for reuse across requests.
 
-    Reading them takes a few milliseconds and the same handful are asked for
+    Compiling one takes a few milliseconds and the same handful are asked for
     over and over. A compiled style is at most some 200 kB.
     """
-    return Style.from_path(path), Layout.read(path)
+    style = Style.from_path(path)
+    return style, Layout.of(style)
 
 
 def _linkwrap(markup: str) -> str:
