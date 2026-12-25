@@ -2087,8 +2087,8 @@ function sortLabel(column: { field: string; label: string }): string {
                   <span class="skeleton skeleton--icon"></span>
                 </span>
                 <span class="library__cell library__cell--title"><span class="skeleton"></span></span>
-                <span class="library__cell"><span class="skeleton"></span></span>
-                <span class="library__cell"><span class="skeleton"></span></span>
+                <span class="library__cell library__cell--creator"><span class="skeleton"></span></span>
+                <span class="library__cell library__cell--date"><span class="skeleton"></span></span>
               </span>
             </li>
           </ul>
@@ -2188,8 +2188,8 @@ function sortLabel(column: { field: string; label: string }): string {
                   <ItemTypeIcon :item-type="item.data.itemType" />
                 </span>
                 <span class="library__cell library__cell--title" dir="auto">{{ titleOf(item) }}</span>
-                <span class="library__cell" dir="auto">{{ item.meta?.creatorSummary ?? '' }}</span>
-                <span class="library__cell">{{ item.meta?.parsedDate ?? '' }}</span>
+                <span class="library__cell library__cell--creator" dir="auto">{{ item.meta?.creatorSummary ?? '' }}</span>
+                <span class="library__cell library__cell--date">{{ item.meta?.parsedDate ?? '' }}</span>
               </button>
             </li>
           </TransitionGroup>
@@ -2939,6 +2939,9 @@ function sortLabel(column: { field: string; label: string }): string {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  /* Its own width decides how a row is set, since an open item narrows the
+     list on any screen. */
+  container-type: inline-size;
 }
 
 .library__items {
@@ -2994,11 +2997,11 @@ function sortLabel(column: { field: string; label: string }): string {
    two letters cannot be read at all. */
 .library__row {
   display: grid;
-  grid-template-columns: auto minmax(7rem, 2fr) minmax(0, 1fr) minmax(0, 7rem);
+  grid-template-columns: 1.25rem minmax(7rem, 2fr) minmax(0, 1fr) minmax(0, 6.5rem);
   align-items: center;
   gap: var(--md-spacing-3);
   width: 100%;
-  padding: var(--md-spacing-3) var(--md-spacing-4);
+  padding: 0.45rem var(--md-spacing-4);
   /* The hairline belongs to the line rather than to the row: a row is the last
      child of its line whether or not a checkbox is beside it, so a rule drawn
      here and taken off `:last-child` comes off every row. */
@@ -3011,7 +3014,7 @@ function sortLabel(column: { field: string; label: string }): string {
 }
 
 .library__row--head {
-  padding: 0;
+  padding-block: 0;
   cursor: default;
 }
 
@@ -3094,7 +3097,7 @@ function sortLabel(column: { field: string; label: string }): string {
 }
 
 .library__cell--head {
-  padding: var(--md-spacing-3) 0;
+  padding: 0.45rem 0;
   border: none;
   background: none;
   font: inherit;
@@ -3137,6 +3140,68 @@ function sortLabel(column: { field: string; label: string }): string {
   }
 }
 
+/*
+ * A list too narrow for columns sets a row in two lines: the title, and who
+ * wrote it and when under it. The headings stay, since they are what sorts.
+ */
+@container (max-width: 36rem) {
+  .library__row:not(.library__row--head) {
+    grid-template-columns: 2rem auto minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .library__row--head {
+    grid-template-columns: auto auto auto minmax(0, 1fr);
+    gap: var(--md-spacing-4);
+  }
+
+  .library__row--head .library__cell--icon {
+    display: none;
+  }
+
+  .library__row:not(.library__row--head) .library__cell--icon {
+    grid-row: 1 / span 2;
+    justify-content: start;
+  }
+
+  .library__cell--title {
+    grid-column: 2 / -1;
+  }
+
+  .library__cell--creator,
+  .library__cell--date {
+    grid-row: 2;
+    font-size: var(--md-sys-typescale-body-small-size);
+  }
+
+  .library__cell--creator {
+    grid-column: 2;
+  }
+
+  .library__cell--date {
+    grid-column: 3;
+  }
+
+  .library__cell--creator:not(:empty) + .library__cell--date:not(:empty)::before {
+    content: '·';
+    margin-inline: 0.4em;
+  }
+}
+
+/* A browser that cannot measure the list keeps what a row is for. */
+@supports not (container-type: inline-size) {
+  @media (max-width: 60rem) {
+    .library__row {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .library__cell:nth-child(3),
+    .library__cell:nth-child(4) {
+      display: none;
+    }
+  }
+}
+
 @media (max-width: 60rem) {
   .library {
     grid-template-columns: 1fr;
@@ -3150,15 +3215,6 @@ function sortLabel(column: { field: string; label: string }): string {
   }
 
   .library__grip {
-    display: none;
-  }
-
-  .library__row {
-    grid-template-columns: auto minmax(0, 1fr);
-  }
-
-  .library__cell:nth-child(3),
-  .library__cell:nth-child(4) {
     display: none;
   }
 }

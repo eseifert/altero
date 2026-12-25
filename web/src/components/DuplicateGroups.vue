@@ -106,7 +106,7 @@ const shown = computed(() => {
 
 .duplicate-group__row {
   display: grid;
-  grid-template-columns: auto minmax(7rem, 2fr) minmax(0, 1fr) minmax(0, 7rem);
+  grid-template-columns: 1.25rem minmax(7rem, 2fr) minmax(0, 1fr) minmax(0, 6.5rem);
   align-items: center;
   gap: var(--md-spacing-3);
   inline-size: 100%;
@@ -171,12 +171,32 @@ const shown = computed(() => {
   font-weight: 500;
 }
 
-@media (max-width: 700px) {
+/* Two lines in a narrow list, as the list of items does it. */
+@container (max-width: 36rem) {
   .duplicate-group__row {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: 2rem auto minmax(0, 1fr);
+    gap: 0;
   }
-  .duplicate-group__creator, .duplicate-group__date {
-    display: none;
+
+  .duplicate-group__row > :first-child {
+    grid-row: 1 / span 2;
+    justify-self: start;
+  }
+
+  .duplicate-group__title {
+    grid-column: 2 / -1;
+  }
+
+  .duplicate-group__creator,
+  .duplicate-group__date {
+    grid-row: 2;
+    color: var(--md-sys-color-on-surface-variant);
+    font-size: var(--md-sys-typescale-body-small-size);
+  }
+
+  .duplicate-group__creator:not(:empty) + .duplicate-group__date:not(:empty)::before {
+    content: '·';
+    margin-inline: 0.4em;
   }
 }
 
