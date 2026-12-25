@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/components/AppIcon.vue'
+import AppMenu, { type MenuEntry } from '@/components/AppMenu.vue'
 import ConflictNotice from '@/components/ConflictNotice.vue'
 import { useCarry } from '@/dragging'
 import { fieldLabel } from '@/items/labels'
@@ -206,7 +207,6 @@ async function add(after: number): Promise<void> {
 }
 
 function remove(index: number): void {
-  closeMenu()
   const [gone] = rows.value.splice(index, 1)
   if (gone.fresh) {
     if (!rows.value.length) reset()
@@ -216,7 +216,6 @@ function remove(index: number): void {
 }
 
 function move(from: number, to: number): void {
-  closeMenu()
   if (to < 0 || to >= rows.value.length || from === to) return
   const [row] = rows.value.splice(from, 1)
   rows.value.splice(to, 0, row)
@@ -229,7 +228,6 @@ function move(from: number, to: number): void {
  * and whatever comes before it the first.
  */
 function switchMode(row: Row): void {
-  closeMenu()
   if (row.single) {
     const parts = /(.*?)[ ]*([^ ]+[ ]*)$/.exec(row.lastName)
     if (parts && parts[2] && parts[2] !== row.lastName) {
@@ -252,22 +250,22 @@ function changeRole(row: Row, role: string): void {
 
 /* ---- The options menu ---- */
 
-const menuFor = ref<number | null>(null)
-
-function toggleMenu(id: number): void {
-  menuFor.value = menuFor.value === id ? null : id
+function options(row: Row, index: number): MenuEntry[] {
+  return [
+    {
+      id: 'mode',
+      kind: 'action',
+      label: row.single ? t('Switch to Two Fields') : t('Switch to Single Field'),
+    },
+    { id: 'up', kind: 'action', label: t('Move Up'), disabled: index === 0 },
+    { id: 'down', kind: 'action', label: t('Move Down'), disabled: index === rows.value.length - 1 },
+  ]
 }
 
-function closeMenu(): void {
-  menuFor.value = null
+function choose(id: string, row: Row, index: number): void {
+  if (id === 'mode') switchMode(row)
+  else move(index, id === 'up' ? index - 1 : index + 1)
 }
-
-function outside(event: PointerEvent): void {
-  if (!(event.target as Element | null)?.closest('.creator__options')) closeMenu()
-}
-
-onMounted(() => document.addEventListener('pointerdown', outside))
-onBeforeUnmount(() => document.removeEventListener('pointerdown', outside))
 
 /* ---- Dragging by the grip ---- */
 
@@ -385,44 +383,16 @@ function rolesFor(row: Row): string[] {
           >
             <AppIcon name="plus" :size="18" />
           </button>
-          <span class="creator__options">
-            <button
-              class="icon-button"
-              type="button"
-              aria-haspopup="menu"
-              :aria-expanded="menuFor === row.id"
-              :aria-label="t('More Options…')"
-              :title="t('More Options…')"
-              :disabled="busy"
-              @click="toggleMenu(row.id)"
-              @keydown.escape="closeMenu"
-            >
-              <AppIcon name="more" :size="18" />
-            </button>
-            <ul v-if="menuFor === row.id" class="menu creator__menu" role="menu" @keydown.escape="closeMenu">
-              <li role="none">
-                <button class="menu__item" role="menuitem" type="button" @click="switchMode(row)">
-                  {{ row.single ? t('Switch to Two Fields') : t('Switch to Single Field') }}
-                </button>
-              </li>
-              <li role="none">
-                <button class="menu__item" role="menuitem" type="button" :disabled="index === 0" @click="move(index, index - 1)">
-                  {{ t('Move Up') }}
-                </button>
-              </li>
-              <li role="none">
-                <button
-                  class="menu__item"
-                  role="menuitem"
-                  type="button"
-                  :disabled="index === rows.length - 1"
-                  @click="move(index, index + 1)"
-                >
-                  {{ t('Move Down') }}
-                </button>
-              </li>
-            </ul>
-          </span>
+          <AppMenu
+            class="creator__options"
+            plain
+            :label="t('More Options…')"
+            icon="more"
+            :icon-size="18"
+            :entries="options(row, index)"
+            :disabled="busy"
+            @choose="choose($event, row, index)"
+          />
         </span>
       </template>
       <span v-else dir="auto">{{ shown(row) }}</span>
@@ -534,25 +504,17 @@ function rolesFor(row: Row): string[] {
   flex: none;
 }
 
-.creator__tools .icon-button {
+.creator__tools :deep(.icon-button) {
   width: 1.75rem;
+  min-width: 0;
   height: 1.75rem;
 }
 
 @media (pointer: coarse) {
-  .creator__tools .icon-button {
+  .creator__tools :deep(.icon-button) {
     width: 2.5rem;
     height: 2.5rem;
   }
-}
-
-.creator__options {
-  position: relative;
-}
-
-.creator__menu {
-  inset-block-start: 100%;
-  inset-inline-end: 0;
 }
 
 .creator--carried {
