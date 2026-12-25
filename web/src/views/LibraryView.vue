@@ -1093,14 +1093,19 @@ async function saveSelected(changes: ItemChanges, options?: SaveOptions): Promis
 
 async function submitRights(rights: string): Promise<void> {
   const item = editingRights.value
-  if (!item) return
+  const id = library.libraryId
+  if (!item || id === null) return
 
   itemBusy.value = true
   itemError.value = null
   try {
-    await library.saveItem(item.key, { fields: { rights } })
+    // On the item as it was when the dialog opened: the page may have taken up
+    // somebody else's change since, which the dialog does not show.
+    await library.saveItem(item.key, { fields: { rights } }, { on: { library: id, item } })
     editingRights.value = null
   } catch (thrown) {
+    // The dialog says so and stays, and saving again is meant.
+    if (thrown instanceof EditConflict) editingRights.value = thrown.fresh
     itemError.value =
       thrown instanceof EditConflict
         ? t('Changed elsewhere while you were editing.')
@@ -1220,6 +1225,7 @@ watch(
   () => {
     cancel()
     cancelRemoval()
+    editingRights.value = null
   },
 )
 

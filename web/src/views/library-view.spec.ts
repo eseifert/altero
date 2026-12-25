@@ -2,6 +2,7 @@ import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { ApiError } from '@/api/client'
 import { setLocale } from '@/i18n'
 import { resetLabels } from '@/items/labels'
 import {
@@ -3094,6 +3095,67 @@ describe('publishing an item', () => {
         },
       ],
     ])
+  })
+
+  it('does not write over rights somebody else set while the dialog was open', async () => {
+    const work = (version: number, rights: string) => ({
+      key: 'AAAA2345',
+      version,
+      data: { itemType: 'book', title: 'Structure and Interpretation', rights },
+      meta: {},
+    })
+    contents = [work(4, 'All rights reserved')]
+    const wrapper = await open()
+    await row(wrapper).trigger('click')
+    await settle(wrapper)
+    await wrapper.get('button[aria-label="Change the rights"]').trigger('click')
+    await settle(wrapper)
+    // A colleague saves, and the live feed brings it to the page.
+    const theirs = work(9, 'Ask the publisher')
+    const usual = requestMock.getMockImplementation()!
+    requestMock.mockImplementation((path: string, options?: { method?: string; body?: { version: number } }) => {
+      if (options?.method === 'PATCH') {
+        usual(path, options)
+        return options.body!.version < 9
+          ? Promise.reject(new ApiError('Item has been modified', 412))
+          : Promise.resolve(theirs)
+      }
+      return path.endsWith('/items/AAAA2345') ? Promise.resolve(theirs) : usual(path, options)
+    })
+    useLibraryStore().selected = theirs as never
+    await settle(wrapper)
+
+    await wrapper.get('.dialog select').setValue('cc-by')
+    await wrapper.get('.dialog__body').trigger('submit')
+    await settle(wrapper)
+    await settle(wrapper)
+
+    const versions = () => requestMock.mock.calls
+      .filter(([, options]) => options?.method === 'PATCH')
+      .map(([, options]) => options.body.version)
+    expect(versions()).toEqual([4])
+    expect(wrapper.get('.dialog').text()).toContain('Changed elsewhere while you were editing.')
+
+    // Told so, and saving all the same.
+    await wrapper.get('.dialog__body').trigger('submit')
+    await settle(wrapper)
+    expect(versions()).toEqual([4, 9])
+    expect(wrapper.find('.dialog').exists()).toBe(false)
+  })
+
+  it('puts the rights dialog away when another library is opened', async () => {
+    libraries = [PERSONAL, { ...GROUP, writable: true }]
+    const wrapper = await open()
+    await row(wrapper).trigger('click')
+    await settle(wrapper)
+    await wrapper.get('.info__offer').trigger('click')
+    await settle(wrapper)
+    expect(wrapper.find('dialog.dialog').exists()).toBe(true)
+
+    await useLibraryStore().openLibrary(GROUP.id)
+    await settle(wrapper)
+
+    expect(wrapper.find('dialog.dialog').exists()).toBe(false)
   })
 
   it('offers to fill the rights of an item that states none', async () => {
