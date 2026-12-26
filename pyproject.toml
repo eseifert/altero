@@ -19,7 +19,7 @@ classifiers = [
 ]
 dependencies = [
     "alembic>=1.16",
-    "fastapi>=0.118",
+    "fastapi>=0.168.4",
     "pydantic>=2.11",
     "pydantic-settings>=2.10",
     # Cancellation while a browser disconnects must finish connection cleanup
@@ -55,7 +55,7 @@ dependencies = [
     # subtree, which is the specific defence -- see services/saml.py. It brings
     # lxml and cryptography, both of which publish manylinux wheels for 3.14,
     # so docker/Dockerfile needs no build tooling.
-    "signxml>=5.5.0",
+    "signxml>=5.6.1",
     # WebAuthn, for passkeys. Hand-rolled the way services/totp.py hand-rolls
     # RFC 6238 would be a mistake of a different kind: RFC 6238 publishes test
     # vectors an implementation can be held against, and WebAuthn publishes no
@@ -88,7 +88,7 @@ altero = "altero.cli:main"
 [dependency-groups]
 dev = [
     "asyncpg>=0.31.0",
-    "authlib>=1.9.1",
+    "authlib>=1.10.0",
     "pre-commit>=4.6.1",
     "pytest>=8.4",
     "pytest-asyncio>=1.0",
