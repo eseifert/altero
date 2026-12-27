@@ -2920,6 +2920,10 @@ reads <code>CA cert does not include key usage extension</code>, reissue the CA 
 any trailing slash. Issuers must match in configuration, discovery and ID
 tokens, as required by
 <a href="https://openid.net/specs/openid-connect-discovery-1_0.html#ProviderConfigurationValidation">OpenID Connect Discovery</a>.</p>
+<p><strong>Sign out</strong> ends only the altero session. The provider's own session stays open,
+so the next person at a shared computer may be able to sign in as the previous
+user without a password. Ask people on shared computers to sign out at the
+provider too, or to use a private window and close it afterwards.</p>
 <h3 id="roll-out-a-provider-to-existing-accounts">Roll out a provider to existing accounts<a class="headerlink" href="#roll-out-a-provider-to-existing-accounts" title="Permanent link">&para;</a></h3>
 <p>Once the provider is enabled, ask each user to sign in to their existing
 altero account and follow the

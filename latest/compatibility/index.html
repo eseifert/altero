@@ -3835,7 +3835,7 @@ needed during a request. CSL field mapping follows Zotero's schema.</p>
 </tr>
 <tr>
 <td>An item with more than 1 MiB of text to print, such as thousands of authors</td>
-<td>413</td>
+<td>413 for the whole request, naming the item</td>
 </tr>
 </tbody>
 </table>
@@ -3879,7 +3879,9 @@ works are told apart in the same way: year suffixes such as 2020a and 2020b,
 given names for a shared surname, and style conditions such as MLA adding a
 title only where it is needed. Where the two processors
 <a href="https://github.com/eseifert/citeprocx/blob/main/docs/behaviour.md">differ on purpose</a>,
-it is mostly because the CSL specification asks for something else.</p>
+it is mostly because the CSL specification asks for something else. altero also
+prints <code>&amp;amp;</code> in a field as <code>&amp;</code> and pages such as <code>36:1-36:15</code> with a dash, where
+Zotero prints both as they are.</p>
 <p>The styles are a <a href="https://pypi.org/project/citeprocx-styles/">monthly copy</a> of
 those the CSL project publishes, so some are newer than on zotero.org and print a
 reference differently. APA, MLA, IEEE, Nature and most others are the same.
