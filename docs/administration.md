@@ -294,6 +294,11 @@ any trailing slash. Issuers must match in configuration, discovery and ID
 tokens, as required by
 [OpenID Connect Discovery](https://openid.net/specs/openid-connect-discovery-1_0.html#ProviderConfigurationValidation).
 
+**Sign out** ends only the altero session. The provider's own session stays open,
+so the next person at a shared computer may be able to sign in as the previous
+user without a password. Ask people on shared computers to sign out at the
+provider too, or to use a private window and close it afterwards.
+
 ### Roll out a provider to existing accounts
 
 Once the provider is enabled, ask each user to sign in to their existing
