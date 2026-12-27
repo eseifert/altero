@@ -76,15 +76,15 @@ def _update(document: Document, items: list[dict[str, Any]]) -> None:
     reads as formatting.
 
     Raises:
-        RequestTooLargeError: An item takes more text than citeprocx writes,
-            a megabyte for one entry. A style that prints every one of a few
+        RequestTooLargeError: The items have more than 64 MB, or one of them
+            takes more than a megabyte. A style that prints every one of a few
             thousand authors gets there.
     """
-    document.add_references(json.dumps([_citable(item) for item in items]))
-    if not document:
-        for item in items:
-            document.append(item["id"])
     try:
+        document.add_references(json.dumps([_citable(item) for item in items]))
+        if not document:
+            for item in items:
+                document.append(item["id"])
         document.update()
     except CiteprocError as error:
         if error.kind != "limit":

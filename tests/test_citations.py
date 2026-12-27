@@ -583,6 +583,13 @@ class TestRendering:
         with pytest.raises(RequestTooLargeError, match="1/AAAA2345"):
             bibliography([self._csl(author=crowd)], style="bibtex")
 
+    def test_more_data_than_can_be_read_is_refused(self) -> None:
+        item = self._csl(abstract="x" * (64 << 20))
+
+        for render in (bibliography, entries):
+            with pytest.raises(RequestTooLargeError, match="larger than"):
+                render([item], style="apa")
+
 
 class TestLayout:
     """The inline styles api.zotero.org puts on a numbered bibliography."""
