@@ -22,7 +22,7 @@ from typing import Any
 import citeprocx_locales
 import citeprocx_styles
 import esjson as json
-from citeprocx import CiteprocError, Document, LimitError, Style
+from citeprocx import Document, LimitError, Style
 
 from altero.errors import RequestTooLargeError
 
@@ -71,8 +71,7 @@ def _document(style: Style, locale: str, *, links: bool) -> Document:
     does for ``linkwrap``, and of ``PMID`` and ``PMCID``.
     """
     lang = style.default_locale or locale
-    locales = citeprocx_locales.for_style(style, lang)
-    return Document(style, locales=locales, lang=lang, links=links)
+    return Document(style, locales=citeprocx_locales.for_style, lang=lang, links=links)
 
 
 @contextmanager
@@ -86,9 +85,7 @@ def _refusing_too_much() -> Generator[None]:
     """
     try:
         yield
-    except CiteprocError as error:
-        if error.kind != "limit":
-            raise
+    except LimitError as error:
         raise RequestTooLargeError(f"Cannot cite so much text: {error}") from error
 
 
