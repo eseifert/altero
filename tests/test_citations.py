@@ -581,8 +581,9 @@ class TestRendering:
         memory. That is the item's fault rather than the server's."""
         crowd = [{"family": "D" * 255, "given": "J" * 255} for _ in range(3000)]
 
-        with pytest.raises(RequestTooLargeError, match="1/AAAA2345"):
-            bibliography([self._csl(author=crowd)], style="bibtex")
+        for render in (bibliography, entries):
+            with pytest.raises(RequestTooLargeError, match="1/AAAA2345"):
+                render([self._csl(author=crowd)], style="bibtex")
 
     def test_more_data_than_can_be_read_is_refused(self) -> None:
         item = self._csl(abstract="x" * (64 << 20))

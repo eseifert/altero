@@ -134,28 +134,20 @@ def entries(
     """Return each item's own bibliography entry and in-text citation, in order.
 
     ``None`` stands for whichever of the two was not asked for. The citation is
-    in the span upstream wraps it in.
+    in the span upstream wraps it in. None is told apart from another as in a
+    common bibliography.
     """
     compiled, layout = _style(style_name(style))
-    rendered: list[tuple[str | None, str | None]] = []
-    # One document for all of them, because opening it takes longer than to
-    # render an item. With the same id, each item replaces the one before, so
-    # none is told apart from another as in a common bibliography.
     with _document(compiled, locale, links=linkwrap) as document, _refusing_too_much():
-        for item in items:
-            document.add_references(_references([{**item, "id": "item"}]))
-            if not document:
-                document.append("item")
-            document.update()
-            entry = (
-                layout.wrap([(entry.text, entry.label) for entry in document.bibliography])
-                if compiled.has_bibliography
-                else _list(document)
-            )
-            rendered.append(
-                (entry if bib else None, f"<span>{document[0]}</span>" if cite else None)
-            )
-    return rendered
+        rendered = document.render_each(_references(items))
+
+    def entry(citation: str, text: str, label: str) -> str:
+        return layout.wrap([(text, label)]) if compiled.has_bibliography else _list([citation])
+
+    return [
+        (entry(*each) if bib else None, f"<span>{each.citation}</span>" if cite else None)
+        for each in rendered
+    ]
 
 
 def citation(
