@@ -149,6 +149,7 @@ async def tokens(browser: httpx2.AsyncClient, rp: RelyingParty) -> dict:
             "aud": {"essential": True, "value": CLIENT_ID},
         },
     )
+    assert claims is not None
     assert claims["sub"] == str((await browser.get("/web/auth/session")).json()["user"]["id"])
     assert claims["preferred_username"] == "ada"
     assert claims["email"] == "ada@example.org"
@@ -270,6 +271,7 @@ async def test_device_authorization_uses_browser_consent_and_authlib_token_excha
             device_code=device["device_code"],
         )
         claims = await rp.app.parse_id_token(token, nonce=None, leeway=0)
+        assert claims is not None
         assert claims["preferred_username"] == "ada"
         assert (await client.get(rp.metadata["userinfo_endpoint"])).status_code == 200
 
