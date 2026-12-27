@@ -86,7 +86,7 @@ requires-dist = [
     { name = "argon2-cffi", specifier = ">=25.1.0" },
     { name = "asyncpg", marker = "extra == 'postgres'", specifier = ">=0.31.0" },
     { name = "bibtexparser", specifier = ">=2.1.0" },
-    { name = "citeprocx", extras = ["locales"], specifier = ">=0.5.0,<0.6" },
+    { name = "citeprocx", extras = ["locales"], specifier = ">=0.6.0,<0.7" },
     { name = "citeprocx-styles", specifier = ">=2026.12.25" },
     { name = "dateparser", specifier = ">=1.4.1" },
     { name = "esjson", specifier = ">=0.3.0" },
@@ -491,17 +491,17 @@ wheels = [
 
 [[package]]
 name = "citeprocx"
-version = "0.5.0"
+version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/36/45/0cae188e37e1f2ea696453f2398b56f8bc23acba93ef3d86244b32dea577/citeprocx-0.5.0.tar.gz", hash = "sha256:28c7189007d91fbe8aa0d70f2fe82e9cbb5dfe79f431c54df95aa4d05fbdec07", size = 365511, upload-time = "2026-12-26T21:12:04.573Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5f/2e/5b1719c15d6a9e2686bfc2f01602a129c30eeee7832a4d0cd59650be1b39/citeprocx-0.6.0.tar.gz", hash = "sha256:114da66f9b22d778dc0916310adb2f0107d4e1bcb7032fc1387f535366d1ee6c", size = 369766, upload-time = "2026-12-27T20:55:08.147Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/37/50/65def813d6f5fad43c93f0d1b394f1b49863f4f60779b33f75af6b71d6f0/citeprocx-0.5.0-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:389a69707a09a31871e378101dbf7486f86082295a1fd4088ea3db1de7edc79b", size = 1209926, upload-time = "2026-12-26T21:11:54.638Z" },
-    { url = "https://files.pythonhosted.org/packages/f1/e1/a0d19af15ecad593126d9a6c12623dad89607d86a5ae29372fc9e22c024a/citeprocx-0.5.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:2f15a857103d347b6f964e256551d3f387ab48d531e1401aed442ed7c2dadc64", size = 1147775, upload-time = "2026-12-26T21:11:55.876Z" },
-    { url = "https://files.pythonhosted.org/packages/bd/17/3477bb2a9480d429a00cdb8562cf5b41c8b9d80d77de4785b2b1f803aabb/citeprocx-0.5.0-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:133cb74a140a1c1ca1546c3984d8d6530f1a85c13fb65010ca87a037c5abbd98", size = 1171774, upload-time = "2026-12-26T21:11:57.278Z" },
-    { url = "https://files.pythonhosted.org/packages/59/8b/e4fdf30225db383135de7bb8b0420dcc4edf5341eb16d043afab2a5a552f/citeprocx-0.5.0-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:44d2bd03065b8c609454e3c6d5cc3da1fc72113599fe217ef49310c943746100", size = 1227112, upload-time = "2026-12-26T21:11:58.485Z" },
-    { url = "https://files.pythonhosted.org/packages/3c/db/b1c784a8b790095c56f6cbf9b9ec43aa617d7c64c399fe80583bb06e3946/citeprocx-0.5.0-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:3f932ad565f48e03bec5e2edff3de05abaa3b0ca36ee01dadd90d84ea442a2e4", size = 1170196, upload-time = "2026-12-26T21:11:59.735Z" },
-    { url = "https://files.pythonhosted.org/packages/ad/2c/62ac5d081e3be0a847945411066c2b322ed9186b7fc47a1cd4e82954a726/citeprocx-0.5.0-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:9e70859254e62955f9447e8c61774f9061e4c8d78ea51b51bab24ea093f8e13a", size = 1227251, upload-time = "2026-12-26T21:12:01.369Z" },
-    { url = "https://files.pythonhosted.org/packages/a1/83/a1973023bc90eeb48e594f53627d8922e94f9a640fabfa61ad82098843ab/citeprocx-0.5.0-py3-none-win_amd64.whl", hash = "sha256:736d11e36816c909c66f5d7f5d64dd6b10519a08f4f675395c7918961ef7b91b", size = 1180925, upload-time = "2026-12-26T21:12:03.063Z" },
+    { url = "https://files.pythonhosted.org/packages/58/76/aebbe7ea93b7b7365b00c9b646669bd4a905e4d589be1c720edc93dea202/citeprocx-0.6.0-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:be997c4bc18faf17dfa37696f21ebf14bc65e40913a72f97ed2d5f0c770e51cc", size = 1215938, upload-time = "2026-12-27T20:54:58.584Z" },
+    { url = "https://files.pythonhosted.org/packages/f3/74/a2b01f272e6e415682530572785ddf3c858b8f8ec8373eff34305dc4eeb7/citeprocx-0.6.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:954f8a455208fe932347625607a2d469021dd9f36479ab0f75ab76cd00513913", size = 1152405, upload-time = "2026-12-27T20:54:59.888Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/e6/8bc4b38e9cdf2089e8580221c9db1013a2e1e5de2f5274ab87c098a7b035/citeprocx-0.6.0-py3-none-manylinux_2_28_aarch64.whl", hash = "sha256:f90a6584af764a19c4bb1929d9caa036cea149642d0a67c30eea7406b6975655", size = 1176096, upload-time = "2026-12-27T20:55:01.201Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/e0/0087b5f0a7d24273de68fd403bad9487ce43b73057a658c79f02ce54517d/citeprocx-0.6.0-py3-none-manylinux_2_28_x86_64.whl", hash = "sha256:c08ebc176403ff4e7366836cfe8b561abe634e50172b3ec513c24fd74908653a", size = 1232071, upload-time = "2026-12-27T20:55:02.406Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/c6/9c4111dc315b4e850af82250ae6f4a8c9c8d61a09ad6df440200abba2604/citeprocx-0.6.0-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:0c6b01ba6585fc2028ba7ddc8deef26036237dbdfa1404e5f5b9473ba38b9523", size = 1174999, upload-time = "2026-12-27T20:55:04.053Z" },
+    { url = "https://files.pythonhosted.org/packages/34/62/21350973e5f9930edda83a3255eb56c83f95cbaa66f647b6ab970262b824/citeprocx-0.6.0-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:183a3a944d338934f342f783446b5c6dec52d149c13e0d7bcfa73839e963d3d9", size = 1233549, upload-time = "2026-12-27T20:55:05.522Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/b8/0167cfe1a502101614ddf3518a7622aaa33b5f275049acb350198fa38459/citeprocx-0.6.0-py3-none-win_amd64.whl", hash = "sha256:3fc680e5dc37db3be5cd25e2b6b0773e5e71c4ae7f4e1d0e8b289aa1bf747a86", size = 1186494, upload-time = "2026-12-27T20:55:06.884Z" },
 ]
 
 [package.optional-dependencies]
@@ -511,10 +511,10 @@ locales = [
 
 [[package]]
 name = "citeprocx-locales"
-version = "0.5.0"
+version = "0.6.0"
 source = { registry = "https://pypi.org/simple" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/20/cb/fcc370aed4bfd26fe5c5857cb12577b2ad2ecea5a8ccf599326c1c293818/citeprocx_locales-0.5.0-py3-none-any.whl", hash = "sha256:eae1c61648ad2ebac17af2322a161f7c6ba402a5cd5e07e3394c97096a312295", size = 306887, upload-time = "2026-12-26T21:11:56.079Z" },
+    { url = "https://files.pythonhosted.org/packages/10/f4/a7edc20ce406bbe9aecccdf3bb331b67592ac0d6313cd5c1b24733f3163f/citeprocx_locales-0.6.0-py3-none-any.whl", hash = "sha256:8508f604457345fe9be1c511c76f1712fa8b6877a2d4551fd9210566cca03eb3", size = 306986, upload-time = "2026-12-27T20:55:09.705Z" },
 ]
 
 [[package]]

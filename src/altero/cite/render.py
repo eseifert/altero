@@ -22,7 +22,7 @@ from typing import Any
 import citeprocx_locales
 import citeprocx_styles
 import esjson as json
-from citeprocx import CiteprocError, Document, Style
+from citeprocx import CiteprocError, Document, LimitError, Style
 
 from altero.errors import RequestTooLargeError
 
@@ -139,7 +139,12 @@ def entries(
     """
     compiled, layout = _style(style_name(style))
     with _document(compiled, locale, links=linkwrap) as document, _refusing_too_much():
-        rendered = document.render_each(_references(items))
+        rendered = []
+        for each in document.render_each(_references(items)):
+            # One with too much text is returned, not raised, among the others.
+            if isinstance(each, LimitError):
+                raise each
+            rendered.append(each)
 
     def entry(citation: str, text: str, label: str) -> str:
         return layout.wrap([(text, label)]) if compiled.has_bibliography else _list([citation])

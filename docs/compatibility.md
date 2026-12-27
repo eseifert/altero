@@ -281,7 +281,7 @@ needed during a request. CSL field mapping follows Zotero's schema.
 | `include` outside JSON, an unknown include, or `none` combined with another | 400 |
 | Unknown style name | 404; renamed styles retain their aliases |
 | Style supplied as a URL | 400; arbitrary remote styles are not fetched |
-| An item with more than 1 MiB of text to print, such as thousands of authors | 413 |
+| An item with more than 1 MiB of text to print, such as thousands of authors | 413 for the whole request, naming the item |
 
 `include` accepts `data`, `bib`, `citation`, `csljson`, `none` and supported
 export formats, and adds them in name order, as upstream sorts them. Atom uses
@@ -325,7 +325,9 @@ works are told apart in the same way: year suffixes such as 2020a and 2020b,
 given names for a shared surname, and style conditions such as MLA adding a
 title only where it is needed. Where the two processors
 [differ on purpose](https://github.com/eseifert/citeprocx/blob/main/docs/behaviour.md),
-it is mostly because the CSL specification asks for something else.
+it is mostly because the CSL specification asks for something else. altero also
+prints `&amp;` in a field as `&` and pages such as `36:1-36:15` with a dash, where
+Zotero prints both as they are.
 
 The styles are a [monthly copy](https://pypi.org/project/citeprocx-styles/) of
 those the CSL project publishes, so some are newer than on zotero.org and print a

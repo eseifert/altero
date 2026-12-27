@@ -803,6 +803,25 @@ class TestInclude:
 
         assert '<div class="csl-bib-body"' in body["bib"]
 
+    @pytest.mark.parametrize("include", ["bib", "citation"])
+    async def test_a_page_with_an_item_too_large_to_cite_is_refused(
+        self,
+        client: httpx2.AsyncClient,
+        session: AsyncSession,
+        library: Library,
+        article: Item,
+        include: str,
+    ) -> None:
+        """There is no place for an error beside a single item, so the answer
+        names it instead of leaving its citation out."""
+        crowd = [("author", "J" * 255, "D" * 255)] * 3000
+        await make_item(session, library, key="BBBB2345", item_type="book", creators=crowd)
+
+        response = await client.get(f"/users/1/items?include={include}&style=bibtex", headers=AUTH)
+
+        assert response.status_code == 413
+        assert f"{library.id}/BBBB2345" in response.text
+
     async def test_include_none_leaves_the_envelope_bare(
         self, client: httpx2.AsyncClient, library: Library, article: Item
     ) -> None:
