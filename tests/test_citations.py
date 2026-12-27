@@ -4,6 +4,7 @@ import asyncio
 import re
 import threading
 import time
+from collections.abc import Sequence
 from typing import Any
 
 import citeprocx_styles
@@ -1498,13 +1499,13 @@ class TestAPageOfEntries:
         from altero.cite import render
 
         threads: list[threading.Thread] = []
-        original = render._update
+        original = render._references
 
-        def recorded(*args: Any) -> None:
+        def recorded(items: Sequence[dict[str, Any]]) -> str:
             threads.append(threading.current_thread())
-            original(*args)
+            return original(items)
 
-        monkeypatch.setattr(render, "_update", recorded)
+        monkeypatch.setattr(render, "_references", recorded)
         await client.get("/users/1/items/AAAA2345?format=bib", headers=AUTH)
         await client.get("/users/1/items?include=bib", headers=AUTH)
 

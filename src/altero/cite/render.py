@@ -14,7 +14,8 @@ and each call has a document of its own.
 
 import asyncio
 import re
-from collections.abc import Sequence
+from collections.abc import Generator, Sequence
+from contextlib import contextmanager
 from functools import lru_cache
 from typing import Any
 
@@ -54,6 +55,11 @@ def _citable(item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _references(items: Sequence[dict[str, Any]]) -> str:
+    """Return items as the CSL JSON that is cited."""
+    return json.dumps([_citable(item) for item in items])
+
+
 def _document(style: Style, locale: str, *, links: bool) -> Document:
     """Return an empty document, in English where there is no such locale.
 
@@ -69,11 +75,9 @@ def _document(style: Style, locale: str, *, links: bool) -> Document:
     return Document(style, locales=locales, lang=lang, links=links)
 
 
-def _update(document: Document, items: list[dict[str, Any]]) -> None:
-    """Put ``items`` into a document and render what they change.
-
-    citeprocx escapes the text of a field, keeping the few tags citeproc-js
-    reads as formatting.
+@contextmanager
+def _refusing_too_much() -> Generator[None]:
+    """Blame the request for more text than citeprocx reads or writes.
 
     Raises:
         RequestTooLargeError: The items have more than 64 MB, or one of them
@@ -81,27 +85,20 @@ def _update(document: Document, items: list[dict[str, Any]]) -> None:
             thousand authors gets there.
     """
     try:
-        document.add_references(json.dumps([_citable(item) for item in items]))
-        if not document:
-            for item in items:
-                document.append(item["id"])
-        document.update()
+        yield
     except CiteprocError as error:
         if error.kind != "limit":
             raise
         raise RequestTooLargeError(f"Cannot cite so much text: {error}") from error
 
 
-def _bibliography(document: Document, style: Style, layout: Layout) -> str:
-    """Return a document's bibliography.
+def _list(citations: Sequence[str]) -> str:
+    """Return the bibliography of a style that defines none.
 
-    A style that defines none -- some numeric styles do not -- falls back to an
-    ordered list of citations, which is what upstream does when the citation
-    server returns nothing.
+    Some numeric styles do not. Upstream falls back to an ordered list of
+    citations when the citation server returns nothing.
     """
-    if style.has_bibliography:
-        return layout.wrap([(entry.text, entry.label) for entry in document.bibliography])
-    return "<ol>\n\t<li>" + "</li>\n\t<li>".join(document) + "</li>\n</ol>"
+    return "<ol>\n\t<li>" + "</li>\n\t<li>".join(citations) + "</li>\n</ol>"
 
 
 def bibliography(
@@ -115,9 +112,14 @@ def bibliography(
     if not items:
         return ""
     compiled, layout = _style(style_name(style))
-    with _document(compiled, locale, links=linkwrap) as document:
-        _update(document, list(items))
-        return _bibliography(document, compiled, layout)
+    with _document(compiled, locale, links=linkwrap) as document, _refusing_too_much():
+        document.add_references(_references(items))
+        for item in items:
+            document.append(item["id"])
+        document.update()
+        if not compiled.has_bibliography:
+            return _list(document)
+        return layout.wrap([(entry.text, entry.label) for entry in document.bibliography])
 
 
 def entries(
@@ -139,14 +141,19 @@ def entries(
     # One document for all of them, because opening it takes longer than to
     # render an item. With the same id, each item replaces the one before, so
     # none is told apart from another as in a common bibliography.
-    with _document(compiled, locale, links=linkwrap) as document:
+    with _document(compiled, locale, links=linkwrap) as document, _refusing_too_much():
         for item in items:
-            _update(document, [{**item, "id": "item"}])
+            document.add_references(_references([{**item, "id": "item"}]))
+            if not document:
+                document.append("item")
+            document.update()
+            entry = (
+                layout.wrap([(entry.text, entry.label) for entry in document.bibliography])
+                if compiled.has_bibliography
+                else _list(document)
+            )
             rendered.append(
-                (
-                    _bibliography(document, compiled, layout) if bib else None,
-                    f"<span>{document[0]}</span>" if cite else None,
-                )
+                (entry if bib else None, f"<span>{document[0]}</span>" if cite else None)
             )
     return rendered
 
