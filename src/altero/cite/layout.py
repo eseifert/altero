@@ -6,8 +6,6 @@ the CSL style's own options, as the desktop client's
 ``makeFormattedBibliography`` does. This module writes the same.
 """
 
-import html
-import re
 from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Self
@@ -33,15 +31,6 @@ _LABEL_PADDING_EM = 0.5
 #: entry there, which would push the column out of sight.
 _LONGEST_LABEL = 12
 
-#: What a style sets to the left of an entry, usually its number.
-_LABEL = re.compile(r'<div class="csl-left-margin">(.*?)</div>', re.DOTALL)
-_TAG = re.compile(r"<[^>]*>")
-
-
-def _width(label: str) -> int:
-    """Return how many characters of a rendered label are seen."""
-    return len(html.unescape(_TAG.sub("", label)))
-
 
 @dataclass(frozen=True, slots=True)
 class Layout:
@@ -64,20 +53,20 @@ class Layout:
             align_labels=style.second_field_align is not None,
         )
 
-    def wrap(self, entries: Sequence[str]) -> str:
-        """Return rendered entries as one bibliography."""
-        widths = [_width(label) for entry in entries for label in _LABEL.findall(entry)]
+    def wrap(self, entries: Sequence[tuple[str, str]]) -> str:
+        """Return rendered entries, each with its label, as one bibliography."""
+        longest = max((len(label) for _, label in entries), default=0)
         parts = {"csl-indent": _INDENTED}
         body_style = f"line-height: {self.line_spacing:g}; "
         entry_style = ""
-        if widths:
-            parts |= self._columns(max(widths))
+        if longest:
+            parts |= self._columns(longest)
             entry_style = "clear: left; "
         elif self.hanging_indent:
             body_style += _HANGING_INDENT
 
         lines = [f'<div class="csl-bib-body" style="{body_style}">']
-        for position, entry in enumerate(entries, start=1):
+        for position, (entry, _) in enumerate(entries, start=1):
             for name, style in parts.items():
                 entry = entry.replace(
                     f'<div class="{name}">', f'<div class="{name}" style="{style}">'

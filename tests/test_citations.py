@@ -559,15 +559,18 @@ class TestLayout:
     """The inline styles api.zotero.org puts on a numbered bibliography."""
 
     @staticmethod
-    def _entry(label: str, text: str) -> str:
+    def _entry(label: str, text: str, markup: str = "") -> tuple[str, str]:
+        """An entry and its label, which stands in the entry as ``markup``."""
         return (
-            f'<div class="csl-left-margin">{label}</div><div class="csl-right-inline">{text}</div>'
+            f'<div class="csl-left-margin">{markup or label}</div>'
+            f'<div class="csl-right-inline">{text}</div>',
+            label,
         )
 
     def test_labels_stand_in_a_column_as_wide_as_the_longest(self) -> None:
         layout = Layout(entry_spacing=0, align_labels=True)
 
-        html = layout.wrap([self._entry("[9]", "One"), self._entry("[<b>10</b>]", "Two")])
+        html = layout.wrap([self._entry("[9]", "One"), self._entry("[10]", "Two", "[<b>10</b>]")])
 
         assert html == (
             '<div class="csl-bib-body" style="line-height: 1.35; ">\n'

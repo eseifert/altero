@@ -130,7 +130,7 @@ def _bibliography(document: Document, style: Style, layout: Layout) -> str:
     server returns nothing.
     """
     if style.has_bibliography:
-        return layout.wrap([entry.text for entry in document.bibliography])
+        return layout.wrap([(entry.text, entry.label) for entry in document.bibliography])
     return "<ol>\n\t<li>" + "</li>\n\t<li>".join(document) + "</li>\n</ol>"
 
 
