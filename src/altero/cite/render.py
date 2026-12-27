@@ -13,7 +13,6 @@ and each call has a document of its own.
 """
 
 import asyncio
-import html
 import re
 from collections.abc import Sequence
 from functools import lru_cache
@@ -29,12 +28,6 @@ from altero.errors import RequestTooLargeError
 from .layout import Layout
 from .styles import DEFAULT_LOCALE, DEFAULT_STYLE, style_name
 
-#: A bare URL in rendered output, for `linkwrap`.
-_URL = re.compile(r"(?<![\"'>=])\bhttps?://[^\s<>\"']+[^\s<>\"'.,;:)\]]")
-
-#: Text outside of a tag, which is the only place a link may be introduced.
-_TEXT_OUTSIDE_TAGS = re.compile(r"(<[^>]*>)|([^<]+)")
-
 
 @lru_cache(maxsize=32)
 def _style(name: str) -> tuple[Style, Layout]:
@@ -45,33 +38,6 @@ def _style(name: str) -> tuple[Style, Layout]:
     """
     style = Style.parse(citeprocx_styles.read(name))
     return style, Layout.of(style)
-
-
-def _linkwrap(markup: str) -> str:
-    """Wrap bare URLs in the rendered output in anchors.
-
-    Only text outside tags is touched, so a URL that a style already rendered as
-    a link is left as it is.
-    """
-
-    def wrap(match: re.Match[str]) -> str:
-        if match.group(1) is not None:
-            return match.group(1)
-        # URLs are found in the text as it reads, not as it is escaped, so an
-        # escaped `&` stays inside a link and an escaped `>` ends one.
-        text = html.unescape(match.group(2))
-        parts, end = [], 0
-        for url in _URL.finditer(text):
-            address = html.escape(url.group(0), quote=True)
-            parts.append(html.escape(text[end : url.start()], quote=False))
-            parts.append(f'<a href="{address}">{html.escape(url.group(0), quote=False)}</a>')
-            end = url.end()
-        if not parts:
-            return match.group(2)
-        parts.append(html.escape(text[end:], quote=False))
-        return "".join(parts)
-
-    return _TEXT_OUTSIDE_TAGS.sub(wrap, markup)
 
 
 def _citable(item: dict[str, Any]) -> dict[str, Any]:
@@ -88,15 +54,19 @@ def _citable(item: dict[str, Any]) -> dict[str, Any]:
     }
 
 
-def _document(style: Style, locale: str) -> Document:
+def _document(style: Style, locale: str, *, links: bool) -> Document:
     """Return an empty document, in English where there is no such locale.
 
     A style written for one language is rendered in it whatever the request
     asks for, as on zotero.org. Its own words are in that language, and the
     terms and dates would otherwise be in another.
+
+    ``links`` makes links of the variables ``URL`` and ``DOI``, as upstream
+    does for ``linkwrap``, and of ``PMID`` and ``PMCID``.
     """
     lang = style.default_locale or locale
-    return Document(style, locales=citeprocx_locales.for_style(style, lang), lang=lang)
+    locales = citeprocx_locales.for_style(style, lang)
+    return Document(style, locales=locales, lang=lang, links=links)
 
 
 def _update(document: Document, items: list[dict[str, Any]]) -> None:
@@ -145,10 +115,9 @@ def bibliography(
     if not items:
         return ""
     compiled, layout = _style(style_name(style))
-    with _document(compiled, locale) as document:
+    with _document(compiled, locale, links=linkwrap) as document:
         _update(document, list(items))
-        markup = _bibliography(document, compiled, layout)
-    return _linkwrap(markup) if linkwrap else markup
+        return _bibliography(document, compiled, layout)
 
 
 def entries(
@@ -166,18 +135,17 @@ def entries(
     in the span upstream wraps it in.
     """
     compiled, layout = _style(style_name(style))
-    wrap = _linkwrap if linkwrap else str
     rendered: list[tuple[str | None, str | None]] = []
     # One document for all of them, because opening it takes longer than to
     # render an item. With the same id, each item replaces the one before, so
     # none is told apart from another as in a common bibliography.
-    with _document(compiled, locale) as document:
+    with _document(compiled, locale, links=linkwrap) as document:
         for item in items:
             _update(document, [{**item, "id": "item"}])
             rendered.append(
                 (
-                    wrap(_bibliography(document, compiled, layout)) if bib else None,
-                    wrap(f"<span>{document[0]}</span>") if cite else None,
+                    _bibliography(document, compiled, layout) if bib else None,
+                    f"<span>{document[0]}</span>" if cite else None,
                 )
             )
     return rendered

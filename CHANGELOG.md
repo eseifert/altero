@@ -70,6 +70,7 @@ gained a capability worth naming.
 - Render a style written for one language in it, as zotero.org does: French ones had English months and terms.
 - Take CSL styles from citeprocx-styles: adds newer ones such as Vancouver and saves 80 MB on disk. About 100 styles print differently.
 - Set the numbers of IEEE and other numbered bibliographies in a column beside the entries, as zotero.org does.
+- Link whole URLs and also bare DOIs with `linkwrap`, as zotero.org does; a URL lost its closing bracket.
 - Cite variables written in Extra, such as `original-date: 1890`, and print the title once in APA without an author.
 - Fold the tree into a drawer on tablets and phones, and show an open item in the list's place on phones.
 - Close an open item or the drawer with the browser's Back button on a small screen.

@@ -338,6 +338,9 @@ the CSL project uses today, such as `chicago-notes-bibliography`, mean the 18th.
 A style written for one language is rendered in it, whatever `locale` asks for, as
 on zotero.org. Other styles follow `locale`.
 
+`linkwrap=1` makes links of URLs and DOIs, as on zotero.org, and also of PubMed
+identifiers. An address within a title or another text stays plain.
+
 Variables Zotero has no field for can stand in Extra on lines of their own, such
 as `original-date: 1890`, and are cited as Zotero cites them.
 

@@ -447,6 +447,34 @@ class TestRendering:
 
         assert '<a href="https://example.org/study">https://example.org/study</a>' in html
 
+    @pytest.mark.parametrize(
+        ("fields", "style", "address"),
+        [
+            (
+                {"URL": "https://en.wikipedia.org/wiki/Tide_(disambiguation)"},
+                "apa",
+                "https://en.wikipedia.org/wiki/Tide_(disambiguation)",
+            ),
+            (
+                {"type": "article-journal", "URL": "", "DOI": "10.1000/xyz"},
+                "american-medical-association",
+                "https://doi.org/10.1000/xyz",
+            ),
+        ],
+    )
+    def test_linkwrap_links_the_whole_url_and_doi(
+        self, fields: dict[str, str], style: str, address: str
+    ) -> None:
+        """Upstream links what these fields hold, not what looks like a URL in
+        the text: a bracket belongs to it, and a DOI needs no address."""
+        item = self._csl(**fields)
+
+        for html in (
+            bibliography([item], style=style, linkwrap=True),
+            citation(item, style="chicago-fullnote-bibliography", linkwrap=True),
+        ):
+            assert f'<a href="{address}">' in html
+
     def test_urls_are_left_alone_without_linkwrap(self) -> None:
         assert "<a href=" not in bibliography([self._csl()], style="apa")
 
@@ -478,7 +506,8 @@ class TestRendering:
         )
 
         assert "<img" not in html.lower()
-        assert '<a href="https://example.org/?a=1&amp;b=">' in html
+        address = "https://example.org/?a=1&#38;b=%22%3E%3Cimg%20src=x%20onerror=alert(1)%3E"
+        assert f'<a href="{address}">' in html
 
     def test_rich_text_markup_is_kept(self) -> None:
         """The few tags citeproc-js reads as formatting inside a field --
