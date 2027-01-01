@@ -27,8 +27,8 @@
     "dompurify": "^3.5.2",
     "pinia": "^4.0.2",
     "vue": "^3.5.44",
-    "vue-i18n": "^11.5.3",
-    "vue-router": "^5.2.0"
+    "vue-i18n": "^11.7.2",
+    "vue-router": "^5.7.7"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
@@ -44,9 +44,9 @@
     "jsdom": "^31.0.1",
     "postcss": "^8.5.25",
     "typescript": "^6.0.3",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vitest": "^5.1.0",
-    "vue-tsc": "^3.4.4"
+    "vue-tsc": "^3.4.5"
   },
   "overrides": {
     "js-beautify": {
